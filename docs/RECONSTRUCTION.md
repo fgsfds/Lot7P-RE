@@ -131,6 +131,11 @@ attributes, along with the routine that copies the screen to DOS text
 memory. The far string helpers and DOS stream writes also match, including
 CRLF expansion in text mode and the close and flush routines.
 
+The launcher also reproduces the stdio mode parser, stream allocation,
+buffered reads, flushing and closing, and the DOS handle EOF check. The
+spawn entry point matches its dispatch for wait and overlay modes. Its
+common worker is still under reconstruction.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 
