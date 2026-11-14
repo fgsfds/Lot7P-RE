@@ -198,6 +198,12 @@ the sector. The sprite sound helper calculates direction and attenuation
 relative to the local player. These routines match 789 code bytes and
 46 LE relocation sites per release.
 
+The prologue input routine seeds the movement axes from shared state.
+The mouse path scales the reported deltas and clamps the results to
+signed bytes. The controller path copies a 28-byte sample and selects
+which axes to apply. The device-handling block matches 530 code bytes
+and 34 LE relocation sites in each release.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header

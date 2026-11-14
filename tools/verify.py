@@ -1073,6 +1073,50 @@ def verify_prologue_spawn(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_prologue_input(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    patched = version == PATCH
+    layout = MAP_LOAD_LAYOUT[version, name]
+    map_version, sector_count = layout[6], layout[8]
+    start = 0x6B96 if patched else 0x6BA6
+    sample = 0xB4E4 if patched else 0x92BE
+    calls = {
+        "READ_MOUSE": 0xE8BC if patched else 0xE8E6,
+        "READ_CONTROLLER": 0x141E6 if patched else 0x14210,
+        "COPY_BYTES": 0x16FE4 if patched else 0x17009,
+        "ABS_VALUE": 0x16F9C if patched else 0x16FC1,
+    }
+    fields = (
+        ("BASE_FORWARD", map_version + 0x3C, 4, (0x0F,)),
+        ("BASE_STRAFE", map_version + 0x38, 4, (0x1A,)),
+        ("BASE_TURN", map_version + 0x34, 4, (0x25,)),
+        ("FORWARD_INPUT", 0xB363 if patched else 0x913D, 2, (0x15, 0x9F, 0xC8, 0x1BA, 0x1FC)),
+        ("STRAFE_INPUT", 0xB35D if patched else 0x9137, 2, (0x20, 0x1D3, 0x20E)),
+        ("TURN_INPUT", 0xB357 if patched else 0x9131, 2, (0x2B, 0x70, 0x98, 0x1A1, 0x1EA)),
+        ("INPUT_DEVICE", sector_count - 4, 4, (0x31,)),
+        ("DEVICE_SAMPLE", sample, 2, (0xD7, 0xEA, 0xFB)),
+        ("PREVIOUS_SAMPLE", sample - 28, 2, (0xEF, 0xF6)),
+    )
+    code = assemble(nasm, work, "game/prologue_input",
+                    *(f"-D{symbol}={address - 0x315}" for symbol, address in calls.items()),
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
+    label = f"{version}/{name} prologue input device handling"
+    if len(code) != 0x212:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, width)
+               for _, address, width, offsets in fields for offset in offsets}
+    targets.update({offset: (2, sample + delta, 2)
+                    for delta, offsets in (
+                        (4, (0xE2,)), (8, (0x10B,)), (10, (0x168, 0x1C3, 0x203)),
+                        (14, (0x13F, 0x1AA, 0x1F1)), (16, (0x116,)), (18, (0x12F, 0x191, 0x1DC)),
+                    ) for offset in offsets})
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -2787,7 +2831,8 @@ def verify(reference, nasm):
             prologue_view = verify_prologue_view_and_tick(blob, data_at, pages, nasm, work, version, name)
             prologue_interface = verify_prologue_interface(blob, data_at, pages, nasm, work, version, name)
             prologue_spawn = verify_prologue_spawn(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_input = verify_prologue_input(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
