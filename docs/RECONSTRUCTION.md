@@ -121,6 +121,11 @@ The launcher formatter matches its conversion dispatch table, argument
 parsing, sign and field padding, and buffered output callback. The
 floating-point case matches through its call to the conversion helper.
 
+The launcher console routines reproduce BIOS mode detection, text
+attributes, control-character handling, and video-memory moves with
+optional retrace synchronization. The adjacent floating-point diagnostic
+stubs and zero-filled span also match both originals.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 
