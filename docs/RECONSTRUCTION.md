@@ -218,17 +218,17 @@ from both scenes. The full timed intro and its audio helpers match
 1,780 bytes and 67 LE relocation sites in retail and 1,738 bytes and
 63 sites in the patch.
 
-The prologue timer interrupt adjusts the VESA display start using two
+The shared timer interrupt adjusts the VESA display start using two
 eight-entry dispatch tables. It also updates the game clock and
 profiling counters, accumulates the timer period, and dispatches a
 registered callback when due. The handler and tables match 626 bytes
-and 54 LE relocation sites per release.
+and 54 LE relocation sites in each of the four binaries.
 
 The keyboard tick uses the configured direction keys and switches the
 left and right keys between turning and strafing when the modifier is
 held. It clamps each axis to signed-byte limits and decays it toward
-zero. The routine matches 507 bytes and 50 LE relocation sites per
-release.
+zero. The routine matches 507 bytes and 50 LE relocation sites in each
+of the four binaries.
 
 The campaign and prologue use the same music interrupt code with
 edition-specific addresses. The interrupt checks the next event time
@@ -246,7 +246,8 @@ Timer installation saves the previous IRQ 0 vector, installs the game
 handler, and sets the interval from the requested rate. The keyboard
 interrupt acknowledges the controller and updates the key-state table
 from make and break scan codes, including extended prefixes. Together
-the two routines match 410 bytes and 28 LE relocation sites per release.
+the two routines match 410 bytes and 28 LE relocation sites in each of
+the four binaries.
 
 Both programs use the same music loader. It reads 11 OPL parameters
 from each 33-byte instrument record in `insts.dat`, then reads the KSM channel tables and

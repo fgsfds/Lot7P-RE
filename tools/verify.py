@@ -1235,30 +1235,39 @@ def verify_prologue_intro(blob, data_at, pages, nasm, work, version, name):
     return len(code) + len(helpers)
 
 
-def verify_prologue_timer(blob, data_at, pages, nasm, work, version, name):
-    if name != "LTART000.DAT":
-        return 0
+# The timer, keyboard axes, music interrupt, and IRQ setup are contiguous.
+# Each entry gives the music section start, its relative interrupt-entry call,
+# and the video gate in object 2. The callback record follows the video gate.
+INTERRUPT_LAYOUT = {
+    (RETAIL, "LAART000.DAT"): (0xF88D, 0x15FBB, 0x1916),
+    (PATCH, "LAART000.DAT"): (0xF730, 0x15FC4, 0x39C6),
+    (RETAIL, "LTART000.DAT"): (0x7B8E, 0x15F92, 0x18B2),
+    (PATCH, "LTART000.DAT"): (0x7B54, 0x15F98, 0x3AAE),
+}
 
-    patched = version == PATCH
-    start = 0x76E7 if patched else 0x7721
-    callback = 0x3D79 if patched else 0x1B7D
-    engine_state = MAP_LOAD_LAYOUT[version, name][6]
+
+def verify_timer(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    music_start, music_interrupt_entry, video_gate = INTERRUPT_LAYOUT[edition]
+    start = music_start - 0x46D
+    interrupt_entry = music_interrupt_entry + 0x46D
+    callback = video_gate + 0x2CB
+    engine_state = MAP_LOAD_LAYOUT[edition][6]
     fields = (
-        ("VIDEO_GATE", 0x3AAE if patched else 0x18B2, 2, (0x51,)),
+        ("VIDEO_GATE", video_gate, 2, (0x51,)),
         ("PAN_PHASE", engine_state - 0x580, 4, (0x61, 0x67, 0x7E, 0x18D)),
         ("PAN_STEP", engine_state - 0x59C, 4, (0x70,)),
         ("TIMER_PERIOD", callback + 10, 2, (0xF7, 0x165, 0x23C)),
         ("TICK_COUNT", engine_state + 0x44, 4, (0x10B, 0x111, 0x121, 0x212, 0x218, 0x228)),
         ("TICK_OBSERVER", engine_state + 0x18, 4, (0x117, 0x21E)),
         ("PROFILE_INDEX", engine_state - 0x5C4, 4, (0x128, 0x22F)),
-        ("PROFILE_COUNTERS", 0x16C18 if patched else 0x149F4, 4, (0x12F, 0x236)),
+        ("PROFILE_COUNTERS", engine_state - 0xD7174, 4, (0x12F, 0x236)),
         ("TIMER_CALLBACK_OFFSET", callback, 2, (0x135, 0x182, 0x249)),
         ("TIMER_CALLBACK_SEGMENT", callback + 4, 2, (0x13F, 0x17D, 0x254, 0x25E)),
         ("TIMER_INCREMENT", callback + 6, 2, (0x14C, 0x1F3)),
         ("TIMER_ACCUMULATOR", callback + 8, 2, (0x153, 0x15C, 0x176, 0x1FA, 0x203, 0x243)),
     )
-    interrupt_entry = 0x16405 if patched else 0x163FF
-    code = assemble(nasm, work, "game/prologue_timer", f"-DCODE_BASE={start}",
+    code = assemble(nasm, work, "game/timer", f"-DCODE_BASE={start}",
                     f"-DENTER_INTERRUPT={interrupt_entry}", f"-DRUN_TIMER_CALLBACK={interrupt_entry + 8}",
                     "-DUPDATE_INPUT_TICK=0x272", "-DLEAVE_INTERRUPT=0x10306",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
@@ -1276,12 +1285,10 @@ def verify_prologue_timer(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
-def verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name):
-    if name != "LTART000.DAT":
-        return 0
-
-    map_version, _, sector_count, _, sprites = MAP_LOAD_LAYOUT[version, name][6:]
-    start = 0x7959 if version == PATCH else 0x7993
+def verify_keyboard_axes(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    map_version, _, sector_count, _, sprites = MAP_LOAD_LAYOUT[edition][6:]
+    start = INTERRUPT_LAYOUT[edition][0] - 0x1FB
     fields = (
         ("STRAFE_MODIFIER_KEY", sector_count + 7, (0x09,)),
         ("KEY_STATE", sprites - 0x100, (0x0F, 0x1F, 0x4B, 0x7F, 0xAD, 0xDB, 0x109)),
@@ -1296,9 +1303,9 @@ def verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name):
         ("FORWARD_AXIS", map_version + 0x3C,
          (0xE4, 0xED, 0xF8, 0x112, 0x11B, 0x126, 0x1AE, 0x1BB, 0x1C6, 0x1D1, 0x1E2, 0x1F2)),
     )
-    code = assemble(nasm, work, "game/prologue_keyboard", "-DINPUT_TICK_EPILOGUE=0x7176",
+    code = assemble(nasm, work, "game/keyboard_axes", "-DINPUT_TICK_EPILOGUE=0x7176",
                     *(f"-D{symbol}={address}" for symbol, address, _ in fields))
-    label = f"{version}/{name} prologue keyboard axes"
+    label = f"{version}/{name} keyboard axes"
     if len(code) != 0x1FB:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
@@ -1335,7 +1342,7 @@ MUSIC_PLAYBACK_LAYOUT = {
 
 def verify_music_event(blob, data_at, pages, nasm, work, version, name):
     edition = version, name
-    start, enter_interrupt = MUSIC_EVENT_LAYOUT[edition]
+    start, enter_interrupt, _ = INTERRUPT_LAYOUT[edition]
     instrument_flag, _ = MUSIC_DATA_LAYOUT[edition]
     map_version = MAP_LOAD_LAYOUT[edition][6]
     data_shift = map_version - 0xEBB68
@@ -1465,19 +1472,18 @@ def verify_music_playback(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
-def verify_prologue_interrupts(blob, data_at, pages, nasm, work, version, name):
-    if name != "LTART000.DAT":
-        return 0
-
-    patched = version == PATCH
-    start = 0x8391 if patched else 0x83CB
+def verify_interrupts(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    music_start, music_interrupt_entry, video_gate = INTERRUPT_LAYOUT[edition]
+    start = music_start + 0x83D
+    enter_interrupt = music_interrupt_entry - 0x83D
     timer_handler = start - 0xC6A
-    callback = 0x3D79 if patched else 0x1B7D
-    map_version, _, _, _, sprites = MAP_LOAD_LAYOUT[version, name][6:]
+    callback = video_gate + 0x2CB
+    map_version, _, _, _, sprites = MAP_LOAD_LAYOUT[edition][6:]
     fields = (
         ("TIMER_CALLBACK_SEGMENT", callback + 4, 2, (0x10,)),
         ("TIMER_CALLBACK_OFFSET", callback, 2, (0x16,)),
-        ("VIDEO_GATE", 0x3AAE if patched else 0x18B2, 2, (0x40, 0x96)),
+        ("VIDEO_GATE", video_gate, 2, (0x40, 0x96)),
         ("TIMER_INCREMENT", callback + 6, 2, (0x6B, 0xC8)),
         ("TIMER_PERIOD", callback + 10, 2, (0x72, 0xD1)),
         ("TIMER_ACCUMULATOR", callback + 8, 2, (0x7D, 0xDA)),
@@ -1486,15 +1492,14 @@ def verify_prologue_interrupts(blob, data_at, pages, nasm, work, version, name):
         ("EXTENDED_KEY_OFFSET", map_version + 0x110B, 4, (0x11D, 0x14F, 0x16B, 0x180, 0x191)),
         ("KEY_STATE", sprites - 0x100, 4, (0x156, 0x172, 0x189)),
     )
-    enter_interrupt = 0x1575B if patched else 0x15755
-    code = assemble(nasm, work, "game/prologue_interrupts", f"-DTIMER_HANDLER={timer_handler}",
+    code = assemble(nasm, work, "game/interrupts", f"-DTIMER_HANDLER={timer_handler}",
                     f"-DENTER_INTERRUPT={enter_interrupt}",
                     f"-DGET_INTERRUPT_VECTOR={enter_interrupt + 0x21}",
                     f"-DSET_INTERRUPT_VECTOR={enter_interrupt + 0x23}",
                     f"-DEND_VECTOR_UPDATE={enter_interrupt + 0x50}",
                     "-DACKNOWLEDGE_INTERRUPT=-0xA41",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
-    label = f"{version}/{name} prologue timer installation and keyboard interrupt"
+    label = f"{version}/{name} timer installation and keyboard interrupt"
     if len(code) != 0x19A:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
@@ -3221,12 +3226,12 @@ def verify(reference, nasm):
             prologue_spawn = verify_prologue_spawn(blob, data_at, pages, nasm, work, version, name)
             prologue_input = verify_prologue_input(blob, data_at, pages, nasm, work, version, name)
             prologue_intro = verify_prologue_intro(blob, data_at, pages, nasm, work, version, name)
-            prologue_timer = verify_prologue_timer(blob, data_at, pages, nasm, work, version, name)
-            prologue_keyboard = verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name)
+            timer = verify_timer(blob, data_at, pages, nasm, work, version, name)
+            keyboard_axes = verify_keyboard_axes(blob, data_at, pages, nasm, work, version, name)
             music_event = verify_music_event(blob, data_at, pages, nasm, work, version, name)
-            prologue_interrupts = verify_prologue_interrupts(blob, data_at, pages, nasm, work, version, name)
+            interrupts = verify_interrupts(blob, data_at, pages, nasm, work, version, name)
             music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
-            matched = (music_playback + music_event + prologue_interrupts + prologue_keyboard + prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            matched = (music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
