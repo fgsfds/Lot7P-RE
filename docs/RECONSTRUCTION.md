@@ -17,7 +17,8 @@ All four game executables share a DOS extender stub ending at file offset
 contains a Watcom runtime banner with a 1993 copyright. The verifier
 regenerates the LE tables and alignment from parsed metadata and checks the
 zero-filled gap after the code object. NASM independently assembles the
-128-byte entry span shared by all four builds.
+335-byte startup sequence for all four builds. Ten LE relocations in
+each sequence are checked, including nine references to runtime globals.
 
 ## Launcher
 
@@ -34,3 +35,7 @@ child's exit status through INT 21h functions 4Bh and 4Dh.
 
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
+
+A preliminary comparison against the local Watcom 10.5 DOS runtime
+found five candidate code sections in each target with matching bytes
+outside their relocation fields. The compiler version remains unconfirmed.

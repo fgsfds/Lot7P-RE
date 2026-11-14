@@ -21,6 +21,14 @@ TARGETS = {
     (PATCH, "LAART000.DAT"): "db9eee12c9e7e7ee84fcbc5d956f5ffc3dbaf641136b0536f0998c783e2dc965",
     (PATCH, "LTART000.DAT"): "5a6c34efd71044fbc323a2609250a7ab9098b071d3e97648e4c58c80bcab2447",
 }
+RUNTIME_GLOBALS = {
+    (RETAIL, "LAART000.DAT"): (0x2740, 0x1C60),
+    (RETAIL, "LTART000.DAT"): (0x26DC, 0x1BFC),
+    (PATCH, "LAART000.DAT"): (0x47F0, 0x3D10),
+    (PATCH, "LTART000.DAT"): (0x48D8, 0x3DF8),
+}
+
+
 LAUNCHER_SPANS = {
     "mz_header": 0,
     "dos_exec": 0x400 + 0x26B5,
@@ -38,10 +46,10 @@ def compare(blob, offset, expected, label):
         raise ValueError(f"{label}: first mismatch at file offset {offset + first:#x}")
 
 
-def assemble(nasm, directory, name):
+def assemble(nasm, directory, name, *defines):
     source = ROOT / "src" / f"{name}.asm"
     output = directory / (source.stem + ".bin")
-    subprocess.run([str(nasm), "-f", "bin", str(source), "-o", str(output)], check=True)
+    subprocess.run([str(nasm), "-f", "bin", *defines, str(source), "-o", str(output)], check=True)
     return output.read_bytes()
 
 
@@ -49,7 +57,6 @@ def verify(reference, nasm):
     with TemporaryDirectory(prefix="lot7p-re-") as temporary:
         work = Path(temporary)
         launcher = {name: assemble(nasm, work, f"launcher/{name}") for name in LAUNCHER_SPANS}
-        runtime = assemble(nasm, work, "game/runtime_entry")
         for (version, name), sha256 in TARGETS.items():
             label = f"{version}/{name}"
             blob = (reference / version / name).read_bytes()
@@ -68,7 +75,26 @@ def verify(reference, nasm):
             if len(loader) != data_at - LE_OFFSET:
                 raise ValueError(f"{label}: loader size differs")
             compare(blob, LE_OFFSET, loader, f"{label} LE loader")
+            stack_base, env_block = RUNTIME_GLOBALS[(version, name)]
+            runtime = assemble(nasm, work, "game/runtime_entry",
+                               f"-DSTACK_BASE={stack_base}", f"-DENV_BLOCK={env_block}")
             compare(blob, data_at + layout.entry, runtime, f"{label} runtime entry")
+            expected_fixups = {
+                0x82: stack_base + 8, 0x88: stack_base - 12, 0x92: stack_base,
+                0xA2: stack_base + 42, 0xA8: stack_base + 43, 0xDB: env_block,
+                0xF0: stack_base, 0x120: env_block + 4, 0x12A: stack_base,
+            }
+            actual_fixups = {
+                address - layout.entry: (target, operand, width)
+                for page_index, page in enumerate(pages)
+                for source, target, operand, width in page
+                if layout.entry <= (address := page_index * PAGE_SIZE + source)
+                < layout.entry + len(runtime)
+            }
+            expected = {offset: (2, target, 2) for offset, target in expected_fixups.items()}
+            expected[0x70] = (1, 3, 2)
+            if actual_fixups != expected:
+                raise ValueError(f"{label}: runtime entry fixups differ")
             padding = layout.code_pages * PAGE_SIZE - layout.code_size
             compare(blob, data_at + layout.code_size, bytes(padding), f"{label} code padding")
             expected_size = data_at + (len(pages) - 1) * PAGE_SIZE + layout.final_page_size
