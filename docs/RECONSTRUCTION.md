@@ -41,7 +41,7 @@ handling. Together these additions account for seven relocations per
 game executable.
 
 One assembly source reproduces the opening block of all four game main
-routines, including voice and music resource loading, configuration
+routines, including resource and map archive initialization, configuration
 byte conversion, and initial sound and map filenames. Each build
 supplies its own addresses. Conditional assembly preserves the patched
 campaign's extra voice-count calculation and the patched prologue's
@@ -82,6 +82,25 @@ The four data objects also share engine profiling labels, palette and
 note tables, a 16-bit serial interrupt handler, and music channel
 defaults. These two regions account for 1,476 verified bytes per
 executable. Neither region contains LE fixups.
+
+## Game archives
+
+LSPGDX's Java archive parser and the factory that calls it identify
+little-endian offset tables in `LVART000.DAT` and `LMART000.DAT`.
+[Archive parser](https://github.com/atsb/NuBuildGDX/blob/main/src/ru/m210projects/LSP/Types/LSPGroup.java)
+[Factory](https://github.com/atsb/NuBuildGDX/blob/main/src/ru/m210projects/LSP/Factory/LSPFactory.java)
+
+The original resource archive has 135 offsets, including an end-of-file
+sentinel. Its entries include VOC and MIDI data. The original map
+archive has 36 offsets, including its end-of-file sentinel. The DOS
+startup reads the first 34 map offsets. Direct inspection of each
+release's archive confirms 35 version-4 maps with 32-byte sector and
+wall records and 40-byte sprite records.
+
+One assembly routine matches the DOS map loader in all four game
+executables. It seeks to the selected map, reads the header and
+geometry, and links the sprites. The verifier checks all 490 code bytes
+and 28 associated LE fixups per executable.
 
 ## Launcher
 

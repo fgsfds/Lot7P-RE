@@ -34,7 +34,7 @@ bits 32
     mov ebp, edx
     mov dword [esp + 0x14], 0
     load_resource VOICE_FILE, VOICE_HANDLE, 3, VOICE_TABLE
-    load_resource MUSIC_FILE, VOICE_HANDLE - 4, 1, MUSIC_TABLE
+    load_resource MAP_ARCHIVE, VOICE_HANDLE - 4, 1, MAP_OFFSETS
 
     lea eax, [esp + 0xc]
     call READ_CONFIG_BYTES
@@ -77,13 +77,13 @@ bits 32
     call UPPERCASE
 
     mov edi, SOUND_PATH
-    mov esi, MUSIC_FILE + 13
+    mov esi, MAP_ARCHIVE + 13
     movsd
     movsd
     movsd
     movsb
     mov edi, MAP_PATH
-    mov esi, MUSIC_FILE + 26
+    mov esi, MAP_ARCHIVE + 26
     movsd
     movsd
     movsd

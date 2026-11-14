@@ -50,7 +50,7 @@ MAIN_WRAPPER_LAYOUTS = {
 
 
 # File operands and calls in the opening block of main. Calls are main-relative.
-RESOURCE_SYMBOLS = ("READ_BINARY", "VOICE_HANDLE", "VOICE_TABLE", "MUSIC_TABLE",
+RESOURCE_SYMBOLS = ("READ_BINARY", "VOICE_HANDLE", "VOICE_TABLE", "MAP_OFFSETS",
                     "OPEN_FILE", "RESOURCE_ERROR", "READ_ITEMS", "READ_CONFIG_BYTES",
                     "FORMAT_NUMBER", "UPPERCASE", "SOUND_PATH", "MAP_PATH")
 MAIN_RESOURCES = {
@@ -75,7 +75,7 @@ def verify_main_resources(blob, data_at, layout, pages, nasm, work, version, nam
     voice_handle = symbols["VOICE_HANDLE"]
     prologue = name == "LTART000.DAT"
     patched_campaign = version == PATCH and not prologue
-    symbols.update(VOICE_FILE=read_binary + 3, MUSIC_FILE=read_binary + 16,
+    symbols.update(VOICE_FILE=read_binary + 3, MAP_ARCHIVE=read_binary + 16,
                    PATCHED_PROLOGUE=int(prologue and version == PATCH), PATCHED_CAMPAIGN=int(patched_campaign),
                    VOICE_COUNT=voice_handle + 0x46)
     code = assemble(nasm, work, "game/main_resources",
@@ -86,7 +86,7 @@ def verify_main_resources(blob, data_at, layout, pages, nasm, work, version, nam
     targets = {
         0x14: read_binary + 3, 0x19: read_binary, 0x25: voice_handle,
         0x33: 0xBC, 0x3F: symbols["VOICE_TABLE"], 0x53: read_binary + 16,
-        0x58: read_binary, 0x64: voice_handle - 4, 0x72: 0xBC, 0x7E: symbols["MUSIC_TABLE"],
+        0x58: read_binary, 0x64: voice_handle - 4, 0x72: 0xBC, 0x7E: symbols["MAP_OFFSETS"],
     }
     path_shift = 13 if patched_campaign else 0
     if patched_campaign:
@@ -322,6 +322,53 @@ def verify_main_initialize(blob, data_at, main, pages, nasm, work, version, name
     compare(blob, data_at + main + offset, code, label)
     compare_fixups(pages, main + offset, len(code),
                    {position: (2, value, 2) for position, value in targets.items()}, label)
+    return len(code)
+
+
+# Code-object entry, loader-relative calls, and data-object addresses.
+MAP_LOAD_LAYOUT = {
+    (RETAIL, "LAART000.DAT"): (0x22EA, 0x213F7, 0x21578, 0x18301, 0x21746, 0x183D9,
+                              0xEB4D0, 0x826DC, 0xEC5C6, 0xC2DFC, 0x9ADFC),
+    (RETAIL, "LTART000.DAT"): (0x1CEF, 0x19CF2, 0x19E73, 0x10BFD, 0x1A041, 0x10CD5,
+                              0xEBB68, 0x82D74, 0xECC5E, 0xC3494, 0x9B494),
+    (PATCH, "LAART000.DAT"): (0x2268, 0x21309, 0x2148A, 0x18226, 0x21658, 0x182FE,
+                             0xEDBE4, 0x84DF0, 0xEECDA, 0xC5510, 0x9D510),
+    (PATCH, "LTART000.DAT"): (0x1C96, 0x19CFB, 0x19E7C, 0x10C1C, 0x1A04A, 0x10CF4,
+                             0xEDD8C, 0x84F98, 0xEEE82, 0xC56B8, 0x9D6B8),
+}
+
+
+def verify_map_loader(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    start, *values = MAP_LOAD_LAYOUT[edition]
+    symbols = dict(zip(
+        ("SEEK_FILE", "READ_ITEMS", "RESET_SPRITES", "CLEAR_DWORDS", "LINK_SPRITE",
+         "MAP_VERSION", "SPRITE_LISTS", "SECTOR_COUNT", "SECTORS", "SPRITES"),
+        values, strict=True))
+    resources = dict(zip(RESOURCE_SYMBOLS, MAIN_RESOURCES[edition], strict=True))
+    map_file = resources["VOICE_HANDLE"] - 4
+    map_offsets = resources["MAP_OFFSETS"]
+    code = assemble(nasm, work, "game/load_map",
+                    f"-DMAP_FILE={map_file}", f"-DMAP_OFFSETS={map_offsets}",
+                    *(f"-D{symbol}={value}" for symbol, value in symbols.items()))
+    label = f"{version}/{name} map archive loader"
+    if len(code) != 0x1EA:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    count = symbols["SECTOR_COUNT"]
+    sprites = symbols["SPRITES"]
+    targets = {offset: (2, map_file, 2) for offset in
+               (0x14, 0x39, 0x7A, 0x91, 0xA8, 0xBF, 0xD8, 0xF1,
+                0x10B, 0x125, 0x140, 0x16F, 0x19E)}
+    targets[0x0F] = (2, map_offsets, 2)
+    targets.update({offset: (2, value, 4) for offset, value in (
+        (0x25, symbols["MAP_VERSION"]), (0x3E, symbols["MAP_VERSION"]),
+        (0x57, symbols["SPRITE_LISTS"]), (0x68, symbols["SPRITE_LISTS"] + 512),
+        (0xF6, count), (0x110, count - 2), (0x14A, symbols["SECTORS"]),
+        (0x161, count), (0x179, symbols["SECTORS"] + 0x8000), (0x190, count - 2),
+        (0x1AE, sprites), (0x1C6, sprites + 30), (0x1CD, sprites + 28),
+    )})
+    compare_fixups(pages, start, len(code), targets, label)
     return len(code)
 
 
@@ -576,7 +623,8 @@ def verify(reference, nasm):
                 start = layout.code_pages * PAGE_SIZE + offset
                 compare(blob, data_at + start, payload, f"{label} {description}")
                 compare_fixups(pages, start, len(payload), {}, label)
-            matched = (len(engine_data) + len(music_defaults) + len(sound_data)
+            map_loader = verify_map_loader(blob, data_at, pages, nasm, work, version, name)
+            matched = (map_loader + len(engine_data) + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)
                        + padding + resources)
