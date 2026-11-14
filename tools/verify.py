@@ -1276,6 +1276,38 @@ def verify_prologue_timer(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    map_version, _, sector_count, _, sprites = MAP_LOAD_LAYOUT[version, name][6:]
+    start = 0x7959 if version == PATCH else 0x7993
+    fields = (
+        ("STRAFE_MODIFIER_KEY", sector_count + 7, (0x09,)),
+        ("KEY_STATE", sprites - 0x100, (0x0F, 0x1F, 0x4B, 0x7F, 0xAD, 0xDB, 0x109)),
+        ("LEFT_KEY", sector_count + 4, (0x19, 0x79)),
+        ("RIGHT_KEY", sector_count + 5, (0x45, 0xA7)),
+        ("FORWARD_KEY", sector_count + 2, (0xD5,)),
+        ("BACKWARD_KEY", sector_count + 3, (0x103,)),
+        ("TURN_AXIS", map_version + 0x34,
+         (0x27, 0x2F, 0x3A, 0x58, 0x61, 0x6C, 0x130, 0x13D, 0x149, 0x151, 0x15E, 0x16A)),
+        ("STRAFE_AXIS", map_version + 0x38,
+         (0x88, 0x91, 0x9C, 0xB6, 0xBF, 0xCA, 0x170, 0x17C, 0x188, 0x190, 0x19D, 0x1A9)),
+        ("FORWARD_AXIS", map_version + 0x3C,
+         (0xE4, 0xED, 0xF8, 0x112, 0x11B, 0x126, 0x1AE, 0x1BB, 0x1C6, 0x1D1, 0x1E2, 0x1F2)),
+    )
+    code = assemble(nasm, work, "game/prologue_keyboard", "-DINPUT_TICK_EPILOGUE=0x7176",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} prologue keyboard axes"
+    if len(code) != 0x1FB:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -2993,7 +3025,8 @@ def verify(reference, nasm):
             prologue_input = verify_prologue_input(blob, data_at, pages, nasm, work, version, name)
             prologue_intro = verify_prologue_intro(blob, data_at, pages, nasm, work, version, name)
             prologue_timer = verify_prologue_timer(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_keyboard = verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_keyboard + prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

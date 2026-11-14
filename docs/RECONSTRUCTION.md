@@ -224,6 +224,12 @@ profiling counters, accumulates the timer period, and dispatches a
 registered callback when due. The handler and tables match 626 bytes
 and 54 LE relocation sites per release.
 
+The keyboard tick uses the configured direction keys and switches the
+left and right keys between turning and strafing when the modifier is
+held. It clamps each axis to signed-byte limits and decays it toward
+zero. The routine matches 507 bytes and 50 LE relocation sites per
+release.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
