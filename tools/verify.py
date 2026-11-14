@@ -1608,6 +1608,59 @@ def verify_tile_cache(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+ART_RUNTIME_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): (0xECD5, 0xD131),
+    (RETAIL, "LTART000.DAT"): (0xED14, 0xD130),
+    (PATCH, "LAART000.DAT"): (0xECC2, 0xD11E),
+    (PATCH, "LTART000.DAT"): (0xECFE, 0xD11A),
+}
+
+
+def verify_art_initialization(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] - 0x40C4
+    map_version = layout[6]
+    cache_base = ENGINE_DATA_LAYOUT[edition][0] + 0xC8
+    open_file = TILE_OPEN_OFFSETS[edition] - 0x118
+    normalize, allocate = ART_RUNTIME_OFFSETS[edition]
+    code = assemble(nasm, work, "game/initialize_art",
+                    f"-DMAP_VERSION={map_version}", f"-DCACHE_BASE={cache_base}",
+                    f"-DOPEN_FILE={open_file}", f"-DNORMALIZE_PATH={normalize}",
+                    f"-DALLOCATE_BYTES={allocate}")
+    label = f"{version}/{name} ART archive initialization"
+    if len(code) != 0x2E7:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (cache_base, 2, (0x24A,)),
+        (cache_base + 4, 2, (0x23B, 0x240, 0x254)),
+        (cache_base + 8, 2, (0x05A, 0x202, 0x236)),
+        (map_version - 0xD7994, 4, (0x122, 0x14F, 0x171, 0x17C, 0x197, 0x1BD, 0x1CA)),
+        (map_version - 0xD7584, 4, (0x135, 0x149, 0x16B, 0x191, 0x1B7, 0x211)),
+        (map_version - 0x8015C, 4, (0x015, 0x1F8)),
+        (map_version - 0x7C15C, 4, (0x28B, 0x2BD)),
+        (map_version - 0x7715C, 4, (0x1DE,)),
+        (map_version - 0x6DEDC, 4, (0x1D5,)),
+        (map_version - 0x689D4, 4, (0x04C, 0x1AA)),
+        (map_version - 0x609D4, 4, (0x03B, 0x15E, 0x1E6, 0x274)),
+        (map_version - 0x5E9D4, 4, (0x043, 0x184, 0x1EE, 0x2A3)),
+        (map_version - 0x61C, 4, (0x060, 0x066, 0x221, 0x22B)),
+        (map_version - 0x614, 4, (0x2D0,)),
+        (map_version - 0x5D8, 4, (0x027, 0x0CF)),
+        (map_version - 0x5D3, 4, (0x0C0,)),
+        (map_version - 0x5D2, 4, (0x09D,)),
+        (map_version - 0x5D1, 4, (0x084,)),
+        (map_version - 0x5C0, 4, (0x2D6,)),
+        (map_version + 0x4, 4, (0x0EC, 0x0FC)),
+        (map_version + 0x1C, 4, (0x110,)),
+    )
+    targets = {offset: (2, value, width)
+               for value, width, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1904,7 +1957,8 @@ def verify(reference, nasm):
                 blob, data_at, layout.code_size, pages, nasm, work, version, name)
             tile_helpers = verify_tile_helpers(blob, data_at, pages, nasm, work, version, name)
             tile_cache = verify_tile_cache(blob, data_at, pages, nasm, work, version, name)
-            matched = (tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            art_init = verify_art_initialization(blob, data_at, pages, nasm, work, version, name)
+            matched = (art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

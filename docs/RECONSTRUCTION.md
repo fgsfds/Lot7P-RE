@@ -383,3 +383,9 @@ The tile cache allocator evicts overlapping allocations in FIFO order.
 Permanent tile allocation reserves space from the end of the buffer
 and resets cached entries. Reset and both allocation routines match
 685 code bytes and 61 LE relocation sites per executable.
+
+ART initialization reads the headers of numbered archives and records
+each tile's dimensions, animation flags, source archive, byte length,
+and file offset. It also allocates the cache and packs the base-2
+logarithms of tile dimensions. The routine matches 743 code bytes and
+50 LE relocation sites per executable.
