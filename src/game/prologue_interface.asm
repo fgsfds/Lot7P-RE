@@ -140,6 +140,7 @@ draw_control_menu:
     mov eax, 0x1
     sub ax, [MARKER_FRAME]
     mov [MARKER_FRAME], ax
+menu_frame_epilogue:
     add esp, 0x10
     jmp near MENU_EPILOGUE
 
@@ -237,7 +238,7 @@ update_control_menu:
     mov byte [KEY_STATE + 0x9c], 0x0
 .check_cancel_key:
     cmp byte [KEY_STATE + 0x1], 0x0
-    jna short .clear_movement
+    jna short clear_menu_movement
     mov word [INTERFACE_STATE], 0x0
     mov eax, [SAVED_CLOCK]
     mov [GAME_CLOCK], eax
@@ -246,7 +247,7 @@ update_control_menu:
     xor edx, edx
     mov ebx, 0xa
     call PLAY_MENU_SOUND
-.clear_movement:
+clear_menu_movement:
     movsx eax, cx
     mov byte [eax + FORWARD_INPUT], 0x0
     mov byte [eax + STRAFE_INPUT], 0x0
@@ -255,3 +256,205 @@ update_control_menu:
     pop ecx
     pop ebx
     ret
+
+; Draw the confirmation panel using separate tile lists for its two columns.
+draw_confirmation_panel:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    sub esp, 0x10
+    lea edi, [esp + 0x8]
+    mov esi, OPTION_TILES_LEFT
+    movsd
+    movsd
+    mov edi, esp
+    mov esi, OPTION_TILES_RIGHT
+    movsd
+    movsd
+    push dword 0x3
+    mov eax, 0x30
+    mov edx, 0x64
+    mov ebx, 0x28e
+    xor ecx, ecx
+    call DRAW_TILE
+    push dword 0x3
+    movsx eax, word [MENU_SELECTION]
+    movsx ebx, word [esp + eax * 2 + 0xc]
+    mov eax, 0x7a
+    mov edx, 0x64
+    xor ecx, ecx
+    call DRAW_TILE
+    push dword 0x3
+    movsx eax, word [MENU_SELECTION]
+    movsx ebx, word [esp + eax * 2 + 0x4]
+    mov eax, 0xc4
+    mov edx, 0x64
+    xor ecx, ecx
+    call DRAW_TILE
+    push dword 0x3
+    mov eax, 0x10e
+    mov edx, 0x64
+    mov ebx, 0x28f
+    xor ecx, ecx
+    call DRAW_TILE
+    jmp near menu_frame_epilogue
+
+    db 0x8b, 0xc0  ; mov eax, eax
+    dd RESOURCE_MENU_CASE, RESOURCE_MENU_CASE + 0x98
+    dd RESOURCE_MENU_CASE + 0xab, RESOURCE_MENU_CASE + 0xdc
+
+; Confirm a menu action or close the menu and restore the saved clock.
+update_confirmation_menu:
+    push ebx
+    push ecx
+    push edx
+    mov ecx, eax
+    cmp ax, strict word 2
+    jnl short .check_action_key
+    mov eax, [GAME_CLOCK]
+    sub eax, [ANIMATION_CLOCK]
+    cmp eax, 0xff
+    jng short .set_tick_step
+    mov eax, 0xff
+.set_tick_step:
+    mov [TICK_STEP], al
+.check_action_key:
+    cmp byte [KEY_STATE + 0x15], 0x0
+    jna near .check_close_keys
+    cmp word [MENU_SELECTION], 0x3
+    ja near .check_close_keys
+    movzx eax, word [MENU_SELECTION]
+    jmp dword near [cs:eax * 4 + RESOURCE_MENU_DISPATCH]
+    mov eax, [SAVED_CLOCK]
+    mov [GAME_CLOCK], eax
+    mov word [INTERFACE_STATE], 0x0
+    mov eax, 0x25
+.prepare_action_sound:
+    xor edx, edx
+    mov ebx, 0xa
+.play_action_sound:
+    call PLAY_MENU_SOUND
+.check_close_keys:
+    cmp byte [KEY_STATE + 0x1], 0x0
+    ja short .close_menu
+    cmp byte [KEY_STATE + 0x31], 0x0
+    ja short .close_menu
+    cmp byte [KEY_STATE + 0x9c], 0x0
+    ja short .close_menu
+    cmp byte [KEY_STATE + 0x1c], 0x0
+    jna near clear_menu_movement
+.close_menu:
+    mov eax, [SAVED_CLOCK]
+    mov [GAME_CLOCK], eax
+    mov word [INTERFACE_STATE], 0x0
+    mov byte [KEY_STATE + 0x1], 0x0
+    mov eax, 0x2e
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_MENU_SOUND
+    mov byte [KEY_STATE + 0x1], 0x0
+    mov byte [KEY_STATE + 0x31], 0x0
+    mov byte [KEY_STATE + 0x9c], 0x0
+    mov byte [KEY_STATE + 0x1c], 0x0
+    jmp near clear_menu_movement
+    mov word [INTERFACE_STATE], 0x3
+    mov eax, 0x27
+    jmp near .prepare_action_sound
+    mov word [INTERFACE_STATE], 0x9
+    mov eax, 0x2a
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_MENU_SOUND
+    mov word [RESOURCE_MENU_FLAG], 0x1
+    mov word [RESOURCE_MENU_VALUE], 0x6
+    jmp near .check_close_keys
+    mov word [INTERFACE_STATE], 0x9
+    mov word [TIMED_CONTROL_ACTIVE], 0x9
+    mov eax, 0x5b
+    xor edx, edx
+    xor ebx, ebx
+    jmp near .play_action_sound
+
+; Draw the resource list from the nine setup records.
+draw_resource_menu:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    push ebp
+    sub esp, 0xc
+    push dword 0x3
+    mov eax, 0x7a
+    mov edx, 0x32
+    mov ebx, 0x289
+    xor ecx, ecx
+    call DRAW_TILE
+    push dword 0x3
+    mov eax, 0xc4
+    mov edx, 0x32
+    mov ebx, 0x288
+    xor ecx, ecx
+    call DRAW_TILE
+    xor esi, esi
+.draw_resource_row:
+    push dword 0x2
+    lea ebx, [esi + 0x268]
+    imul edi, esi, 0x14
+    add edi, 0xb
+    mov eax, 0x3a
+    mov edx, edi
+    xor ecx, ecx
+    call DRAW_TILE
+    imul ecx, esi, 0x27
+    movzx edx, byte [ecx + SETUP_RECORD_SOUND]
+    mov ebx, edx
+    movzx bx, byte [edx + ebx * 4 + SOUND_NUMBERS]
+    movsx edx, bx
+    mov ebp, 0x64
+    mov eax, edx
+    sar edx, byte 0x1f
+    idiv ebp
+    mov ebp, eax
+    mov dword [esp + 0x8], 0x64
+    mov eax, ebx
+    cwd
+    idiv word [esp + 0x8]
+    movsx ebx, dx
+    mov dword [esp + 0x4], 0xa
+    mov eax, ebx
+    mov edx, ebx
+    sar edx, byte 0x1f
+    idiv dword [esp + 0x4]
+    mov [esp], eax
+    mov dword [esp + 0x4], 0xa
+    mov eax, ebx
+    mov edx, ebx
+    sar edx, byte 0x1f
+    idiv dword [esp + 0x4]
+    mov ebx, edx
+    movzx edx, byte [ecx + SETUP_RECORDS]
+    push edx
+    push dword [esp + 0x4]
+    xor eax, eax
+    mov edx, edi
+    mov ecx, ebp
+    call draw_control_frame
+    inc esi
+    cmp esi, 0x9
+    jl near .draw_resource_row
+    push dword 0x2
+    movsx ebx, word [MARKER_FRAME]
+    add ebx, 0x272
+    movsx edx, word [RESOURCE_SELECTION]
+    imul edx, edx, 0x14
+    add edx, 0x2
+    mov eax, 0x9
+    xor ecx, ecx
+    call DRAW_TILE
+    mov eax, 0x1
+    sub ax, [MARKER_FRAME]
+    mov [MARKER_FRAME], ax
+    add esp, 0xc

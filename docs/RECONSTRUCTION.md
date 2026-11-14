@@ -181,8 +181,10 @@ Two prologue interface routines draw the control frame and stacked menu
 tiles. The menu alternates the selection marker between two frames.
 The input handler wraps the selection across four entries, dispatches
 the confirmed action, and clears movement input while the menu is
-active. The drawing and input code, alignment instruction, and four
-dispatch entries match 983 bytes and 56 LE relocations per release.
+active. The confirmation panel draws two columns of option tiles and
+dispatches the selected action. The resource menu draws nine entries
+from the setup records. The interface code, dispatch tables, and tile
+data match 1,791 bytes and 99 LE relocations per release.
 
 ## Launcher
 
