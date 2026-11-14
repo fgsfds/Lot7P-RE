@@ -518,6 +518,64 @@ def verify_visibility(blob, data_at, pages, nasm, work, version, name):
     return len(code) + len(intersection)
 
 
+def verify_wall_vertices(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    base = layout[0] + layout[3]
+    walls = layout[-2] + 0x8000
+    code = assemble(nasm, work, "game/drag_point", f"-DWALLS={walls}")
+    label = f"{version}/{name} connected wall vertices"
+    if len(code) != 0xEA:
+        raise ValueError(f"{label}: wrong routine length")
+    start = base + 0x164E
+    compare(blob, data_at + start, code, label)
+    targets = {
+        0x0F: walls, 0x15: walls + 4, 0x29: walls + 22,
+        0x44: walls + 22, 0x5A: walls + 22, 0x66: walls,
+        0x6C: walls + 4, 0x88: walls + 8, 0x94: walls,
+        0x9A: walls + 4, 0xC7: walls + 8,
+    }
+    compare_fixups(pages, start, len(code),
+                   {offset: (2, value, 4) for offset, value in targets.items()}, label)
+
+    # The helper tail-jumps across the code object to a shared epilogue.
+    epilogue = assemble(nasm, work, "game/wall_vertex_return")
+    start = base - 0x3352
+    compare(blob, data_at + start, epilogue, label)
+    compare_fixups(pages, start, len(epilogue), {}, label)
+    return len(code) + len(epilogue)
+
+
+RESTORE_DS_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): 0xAC62,
+    (RETAIL, "LTART000.DAT"): 0xAC39,
+    (PATCH, "LAART000.DAT"): 0xAC6B,
+    (PATCH, "LTART000.DAT"): 0xAC3F,
+}
+
+
+def verify_divide_error(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x5FB
+    diagnostic = layout[6] - 0x5C4
+    code = assemble(nasm, work, "game/divide_error",
+                    f"-DRESTORE_DS={RESTORE_DS_OFFSETS[edition]}",
+                    f"-DDIAGNOSTIC_DIGIT={diagnostic}")
+    label = f"{version}/{name} divide-error handler"
+    if len(code) != 0x45:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    compare_fixups(pages, start, len(code), {0x26: (2, diagnostic, 4)}, label)
+    # The selector word resides in the code object near the restore helper.
+    restore_start = start + RESTORE_DS_OFFSETS[edition]
+    selector = restore_start - 0x1EC
+    restore = assemble(nasm, work, "game/restore_data_selector", f"-DDATA_SELECTOR={selector}")
+    label = f"{version}/{name} restore data selector"
+    compare(blob, data_at + restore_start, restore, label)
+    compare_fixups(pages, restore_start, len(restore), {3: (1, selector, 4)}, label)
+    return len(code) + len(restore)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -776,7 +834,10 @@ def verify(reference, nasm):
             neighbor = verify_neighbor_height(blob, data_at, pages, nasm, work, version, name)
             animations = verify_animations(blob, data_at, pages, nasm, work, version, name)
             visibility = verify_visibility(blob, data_at, pages, nasm, work, version, name)
-            matched = (visibility + map_loader + sprite_lists + animations + neighbor + len(engine_data)
+            vertices = verify_wall_vertices(blob, data_at, pages, nasm, work, version, name)
+            divide_error = verify_divide_error(blob, data_at, pages, nasm, work, version, name)
+            matched = (visibility + vertices + divide_error + map_loader + sprite_lists
+                       + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)

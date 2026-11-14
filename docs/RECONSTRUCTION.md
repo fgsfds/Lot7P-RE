@@ -211,3 +211,14 @@ or the intersection lies outside either sector's ceiling and floor.
 The intersection helper tests the segments in XY and interpolates the
 hit coordinates. Together the routines match 943 code bytes and 17 LE
 fixups per executable.
+
+The wall-vertex update follows paired walls across sector boundaries
+and updates every wall record that represents the moved vertex. Its
+reverse traversal uses a helper that finds the preceding wall in a
+loop. The routines and their shared return sequence match 241 code
+bytes and 11 LE fixups per executable.
+
+The divide-error handler restores the runtime data selector, switches
+to text mode, and fills the display with slash and digit pairs before
+entering the exit path. The handler and selector helper match 77 code
+bytes and two LE fixups per executable.
