@@ -9,10 +9,10 @@ bits 32
 %define SINE_TABLE (MAP_VERSION - 0x517d4)
 %define LINEAR_FRAMEBUFFER (MAP_VERSION - 0x5a8)
 %define VIDEO_PAGE (MAP_VERSION - 0x57c)
-%define COLUMN_SOURCE_STEP (MAP_VERSION - 0x554)
-%define COLUMN_SOURCE_FRACTION (MAP_VERSION - 0x550)
-%define COLUMN_SCREEN_STEP (MAP_VERSION - 0x54c)
-%define COLUMN_SCREEN_FRACTION (MAP_VERSION - 0x548)
+%define DESTINATION_STRIDE (MAP_VERSION - 0x554)
+%define SOURCE_BASE_STEP (MAP_VERSION - 0x550)
+%define DESTINATION_FRACTION (MAP_VERSION - 0x54c)
+%define SOURCE_CARRY_STEP (MAP_VERSION - 0x548)
 %define VIEW_LEFT (MAP_VERSION - 0x520)
 %define VIEW_TOP (MAP_VERSION - 0x50c)
 %define VIEW_BOTTOM (MAP_VERSION - 0x508)
@@ -459,12 +459,12 @@ draw_projected_sprite:
     and ebx, 0xffff
     neg eax
 .column_parameters:
-    mov [COLUMN_SOURCE_STEP], ecx
+    mov [DESTINATION_STRIDE], ecx
     mov ecx, [esp + 0x40]
-    mov [COLUMN_SOURCE_FRACTION], ecx
+    mov [SOURCE_BASE_STEP], ecx
     shl edx, 0x10
-    mov [COLUMN_SCREEN_STEP], edx
-    mov [COLUMN_SCREEN_FRACTION], eax
+    mov [DESTINATION_FRACTION], edx
+    mov [SOURCE_CARRY_STEP], eax
     mov edx, ebx
     shl edx, 0x10
     movsx ecx, word [esp + 0x64]

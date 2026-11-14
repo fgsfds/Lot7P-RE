@@ -1477,7 +1477,7 @@ SPRITE_COLUMN_OFFSETS = {
 }
 
 
-def verify_sprite_rendering(blob, data_at, pages, nasm, work, version, name):
+def verify_sprite_rendering(blob, data_at, code_size, pages, nasm, work, version, name):
     edition = version, name
     layout = MAP_LOAD_LAYOUT[edition]
     start = layout[0] + layout[3] + 0x6D8A
@@ -1510,7 +1510,22 @@ def verify_sprite_rendering(blob, data_at, pages, nasm, work, version, name):
     targets = {offset: (2, map_version + displacement, 4)
                for displacement, offsets in operands for offset in offsets}
     compare_fixups(pages, start, len(code), targets, label)
-    return len(code)
+    column_entry = start + SPRITE_COLUMN_OFFSETS[edition]
+    column = assemble(nasm, work, "game/draw_sprite_column",
+                      f"-DMAP_VERSION={map_version}", f"-DCOLUMN_ENTRY={column_entry}")
+    label = f"{version}/{name} sprite texture column"
+    if len(column) != 0x90 or column_entry + len(column) != code_size:
+        raise ValueError(f"{label}: routine does not end at the code-object boundary")
+    compare(blob, data_at + column_entry, column, label)
+    targets = {
+        0x03: (2, map_version - 0x554, 4), 0x25: (2, map_version - 0x54C, 4),
+        0x31: (2, map_version - 0x548, 4), 0x3D: (2, map_version - 0x550, 4),
+    }
+    patches = {0x09: 0x85, 0x14: 0x62, 0x1F: 0x68, 0x2B: 0x5A, 0x37: 0x6E, 0x43: 0x7F}
+    targets.update({source: (1, column_entry + operand, 4)
+                    for source, operand in patches.items()})
+    compare_fixups(pages, column_entry, len(column), targets, label)
+    return len(code) + len(column)
 
 
 # Callback order in the data object. For corresponding Watcom routine
@@ -1805,7 +1820,8 @@ def verify(reference, nasm):
             vertical_bounds = verify_vertical_bounds(blob, data_at, pages, nasm, work, version, name)
             view_window = verify_view_window(blob, data_at, pages, nasm, work, version, name)
             wall_projection = verify_wall_projection(blob, data_at, pages, nasm, work, version, name)
-            sprite_rendering = verify_sprite_rendering(blob, data_at, pages, nasm, work, version, name)
+            sprite_rendering = verify_sprite_rendering(
+                blob, data_at, layout.code_size, pages, nasm, work, version, name)
             matched = (sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts

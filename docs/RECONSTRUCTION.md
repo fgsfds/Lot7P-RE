@@ -367,3 +367,8 @@ The projected sprite renderer resolves animated tiles, clips the
 projected span to the viewport and per-column limits, and passes each
 visible column to the texture drawing routine. It matches 1,403 code
 bytes and 22 LE relocation sites per executable.
+
+The sprite texture-column routine ends the code object in all four
+executables. It patches six immediate operands before drawing a column
+and skips pixels whose palette index is 255. The original instruction
+bytes and all ten relocation sites match across the four builds.
