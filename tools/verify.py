@@ -288,6 +288,9 @@ def callback_targets(version, name):
 
 LAUNCHER_SPANS = {
     "mz_header": 0,
+    "startup": 0x400,
+    "runtime_exit": 0x400 + 0x5ED,
+    "startup_data": 0x400 + 0x4310,
     "dos_exec": 0x400 + 0x26B5,
     "child_status": 0x400 + 0x4116,
     "main": 0x400 + 0x426F,
@@ -344,6 +347,11 @@ def verify(reference, nasm):
     with TemporaryDirectory(prefix="lot7p-re-") as temporary:
         work = Path(temporary)
         launcher = {name: assemble(nasm, work, f"launcher/{name}") for name in LAUNCHER_SPANS}
+        previous_end = 0
+        for name, offset in sorted(LAUNCHER_SPANS.items(), key=lambda span: span[1]):
+            if offset < previous_end:
+                raise ValueError(f"75.EXE: overlapping span {name}")
+            previous_end = offset + len(launcher[name])
         shared_data = assemble(nasm, work, "game/shared_data")
         sound_data = assemble(nasm, work, "game/sound_driver_data")
         engine_data = assemble(nasm, work, "game/engine_data")

@@ -90,6 +90,13 @@ the campaign, and 2 after the campaign returns to the prologue. The status
 reader supplies 9 when the file cannot be opened. DOS EXEC obtains the
 child's exit status through INT 21h functions 4Bh and 4Dh.
 
+The launcher contains a 1991 Borland C++ runtime banner. Its reconstructed
+startup scans the DOS environment, resizes the memory block, clears BSS,
+and dispatches initializers in priority order. The exit routines run
+registered callbacks and finalizers and restore saved interrupt vectors.
+The verifier compares the startup, exit routines, and initial data against
+both releases byte for byte.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 
