@@ -115,6 +115,14 @@ Tags 81 and 82 increment separate word counters. This dispatch starts at
 code-object offset `0x2fc8` in retail and `0x2fb6` in the November patch.
 [LSPGDX sector handler](https://gitlab.com/m210/LSPGDX/-/blob/b77dd5ef07713e6dd6e83cb49eccb234dcb88fc1/core/src/ru/m210projects/LSP/Sectors.java)
 
+One assembly source matches the prologue's player-sector dispatch and
+adjacent shade update in both releases. Tag 1 activates matching sectors
+and sprites by high tag and clears the trigger's tags. Tag 2 activates
+matching targets when the player enters the sector and preserves the
+tags. The shade update applies a triangular cycle to the listed sectors
+and their walls. The verifier checks 814 code bytes and 55 LE relocation
+sites per release.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header

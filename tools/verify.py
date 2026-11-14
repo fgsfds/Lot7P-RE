@@ -372,6 +372,64 @@ def verify_map_loader(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    map_version, _, sector_count, sectors, sprites = MAP_LOAD_LAYOUT[version, name][6:]
+    if version == RETAIL:
+        start = 0x2FC8
+        player_sector, start_wall, stop_wall = 0x8DC4, 0x8D70, 0x8D6C
+        train_active, shade_sectors, shade_clock, shade_count = 0x17C2, 0x4C64, 0x8D9C, 0x9112
+        operate_sector, operate_sprite = -0x1CF4, -0x1307
+    else:
+        start = 0x2FB6
+        player_sector, start_wall, stop_wall = 0xAFDC, 0xAF6C, 0xAF68
+        train_active, shade_sectors, shade_clock, shade_count = 0x3410, 0x6EE0, 0xAF94, 0xB32A
+        operate_sector, operate_sprite = -0x1D3B, -0x134E
+
+    fields = (
+        ("FIRST_PLAYER", sector_count - 12, 4, (0x0B,)),
+        ("NEXT_PLAYER", map_version - 0x68E14, 4, (0x298,)),
+        ("PLAYER_SECTOR", player_sector, 2,
+         (0x25, 0xC6, 0xEE, 0x153, 0x18F, 0x1AA, 0x1C9, 0x1E7, 0x24C, 0x288)),
+        ("PREVIOUS_SECTOR", player_sector - 4, 2, (0x1D0, 0x290)),
+        ("SECTOR_TAGS", sectors + 28, 4,
+         (0x2E, 0xCF, 0xF7, 0x106, 0x114, 0x15C, 0x198, 0x1B3, 0x1F0, 0x1FF, 0x20D, 0x255)),
+        ("SECTOR_COUNT", sector_count, 4, (0x12E, 0x227)),
+        ("TRAIN_START_WALL", start_wall, 2, (0x3D,)),
+        ("TRAIN_STOP_WALL", stop_wall, 2, (0x65,)),
+        ("WALL_STATUS", sectors + 0x800A, 4, (0x46, 0x6E)),
+        ("TRAIN_ACTIVE", train_active, 2, (0x4E, 0x76)),
+        ("TRAIN_SOUND_SWITCH", train_active + 12, 2, (0x57, 0x7F)),
+        ("TRAIN_STATE", train_active - 12, 2, (0x87,)),
+        ("TAG_81_COUNT", train_active + 2, 2, (0x92, 0xAB)),
+        ("TAG_82_COUNT", train_active + 4, 2, (0x9B, 0xB9)),
+        ("TRIGGER_SPRITE_HEAD", sector_count - 0x86A, 4, (0x139, 0x232)),
+        ("NEXT_STATUS_SPRITE", sprites - 0xAB00, 4, (0x146, 0x23F)),
+        ("SPRITE_TAGS", sprites + 32, 4, (0x16E, 0x267)),
+        ("SHADE_SECTORS", shade_sectors, 2, (0x2AC,)),
+        ("SHADE_CLOCK", shade_clock, 2, (0x2B5,)),
+        ("CEILING_SHADE", sectors + 7, 4, (0x2E3,)),
+        ("FLOOR_SHADE", sectors + 19, 4, (0x2E9,)),
+        ("SECTORS", sectors, 4, (0x2F0,)),
+        ("WALL_SHADE", sectors + 0x800B, 4, (0x312,)),
+        ("SHADE_SECTOR_COUNT", shade_count, 2, (0x322,)),
+    )
+    code = assemble(nasm, work, "game/prologue_sector_tags",
+                    f"-DOPERATE_SECTOR={operate_sector}", f"-DOPERATE_SPRITE={operate_sprite}",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
+    label = f"{version}/{name} prologue sector tags and shading"
+    if len(code) != 0x32E:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, width)
+               for _, address, width, offsets in fields for offset in offsets}
+    targets[0x2FD] = (2, sectors + 2, 4)
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -2079,7 +2137,8 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             angle_and_sqrt = verify_angle_and_sqrt(blob, data_at, pages, nasm, work, version, name)
-            matched = (angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_tags = verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
