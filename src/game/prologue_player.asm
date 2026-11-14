@@ -579,4 +579,219 @@ update_prologue_player:
     mov edx, eax
     mov eax, OUCH_SOUND
     call PLAY_NAMED_SOUND
+
+; Search for tagged geometry in front of the player when use is held.
 .after_sprite_update:
+    movsx edx, si
+    lea eax, [edx + edx]
+    mov bx, [eax + INPUT_FLAGS]
+    xor bl, bl
+    and bh, 0x4
+    test bx, bx
+    jng near RELEASE_USE
+    push dword 0x400
+    push dword NEAR_TAG_DISTANCE
+    push dword NEAR_TAG_SPRITE
+    push dword NEAR_TAG_WALL
+    push dword NEAR_TAG_SECTOR
+    movsx ebx, word [eax + PLAYER_ANGLE]
+    push ebx
+    movsx ecx, word [eax + PLAYER_SECTOR]
+    mov eax, edx
+    mov ebx, [edx * 4 + PLAYER_Z]
+    mov edx, [edx * 4 + PLAYER_Y]
+    mov eax, [eax * 4 + PLAYER_X]
+    call FIND_NEAR_TAG
+
+; Tagged water walls change tile and repeat their sound on a timer.
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    cmp dword [eax + WALL_TAGS], 0x7
+    jnz near .check_control_wall
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    cmp word [eax + WALL_OVERPIC], 0x36
+    jnz short .check_primary_water_tile
+    movsx eax, si
+    mov edx, [eax * 4 + PLAYER_Y]
+    movsx eax, si
+    mov eax, [eax * 4 + PLAYER_X]
+    call SOUND_SOURCE
+    mov edx, eax
+    mov eax, WATER_SOUND
+    call PLAY_NAMED_SOUND
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_OVERPIC], 0x35
+    jmp short .remember_water_wall
+.check_primary_water_tile:
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    cmp word [eax + WALL_PIC], 0x36
+    jnz short .check_water_wall
+    movsx eax, si
+    mov edx, [eax * 4 + PLAYER_Y]
+    movsx eax, si
+    mov eax, [eax * 4 + PLAYER_X]
+    call SOUND_SOURCE
+    mov edx, eax
+    mov eax, WATER_SOUND
+    call PLAY_NAMED_SOUND
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x35
+.remember_water_wall:
+    movsx eax, si
+    mov dx, [NEAR_TAG_WALL]
+    mov [nosplit eax * 2 + PLAYER_WATER_WALL], dx
+.check_water_wall:
+    movsx eax, si
+    add eax, eax
+    cmp word [eax + PLAYER_WATER_WALL], 0x0
+    jl near .operate_nearby_geometry
+    movzx dx, byte [TICK_STEP]
+    sub [eax + WATER_SOUND_TIMER], dx
+.repeat_water_sound:
+    movsx edx, si
+    lea eax, [edx + edx]
+    cmp word [eax + WATER_SOUND_TIMER], 0x0
+    jnl near .operate_nearby_geometry
+    mov ebx, [edx * 4 + PLAYER_Y]
+    mov edx, [edx * 4 + PLAYER_X]
+    add word [eax + WATER_SOUND_TIMER], 0x78
+    mov eax, edx
+    mov edx, ebx
+    call SOUND_SOURCE
+    mov edx, eax
+    mov eax, WATER_SOUND
+    call PLAY_NAMED_SOUND
+    jmp short .repeat_water_sound
+
+; Control walls update the current selection or start a timed effect.
+.check_control_wall:
+    cmp dword [eax + WALL_TAGS], 0x65
+    jnz near .check_other_wall_tags
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov ax, [eax + WALL_PIC]
+    cmp ax, 0x325
+    jc near .dispatch_saved_tile
+    cmp ax, 0x327
+    jna near .check_timed_control
+    cmp ax, 0x33e
+    jc near .dispatch_saved_tile
+    cmp ax, 0x345
+    ja near .dispatch_saved_tile
+    cmp dword [ACTIVE_CONTROL_WALL], 0x0
+    jz short .activate_control_wall
+    mov eax, [ACTIVE_CONTROL_WALL]
+    shl eax, byte 0x5
+    mov byte [eax + WALL_SHADE], 0x0
+    mov eax, [ACTIVE_CONTROL_WALL]
+    shl eax, byte 0x5
+    mov dx, [SAVED_CONTROL_TILE]
+    mov [eax + WALL_PIC], dx
+.activate_control_wall:
+    movsx edx, word [NEAR_TAG_WALL]
+    mov eax, edx
+    shl eax, byte 0x5
+    mov byte [eax + WALL_SHADE], 0xf6
+    mov [ACTIVE_CONTROL_WALL], edx
+    movsx edx, word [eax + WALL_PIC]
+    mov [SAVED_CONTROL_TILE], edx
+    mov edx, [CONTROL_LINK_WALL]
+    shl edx, byte 0x5
+    add word [eax + WALL_PIC], 0x2c6
+    mov byte [edx + WALL_STATUS], 0x0
+    mov eax, [CONTROL_OTHER_WALL]
+    shl eax, byte 0x5
+    mov byte [eax + WALL_STATUS], 0x0
+    mov eax, 0x26
+    xor edx, edx
+    mov ebx, 0xa
+    jmp short .play_control_sound
+.check_timed_control:
+    cmp word [TIMED_CONTROL_ACTIVE], 0x0
+    jnz short .dispatch_saved_tile
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov byte [eax + WALL_SHADE], 0xf6
+    movsx eax, word [NEAR_TAG_WALL]
+    mov [TIMED_CONTROL_WALL], eax
+    mov word [TIMED_CONTROL_ACTIVE], 0x1
+    mov eax, [GAME_CLOCK]
+    mov [TIMED_CONTROL_START], eax
+    mov ebx, 0xa
+    xor edx, edx
+    mov eax, 0x29
+.play_control_sound:
+    call PLAY_EFFECT
+.dispatch_saved_tile:
+    mov eax, [SAVED_CONTROL_TILE]
+    sub eax, 0x33e
+    cmp eax, 0x7
+    ja short .check_control_command
+    jmp dword near [cs:eax * 4 + PLAYER_DISPATCH]
+    mov dword [CONTROL_SELECTION], 0x11
+    jmp short .check_control_command
+    mov dword [CONTROL_SELECTION], 0x12
+    jmp short .check_control_command
+    mov dword [CONTROL_SELECTION], 0x13
+    jmp short .check_control_command
+    mov dword [CONTROL_SELECTION], 0x14
+    jmp short .check_control_command
+    mov dword [CONTROL_SELECTION], 0x15
+    jmp short .check_control_command
+    mov dword [CONTROL_SELECTION], 0x16
+    jmp short .check_control_command
+    mov dword [CONTROL_SELECTION], 0x17
+    jmp short .check_control_command
+    mov dword [CONTROL_SELECTION], 0x18
+.check_control_command:
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov ax, [eax + WALL_PIC]
+    cmp ax, 0x326
+    jc short .check_command_one
+    jna short .command_two
+    cmp ax, 0x327
+    jz short .command_three
+    jmp near .operate_nearby_geometry
+.check_command_one:
+    cmp ax, 0x325
+    jnz near .operate_nearby_geometry
+    mov dword [CONTROL_COMMAND], 0x1
+    jmp near .operate_nearby_geometry
+.command_two:
+    mov dword [CONTROL_COMMAND], 0x2
+    jmp near .operate_nearby_geometry
+.command_three:
+    mov dword [CONTROL_COMMAND], 0x3
+.operate_nearby_geometry:
+    movsx eax, si
+    cmp byte [eax + USE_LATCH], 0x0
+    jnz near AFTER_USE
+    cmp word [NEAR_TAG_SECTOR], 0x0
+    jl short .check_nearby_wall
+    movsx edx, word [NEAR_TAG_SECTOR]
+    mov eax, edx
+    shl eax, byte 0x5
+    test word [eax + SECTOR_HIGH_TAG], 0xffff
+    jnz short .latch_use
+    mov eax, edx
+    call OPERATE_SECTOR
+.latch_use:
+    movsx eax, si
+    mov byte [eax + USE_LATCH], 0x1
+.check_nearby_wall:
+    cmp word [NEAR_TAG_WALL], 0x0
+    jl near AFTER_USE
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov eax, [eax + WALL_TAGS]
+    and eax, 0xffff
+    cmp eax, 0x2
+    jnz near AFTER_USE
+    xor edx, edx
+    jmp near OPERATE_TAGGED_WALL
+.check_other_wall_tags:

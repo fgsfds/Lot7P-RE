@@ -672,20 +672,25 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
         player_angle, player_sector = 0xAFB4, 0xAFDC
         player_x, player_y, player_z, view_pitch = 0x71B0, 0x71B8, 0x71C0, 0x71D8
 
+    patched = version == PATCH
+    find_near_tag = (0x10716 if patched else 0x10740) - 0x1478
+    play_effect = (-0x2A36 if patched else -0x2A46) - 0x1478
+    operate_sector = (-0x1D3D if patched else -0x1CF4) - 0x1478
+    player_dispatch = 0x4370 if patched else 0x4380
     fields = (
         ("FORCED_FORWARD", forced_forward, 2, (0x19, 0x4E, 0x7B)),
-        ("TICK_STEP", tick_step, 2, (0x23, 0xCB, 0x202, 0x338, 0x482, 0x4A6)),
-        ("PLAYER_ANGLE", player_angle, 2, (0x2F, 0xEA, 0x13B, 0x233, 0x23D, 0x24B, 0x7CC)),
+        ("TICK_STEP", tick_step, 2, (0x23, 0xCB, 0x202, 0x338, 0x482, 0x4A6, 0x96A)),
+        ("PLAYER_ANGLE", player_angle, 2, (0x2F, 0xEA, 0x13B, 0x233, 0x23D, 0x24B, 0x7CC, 0x868)),
         ("SINE_TABLE", sprites - 0x1100, 4, (0x43, 0x6F, 0xFE, 0x121, 0x153, 0x17B)),
         ("FORWARD_INPUT", forward_input, 2, (0x81, 0xA0, 0xDF, 0x105)),
         ("STRAFE_INPUT", strafe_input, 2, (0xA7, 0x130, 0x15A)),
         ("INPUT_FLAGS", input_flags, 2,
          (0xB6, 0x209, 0x257, 0x260, 0x290, 0x2BB, 0x381, 0x392, 0x3B4, 0x3C5,
-          0x52C, 0x55C, 0x599, 0x6DE)),
-        ("PLAYER_SECTOR", player_sector, 2, (0x1A2, 0x1CA, 0x2F3, 0x344, 0x3E6, 0x419, 0x7DB, 0x7E5)),
-        ("PLAYER_Z", player_z, 2, (0x1AA, 0x31E, 0x34B, 0x460, 0x479, 0x497, 0x49F, 0x4C4, 0x4D4, 0x4DC, 0x4FC, 0x504, 0x516, 0x797)),
-        ("PLAYER_Y", player_y, 2, (0x1B1, 0x352, 0x445, 0x7A3, 0x7F8, 0x816)),
-        ("PLAYER_X", player_x, 2, (0x1B8, 0x359, 0x42C, 0x7A9, 0x7FF, 0x81C)),
+          0x52C, 0x55C, 0x599, 0x6DE, 0x83A)),
+        ("PLAYER_SECTOR", player_sector, 2, (0x1A2, 0x1CA, 0x2F3, 0x344, 0x3E6, 0x419, 0x7DB, 0x7E5, 0x870)),
+        ("PLAYER_Z", player_z, 2, (0x1AA, 0x31E, 0x34B, 0x460, 0x479, 0x497, 0x49F, 0x4C4, 0x4D4, 0x4DC, 0x4FC, 0x504, 0x516, 0x797, 0x879)),
+        ("PLAYER_Y", player_y, 2, (0x1B1, 0x352, 0x445, 0x7A3, 0x7F8, 0x816, 0x880, 0x8C1, 0x90F, 0x98C)),
+        ("PLAYER_X", player_x, 2, (0x1B8, 0x359, 0x42C, 0x7A9, 0x7FF, 0x81C, 0x887, 0x8CB, 0x919, 0x993)),
         ("SECTORS", sectors, 4, ()),
         ("TURN_INPUT", turn_input, 2, (0x1F8, 0x225)),
         ("VIEW_PITCH", view_pitch, 2, (0x26E, 0x279, 0x282, 0x2A4, 0x2AD, 0x2CF, 0x2DB)),
@@ -700,15 +705,45 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
         ("SPRITE_ANGLE", sprites + 18, 4, (0x7D4,)),
         ("SECTOR_COUNT", sector_count, 4, (0x7EC,)),
         ("OUCH_SOUND", ouch_sound, 2, (0x828,)),
+        ("NEAR_TAG_DISTANCE", 0xAF8C if patched else 0x8D8C, 2, (0x852,)),
+        ("NEAR_TAG_SPRITE", view_mode - 6, 2, (0x857,)),
+        ("NEAR_TAG_WALL", view_mode - 2, 2,
+         (0x85C, 0x893, 0x8AA, 0x8E3, 0x8F8, 0x931, 0x947, 0x9C6,
+          0xA2D, 0xA93, 0xAA4, 0xB49, 0xBE1, 0xBEF)),
+        ("NEAR_TAG_SECTOR", view_mode - 4, 2, (0x861, 0xBAF, 0xBB9)),
+        ("WALL_TAGS", sectors + 0x801C, 4, (0x89C, 0x9B8, 0xBF8)),
+        ("WALL_OVERPIC", sectors + 0x8012, 4, (0x8B4, 0x8ED)),
+        ("WATER_SOUND", ouch_sound + 9, 2, (0x8D7, 0x925, 0x9AB)),
+        ("WALL_PIC", sectors + 0x8010, 4, (0x902, 0x93B, 0x9D0, 0xA26, 0xA46, 0xA5C, 0xB53)),
+        ("PLAYER_WATER_WALL", 0xAF7C if patched else 0x8D74, 2, (0x94F, 0x95B)),
+        ("WATER_SOUND_TIMER", 0xAF74 if patched else 0x8D54, 2, (0x971, 0x97E, 0x99A)),
+        ("ACTIVE_CONTROL_WALL", 0x3422 if patched else 0x17D4, 2, (0x9FE, 0xA06, 0xA15, 0xA3F)),
+        ("WALL_SHADE", sectors + 0x800B, 4, (0xA0F, 0xA38, 0xA9C)),
+        ("SAVED_CONTROL_TILE", 0x3426 if patched else 0x17D8, 2, (0xA1F, 0xA4C, 0xAD2)),
+        ("CONTROL_LINK_WALL", 0xAF48 if patched else 0x8D50, 2, (0xA52,)),
+        ("WALL_STATUS", sectors + 0x800A, 4, (0xA64, 0xA73)),
+        ("CONTROL_OTHER_WALL", 0xAF54 if patched else 0x8D5C, 2, (0xA6A,)),
+        ("TIMED_CONTROL_ACTIVE", 0x15D1 if patched else 0x16C3, 2, (0xA89, 0xAB0)),
+        ("TIMED_CONTROL_WALL", 0xAF5C if patched else 0x8D60, 2, (0xAA9,)),
+        ("GAME_CLOCK", 0xB0B8 if patched else 0x8EA0, 2, (0xAB7,)),
+        ("TIMED_CONTROL_START", 0xB05C if patched else 0x8E54, 2, (0xABC,)),
+        ("CONTROL_SELECTION", 0x3408 if patched else 0x17BA, 2,
+         (0xAEA, 0xAF6, 0xB02, 0xB0E, 0xB1A, 0xB26, 0xB32, 0xB3E)),
+        ("CONTROL_COMMAND", 0x340C if patched else 0x17BE, 2, (0xB76, 0xB85, 0xB94)),
+        ("USE_LATCH", view_mode + 6, 2, (0xBA1, 0xBD9)),
+        ("SECTOR_HIGH_TAG", sectors + 30, 4, (0xBC5,)),
     )
     code = assemble(nasm, work, "game/prologue_player", f"-DCLIP_MOVE={clip_move}",
                     f"-DLOAD_HEIGHT_TILE={load_height_tile}",
                     f"-DSET_VIEWPORT={set_viewport}", f"-DDRAW_VIEW_BORDER={draw_view_border}",
                     f"-DPOSITION_SPRITE={position_sprite}", f"-DSOUND_SOURCE={sound_source}",
                     f"-DPLAY_NAMED_SOUND={play_named_sound}",
+                    f"-DFIND_NEAR_TAG={find_near_tag}", f"-DPLAY_EFFECT={play_effect}",
+                    f"-DOPERATE_SECTOR={operate_sector}", f"-DPLAYER_DISPATCH={player_dispatch}",
+                    "-DRELEASE_USE=0x158C", "-DAFTER_USE=0x1592", "-DOPERATE_TAGGED_WALL=0x14E4",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
     label = f"{version}/{name} prologue player update"
-    if len(code) != 0x831:
+    if len(code) != 0xC11:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
@@ -721,6 +756,7 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
         0x3EF: (2, sectors + 16, 4),
         0x3FD: (2, sectors + 26, 4),
         0x423: (2, sectors + 26, 4),
+        0xAE4: (1, player_dispatch, 2),
     })
     compare_fixups(pages, start, len(code), targets, label)
     sound_names = assemble(nasm, work, "game/prologue_sound_names")

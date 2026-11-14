@@ -153,9 +153,12 @@ the floor and ceiling. The view-size inputs adjust map zoom in map
 mode and resize the local 3D viewport otherwise. Shrinking the 3D view
 redraws the exposed border. The player update then synchronizes sprite
 position and angle and plays `ouch.wav` if the sector index is invalid
-or the vertical clearance is below 2,048 Build Z units. The verifier
-checks 2,097 code bytes, 21 bytes of sound filenames and padding, and
-123 LE relocation sites in each release.
+or the vertical clearance is below 2,048 Build Z units. The use action
+searches for nearby tagged geometry in the direction the player faces.
+Wall tag 7 changes water tiles and repeats `water.wav` on a timer.
+Wall tag 101 updates control tiles and dispatches commands based on
+their tile numbers. The verifier checks 3,089 code bytes, 21 bytes of
+sound filenames and padding, and 209 LE relocation sites per release.
 
 ## Launcher
 
