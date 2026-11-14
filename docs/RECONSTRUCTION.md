@@ -162,8 +162,11 @@ their tile numbers. Wall tag 102 uses two dispatch tables for tiles
 associated resource, and play a sound. Wall tag 103 uses tiles 820
 through 829 to select resources. Wall tag 2 operates sectors with the
 same high tag, excludes sectors with low tag 1, and updates the wall
-overlay. The verifier checks 5,522 code bytes, 21 bytes of sound
-filenames and padding, and 412 LE relocation sites per release.
+overlay. The player update ends by toggling the map view on a fresh
+key press, applying movement bob to the view pitch, and rate-limiting
+a train sound. The verifier checks the full 5,959-byte player update
+through its jump to the shared epilogue, plus 21 bytes of sound
+filenames and padding and 449 LE relocation sites per release.
 
 ## Launcher
 

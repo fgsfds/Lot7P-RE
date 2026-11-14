@@ -1229,4 +1229,116 @@ update_prologue_player:
     jmp short .after_use
 .release_use:
     mov [edx + USE_LATCH], bl
+
+; Toggle map display once per press and update the movement bob.
 .after_use:
+    movsx eax, si
+    mov dx, [nosplit eax * 2 + INPUT_FLAGS]
+    xor dl, dl
+    and dh, 0x10
+    test dx, dx
+    jng short .release_view_toggle
+    cmp byte [eax + VIEW_TOGGLE_LATCH], 0x0
+    jnz short .check_movement_bob
+    cmp byte [eax + VIEW_MODE], 0x3
+    jnz short .show_other_view
+    mov byte [eax + VIEW_MODE], 0x2
+    cmp si, [LOCAL_PLAYER]
+    jnz short .latch_view_toggle
+    call PREPARE_MAP_VIEW
+    jmp short .latch_view_toggle
+.show_other_view:
+    mov byte [eax + VIEW_MODE], 0x3
+    cmp si, [LOCAL_PLAYER]
+    jnz short .latch_view_toggle
+    call PREPARE_OTHER_VIEW
+.latch_view_toggle:
+    movsx eax, si
+    mov byte [eax + VIEW_TOGGLE_LATCH], 0x1
+    jmp short .check_movement_bob
+.release_view_toggle:
+    mov [eax + VIEW_TOGGLE_LATCH], dl
+.check_movement_bob:
+    cmp word [BOB_PENDING], 0x0
+    jnz short .advance_bob
+    movsx eax, si
+    cmp byte [eax + FORWARD_INPUT], 0x7b
+    jnl short .advance_bob
+    movsx edx, byte [eax + FORWARD_INPUT]
+    cmp edx, -123
+    jg near .reset_movement_bob
+.advance_bob:
+    movsx edx, si
+    cmp byte [edx + MOVEMENT_TICKS], 0x4
+    jc near .count_moving_tick
+    lea eax, [edx + edx]
+    mov bx, [eax + BOB_PHASE]
+    inc ebx
+    xor bh, bh
+    and bl, 0xf
+    mov [eax + BOB_PHASE], bx
+    cmp word [eax + BOB_OFFSET_LOCK], 0x0
+    jnz short .apply_bob_pitch
+    movsx eax, bx
+    mov ebx, 0x8
+    sub ebx, eax
+    mov eax, ebx
+    call ABS_BOB_DELTA
+    mov ebx, 0x8
+    sub ebx, eax
+    add ebx, ebx
+    mov [edx * 4 + BOB_OFFSET_Y], ebx
+    mov [edx * 4 + BOB_OFFSET_X], ebx
+.apply_bob_pitch:
+    movsx eax, si
+    mov edx, eax
+    movsx eax, word [nosplit eax * 2 + BOB_PHASE]
+    mov ebx, 0x8
+    sub ebx, eax
+    mov eax, ebx
+    call ABS_BOB_DELTA
+    mov ebx, 0x8
+    sub ebx, eax
+    lea eax, [ebx + ebx]
+    add eax, [edx * 4 + NEUTRAL_VIEW_PITCH]
+    mov [edx * 4 + VIEW_PITCH], eax
+.count_moving_tick:
+    movsx eax, si
+    mov word [BOB_PENDING], 0x0
+    inc byte [eax + MOVEMENT_TICKS]
+    jmp short .check_train_sound
+.reset_movement_bob:
+    mov byte [eax + MOVEMENT_TICKS], 0x0
+    mov word [nosplit eax * 2 + BOB_PHASE], 0x0
+    shl eax, byte 0x2
+    mov edx, [eax + VIEW_PITCH]
+    cmp edx, [eax + NEUTRAL_VIEW_PITCH]
+    jnl short .lower_bob_pitch
+    inc dword [eax + VIEW_PITCH]
+    jmp short .check_train_sound
+.lower_bob_pitch:
+    jng short .check_train_sound
+    dec dword [eax + VIEW_PITCH]
+
+; Rate-limit the train sound before restoring the player-update frame.
+.check_train_sound:
+    cmp word [TRAIN_SOUND_INHIBIT], 0x0
+    jnz short .finish_player_update
+    cmp word [TRAIN_HAS_RIDER], 0x0
+    jnz short .finish_player_update
+    cmp dword [TRAIN_STATE], 0x0
+    jz short .finish_player_update
+    movsx ebx, si
+    shl ebx, byte 0x2
+    mov eax, [GAME_CLOCK]
+    sub eax, [ebx + LAST_PLAYER_TRAIN_SOUND]
+    cmp eax, 0x12c
+    jng short .finish_player_update
+    mov edx, [PLAYER_TRAIN_SOUND_SOURCE]
+    mov eax, 0x5d
+    call PLAY_PLAYER_TRAIN_SOUND
+    mov eax, [GAME_CLOCK]
+    mov [ebx + LAST_PLAYER_TRAIN_SOUND], eax
+.finish_player_update:
+    add esp, 0x24
+    jmp near PLAYER_UPDATE_EPILOGUE

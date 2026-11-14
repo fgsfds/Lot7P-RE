@@ -680,30 +680,33 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
     select_panel_resource = (0x1928C if patched else 0x192CC) - 0x1478
     apply_selector_resource = (0x199E4 if patched else 0x19A24) - 0x1478
     panel_resources = 0x14D0 if patched else 0x15C4
+    prepare_map_view = (0x12817 if patched else 0x12841) - 0x1478
+    abs_bob_delta = (0x1A86C if patched else 0x1A891) - 0x1478
+    bob_offsets = 0x92B8 if patched else 0x70BC
     fields = (
         ("FORCED_FORWARD", forced_forward, 2, (0x19, 0x4E, 0x7B)),
         ("TICK_STEP", tick_step, 2, (0x23, 0xCB, 0x202, 0x338, 0x482, 0x4A6, 0x96A)),
         ("PLAYER_ANGLE", player_angle, 2, (0x2F, 0xEA, 0x13B, 0x233, 0x23D, 0x24B, 0x7CC, 0x868)),
         ("SINE_TABLE", sprites - 0x1100, 4, (0x43, 0x6F, 0xFE, 0x121, 0x153, 0x17B)),
-        ("FORWARD_INPUT", forward_input, 2, (0x81, 0xA0, 0xDF, 0x105)),
+        ("FORWARD_INPUT", forward_input, 2, (0x81, 0xA0, 0xDF, 0x105, 0x1606, 0x1610)),
         ("STRAFE_INPUT", strafe_input, 2, (0xA7, 0x130, 0x15A)),
         ("INPUT_FLAGS", input_flags, 2,
          (0xB6, 0x209, 0x257, 0x260, 0x290, 0x2BB, 0x381, 0x392, 0x3B4, 0x3C5,
-          0x52C, 0x55C, 0x599, 0x6DE, 0x83A)),
+          0x52C, 0x55C, 0x599, 0x6DE, 0x83A, 0x1599)),
         ("PLAYER_SECTOR", player_sector, 2, (0x1A2, 0x1CA, 0x2F3, 0x344, 0x3E6, 0x419, 0x7DB, 0x7E5, 0x870)),
         ("PLAYER_Z", player_z, 2, (0x1AA, 0x31E, 0x34B, 0x460, 0x479, 0x497, 0x49F, 0x4C4, 0x4D4, 0x4DC, 0x4FC, 0x504, 0x516, 0x797, 0x879)),
         ("PLAYER_Y", player_y, 2, (0x1B1, 0x352, 0x445, 0x7A3, 0x7F8, 0x816, 0x880, 0x8C1, 0x90F, 0x98C)),
         ("PLAYER_X", player_x, 2, (0x1B8, 0x359, 0x42C, 0x7A9, 0x7FF, 0x81C, 0x887, 0x8CB, 0x919, 0x993)),
         ("SECTORS", sectors, 4, ()),
         ("TURN_INPUT", turn_input, 2, (0x1F8, 0x225)),
-        ("VIEW_PITCH", view_pitch, 2, (0x26E, 0x279, 0x282, 0x2A4, 0x2AD, 0x2CF, 0x2DB)),
+        ("VIEW_PITCH", view_pitch, 2, (0x26E, 0x279, 0x282, 0x2A4, 0x2AD, 0x2CF, 0x2DB, 0x16A5, 0x16D3, 0x16E1, 0x16EB)),
         ("HEIGHT_TILE_CACHE", sprites - 0x1C808, 4, (0x404, 0x43C)),
         ("VERTICAL_SMOOTHING", vertical_smoothing, 2, (0x46C,)),
         ("PLAYER_Z_VELOCITY", player_z + 8, 2, (0x48B, 0x4B2, 0x4BE, 0x4E2, 0x50A)),
-        ("VIEW_MODE", view_mode, 2, (0x522,)),
+        ("VIEW_MODE", view_mode, 2, (0x522, 0x15B2, 0x15BB, 0x15D2)),
         ("MAP_ZOOM", player_z + 16, 2, (0x53F, 0x548, 0x551, 0x574, 0x584, 0x58D)),
         ("VIEW_WIDTH", view_width, 2, (0x5AD, 0x5BB, 0x5D0, 0x624, 0x6F3, 0x702, 0x717, 0x73A)),
-        ("LOCAL_PLAYER", local_player, 2, (0x5C3, 0x70A)),
+        ("LOCAL_PLAYER", local_player, 2, (0x5C3, 0x70A, 0x15C3, 0x15DA)),
         ("PLAYER_SPRITE", player_sprite, 2, (0x7B2, 0x7BE)),
         ("SPRITE_ANGLE", sprites + 18, 4, (0x7D4,)),
         ("SECTOR_COUNT", sector_count, 4, (0x7EC, 0x14E7)),
@@ -737,7 +740,7 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
         ("CONTROL_OTHER_WALL", 0xAF54 if patched else 0x8D5C, 2, (0xA6A,)),
         ("TIMED_CONTROL_ACTIVE", 0x15D1 if patched else 0x16C3, 2, (0xA89, 0xAB0)),
         ("TIMED_CONTROL_WALL", 0xAF5C if patched else 0x8D60, 2, (0xAA9,)),
-        ("GAME_CLOCK", 0xB0B8 if patched else 0x8EA0, 2, (0xAB7,)),
+        ("GAME_CLOCK", 0xB0B8 if patched else 0x8EA0, 2, (0xAB7, 0x1713, 0x1735)),
         ("TIMED_CONTROL_START", 0xB05C if patched else 0x8E54, 2, (0xABC,)),
         ("CONTROL_SELECTION", 0x3408 if patched else 0x17BA, 2,
          (0xAEA, 0xAF6, 0xB02, 0xB0E, 0xB1A, 0xB26, 0xB32, 0xB3E)),
@@ -763,6 +766,19 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
           0x1344, 0x136E, 0x1398, 0x13C2, 0x13EC, 0x1416, 0x1440, 0x146A, 0x1494)),
         ("TRIGGER_SPRITE_HEAD", sector_count - 0x86A, 4, (0x14F2,)),
         ("NEXT_STATUS_SPRITE", sprites - 0xAB00, 4, (0x14FF,)),
+        ("VIEW_TOGGLE_LATCH", view_mode + 2, 2, (0x15A9, 0x15EA, 0x15F3)),
+        ("BOB_PENDING", 0x15CD if patched else 0x16BF, 2, (0x15FA, 0x16AF)),
+        ("MOVEMENT_TICKS", 0xB34E if patched else 0x912A, 2, (0x1622, 0x16B7, 0x16BF)),
+        ("BOB_PHASE", 0xB0B0 if patched else 0x8E98, 2, (0x1633, 0x1640, 0x167F, 0x16C8)),
+        ("BOB_OFFSET_LOCK", 0xB098 if patched else 0x8E7C, 2, (0x1647,)),
+        ("BOB_OFFSET_X", bob_offsets, 2, (0x1672,)),
+        ("BOB_OFFSET_Y", bob_offsets + 8, 2, (0x166B,)),
+        ("NEUTRAL_VIEW_PITCH", bob_offsets + 16, 2, (0x169E, 0x16D9)),
+        ("TRAIN_SOUND_INHIBIT", 0x15ED if patched else 0x16DF, 2, (0x16F2,)),
+        ("TRAIN_HAS_RIDER", 0x3416 if patched else 0x17C8, 2, (0x16FC,)),
+        ("TRAIN_STATE", 0x3404 if patched else 0x17B6, 2, (0x1705,)),
+        ("LAST_PLAYER_TRAIN_SOUND", bob_offsets - 16, 2, (0x1719, 0x173B)),
+        ("PLAYER_TRAIN_SOUND_SOURCE", 0xAF50 if patched else 0x8D48, 2, (0x1726,)),
     )
     code = assemble(nasm, work, "game/prologue_player", f"-DCLIP_MOVE={clip_move}",
                     f"-DLOAD_HEIGHT_TILE={load_height_tile}",
@@ -773,9 +789,12 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
                     f"-DOPERATE_SECTOR={operate_sector}", f"-DPLAYER_DISPATCH={player_dispatch}",
                     f"-DSELECT_PANEL_RESOURCE={select_panel_resource}",
                     f"-DAPPLY_SELECTOR_RESOURCE={apply_selector_resource}",
+                    f"-DPREPARE_MAP_VIEW={prepare_map_view}", f"-DABS_BOB_DELTA={abs_bob_delta}",
+                    "-DPREPARE_OTHER_VIEW=0x2539", "-DPLAY_PLAYER_TRAIN_SOUND=0x26AA",
+                    "-DPLAYER_UPDATE_EPILOGUE=0x213B",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
     label = f"{version}/{name} prologue player update"
-    if len(code) != 0x1592:
+    if len(code) != 0x1747:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
