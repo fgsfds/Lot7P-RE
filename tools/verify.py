@@ -1156,10 +1156,10 @@ def verify_prologue_intro(blob, data_at, pages, nasm, work, version, name):
     start = origin + 0x79C
     audio = 0xE05 if patched else 0xE2F
     display = 0x8448 if patched else 0x8472
-    next_scene = 0xAE8 if patched else 0xAFD
     clock = 0xB0B8 if patched else 0x8EA0
     key_state = MAP_LOAD_LAYOUT[version, name][-1] - 0x100
     elapsed = 0xB03C if patched else 0x8E38
+    second_scene_limit = 0x1E00 if patched else 0x1C00
     sine_table = key_state - 0x1000
     call_shift = 0x2A if patched else 0
     scene_calls = {
@@ -1167,14 +1167,18 @@ def verify_prologue_intro(blob, data_at, pages, nasm, work, version, name):
         "DRAW_INTRO_TILE": 0xA46A - call_shift,
         "DRAW_SCALED_TILE": 0x12DE5 - call_shift,
         "PRESENT_FRAME": 0x793C - call_shift,
+        "STOP_INTRO_AUDIO": audio + 0x4B,
+        "INTRO_FRAME_REMAINDER": 0x16FA3 if patched else 0x16FC8,
+        "INTRO_EPILOGUE": -0x319,
     }
     code = assemble(nasm, work, "game/prologue_intro", f"-DGAME_CLOCK={clock}",
                     f"-DKEY_STATE={key_state}", f"-DSTART_INTRO_AUDIO={audio - 0x79C}",
-                    f"-DPREPARE_DISPLAY={display - 0x79C}", f"-DNEXT_SCENE={next_scene - 0x79C}",
+                    f"-DPREPARE_DISPLAY={display - 0x79C}",
                     f"-DPATCHED={int(patched)}", f"-DSCENE_ELAPSED={elapsed}", f"-DSINE_TABLE={sine_table}",
+                    f"-DSECOND_SCENE_LIMIT={second_scene_limit}",
                     *(f"-D{symbol}={address - 0x79C}" for symbol, address in scene_calls.items()))
-    label = f"{version}/{name} prologue timed intro first scene"
-    if len(code) != next_scene - 0x79C:
+    label = f"{version}/{name} prologue timed intro sequence"
+    if len(code) != audio - 0x79C:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {
@@ -1191,6 +1195,21 @@ def verify_prologue_intro(blob, data_at, pages, nasm, work, version, name):
     )
     targets.update({offset - scene_shift: (2, address, width)
                     for address, width, offsets in scene_fields for offset in offsets})
+    remaining_scenes = (
+        (key_state + 1, 4, (0x363, 0x37A, 0x38A, 0x478, 0x4BB, 0x4DA),
+         (0x5BF, 0x5CC, 0x5DC, 0x655)),
+        (key_state + 0x1C, 4, (0x381, 0x397, 0x485, 0x4B4, 0x4E7), (0x5D3, 0x5E5)),
+        (clock, 2, (0x4C7, 0x4F4), (0x518, 0x539, 0x53E)),
+        (elapsed, 2, (), (0x546, 0x54C, 0x558, 0x567)),
+    )
+    targets.update({
+        offset - shift: (2, address, width)
+        for address, width, before_shortcut, after_shortcut in remaining_scenes
+        for offsets, shift in ((before_shortcut, scene_shift), (after_shortcut, 2 * scene_shift))
+        for offset in offsets
+    })
+    if not patched:
+        targets.update({offset: (2, key_state + 0x58, 4) for offset in (0x504, 0x512)})
     compare_fixups(pages, start, len(code), targets, label)
 
     enabled = 0x14FA if patched else 0x15EE

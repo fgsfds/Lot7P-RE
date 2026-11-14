@@ -211,10 +211,12 @@ and leaves its first scene on Escape, Enter, or clock value 3,600.
 The accompanying audio helpers select or stop a resource when audio is
 enabled. The first scene advances scrolling and title effects from
 the game clock, uses the sine table for caption movement, and presents
-each frame after drawing the fade. The November patch omits the
-retail keyboard check at scan code `0x58`. The startup, first scene,
-and audio helpers match 962 bytes and 39 LE relocation sites in retail
-and 941 bytes and 37 sites in the patch.
+each frame after drawing the fade. The second scene starts a new audio
+resource and ends at clock value 7,168 in retail or 7,680 in the November
+patch. The patch omits the retail keyboard check at scan code `0x58`
+from both scenes. The full timed intro and its audio helpers match
+1,780 bytes and 67 LE relocation sites in retail and 1,738 bytes and
+63 sites in the patch.
 
 ## Launcher
 
