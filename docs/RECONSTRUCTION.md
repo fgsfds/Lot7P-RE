@@ -130,8 +130,10 @@ rotate three vertices around a hinge. When an edge intersects a player
 in the door's sector, the update restores the previous angle and
 reverses direction. Rotating sectors update twelve wall vertices around
 a pivot and back off the angle in one-unit steps if a wall intersects a
-player. The verifier checks 3,289 code bytes and 242 LE relocation sites
-per release.
+player. The train update moves track vertices, attached sectors, sprites,
+and riders. It also adjusts speed toward the next stop and operates the
+doors at timed stops. The verifier checks 5,048 code bytes and 376 LE
+relocation sites per release.
 
 ## Launcher
 

@@ -855,4 +855,453 @@ prologue_sector_tags:
     movsx eax, word [ROTATING_SECTOR_COUNT]
     cmp edi, eax
     jl near .rotate_sector
+
+; Move the train geometry, riders and sprites, then update its stops.
 .after_rotating_sectors:
+    cmp word [TRAIN_ACTIVE], 0x0
+    jz near .finish_update
+    xor edi, edi
+    jmp near .check_train
+
+; Translate track vertices inside the bounds and all attached sectors.
+.update_train:
+    mov eax, edi
+    shl eax, byte 0x8
+    mov ax, [eax + TRAIN_SECTORS]
+    mov [esp + 0x10], eax
+    cwde
+    shl eax, byte 0x5
+    mov dx, [eax + SECTORS]
+    mov [esp + 0x18], edx
+    mov ecx, edx
+    add cx, [eax + SECTORS + 2]
+    dec ecx
+    movsx esi, dx
+    jmp short .check_track_vertex
+.test_track_vertex:
+    mov eax, esi
+    shl eax, byte 0x5
+    mov edx, edi
+    shl edx, byte 0x2
+    mov ebx, [eax + WALLS]
+    cmp ebx, [edx + TRACK_MIN_X]
+    jng short .next_track_vertex
+    mov ebx, [eax + WALLS + 4]
+    cmp ebx, [edx + TRACK_MIN_Y]
+    jng short .next_track_vertex
+    mov ebx, [eax + WALLS]
+    cmp ebx, [edx + TRACK_MAX_X]
+    jnl short .next_track_vertex
+    mov ebx, [eax + WALLS + 4]
+    cmp ebx, [edx + TRACK_MAX_Y]
+    jnl short .next_track_vertex
+    mov edx, [edx + TRAIN_SPEED]
+    and dl, 0xfc
+    add [eax + WALLS], edx
+.next_track_vertex:
+    inc esi
+.check_track_vertex:
+    movsx eax, cx
+    cmp esi, eax
+    jng short .test_track_vertex
+    mov dword [esp + 0xc], 0x1
+    jmp near .check_train_sector
+.move_train_sector:
+    mov eax, edi
+    shl eax, byte 0x8
+    mov edx, [esp + 0xc]
+    mov ax, [eax + edx * 2 + TRAIN_SECTORS]
+    mov [esp + 0x10], eax
+    cwde
+    shl eax, byte 0x5
+    mov dx, [eax + SECTORS]
+    mov [esp + 0x18], edx
+    mov ecx, edx
+    add cx, [eax + SECTORS + 2]
+    dec ecx
+    movsx esi, dx
+    jmp short .check_train_wall
+.move_train_wall:
+    mov eax, esi
+    shl eax, byte 0x5
+    mov edx, [edi * 4 + TRAIN_SPEED]
+    and dl, 0xfc
+    add [eax + WALLS], edx
+    inc esi
+.check_train_wall:
+    movsx eax, cx
+    cmp esi, eax
+    jng short .move_train_wall
+    movsx edx, word [esp + 0x10]
+    movsx edx, word [nosplit edx * 2 + SECTOR_SPRITE_HEAD]
+.move_train_sprite:
+    cmp edx, -1
+    jz short .next_train_sector
+    movsx esi, word [nosplit edx * 2 + NEXT_SECTOR_SPRITE]
+    mov eax, edx
+    shl eax, byte 0x2
+    add eax, edx
+    mov edx, [edi * 4 + TRAIN_SPEED]
+    and dl, 0xfc
+    add [eax * 8 + SPRITES], edx
+    mov edx, esi
+    jmp short .move_train_sprite
+.next_train_sector:
+    inc dword [esp + 0xc]
+.check_train_sector:
+    movsx eax, word [nosplit edi * 2 + TRAIN_SECTOR_COUNTS]
+    cmp eax, [esp + 0xc]
+    jg near .move_train_sector
+
+; Carry players within track bounds when their floor differs from the track floor.
+    mov ax, [FIRST_PLAYER]
+.next_train_player:
+    mov [esp + 0x14], eax
+    movsx ebx, word [esp + 0x14]
+    mov esi, edi
+    shl esi, byte 0x2
+    cmp ebx, -1
+    jz near .update_train_position
+    lea edx, [ebx + ebx]
+    mov eax, edi
+    shl eax, byte 0x8
+    mov cx, [edx + PLAYER_SECTOR]
+    cmp cx, [eax + TRAIN_SECTORS]
+    jz near .advance_train_player
+    movsx edx, cx
+    shl edx, byte 0x5
+    movsx eax, word [eax + TRAIN_SECTORS]
+    shl eax, byte 0x5
+    mov edx, [edx + SECTORS + 20]
+    cmp edx, [eax + SECTORS + 20]
+    jz near .advance_train_player
+    mov eax, ebx
+    shl eax, byte 0x2
+    mov edx, [eax + PLAYER_X]
+    cmp edx, [esi + TRACK_MIN_X]
+    jng near .advance_train_player
+    mov edx, [eax + PLAYER_Y]
+    cmp edx, [esi + TRACK_MIN_Y]
+    jng near .advance_train_player
+    mov edx, [eax + PLAYER_X]
+    cmp edx, [esi + TRACK_MAX_X]
+    jnl near .advance_train_player
+    mov edx, [eax + PLAYER_Y]
+    cmp edx, [esi + TRACK_MAX_Y]
+    jnl near .clear_rider_flag
+    mov edx, [esi + TRAIN_SPEED]
+    and dl, 0xfc
+    add [eax + PLAYER_X], edx
+    mov word [TRAIN_HAS_RIDER], 0x1
+    cmp word [TRAIN_MOVEMENT_SOUND], 0x0
+    jz short .position_train_player_sprite
+    mov eax, [TRAIN_CLOCK]
+    sub eax, [LAST_TRAIN_SOUND]
+    cmp eax, strict dword 0xc8
+    jng short .position_train_player_sprite
+    mov eax, 0x61
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_DOOR_SOUND
+    mov eax, [TRAIN_CLOCK]
+    mov [LAST_TRAIN_SOUND], eax
+.position_train_player_sprite:
+    movsx esi, word [esp + 0x14]
+    mov ecx, [esi * 4 + PLAYER_Z]
+    add ecx, 0x2000
+    mov ebx, [esi * 4 + PLAYER_Y]
+    mov edx, [esi * 4 + PLAYER_X]
+    movsx eax, word [nosplit esi * 2 + PLAYER_SPRITE]
+    call POSITION_SPRITE
+    movsx edx, word [nosplit esi * 2 + PLAYER_SPRITE]
+    mov eax, edx
+    shl eax, byte 0x2
+    add eax, edx
+    mov dx, [nosplit esi * 2 + PLAYER_ANGLE]
+    mov [eax * 8 + SPRITE_ANGLE], dx
+    jmp short .advance_train_player
+.clear_rider_flag:
+    mov word [TRAIN_HAS_RIDER], 0x0
+.advance_train_player:
+    movsx eax, word [esp + 0x14]
+    mov ax, [nosplit eax * 2 + NEXT_PLAYER]
+    jmp near .next_train_player
+
+; Update distance-based sound and adjust speed toward the selected stop.
+.update_train_position:
+    mov eax, [esi + TRAIN_SPEED]
+    and al, 0xfc
+    add [esi + TRAIN_X], eax
+    mov edx, [PLAYER_X]
+    sub edx, [esi + TRAIN_X]
+    mov eax, edx
+    call ABS_COORD_DELTA
+    mov ebx, eax
+    mov eax, edx
+    call ABS_COORD_DELTA
+    mov ecx, ebx
+    imul ecx, eax
+    mov edx, [PLAYER_Y]
+    sub edx, [esi + TRACK_MIN_Y]
+    mov eax, edx
+    call ABS_COORD_DELTA
+    mov ebx, eax
+    mov eax, edx
+    call ABS_COORD_DELTA
+    imul eax, ebx
+    add eax, ecx
+    call TABLE_SQRT
+    mov edx, eax
+    mov ebp, eax
+    mov eax, [esi + TRAIN_STOP_INDEX]
+    mov ebx, edi
+    shl ebx, byte 0x5
+    mov eax, [ebx + eax * 4 + TRAIN_STOPS_X]
+    sub eax, [esi + TRAIN_X]
+    mov esi, eax
+    cmp word [TRAIN_MOVEMENT_SOUND], 0x0
+    jz short .update_train_speed
+    cmp word [TRAIN_SOUND_SWITCH], 0x0
+    jz short .update_train_speed
+    mov eax, [TRAIN_CLOCK]
+    sub eax, [LAST_TRAIN_SOUND]
+    cmp eax, strict dword 0xc8
+    jng short .update_train_speed
+    cmp word [TRAIN_HAS_RIDER], 0x0
+    jnz short .save_sound_time
+    mov ebx, edx
+    sar ebx, byte 0x6
+    mov eax, 0x61
+    xor edx, edx
+    call PLAY_DOOR_SOUND
+.save_sound_time:
+    mov eax, [TRAIN_CLOCK]
+    mov [LAST_TRAIN_SOUND], eax
+.update_train_speed:
+    mov edx, esi
+    sar edx, byte 0x4
+    mov eax, edi
+    shl eax, byte 0x2
+    test esi, esi
+    jng short .check_negative_speed
+    cmp esi, strict dword 0x800
+    jng short .increase_speed_near_stop
+    cmp dword [eax + TRAIN_SPEED], 0x80
+    jnl short .check_braking_sound
+    inc dword [eax + TRAIN_SPEED]
+    jmp short .check_braking_sound
+.increase_speed_near_stop:
+    inc edx
+    jmp short .store_train_speed
+.check_negative_speed:
+    jnl short .check_braking_sound
+    cmp esi, strict dword 0xfffff800
+    jnl short .decrease_speed_near_stop
+    cmp dword [eax + TRAIN_SPEED], -128
+    jng short .check_braking_sound
+    dec dword [eax + TRAIN_SPEED]
+    jmp short .check_braking_sound
+.decrease_speed_near_stop:
+    dec edx
+.store_train_speed:
+    mov [eax + TRAIN_SPEED], edx
+.check_braking_sound:
+    cmp word [TRAIN_SOUND_SWITCH], 0x0
+    jz near .check_start_sound
+    cmp esi, strict dword 0x140
+    jg short .check_negative_braking_range
+    cmp esi, strict dword 0x118
+    jnl short .check_braking_sound_direction
+.check_negative_braking_range:
+    cmp esi, strict dword 0xfffffec0
+    jl short .check_start_sound
+    cmp esi, strict dword 0xfffffee8
+    jg short .check_start_sound
+.check_braking_sound_direction:
+    cmp dword [PLAYER_X], 0x0
+    jnl short .check_braking_other_direction
+    cmp dword [edi * 4 + TRAIN_STOP_INDEX], 0x0
+    jz short .play_braking_sound
+.check_braking_other_direction:
+    cmp dword [PLAYER_X], 0x0
+    jng short .set_braking_flags
+    cmp dword [edi * 4 + TRAIN_STOP_INDEX], 0x1
+    jnz short .set_braking_flags
+.play_braking_sound:
+    mov ebx, ebp
+    sar ebx, byte 0x6
+    mov eax, 0x60
+    xor edx, edx
+    call PLAY_DOOR_SOUND
+.set_braking_flags:
+    mov word [TRAIN_MOVEMENT_SOUND], 0x0
+    mov word [TRAIN_BRAKING], 0x1
+    mov word [TRAIN_SOUND_SWITCH], 0x0
+    jmp short .check_start_range
+.check_start_sound:
+    cmp word [TRAIN_BRAKING], 0x0
+    jz near .check_station_doors
+    cmp word [TRAIN_SOUND_SWITCH], 0x0
+    jnz near .check_station_doors
+.check_start_range:
+    cmp esi, 0x2c
+    jg near .check_station_doors
+    cmp esi, -44
+    jl short .check_station_doors
+    mov eax, edi
+    shl eax, byte 0x2
+    cmp dword [eax + TRAIN_STOP_TIMER], 0x1ea
+    jnl short .check_station_doors
+    cmp dword [PLAYER_X], 0x0
+    jnl short .check_start_other_direction
+    cmp dword [eax + TRAIN_STOP_INDEX], 0x0
+    jz short .play_start_sound
+.check_start_other_direction:
+    cmp dword [PLAYER_X], 0x0
+    jng short .set_start_flags
+    cmp dword [edi * 4 + TRAIN_STOP_INDEX], 0x1
+    jnz short .set_start_flags
+.play_start_sound:
+    mov ebx, ebp
+    sar ebx, byte 0x6
+    mov eax, 0x5f
+    xor edx, edx
+    call PLAY_DOOR_SOUND
+.set_start_flags:
+    mov word [TRAIN_BRAKING], 0x0
+    mov word [TRAIN_MOVEMENT_SOUND], 0x1
+    mov word [TRAIN_SOUND_SWITCH], 0x1
+
+; At a stop, toggle the train doors and advance the dwell timer.
+.check_station_doors:
+    mov edx, edi
+    shl edx, byte 0x2
+    mov eax, [edx + TRAIN_SPEED]
+    sar eax, byte 0x2
+    test eax, eax
+    jnz near .next_train
+    mov eax, esi
+    call ABS_STOP_DELTA
+    cmp eax, strict dword 0x800
+    jnl near .next_train
+    cmp dword [edx + TRAIN_STOP_TIMER], 0x960
+    jnz near .check_door_close_time
+    cmp dword [edx + TRAIN_STOP_INDEX], 0x0
+    jnz short .use_stop_wall
+    mov eax, [TRAIN_START_WALL]
+    jmp short .open_station_wall
+.use_stop_wall:
+    mov eax, [TRAIN_STOP_WALL]
+.open_station_wall:
+    shl eax, byte 0x5
+    mov byte [eax + WALL_STATUS], 0x0
+    mov eax, [TRAIN_CLOCK]
+    add eax, strict dword 0xc8
+    mov [LAST_TRAIN_SOUND], eax
+    mov dword [esp + 0xc], 0x1
+    jmp short .check_open_door
+.open_train_door:
+    mov eax, edi
+    shl eax, byte 0x8
+    mov edx, [esp + 0xc]
+    mov ax, [eax + edx * 2 + TRAIN_SECTORS]
+    mov [esp + 0x10], eax
+    movsx esi, ax
+    mov ecx, esi
+    shl ecx, byte 0x5
+    cmp dword [ecx + SECTOR_TAGS], 0x11
+    jnz short .next_open_door
+    mov dword [ecx + SECTOR_TAGS], 0x10
+    mov ebx, ebp
+    sar ebx, byte 0x6
+    mov eax, 0x62
+    xor edx, edx
+    call PLAY_DOOR_SOUND
+    mov eax, esi
+    call OPERATE_SECTOR
+    mov dword [ecx + SECTOR_TAGS], 0x11
+.next_open_door:
+    inc dword [esp + 0xc]
+.check_open_door:
+    movsx eax, word [nosplit edi * 2 + TRAIN_SECTOR_COUNTS]
+    cmp eax, [esp + 0xc]
+    jg short .open_train_door
+.check_door_close_time:
+    mov eax, edi
+    shl eax, byte 0x2
+    cmp dword [eax + TRAIN_STOP_TIMER], 0x1e0
+    jl near .advance_stop_timer
+    movzx edx, byte [DOOR_TICK_STEP]
+    mov eax, [eax + TRAIN_STOP_TIMER]
+    sub eax, edx
+    cmp eax, strict dword 0x1e0
+    jnl near .advance_stop_timer
+    mov dword [esp + 0xc], 0x1
+    jmp short .check_close_door
+.close_train_door:
+    mov edx, edi
+    shl edx, byte 0x8
+    mov eax, [esp + 0xc]
+    mov ax, [edx + eax * 2 + TRAIN_SECTORS]
+    mov [esp + 0x10], eax
+    movsx esi, ax
+    mov ecx, esi
+    shl ecx, byte 0x5
+    cmp dword [ecx + SECTOR_TAGS], 0x11
+    jnz short .next_close_door
+    mov dword [ecx + SECTOR_TAGS], 0x10
+    mov ebx, ebp
+    sar ebx, byte 0x6
+    mov eax, 0x63
+    xor edx, edx
+    call PLAY_DOOR_SOUND
+    mov eax, esi
+    call OPERATE_SECTOR
+    mov dword [ecx + SECTOR_TAGS], 0x11
+.next_close_door:
+    inc dword [esp + 0xc]
+.check_close_door:
+    movsx eax, word [nosplit edi * 2 + TRAIN_SECTOR_COUNTS]
+    cmp eax, [esp + 0xc]
+    jg short .close_train_door
+    mov eax, [TRAIN_START_WALL]
+    shl eax, byte 0x5
+    mov byte [eax + WALL_STATUS], 0x1
+    mov eax, [TRAIN_STOP_WALL]
+    shl eax, byte 0x5
+    mov byte [eax + WALL_STATUS], 0x1
+.advance_stop_timer:
+    mov eax, edi
+    shl eax, byte 0x2
+    movzx edx, byte [DOOR_TICK_STEP]
+    sub [eax + TRAIN_STOP_TIMER], edx
+    cmp dword [eax + TRAIN_STOP_TIMER], 0x0
+    jnl short .next_train
+    mov dword [eax + TRAIN_STOP_TIMER], 0x960
+    cmp dword [eax + TRAIN_SPEED], 0x0
+    jnl short .check_forward_train
+    dec dword [eax + TRAIN_STOP_INDEX]
+    cmp dword [eax + TRAIN_STOP_INDEX], 0x0
+    jnl short .check_forward_train
+    mov dword [eax + TRAIN_STOP_INDEX], 0x1
+.check_forward_train:
+    mov eax, edi
+    shl eax, byte 0x2
+    cmp dword [eax + TRAIN_SPEED], 0x0
+    jng short .next_train
+    inc dword [eax + TRAIN_STOP_INDEX]
+    mov edx, [eax + TRAIN_STOP_INDEX]
+    cmp edx, [eax + TRAIN_STOP_COUNT]
+    jl short .next_train
+    mov edx, [eax + TRAIN_STOP_COUNT]
+    sub edx, 0x2
+    mov [eax + TRAIN_STOP_INDEX], edx
+.next_train:
+    inc edi
+.check_train:
+    movsx eax, word [TRAIN_COUNT]
+    cmp edi, eax
+    jl near .update_train
+.finish_update:
+    add esp, 0x20
+    jmp near SECTOR_UPDATE_EPILOGUE
