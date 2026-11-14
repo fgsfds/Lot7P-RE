@@ -136,6 +136,11 @@ buffered reads, flushing and closing, and the DOS handle EOF check. The
 spawn entry point matches its dispatch for wait and overlay modes. Its
 common worker is still under reconstruction.
 
+Reconstructed stream helpers also match seek and tell adjustments for
+buffered bytes, character reads and refills, and DOS text-mode reads that
+filter carriage returns and treat Ctrl-Z as EOF. The environment lookup
+and far-memory copy used by the path and process helpers match as well.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 
