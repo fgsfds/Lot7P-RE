@@ -1381,6 +1381,70 @@ def verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name)
 
 
 
+
+def verify_prologue_music_playback(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    patched = version == PATCH
+    start = 0x11D46 if patched else 0x11D80
+    data_shift = 0x2224 if patched else 0
+    channel_instruments = 0x126A4 + data_shift
+    channel_levels = 0x9C1C + data_shift
+    fields = (
+        ("MUSIC_ENABLED", 0xECBF8 + data_shift, 4, (0xF, 0x51C, 0x6B0)),
+        ("INSTRUMENTS_PENDING", 0x3B70 if patched else 0x1974, 2, (0x1D, 0x109)),
+        ("INSTRUMENT_FILE", 0x536 if patched else 0x62A, 2, (0x33,)),
+        ("INSTRUMENT_FILE_ERROR", 0x540 if patched else 0x634, 2, (0x47,)),
+        ("INSTRUMENT_TABLE", 0x126B4 + data_shift, 4, (0x6C, 0x246, 0x2F8, 0x31B, 0x3E8, 0x40B, 0x5DF)),
+        ("VOICE_COUNT", 0xECC14 + data_shift, 4, (0x89, 0x1FE, 0x4D6, 0x53D, 0x579, 0x590, 0x66C, 0x716)),
+        ("UPPERCASE_EXTENSION", 0x559 if patched else 0x64D, 2, (0x110, 0x130)),
+        ("LOWERCASE_EXTENSION", 0x55E if patched else 0x652, 2, (0x120,)),
+        ("SONG_OPEN_ERROR", 0x563 if patched else 0x657, 2, (0x155,)),
+        ("CHANNEL_INSTRUMENTS", channel_instruments, 4, (0x169, 0x5D5)),
+        ("CHANNEL_TIMING_DIVISORS", 0x11E4C + data_shift, 4, (0x17A,)),
+        ("CHANNEL_VOICE_COUNTS", 0x9C2C + data_shift, 2, (0x18B, 0x56F, 0x589)),
+        ("CHANNEL_PARAMETERS", 0x9E3C + data_shift, 2, (0x19C,)),
+        ("CHANNEL_LEVELS", channel_levels, 2, (0x1AD, 0x5F0)),
+        ("EVENT_COUNT", 0xECC10 + data_shift, 4, (0x1BE, 0x1CF)),
+        ("EVENT_TABLE", 0x9E4C + data_shift, 2, (0x1D9, 0x67B)),
+        ("RHYTHM_MODE", 0x9C37 + data_shift, 2, (0x1EB, 0x22C)),
+        ("RHYTHM_CONTROL", 0xECC18 + data_shift, 4, (0x1F7, 0x4CD)),
+        ("PLAYING", 0xEB52C + data_shift, 4, (0x529, 0x698, 0x6B9, 0x722)),
+        ("VOICE_CHANNEL", 0xEBBCE + data_shift, 4, (0x547, 0x5A2, 0x5CD)),
+        ("VOICE_STATE", 0x11E5C + data_shift, 4, (0x550,)),
+        ("VOICE_NOTE", 0xEBBE0 + data_shift, 4, (0x65E,)),
+        ("MUSIC_TICK", 0xEB548 + data_shift, 4, (0x684,)),
+        ("NEXT_EVENT_TICK", 0xEB540 + data_shift, 4, (0x689,)),
+        ("EVENT_INDEX", 0xECC12 + data_shift, 4, (0x692,)),
+        ("OPERATOR_OFFSETS", 0x3B72 if patched else 0x1976, 2, (0x7BB,)),
+    )
+    code = assemble(nasm, work, "game/prologue_music_playback",
+                    f"-DOPEN_FILE={0xBDF8 if patched else 0xBDF2}",
+                    f"-DREAD_FILE={0xC061 if patched else 0xC05B}",
+                    f"-DCLOSE_FILE={0xC131 if patched else 0xC12B}",
+                    f"-DFIND_SUBSTRING={0xC3DD if patched else 0xC3D7}",
+                    f"-DAPPEND_EXTENSION={0xB7F7 if patched else 0xB80D}",
+                    f"-DPRINT_ERROR={0x9F28 if patched else 0x9F3E}",
+                    "-DREPORT_INSTRUMENT_ERROR=-0x3DB8", "-DEXIT_AFTER_OPEN_FAILURE=-0x3DB0",
+                    "-DLOAD_SONG_EPILOGUE=0x67C5", "-DSTART_SONG_EPILOGUE=-0x38D3",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
+    label = f"{version}/{name} prologue music loading and playback"
+    if len(code) != 0x968:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, width)
+               for _, address, width, offsets in fields for offset in offsets}
+    for channel, instrument, level in (
+        (11, 0x23C, 0x262), (12, 0x2EE, 0x337), (13, 0x401, 0x442),
+        (14, 0x3DE, 0x427), (15, 0x311, 0x351),
+    ):
+        targets[instrument] = (2, channel_instruments + channel, 4)
+        targets[level] = (2, channel_levels + channel, 2)
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_prologue_interrupts(blob, data_at, pages, nasm, work, version, name):
     if name != "LTART000.DAT":
         return 0
@@ -3141,7 +3205,8 @@ def verify(reference, nasm):
             prologue_keyboard = verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name)
             prologue_music = verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name)
             prologue_interrupts = verify_prologue_interrupts(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_interrupts + prologue_music + prologue_keyboard + prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_playback = verify_prologue_music_playback(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_playback + prologue_interrupts + prologue_music + prologue_keyboard + prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

@@ -246,6 +246,13 @@ interrupt acknowledges the controller and updates the key-state table
 from make and break scan codes, including extended prefixes. Together
 the two routines match 410 bytes and 28 LE relocation sites per release.
 
+The prologue music loader reads 11 OPL parameters from each 33-byte
+instrument record in `insts.dat`, then reads the KSM channel tables and
+packed events. The playback routines assign melodic voices, program
+percussion instruments in rhythm mode, and silence the voices when
+playback stops. These routines match 2,408 bytes and 66 LE relocation
+sites per release.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
