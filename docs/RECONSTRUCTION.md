@@ -143,6 +143,12 @@ sequence switches to VGA mode 13h and displays resources 121 through
 assembly reproduces these spans in both releases, including the patch's
 two-byte alignment instruction before the dispatch table.
 
+The prologue player update converts forward and strafe input to
+world-space movement using the sine table, passes it through collision
+handling, and updates heading and view pitch. The pitch moves toward
+100 when neither look input is held. The matched block covers 736
+code bytes and 48 LE relocation sites in each release.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
