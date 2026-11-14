@@ -134,3 +134,144 @@ insert_sector:
 insert_status:
     insert_sprite HEADS + MAX_LISTS*2 + 2, NEXT_STATUS, 30
 
+
+unlink_sprite:
+    push edx
+    movsx edx, ax
+    mov eax, edx
+    call remove_status
+    mov eax, edx
+    call remove_sector
+    pop edx
+    ret
+
+; Return the slot to this list's free chain after unlinking its neighbors.
+%macro remove_sprite 3
+    %define previous (%2 + MAX_SPRITES*2)
+    %define free_head (%1 + MAX_LISTS*2)
+    push ebx
+    push ecx
+    push edx
+    push edi
+    mov edx, eax
+    movsx ecx, ax
+    mov eax, ecx
+    shl eax, 2
+    add eax, ecx
+    shl eax, 3
+    mov bx, [eax + SPRITES + %3]
+    cmp bx, MAX_LISTS
+    jne %%unlink
+    mov eax, -1
+    pop edi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+%%unlink:
+    movsx eax, bx
+    add eax, eax
+    cmp dx, [eax + %1]
+    jne %%link_previous
+    indexed_word 0x8b, 0x1c, 0x4d  ; mov bx, [ecx*2 + next]
+    dd %2
+    mov [eax + %1], bx
+%%link_previous:
+    movsx eax, dx
+    add eax, eax
+    mov di, [eax + previous]
+    test di, di
+    jl %%link_next
+    movsx ebx, di
+    mov ax, [eax + %2]
+    indexed_word 0x89, 0x04, 0x5d  ; mov [ebx*2 + next], ax
+    dd %2
+%%link_next:
+    movsx eax, dx
+    add eax, eax
+    mov bx, [eax + %2]
+    test bx, bx
+    jl %%recycle
+    movsx ebx, bx
+    mov ax, [eax + previous]
+    indexed_word 0x89, 0x04, 0x5d  ; mov [ebx*2 + previous], ax
+    dd previous
+%%recycle:
+    mov cx, [free_head]
+    test cx, cx
+    jl %%set_free_head
+    movsx eax, cx
+    indexed_word 0x89, 0x14, 0x45  ; mov [eax*2 + previous], dx
+    dd previous
+%%set_free_head:
+    movsx ebx, dx
+    mov eax, ebx
+    indexed_word 0xc7, 0x04, 0x5d  ; mov word [ebx*2 + previous], -1
+    dd previous
+    dw -1
+    mov cx, [free_head]
+    indexed_word 0x89, 0x0c, 0x5d  ; mov [ebx*2 + next], cx
+    dd %2
+    mov [free_head], dx
+    shl eax, 2
+    add eax, ebx
+    mov word [eax*8 + SPRITES + %3], MAX_LISTS
+    xor eax, eax
+    pop edi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+    %undef previous
+    %undef free_head
+%endmacro
+
+remove_sector:
+    remove_sprite HEADS, NEXT_SECTOR, 28
+
+remove_status:
+    remove_sprite HEADS + MAX_LISTS*2 + 2, NEXT_STATUS, 30
+
+; Move a sprite by recycling the slot, then attempting to reinsert it.
+%macro change_list 3
+    push ebx
+    push ecx
+    mov ebx, edx
+    test dx, dx
+    jl %%invalid
+    cmp dx, MAX_LISTS
+    jle %%check
+%%invalid:
+    mov eax, -1
+    pop ecx
+    pop ebx
+    ret
+%%check:
+    movsx edx, ax
+    mov eax, edx
+    shl eax, 2
+    add eax, edx
+    shl eax, 3
+    mov cx, [eax + SPRITES + %1]
+    cmp bx, cx
+    je %%invalid
+    cmp cx, MAX_LISTS
+    je %%invalid
+    mov eax, edx
+    call %2
+    test eax, eax
+    jl %%invalid
+    movsx eax, bx
+    call %3
+    xor eax, eax
+    pop ecx
+    pop ebx
+    ret
+%endmacro
+
+change_sector:
+    change_list 28, remove_sector, insert_sector
+
+change_status:
+    change_list 30, remove_status, insert_status
+

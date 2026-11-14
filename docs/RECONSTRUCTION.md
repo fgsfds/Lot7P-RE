@@ -188,8 +188,8 @@ A preliminary comparison against the local Watcom 10.5 DOS runtime
 found five candidate code sections in each target with matching bytes
 outside their relocation fields. The compiler version remains unconfirmed.
 
-Shared assembly also reproduces the sector and status sprite-list reset
-and insertion routines called by the map loader. Each list initializes
-a free chain of 4,096 sprite slots and inserts an allocated slot at the
-head of its destination list. The verifier checks 555 code bytes and
-36 LE fixups per executable.
+Shared assembly also reproduces the sector and status sprite-list
+routines. Each list initializes a free chain of 4,096 sprite slots.
+Insertion takes the first free slot, removal returns it to the chain,
+and a list change removes and reinserts the slot. The verifier checks
+1,183 code bytes and 72 LE fixups per executable.

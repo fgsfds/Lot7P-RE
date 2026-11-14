@@ -379,7 +379,7 @@ def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     code = assemble(nasm, work, "game/sprite_lists",
                     f"-DMAP_VERSION={map_version}", f"-DSPRITES={sprites}")
     label = f"{version}/{name} sprite lists"
-    if len(code) != 0x22B:
+    if len(code) != 0x49F:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
 
@@ -400,6 +400,17 @@ def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
             0x131: previous, 0x13E: previous, 0x14C: head, 0x154: next_sprite,
             0x164: previous, 0x16F: head, 0x181: sprites + field,
         }
+        remove = {
+            0x255: sprites + field, 0x272: head, 0x27C: next_sprite,
+            0x283: head, 0x28F: previous, 0x29E: next_sprite,
+            0x2A6: next_sprite, 0x2B2: next_sprite, 0x2C1: previous,
+            0x2C9: previous, 0x2D0: free, 0x2E0: previous,
+            0x2ED: previous, 0x2F6: free, 0x2FE: next_sprite,
+            0x305: free, 0x312: sprites + field,
+        }
+        targets.update({offset + index * 0xE0: (2, value, 4)
+                        for offset, value in remove.items()})
+        targets[0x427 + index * 0x50] = (2, sprites + field, 4)
         targets.update({offset + index * 0x67: (2, value, 4)
                         for offset, value in reset.items()})
         targets.update({offset + index * 0x9F: (2, value, 4)
