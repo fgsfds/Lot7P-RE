@@ -1221,6 +1221,50 @@ def verify_game_packet_send(blob, data_at, pages, nasm, work, version, name):
     return len(code) + len(checksum)
 
 
+def verify_game_packet_receive(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x56BD
+    map_version = layout[6]
+    error, print_error, _, set_vector, _ = IPX_INIT_LAYOUT[edition]
+    error += 0x1F
+    disable = set_vector - 2 + 0x44D7 - 0x56BD
+    read_port = print_error - 0x979 + 0x4AE2 - 0x56BD
+    code = assemble(nasm, work, "game/receive_game_packet",
+                    f"-DMAP_VERSION={map_version}", f"-DDISABLE_INTERRUPTS={disable}",
+                    f"-DREAD_PORT={read_port}", f"-DSERIAL_ERROR_MESSAGE={error}")
+    label = f"{version}/{name} game packet receive"
+    if len(code) != 0x408:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (-0xE244C, 2, (0x0EC,)),
+        (-0xE1F2E, 2, (0x245,)),
+        (-0xE1F2D, 2, (0x23C,)),
+        (-0xE1F2C, 2, (0x0A3, 0x0C0, 0x178, 0x1E4, 0x201)),
+        (-0xE1F2B, 2, (0x227,)),
+        (-0x698, 4, (0x080, 0x08B, 0x16B, 0x1A3, 0x1B4)),
+        (-0x690, 4, (0x1BF, 0x276, 0x2A5)),
+        (-0x688, 4, (0x1EC, 0x2BC, 0x38A, 0x391, 0x3A7)),
+        (-0x680, 4, (0x117, 0x136, 0x156)),
+        (-0x67C, 4, (0x03F, 0x2EF, 0x349, 0x3B9, 0x3D0, 0x3EA)),
+        (-0x678, 4, (0x0FE, 0x108, 0x13E)),
+        (-0x674, 4, (0x05A, 0x30A, 0x322, 0x35D, 0x376, 0x3C1)),
+        (-0x668, 4, (0x1BA, 0x285, 0x2AE)),
+        (-0x65C, 4, (0x045, 0x2F5)),
+        (-0x650, 4, (0x11F, 0x146)),
+        (-0x640, 4, (0x09D, 0x0AA, 0x0BA, 0x172, 0x17E, 0x184, 0x194, 0x1AE,
+                         0x1D9, 0x234, 0x26B)),
+        (0x1092, 4, (0x00E,)),
+        (0x10EC, 4, (0x029, 0x3A0)),
+    )
+    targets = {offset: (2, map_version + delta, width)
+               for delta, width, offsets in operands for offset in offsets}
+    targets.update({offset: (2, error, 2) for offset in (0xD2, 0x291)})
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1504,7 +1548,9 @@ def verify(reference, nasm):
                 blob, data_at, pages, nasm, work, version, name)
             game_packet_send = verify_game_packet_send(
                 blob, data_at, pages, nasm, work, version, name)
-            matched = (game_packet_send + dos_memory + ipx_nodes + communications_interrupts + communications_send + serial_shutdown
+            game_packet_receive = verify_game_packet_receive(
+                blob, data_at, pages, nasm, work, version, name)
+            matched = (game_packet_receive + game_packet_send + dos_memory + ipx_nodes + communications_interrupts + communications_send + serial_shutdown
                        + serial_init + ipx_init + screen_text + planar_text
                        + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move

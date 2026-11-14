@@ -323,3 +323,9 @@ frames carry a table-driven 16-bit checksum and a delimiter. IPX
 frames carry the local node and sequence number in a two-byte prefix.
 The sender and checksum routine match 480 code bytes and 25 LE
 relocation sites per executable.
+
+The game packet receiver drains the selected transport's receive ring.
+It decodes escaped serial bytes, checks the serial checksum and
+sequence, and processes the sender and sequence prefix on IPX packets.
+The routine matches 1,032 code bytes and 63 LE relocation sites per
+executable.
