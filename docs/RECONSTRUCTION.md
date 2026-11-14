@@ -68,6 +68,12 @@ initialize two words before attempting to open the file. Verification
 checks the initial reads and their relocations, up to the campaign's
 next configuration branch or the prologue's next initialization call.
 
+Shared assembly continues through the startup calls following the setup
+reads. The campaign applies its defaults and initializes two 320-pixel
+view widths. The prologue enters its next state after initializing the
+display and loading the sound path. The patched campaign omits the
+explicit BIOS mode-setting call that appears in the other three builds.
+
 A separate 2,044-byte sound-driver data block matches across all four
 builds. It includes operator offsets, frequency numbers, and
 `ULTRAMID.INI` defaults.

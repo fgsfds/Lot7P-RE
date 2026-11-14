@@ -109,7 +109,9 @@ def verify_main_resources(blob, data_at, layout, pages, nasm, work, version, nam
     options = verify_main_options(blob, data_at, main, layout, pages, nasm, work,
                                   version, name, symbols)
     setup = verify_main_setup(blob, data_at, main, pages, nasm, work, version, name, symbols)
-    return len(code) + len(filenames) + options + setup
+    initialization = verify_main_initialize(blob, data_at, main, pages, nasm, work,
+                                            version, name, symbols)
+    return len(code) + len(filenames) + options + setup + initialization
 
 
 SHARED_DATA_OFFSETS = {
@@ -258,6 +260,66 @@ def verify_main_setup(blob, data_at, main, pages, nasm, work, version, name, res
         targets.update({3: defaults, 12: defaults + 2})
     if not campaign:
         targets[0x13E if retail else 0x12C] = 0xBC
+    compare_fixups(pages, main + offset, len(code),
+                   {position: (2, value, 2) for position, value in targets.items()}, label)
+    return len(code)
+
+
+
+# Main-relative call targets after the SETUP.dat reads.
+INIT_CALLS = {
+    (RETAIL, "LAART000.DAT"): (-0x2B8, -0x752, 0x1C77, 0xC742, 0x160D7),
+    (RETAIL, "LTART000.DAT"): (-0x39D, -0x837, 0x167C, 0x5E89, 0xE2FB),
+    (PATCH, "LAART000.DAT"): (-0x21B, -0x6B6, 0x1CE4, 0xC6BC, 0x16067),
+    (PATCH, "LTART000.DAT"): (-0x2EC, -0x786, 0x171B, 0x5F2A, 0xE372),
+}
+INIT_CAMPAIGN = {
+    RETAIL: (0x594, 0x24A93, 0x8A8A, 0x16F9, 0x175B, 0xB38D, 0xB92, -0x81E, 0x8714, 0xEA7A),
+    PATCH: (0x587, 0x24A10, 0xB194, 0x14BB, 0x151D, 0xB2FA, 0xBFD, -0x782, 0xAE00, 0xEA17),
+}
+INIT_PROLOGUE = {
+    RETAIL: (0x414, 0x16C3, 0x6625, 0x52F),
+    PATCH: (0x401, 0x15D1, 0x66C6, 0x518),
+}
+
+
+def verify_main_initialize(blob, data_at, main, pages, nasm, work, version, name, resources):
+    edition = version, name
+    campaign = name == "LAART000.DAT"
+    retail = version == RETAIL
+    offset, _, _, _, _, config, _, _, _ = SETUP_LAYOUT[edition]
+    display, init_display, sound, world, session = INIT_CALLS[edition]
+    sound_path = resources["SOUND_PATH"]
+    symbols = {
+        "START_OFFSET": offset, "CAMPAIGN": int(campaign), "RETAIL_BUILD": int(retail),
+        "PREPARE_DISPLAY": display, "INITIALIZE_DISPLAY": init_display,
+        "SOUND_PATH": sound_path, "LOAD_SOUND_PATH": sound, "INITIALIZE_WORLD": world,
+        "INITIALIZE_SESSION": session, "SETUP_BYTES": config,
+        "RESOURCE_ERROR": resources["RESOURCE_ERROR"],
+    }
+    if campaign:
+        end, seed, triple, defaults, mode, apply, fallback, prepare, view, play = INIT_CAMPAIGN[version]
+        symbols.update(READ_SEED=seed, SETUP_TRIPLE=triple, GAME_DEFAULTS=defaults, GAME_MODE=mode,
+                       APPLY_SETUP_MODE=apply, DEFAULT_MODE=fallback, PREPARE_CAMPAIGN=prepare,
+                       VIEW_WIDTH=view, PLAY_INITIAL_SOUND=play)
+        targets = {0x09: triple + 2, 0x24: triple, 0x3F: triple + 4,
+                   0x45: triple, 0x51: triple + 2, 0x6D: triple + 2}
+        targets.update({0x74 + i * 9: defaults + i * 2 for i in range(12)})
+        targets.update({0xDF: config + 4, 0xEA: config + 5, 0xF7: mode,
+                        0x102: mode + 2, 0x10B: mode, 0x11E: 0xBC})
+        shift = 0 if retail else -7
+        targets.update({0x145 + shift: view, 0x152 + shift: sound_path, 0x168 + shift: mode,
+                        0x171 + shift: mode + 2, 0x17B + shift: mode + 0x22})
+    else:
+        end, mode, prepare, next_state = INIT_PROLOGUE[version]
+        symbols.update(GAME_MODE=mode, PREPARE_PROLOGUE=prepare, NEXT_STATE=next_state)
+        targets = {0x17: sound_path, 0x34: mode}
+    code = assemble(nasm, work, "game/main_initialize",
+                    *(f"-D{symbol}={value}" for symbol, value in symbols.items()))
+    label = f"{version}/{name} initialization after setup"
+    if len(code) != end - offset:
+        raise ValueError(f"{label}: wrong span length")
+    compare(blob, data_at + main + offset, code, label)
     compare_fixups(pages, main + offset, len(code),
                    {position: (2, value, 2) for position, value in targets.items()}, label)
     return len(code)
