@@ -235,3 +235,9 @@ distance from the start and backs the interpolated point off the
 line. A separate helper nudges a point to the permitted side by
 alternating X and Y steps. Together they match 938 code bytes and
 27 LE fixups per executable.
+
+The clip-line builder queues reachable sectors, collects blocking
+walls, and offsets their edges and endpoints by the requested
+clearance. It also adds blocking sprites that overlap the movement
+height. The shared routine matches 2,274 code bytes and 136 LE
+fixups per executable.

@@ -645,6 +645,76 @@ def verify_clip_trace(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+CLIP_HEIGHT_OVERRIDE = {
+    (RETAIL, "LAART000.DAT"): 0x19D4,
+    (RETAIL, "LTART000.DAT"): 0x1970,
+    (PATCH, "LAART000.DAT"): 0x3A84,
+    (PATCH, "LTART000.DAT"): 0x3B6C,
+}
+
+
+def verify_clip_build(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x1A81
+    map_version, count, sectors, sprites = layout[6], layout[8], layout[9], layout[10]
+    queue = map_version - 0xD4D4C
+    walls = sectors + 0x8000
+    ignore_portal_height = CLIP_HEIGHT_OVERRIDE[edition]
+    code = assemble(nasm, work, "game/clip_build",
+                    f"-DMAP_VERSION={map_version}", f"-DSECTOR_QUEUE={queue}",
+                    f"-DSECTOR_COUNT={count}", f"-DSECTORS={sectors}",
+                    f"-DSPRITES={sprites}", f"-DIGNORE_PORTAL_HEIGHT={ignore_portal_height}")
+    label = f"{version}/{name} collision line construction"
+    if len(code) != 0x8E2:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (queue - 0x2400, (0x3CD, 0x53A, 0x5BF, 0x645, 0x6BD, 0x836, 0x8AF,)),
+        (queue - 0x2000, (0x3A3, 0x4CB, 0x503, 0x569, 0x58E, 0x5EF, 0x61A, 0x670,
+                        0x690, 0x7E0, 0x808, 0x862, 0x882,)),
+        (queue - 0x1800, (0x3B1, 0x4E1, 0x519, 0x5A2, 0x5FD, 0x628, 0x680, 0x6A0,
+                        0x7EE, 0x816, 0x872, 0x892,)),
+        (queue - 0x1000, (0x3AA, 0x4D6, 0x50E, 0x576, 0x59B, 0x5F6, 0x621, 0x679,
+                        0x699, 0x7E7, 0x80F, 0x86B, 0x88B,)),
+        (queue - 0x800, (0x3B8, 0x524, 0x5A9, 0x604, 0x62F, 0x6A7, 0x7F5, 0x81D,
+                        0x899,)),
+        (queue, (0x0AB, 0x0CE, 0x3F8, 0x429, 0x6E2,)),
+        (queue + 0xA68, (0x3C0, 0x462,)),
+        (queue + 0x51BF0, (0x049, 0x060,)),
+        (sprites - 0x14300, (0x8C3,)),
+        (sprites - 0xE300, (0x77B,)),
+        (sprites, (0x727, 0x7B2,)),
+        (sprites + 0x4, (0x749, 0x7B8,)),
+        (sprites + 0x8, (0x765, 0x78F,)),
+        (sprites + 0xC, (0x70C,)),
+        (sprites + 0xF, (0x783,)),
+        (sprites + 0x10, (0x773,)),
+        (sectors, (0x0D8,)),
+        (sectors + 0x2, (0x0DF,)),
+        (sectors + 0x4, (0x2D9,)),
+        (sectors + 0x8, (0x2EA,)),
+        (sectors + 0x10, (0x310,)),
+        (sectors + 0x14, (0x321, 0x35B,)),
+        (walls, (0x0F7, 0x10D, 0x472, 0x488,)),
+        (walls + 0x4, (0x0FD, 0x113, 0x478, 0x48E,)),
+        (walls + 0x8, (0x104, 0x47F,)),
+        (walls + 0xA, (0x281, 0x2A6,)),
+        (walls + 0x14, (0x258, 0x2D0, 0x307, 0x348, 0x3F0, 0x421,)),
+        (map_version + 0x2C, (0x355,)),
+        (map_version + 0x8A, (0x6EA,)),
+        (count - 0x2C, (0x0A1, 0x0B2, 0x0BF, 0x402, 0x431, 0x8D0,)),
+        (count - 0x22, (0x00F, 0x39C, 0x3D4, 0x44C, 0x4C0, 0x4F8, 0x532, 0x541,
+                        0x562, 0x583, 0x5B7, 0x5C6, 0x5E8, 0x613, 0x63D, 0x64C,
+                        0x669, 0x689, 0x6B5, 0x6C4, 0x7D9, 0x801, 0x82E, 0x83D,
+                        0x85B, 0x87B, 0x8A7, 0x8B6,)),
+    )
+    targets = {offset: (2, value, 4) for value, offsets in operands for offset in offsets}
+    targets[0x2BC] = (2, ignore_portal_height, 2)
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -907,7 +977,9 @@ def verify(reference, nasm):
             divide_error = verify_divide_error(blob, data_at, pages, nasm, work, version, name)
             clip_move = verify_clip_move(blob, data_at, pages, nasm, work, version, name)
             clip_trace = verify_clip_trace(blob, data_at, pages, nasm, work, version, name)
-            matched = (clip_move + clip_trace + visibility + vertices + divide_error + map_loader + sprite_lists
+            clip_build = verify_clip_build(blob, data_at, pages, nasm, work, version, name)
+            matched = (clip_build + clip_move + clip_trace + visibility + vertices
+                       + divide_error + map_loader + sprite_lists
                        + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
