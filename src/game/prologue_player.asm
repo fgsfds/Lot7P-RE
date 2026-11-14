@@ -538,4 +538,45 @@ update_prologue_player:
     mov ebx, [esp + 0x18]
     mov ecx, [esp + 0x10]
     call SET_VIEWPORT
+
+; Update the player sprite and play the warning sound for invalid geometry.
 .after_view_size:
+    movsx ebp, si
+    mov edi, ebp
+    shl edi, byte 0x2
+    mov ecx, [edi + PLAYER_Z]
+    add ecx, 0x2000
+    mov ebx, [edi + PLAYER_Y]
+    mov edx, [edi + PLAYER_X]
+    add ebp, ebp
+    movsx eax, word [ebp + PLAYER_SPRITE]
+    call POSITION_SPRITE
+    movsx edx, word [ebp + PLAYER_SPRITE]
+    mov eax, edx
+    shl eax, byte 0x2
+    add eax, edx
+    mov dx, [ebp + PLAYER_ANGLE]
+    mov [eax * 8 + SPRITE_ANGLE], dx
+    cmp word [ebp + PLAYER_SECTOR], 0x0
+    jl short .invalid_player_sector
+    mov ax, [ebp + PLAYER_SECTOR]
+    cmp ax, [SECTOR_COUNT]
+    jl short .check_sector_clearance
+.invalid_player_sector:
+    movsx eax, si
+    mov edx, [eax * 4 + PLAYER_Y]
+    mov eax, [eax * 4 + PLAYER_X]
+    jmp short .play_clearance_warning
+.check_sector_clearance:
+    mov eax, [esp + 0xc]
+    add eax, 0x800
+    cmp eax, [esp + 0x14]
+    jng short .after_sprite_update
+    mov edx, [edi + PLAYER_Y]
+    mov eax, [edi + PLAYER_X]
+.play_clearance_warning:
+    call SOUND_SOURCE
+    mov edx, eax
+    mov eax, OUCH_SOUND
+    call PLAY_NAMED_SOUND
+.after_sprite_update:

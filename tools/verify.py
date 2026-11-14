@@ -641,13 +641,16 @@ def verify_prologue_sequence(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
-def verify_prologue_player(blob, data_at, pages, nasm, work, version, name):
+def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version, name):
     if name != "LTART000.DAT":
         return 0
 
-    sectors, sprites = MAP_LOAD_LAYOUT[version, name][-2:]
+    sector_count, sectors, sprites = MAP_LOAD_LAYOUT[version, name][-3:]
+    ouch_sound = SHARED_DATA_OFFSETS[version, name] - 21
     if version == RETAIL:
         start = 0x4440
+        player_sprite = 0x8DB0
+        position_sprite, sound_source, play_named_sound = 0xF720 - 0x1478, 0x387D - 0x1478, 0x173CB - 0x1478
         clip_move, load_height_tile = 0x1105C - 0x1478, 0xB748 - 0x1478
         vertical_smoothing = 0x16DC
         view_mode, view_width, local_player = 0x911A, 0x8DA4, 0x17A8
@@ -658,6 +661,8 @@ def verify_prologue_player(blob, data_at, pages, nasm, work, version, name):
         player_x, player_y, player_z, view_pitch = 0x4F9C, 0x4FAC, 0x4FBC, 0x4FDC
     else:
         start = 0x4430
+        player_sprite = 0xAFD4
+        position_sprite, sound_source, play_named_sound = 0xF6F6 - 0x1478, 0x387D - 0x1478, 0x173A1 - 0x1478
         clip_move, load_height_tile = 0x11032 - 0x1478, 0xB71E - 0x1478
         vertical_smoothing = 0x15EA
         view_mode, view_width, local_player = 0xB332, 0xAFA0, 0x33F6
@@ -670,17 +675,17 @@ def verify_prologue_player(blob, data_at, pages, nasm, work, version, name):
     fields = (
         ("FORCED_FORWARD", forced_forward, 2, (0x19, 0x4E, 0x7B)),
         ("TICK_STEP", tick_step, 2, (0x23, 0xCB, 0x202, 0x338, 0x482, 0x4A6)),
-        ("PLAYER_ANGLE", player_angle, 2, (0x2F, 0xEA, 0x13B, 0x233, 0x23D, 0x24B)),
+        ("PLAYER_ANGLE", player_angle, 2, (0x2F, 0xEA, 0x13B, 0x233, 0x23D, 0x24B, 0x7CC)),
         ("SINE_TABLE", sprites - 0x1100, 4, (0x43, 0x6F, 0xFE, 0x121, 0x153, 0x17B)),
         ("FORWARD_INPUT", forward_input, 2, (0x81, 0xA0, 0xDF, 0x105)),
         ("STRAFE_INPUT", strafe_input, 2, (0xA7, 0x130, 0x15A)),
         ("INPUT_FLAGS", input_flags, 2,
          (0xB6, 0x209, 0x257, 0x260, 0x290, 0x2BB, 0x381, 0x392, 0x3B4, 0x3C5,
           0x52C, 0x55C, 0x599, 0x6DE)),
-        ("PLAYER_SECTOR", player_sector, 2, (0x1A2, 0x1CA, 0x2F3, 0x344, 0x3E6, 0x419)),
-        ("PLAYER_Z", player_z, 2, (0x1AA, 0x31E, 0x34B, 0x460, 0x479, 0x497, 0x49F, 0x4C4, 0x4D4, 0x4DC, 0x4FC, 0x504, 0x516)),
-        ("PLAYER_Y", player_y, 2, (0x1B1, 0x352, 0x445)),
-        ("PLAYER_X", player_x, 2, (0x1B8, 0x359, 0x42C)),
+        ("PLAYER_SECTOR", player_sector, 2, (0x1A2, 0x1CA, 0x2F3, 0x344, 0x3E6, 0x419, 0x7DB, 0x7E5)),
+        ("PLAYER_Z", player_z, 2, (0x1AA, 0x31E, 0x34B, 0x460, 0x479, 0x497, 0x49F, 0x4C4, 0x4D4, 0x4DC, 0x4FC, 0x504, 0x516, 0x797)),
+        ("PLAYER_Y", player_y, 2, (0x1B1, 0x352, 0x445, 0x7A3, 0x7F8, 0x816)),
+        ("PLAYER_X", player_x, 2, (0x1B8, 0x359, 0x42C, 0x7A9, 0x7FF, 0x81C)),
         ("SECTORS", sectors, 4, ()),
         ("TURN_INPUT", turn_input, 2, (0x1F8, 0x225)),
         ("VIEW_PITCH", view_pitch, 2, (0x26E, 0x279, 0x282, 0x2A4, 0x2AD, 0x2CF, 0x2DB)),
@@ -691,13 +696,19 @@ def verify_prologue_player(blob, data_at, pages, nasm, work, version, name):
         ("MAP_ZOOM", player_z + 16, 2, (0x53F, 0x548, 0x551, 0x574, 0x584, 0x58D)),
         ("VIEW_WIDTH", view_width, 2, (0x5AD, 0x5BB, 0x5D0, 0x624, 0x6F3, 0x702, 0x717, 0x73A)),
         ("LOCAL_PLAYER", local_player, 2, (0x5C3, 0x70A)),
+        ("PLAYER_SPRITE", player_sprite, 2, (0x7B2, 0x7BE)),
+        ("SPRITE_ANGLE", sprites + 18, 4, (0x7D4,)),
+        ("SECTOR_COUNT", sector_count, 4, (0x7EC,)),
+        ("OUCH_SOUND", ouch_sound, 2, (0x828,)),
     )
     code = assemble(nasm, work, "game/prologue_player", f"-DCLIP_MOVE={clip_move}",
                     f"-DLOAD_HEIGHT_TILE={load_height_tile}",
                     f"-DSET_VIEWPORT={set_viewport}", f"-DDRAW_VIEW_BORDER={draw_view_border}",
+                    f"-DPOSITION_SPRITE={position_sprite}", f"-DSOUND_SOURCE={sound_source}",
+                    f"-DPLAY_NAMED_SOUND={play_named_sound}",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
-    label = f"{version}/{name} prologue player movement and view size"
-    if len(code) != 0x78D:
+    label = f"{version}/{name} prologue player update"
+    if len(code) != 0x831:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
@@ -712,7 +723,13 @@ def verify_prologue_player(blob, data_at, pages, nasm, work, version, name):
         0x423: (2, sectors + 26, 4),
     })
     compare_fixups(pages, start, len(code), targets, label)
-    return len(code)
+    sound_names = assemble(nasm, work, "game/prologue_sound_names")
+    if len(sound_names) != 21:
+        raise ValueError(f"{label}: wrong sound-name block length")
+    sound_names_start = code_pages * PAGE_SIZE + ouch_sound
+    compare(blob, data_at + sound_names_start, sound_names, f"{label} sound filenames")
+    compare_fixups(pages, sound_names_start, len(sound_names), {}, label)
+    return len(code) + len(sound_names)
 
 
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
@@ -2424,7 +2441,8 @@ def verify(reference, nasm):
             angle_and_sqrt = verify_angle_and_sqrt(blob, data_at, pages, nasm, work, version, name)
             prologue_tags = verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
             prologue_sequence = verify_prologue_sequence(blob, data_at, pages, nasm, work, version, name)
-            prologue_player = verify_prologue_player(blob, data_at, pages, nasm, work, version, name)
+            prologue_player = verify_prologue_player(
+                blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             matched = (prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts

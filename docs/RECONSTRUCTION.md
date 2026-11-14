@@ -151,8 +151,11 @@ sector heights and player input, with an optional 64-by-64 height tile.
 The smoothed path updates vertical velocity and clamps the result to
 the floor and ceiling. The view-size inputs adjust map zoom in map
 mode and resize the local 3D viewport otherwise. Shrinking the 3D view
-redraws the exposed border. The matched block covers 1,933 code bytes
-and 108 LE relocation sites in each release.
+redraws the exposed border. The player update then synchronizes sprite
+position and angle and plays `ouch.wav` if the sector index is invalid
+or the vertical clearance is below 2,048 Build Z units. The verifier
+checks 2,097 code bytes, 21 bytes of sound filenames and padding, and
+123 LE relocation sites in each release.
 
 ## Launcher
 
