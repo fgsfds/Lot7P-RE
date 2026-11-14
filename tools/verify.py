@@ -934,6 +934,35 @@ def verify_prologue_view_and_tick(blob, data_at, pages, nasm, work, version, nam
     return len(code) + len(tick)
 
 
+def verify_prologue_interface(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    patched = version == PATCH
+    start = 0x5E9C - (0x10 if patched else 0)
+    first_menu_case = 0x61BC if patched else 0x61CC
+    marker_frame = 0x15F3 if patched else 0x16E5
+    selection = marker_frame - 4
+    draw_tile = (0xDD09 if patched else 0xDD33) - 0x2ED4
+    frame_epilogue = (-0x1141 if patched else -0x10F8) - 0x2ED4
+    code = assemble(nasm, work, "game/prologue_interface",
+                    "-DMENU_ROWS=0x61", f"-DFIRST_MENU_CASE={first_menu_case}",
+                    f"-DMARKER_FRAME={marker_frame}", f"-DMENU_SELECTION={selection}",
+                    f"-DDRAW_TILE={draw_tile}", f"-DFRAME_EPILOGUE={frame_epilogue}",
+                    "-DMENU_EPILOGUE=0x6E0")
+    label = f"{version}/{name} prologue interface drawing"
+    if len(code) != 0x208:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, marker_frame, 2) for offset in (0x1BB, 0x1E4, 0x1EA)}
+    targets[0x1C8] = (2, selection, 2)
+    targets[0xF8] = (1, 0x61, 2)
+    targets.update({0x1F8 + index * 4: (1, first_menu_case + delta, 2)
+                    for index, delta in enumerate((0, 0x25, 0x1A, 0x25))})
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -2646,7 +2675,8 @@ def verify(reference, nasm):
             prologue_player = verify_prologue_player(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             prologue_view = verify_prologue_view_and_tick(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_interface = verify_prologue_interface(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

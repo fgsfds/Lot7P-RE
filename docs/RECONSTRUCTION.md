@@ -177,6 +177,11 @@ helper scales volume by squared distance from the local player. These
 routines match 1,058 code bytes and 78 LE relocation sites in each
 prologue.
 
+Two prologue interface routines draw the control frame and stacked menu
+tiles. The menu alternates the selection marker between two frames.
+The drawing code, alignment instruction, and four adjacent menu
+dispatch entries match 520 bytes and nine LE relocations per release.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
