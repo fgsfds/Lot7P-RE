@@ -189,6 +189,12 @@ saved clock on cancel. The interface code, shared register restore,
 dispatch tables, and tile data match 2,187 bytes and 137 LE relocations
 per release.
 
+Prologue initialization creates one sprite per connected player and
+copies its position and heading from player state. The viewport
+initializer centers the view and draws a border when the configured
+width is below 320 pixels. Both routines match 400 code bytes and 27
+LE relocation sites per release.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header

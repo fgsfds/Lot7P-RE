@@ -1010,6 +1010,55 @@ def verify_prologue_interface(blob, data_at, pages, nasm, work, version, name):
     return len(code) + len(tile_tables)
 
 
+def verify_prologue_spawn(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    patched = version == PATCH
+    map_version, _, sector_count, _, sprites = MAP_LOAD_LAYOUT[version, name][6:]
+    start = 0x6881 if patched else 0x6891
+    call_shift = 0x2A if patched else 0
+    calls = {
+        "INSERT_SPRITE": 0xC133 - call_shift,
+        "PREPARE_DISPLAY": 0x6AAB - call_shift,
+        "SET_VIEWPORT": 0x124E2 - call_shift,
+        "DRAW_VIEW_BORDER": 0xA84E - call_shift,
+        "RESTORE_REGISTERS": -0x314,
+    }
+    fields = (
+        ("FIRST_PLAYER", sector_count - 12, 4, (0x07,)),
+        ("PLAYER_SECTOR", 0xAFDC if patched else 0x8DC4, 2, (0x1D,)),
+        ("PLAYER_SPRITE", 0xAFD4 if patched else 0x8DB0, 2, (0x2C,)),
+        ("PLAYER_X", 0x71B0 if patched else 0x4F9C, 2, (0x3D,)),
+        ("PLAYER_Y", 0x71B8 if patched else 0x4FAC, 2, (0x4B,)),
+        ("PLAYER_Z", 0x71C0 if patched else 0x4FBC, 2, (0x59,)),
+        ("PLAYER_ANGLE", 0xAFB4 if patched else 0x8DA0, 2, (0x98,)),
+        ("NEXT_PLAYER", map_version - 0x68E14, 4, (0xDF,)),
+        ("LOCAL_PLAYER", 0x33F6 if patched else 0x17A8, 2, (0xF4, 0x15D)),
+        ("VIEW_WIDTH", 0xAFA0 if patched else 0x8DA4, 2, (0xFD, 0x118, 0x165)),
+    )
+    sprite_fields = (
+        ("X", 0, 0x44), ("Y", 4, 0x52), ("Z", 8, 0x66),
+        ("STATUS", 12, 0x6D), ("SHADE", 13, 0x7F),
+        ("X_REPEAT", 14, 0x87), ("Y_REPEAT", 15, 0x8F), ("TILE", 16, 0x76),
+        ("ANGLE", 18, 0xA0), ("X_VELOCITY", 20, 0xA8), ("Y_VELOCITY", 22, 0xB2),
+        ("Z_VELOCITY", 24, 0xBC), ("OWNER", 26, 0xCC), ("TAGS", 32, 0xD3),
+    )
+    fields += tuple((f"SPRITE_{symbol}", sprites + delta, 4, (offset,))
+                    for symbol, delta, offset in sprite_fields)
+    code = assemble(nasm, work, "game/prologue_spawn",
+                    *(f"-D{symbol}={address}" for symbol, address in calls.items()),
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
+    label = f"{version}/{name} prologue player sprites and viewport initialization"
+    if len(code) != 0x190:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, width)
+               for _, address, width, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -2723,7 +2772,8 @@ def verify(reference, nasm):
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             prologue_view = verify_prologue_view_and_tick(blob, data_at, pages, nasm, work, version, name)
             prologue_interface = verify_prologue_interface(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_spawn = verify_prologue_spawn(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
