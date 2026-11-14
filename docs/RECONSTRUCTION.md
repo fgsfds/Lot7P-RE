@@ -133,8 +133,9 @@ CRLF expansion in text mode and the close and flush routines.
 
 The launcher also reproduces the stdio mode parser, stream allocation,
 buffered reads, flushing and closing, and the DOS handle EOF check. The
-spawn entry point matches its dispatch for wait and overlay modes. Its
-common worker is still under reconstruction.
+spawn entry point and its common worker match. They resolve the child
+path, assemble the command tail and environment, call the selected DOS
+execution routine, and release the temporary buffers.
 
 Reconstructed stream helpers also match seek and tell adjustments for
 buffered bytes, character reads and refills, and DOS text-mode reads that
@@ -145,6 +146,11 @@ The launcher also matches DOS file opening, creation and truncation,
 stream buffer configuration, and environment table updates. Its path
 splitter separates drive, directory, filename, and extension and
 reports wildcard and component flags.
+
+The launcher also matches the stdout formatter callback, console
+keyboard I/O, and text rectangle copy and move. The formatter callback
+uses the stream's buffering and binary or text mode to choose how to
+write each chunk.
 
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
