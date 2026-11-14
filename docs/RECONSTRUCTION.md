@@ -376,6 +376,12 @@ to text mode, and fills the display with slash and digit pairs before
 entering the exit path. The handler and selector helper match 77 code
 bytes and two LE fixups per executable.
 
+The sprite position setter updates coordinates and reassigns the sector.
+The sprite movement wrapper scales the horizontal displacement, offsets
+the clipping origin by the scaled tile height, and tests the vertical
+move against the ceiling and floor. These two routines match 372 code
+bytes and 16 LE fixups in each game executable.
+
 The collision-movement routine traces a fixed-point displacement against
 clip lines, projects the remainder onto blocking lines for up to three
 slide attempts, and returns the first collision object. It uses the

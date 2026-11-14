@@ -1510,6 +1510,36 @@ def verify_interrupts(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+
+def verify_sprite_movement(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    sectors, sprites = layout[-2:]
+    # Position and movement precede the tile animation offset helper.
+    start = layout[0] + layout[3] - 0x90 - 0x174
+    fields = (
+        ("SPRITES_X", sprites, (0x1A, 0xE1)),
+        ("SPRITES_Y", sprites + 4, (0x20,)),
+        ("SPRITES_Z", sprites + 8, (0x26, 0x8A, 0x12D, 0x151)),
+        ("SPRITES_SECTOR", sprites + 28, (0x2D, 0x4F, 0x80, 0x100)),
+        ("SPRITES_TILE", sprites + 16, (0x95,)),
+        ("SPRITES_Y_REPEAT", sprites + 15, (0xA9,)),
+        ("TILE_HEIGHTS", sprites - 0xE300, (0x9D,)),
+        ("SECTOR_CEILING_Z", sectors + 8, (0x141,)),
+        ("SECTOR_FLOOR_Z", sectors + 20, (0x149,)),
+    )
+    code = assemble(nasm, work, "game/sprite_movement",
+                    "-DUPDATE_SECTOR=0x2911", "-DCHANGE_SPRITE_SECTOR=0x603", "-DCLIP_MOVE=0x193C",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} sprite position and movement"
+    if len(code) != 0x174:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -3168,6 +3198,7 @@ def verify(reference, nasm):
                 compare(blob, data_at + start, payload, f"{label} {description}")
                 compare_fixups(pages, start, len(payload), {}, label)
             map_loader = verify_map_loader(blob, data_at, pages, nasm, work, version, name)
+            sprite_movement = verify_sprite_movement(blob, data_at, pages, nasm, work, version, name)
             sprite_lists = verify_sprite_lists(blob, data_at, pages, nasm, work, version, name)
             neighbor = verify_neighbor_height(blob, data_at, pages, nasm, work, version, name)
             animations = verify_animations(blob, data_at, pages, nasm, work, version, name)
@@ -3239,7 +3270,7 @@ def verify(reference, nasm):
                        + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
-                       + divide_error + map_loader + sprite_lists
+                       + divide_error + map_loader + sprite_movement + sprite_lists
                        + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
