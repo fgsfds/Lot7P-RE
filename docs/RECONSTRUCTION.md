@@ -232,8 +232,10 @@ release.
 
 The music interrupt checks the next event time, decodes the event's
 channel, and releases matching active voices for note-release events.
-The entry, release code, and adjacent dispatch table match 374 bytes
-and 41 LE relocation sites per release.
+It also computes level changes for channels below 11, selects the
+oldest eligible voice on the channel, and queues OPL register writes
+for level and frequency. The reconstructed interrupt paths and adjacent
+dispatch table match 1,048 bytes and 116 LE relocation sites per release.
 
 ## Launcher
 
