@@ -409,6 +409,12 @@ to the screen and uses separate vertical, horizontal, and diagonal
 drawing paths. These routines match 1,883 code bytes and 18 LE fixups
 per executable.
 
+The room renderer initializes the view and per-column clip bounds,
+collects geometry from the view sector, and orders wall groups
+front to back before drawing walls and planes. It can also mark
+visible walls for the automap. The shared routine matches 939 bytes
+and 94 LE fixups in each game executable.
+
 The planar display setup uses BIOS modes 10h and 12h. The mode 12h
 path programs the VGA line compare and display start for the split
 layout. The map grid renderer projects fixed-point coordinates,

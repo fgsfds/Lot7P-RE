@@ -1595,6 +1595,86 @@ ANIMATION_ADVANCE_OFFSETS = {
 }
 
 
+
+DRAW_TABLE_PATCH_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): 0x2B94F,
+    (PATCH, "LAART000.DAT"): 0x2B97C,
+    (RETAIL, "LTART000.DAT"): 0x2B92E,
+    (PATCH, "LTART000.DAT"): 0x2B948,
+}
+
+
+def verify_draw_rooms(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    map_version, _, _, _, sprites = MAP_LOAD_LAYOUT[edition][6:]
+    start = ANIMATION_ADVANCE_OFFSETS[edition] - 0x3AB
+    video_gate = INTERRUPT_LAYOUT[edition][2]
+    fields = (
+        ("PROFILE_INDEX", map_version - 0x5C4, 4, (0x8, 0x279, 0x314, 0x3A2)),
+        ("VIEW_X", map_version - 0x52C, 4, (0x11, 0x126, 0x176, 0x20B)),
+        ("VIEW_Y", map_version - 0x55C, 4, (0x17, 0x141, 0x191, 0x206)),
+        ("VIEW_Z", map_version - 0x558, 4, (0x1D,)),
+        ("VIEW_HORIZON", map_version - 0x530, 4, (0x23, 0x9A)),
+        ("VIEW_ANGLE", map_version + 0x10DA, 4, (0x2D,)),
+        ("VIEW_SECTOR_PTR", map_version - 0x534, 4, (0x36, 0x200, 0x24E)),
+        ("TICK_COUNT", map_version + 0x44, 4, (0x3B,)),
+        ("ANIMATION_TICK", map_version - 0x610, 4, (0x40,)),
+        ("SINE_TABLE", sprites - 0x1100, 4, (0x55, 0x68)),
+        ("VIEW_COS", map_version - 0x560, 4, (0x5A, 0x131, 0x181)),
+        ("VIEW_SIN", map_version - 0x564, 4, (0x6D, 0x116, 0x166)),
+        ("UNSCALED_HORIZON", map_version - 0x544, 4, (0x73,)),
+        ("VIEW_WIDTH", map_version - 0x528, 4, (0x79, 0x1CA, 0x1DC, 0x1EE, 0x216)),
+        ("HORIZON_SCALE", map_version - 0x510, 4, (0x85,)),
+        ("VIDEO_GATE", video_gate, 2, (0xA0,)),
+        ("LEFT_SHIFT_KEY", sprites - 0xD6, 4, (0xAF,)),
+        ("RIGHT_SHIFT_KEY", sprites - 0xCA, 4, (0xB6,)),
+        ("LEFT_BRACKET_KEY", sprites - 0xE6, 4, (0xC2, 0xE2)),
+        ("PAN_STEP", map_version - 0x59C, 4, (0xCB, 0xDA)),
+        ("RIGHT_BRACKET_KEY", sprites - 0xE5, 4, (0xD1, 0xF5)),
+        ("PAN_DISTANCE", map_version - 0x598, 4, (0xEB, 0xFE, 0x111, 0x12C, 0x161, 0x17C)),
+        ("PAN_REVERSED", map_version - 0x588, 4, (0x108,)),
+        ("VIDEO_MODE", map_version - 0x594, 4, (0x147, 0x197)),
+        ("BASE_SHADE", map_version - 0x538, 4, (0x150, 0x1A0)),
+        ("FORWARD_DRAW_TABLE", map_version - 0xD42EC, 4, (0x159,)),
+        ("BACKWARD_DRAW_TABLE", map_version - 0xD42E8, 4, (0x1A9,)),
+        ("SECTOR_COUNT", map_version + 0x10F6, 4, (0x1B5,)),
+        ("VISITED_SECTORS", map_version - 0xC3CDC, 4, (0x1C0,)),
+        ("INITIAL_RIGHT_EDGE", sprites - 0x1600, 4, (0x1CF,)),
+        ("CLIP_RIGHT_EDGE", map_version - 0xC33DC, 4, (0x1D4,)),
+        ("INITIAL_LEFT_EDGE", sprites - 0x1B00, 4, (0x1E1,)),
+        ("CLIP_LEFT_EDGE", map_version - 0xC38DC, 4, (0x1E6,)),
+        ("COLUMN_DEPTH", map_version - 0xB9ADC, 4, (0x1F3,)),
+        ("OPEN_COLUMNS", map_version + 0x10C2, 4, (0x21C, 0x26C)),
+        ("SCAN_COUNT", map_version + 0x10B6, 4, (0x225,)),
+        ("WALL_GROUP_COUNT", map_version + 0x10C4, 4, (0x22C, 0x25C, 0x2CC, 0x30A, 0x36A, 0x372)),
+        ("RENDER_COUNT_A", map_version + 0x10E0, 4, (0x233,)),
+        ("RENDER_COUNT_B", map_version + 0x10E2, 4, (0x23A,)),
+        ("RENDER_COUNT_C", map_version + 0x10E4, 4, (0x241,)),
+        ("VISIBLE_SPRITE_COUNT", map_version + 0x24, 4, (0x249,)),
+        ("GROUP_COMPARED", map_version - 0x6EEDC, 4, (0x28B, 0x295, 0x2B8, 0x2C2, 0x2DA, 0x2F2, 0x2FD)),
+        ("RECORD_VISIBLE_WALLS", map_version + 0x1113, 4, (0x32F,)),
+        ("GROUP_FIRST_SCAN", map_version - 0x9F3DC, 4, (0x33A, 0x37D, 0x385)),
+        ("SCAN_WALL", map_version - 0x853DC, 4, (0x342,)),
+        ("VISIBLE_WALLS", map_version - 0x68BF4, 4, (0x356,)),
+        ("NEXT_SCAN", map_version - 0x9D3DC, 4, (0x35E,)),
+        ("GROUP_LAST_SCAN", map_version - 0xA9BDC, 4, (0x38D, 0x395)),
+    )
+    code = assemble(nasm, work, "game/draw_rooms",
+                    f"-DPATCH_DRAW_TABLE={DRAW_TABLE_PATCH_OFFSETS[edition]}",
+                    "-DUPDATE_SECTOR=0xCA94", "-DSCAN_VISIBLE_SECTORS=0x461",
+                    "-DCOMPARE_WALL_GROUPS=0x935", "-DDRAW_WALL_GROUP=0xA2A",
+                    "-DDRAW_GROUP_PLANES=0x187A",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
+    label = f"{version}/{name} room rendering and wall group ordering"
+    if len(code) != 0x3AB:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, width)
+               for _, address, width, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_animations(blob, data_at, pages, nasm, work, version, name):
     edition = version, name
     layout = MAP_LOAD_LAYOUT[edition]
@@ -3201,6 +3281,7 @@ def verify(reference, nasm):
             sprite_movement = verify_sprite_movement(blob, data_at, pages, nasm, work, version, name)
             sprite_lists = verify_sprite_lists(blob, data_at, pages, nasm, work, version, name)
             neighbor = verify_neighbor_height(blob, data_at, pages, nasm, work, version, name)
+            draw_rooms = verify_draw_rooms(blob, data_at, pages, nasm, work, version, name)
             animations = verify_animations(blob, data_at, pages, nasm, work, version, name)
             visibility = verify_visibility(blob, data_at, pages, nasm, work, version, name)
             vertices = verify_wall_vertices(blob, data_at, pages, nasm, work, version, name)
@@ -3271,7 +3352,7 @@ def verify(reference, nasm):
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_movement + sprite_lists
-                       + animations + neighbor + len(engine_data)
+                       + draw_rooms + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)
