@@ -135,6 +135,14 @@ and riders. It also adjusts speed toward the next stop and operates the
 doors at timed stops. The verifier checks 5,048 code bytes and 376 LE
 relocation sites per release.
 
+The sector update jumps to a shared register-restore sequence. The
+code immediately after that jump contains a 48-entry player update
+dispatch table with one LE relocation per entry. The nearby prologue
+sequence switches to VGA mode 13h and displays resources 121 through
+133, advancing when one of four keyboard input flags is set. The same
+assembly reproduces these spans in both releases, including the patch's
+two-byte alignment instruction before the dispatch table.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header

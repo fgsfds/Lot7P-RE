@@ -451,6 +451,8 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
     abs_stop_delta = abs_coord_delta - 7
     table_sqrt = vector_angle + 0xE6
     sector_update_epilogue = 0x35B3 if version == RETAIL else 0x35B5
+    patched = version == PATCH
+    first_player_case = 0x4F18 if patched else 0x4F28
     fields = (
         ("FIRST_PLAYER", sector_count - 12, 4, (0x0B, 0x330, 0x7A2, 0x96C, 0xB6A, 0xE20)),
         ("NEXT_PLAYER", map_version - 0x68E14, 4, (0x298, 0x557, 0x84D, 0xAB4, 0xCC0, 0xF75)),
@@ -556,9 +558,11 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
                     f"-DSEGMENT_BOX_TEST={segment_box_test}",
                     f"-DABS_COORD_DELTA={abs_coord_delta}", f"-DABS_STOP_DELTA={abs_stop_delta}",
                     f"-DTABLE_SQRT={table_sqrt}", f"-DSECTOR_UPDATE_EPILOGUE={sector_update_epilogue}",
+                    f"-DPATCHED={int(patched)}", f"-DFIRST_PLAYER_CASE={first_player_case}",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
     label = f"{version}/{name} prologue sector update"
-    if len(code) != 0x13B8:
+    table_start = 0x13BA if patched else 0x13B8
+    if len(code) != table_start + 48 * 4:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
@@ -591,6 +595,48 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
         0xE69: (2, sectors + 0x14, 4),
         0xE6F: (2, sectors + 0x14, 4),
     })
+    dispatch_cases = (
+        *range(0, 8 * 12, 12), *range(0x16F, 0x16F + 8 * 75, 75),
+        0x3C4, 0x414, 0x44F, 0x459, *range(0x49B, 0x49B + 8 * 47, 47),
+        0x650, 0x692, 0x6BE, 0x6EA, *range(0x719, 0x719 + 6 * 47, 47),
+        0x834, *range(0x842, 0x842 + 9 * 42, 42),
+    )
+    targets.update({table_start + index * 4: (1, first_player_case + offset, 2)
+                    for index, offset in enumerate(dispatch_cases)})
+    compare_fixups(pages, start, len(code), targets, label)
+
+    epilogue = assemble(nasm, work, "game/prologue_sequence", "-DSECTOR_UPDATE_EPILOGUE")
+    if len(epilogue) != 7:
+        raise ValueError(f"{label}: wrong epilogue length")
+    epilogue_start = start + sector_update_epilogue
+    compare(blob, data_at + epilogue_start, epilogue, f"{label} epilogue")
+    compare_fixups(pages, epilogue_start, len(epilogue), {}, label)
+    return len(code) + len(epilogue)
+
+
+def verify_prologue_sequence(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    sprites = MAP_LOAD_LAYOUT[version, name][-1]
+    input_state = sprites - 0x100
+    if version == RETAIL:
+        start = 0x2FC8 + 0x373F
+        show_resource, play_sound, finish_sequence = -0x6536, -0x6185, 0x6c35
+    else:
+        start = 0x2FB6 + 0x3741
+        show_resource, play_sound, finish_sequence = -0x6526, -0x6175, 0x6c0b
+    code = assemble(nasm, work, "game/prologue_sequence", f"-DINPUT_STATE={input_state}",
+                    f"-DSHOW_RESOURCE={show_resource}", f"-DPLAY_SOUND={play_sound}",
+                    f"-DFINISH_SEQUENCE={finish_sequence}")
+    label = f"{version}/{name} prologue screen sequence"
+    if len(code) != 0x7D:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, input_state + key, 4)
+               for key, offsets in ((1, (0x13, 0x50)), (0x39, (0x1A, 0x59)),
+                                    (0x1C, (0x21, 0x62)), (0x9C, (0x28, 0x6B)))
+               for offset in offsets}
     compare_fixups(pages, start, len(code), targets, label)
     return len(code)
 
@@ -2303,7 +2349,8 @@ def verify(reference, nasm):
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             angle_and_sqrt = verify_angle_and_sqrt(blob, data_at, pages, nasm, work, version, name)
             prologue_tags = verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_sequence = verify_prologue_sequence(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

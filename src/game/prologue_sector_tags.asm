@@ -1305,3 +1305,40 @@ prologue_sector_tags:
 .finish_update:
     add esp, 0x20
     jmp near SECTOR_UPDATE_EPILOGUE
+
+%if PATCHED
+    db 0x8b, 0xc0  ; mov eax, eax
+%endif
+
+; Indirect branch targets for the player update.
+player_update_jump_table:
+%assign case_offset 0
+%rep 8
+    dd FIRST_PLAYER_CASE + case_offset
+%assign case_offset case_offset + 12
+%endrep
+%assign case_offset 0x16f
+%rep 8
+    dd FIRST_PLAYER_CASE + case_offset
+%assign case_offset case_offset + 75
+%endrep
+    dd FIRST_PLAYER_CASE + 0x3c4, FIRST_PLAYER_CASE + 0x414
+    dd FIRST_PLAYER_CASE + 0x44f, FIRST_PLAYER_CASE + 0x459
+%assign case_offset 0x49b
+%rep 8
+    dd FIRST_PLAYER_CASE + case_offset
+%assign case_offset case_offset + 47
+%endrep
+    dd FIRST_PLAYER_CASE + 0x650, FIRST_PLAYER_CASE + 0x692
+    dd FIRST_PLAYER_CASE + 0x6be, FIRST_PLAYER_CASE + 0x6ea
+%assign case_offset 0x719
+%rep 6
+    dd FIRST_PLAYER_CASE + case_offset
+%assign case_offset case_offset + 47
+%endrep
+    dd FIRST_PLAYER_CASE + 0x834
+%assign case_offset 0x842
+%rep 9
+    dd FIRST_PLAYER_CASE + case_offset
+%assign case_offset case_offset + 42
+%endrep
