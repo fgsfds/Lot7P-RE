@@ -17,9 +17,11 @@ All four game executables share a DOS extender stub ending at file offset
 contains a Watcom runtime banner with a 1993 copyright. The verifier
 regenerates the LE tables and alignment from parsed metadata and checks the
 zero-filled gap after the code object. NASM independently assembles the
-545-byte startup sequence for all four builds. Twenty-five LE relocations in
-each sequence are checked. The shared code copies the DOS command tail, scans
-the environment for the no87 setting, and clears the BSS.
+616-byte entry and exit sequence and 130 bytes of callback dispatch for
+each build. Verification checks 31 LE relocations in those spans. The shared
+code copies the DOS command tail, scans for the `no87` environment setting,
+clears the BSS, runs the initialization callbacks, and calls the main wrapper.
+The exit path runs finalization callbacks in reverse priority order.
 
 ## Launcher
 

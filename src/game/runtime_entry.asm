@@ -166,3 +166,39 @@ startup:
     and al, 0xf0
     mov [STACK_BASE - 8], eax
     mov [STACK_BASE - 4], esi
+
+    call INIT_OFFSET
+    db 0x2b, 0xed       ; sub ebp, ebp
+    call MAIN_WRAPPER
+    jmp short .exit
+
+    ; Runtime diagnostic path writes to the embedded "con" device name.
+    push edx
+    push eax
+    mov edx, ENTRY_OFFSET + 0x76
+    mov ax, 0x3d01
+    int 0x21
+    db 0x66, 0x8b, 0xd8 ; mov bx, ax
+    pop edx
+    db 0x8b, 0xf2       ; mov esi, edx
+    cld
+.length:
+    lodsb
+    cmp al, 0
+    jne short .length
+    db 0x8b, 0xce       ; mov ecx, esi
+    db 0x2b, 0xca       ; sub ecx, edx
+    dec ecx
+    mov ah, 0x40
+    int 0x21
+    pop eax
+.exit:
+    push eax
+    call FINI_OFFSET
+    pop eax
+    mov ah, 0x4c
+    int 0x21
+    times 3 nop
+
+    mov ds, [cs:ENTRY_OFFSET + 0x74]
+    ret

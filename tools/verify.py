@@ -29,6 +29,15 @@ RUNTIME_GLOBALS = {
 }
 
 
+# Offsets relative to each LE entry. Finalization follows initialization.
+STARTUP_CALLS = {
+    (RETAIL, "LAART000.DAT"): (0x914A, 0x90FF),
+    (RETAIL, "LTART000.DAT"): (0x9152, 0x9107),
+    (PATCH, "LAART000.DAT"): (0x916E, 0x9124),
+    (PATCH, "LTART000.DAT"): (0x9166, 0x911C),
+}
+
+
 LAUNCHER_SPANS = {
     "mz_header": 0,
     "dos_exec": 0x400 + 0x26B5,
@@ -51,6 +60,20 @@ def assemble(nasm, directory, name, *defines):
     output = directory / (source.stem + ".bin")
     subprocess.run([str(nasm), "-f", "bin", *defines, str(source), "-o", str(output)], check=True)
     return output.read_bytes()
+
+
+def compare_code_fixups(pages, start, size, expected, label):
+    actual = {
+        address - start: (target, operand, width)
+        for page_index, page in enumerate(pages)
+        for source, target, operand, width in page
+        if start <= (address := page_index * PAGE_SIZE + source) < start + size
+    }
+    if actual != expected:
+        differing = actual.keys() ^ expected.keys() or {
+            offset for offset in actual if actual[offset] != expected[offset]
+        }
+        raise ValueError(f"{label}: relocation differs at code offset {start + min(differing):#x}")
 
 
 def verify(reference, nasm):
@@ -76,10 +99,13 @@ def verify(reference, nasm):
                 raise ValueError(f"{label}: loader size differs")
             compare(blob, LE_OFFSET, loader, f"{label} LE loader")
             stack_base, env_block, bss_start, bss_end = RUNTIME_GLOBALS[(version, name)]
+            init, main_wrapper = STARTUP_CALLS[(version, name)]
             runtime = assemble(nasm, work, "game/runtime_entry",
                                f"-DSTACK_BASE={stack_base}", f"-DENV_BLOCK={env_block}",
                                f"-DENTRY_OFFSET={layout.entry}",
-                               f"-DBSS_START={bss_start}", f"-DBSS_END={bss_end}")
+                               f"-DBSS_START={bss_start}", f"-DBSS_END={bss_end}",
+                               f"-DINIT_OFFSET={init}", f"-DMAIN_WRAPPER={main_wrapper}",
+                               f"-DFINI_OFFSET={init + 0x41}")
             compare(blob, data_at + layout.entry, runtime, f"{label} runtime entry")
             expected_fixups = {
                 0x82: stack_base + 8, 0x88: stack_base - 12, 0x92: stack_base,
@@ -91,26 +117,29 @@ def verify(reference, nasm):
                 0x1EA: stack_base - 16, 0x1F4: bss_start,
                 0x217: stack_base - 8, 0x21D: stack_base - 4,
             }
-            actual_fixups = {
-                address - layout.entry: (target, operand, width)
-                for page_index, page in enumerate(pages)
-                for source, target, operand, width in page
-                if layout.entry <= (address := page_index * PAGE_SIZE + source)
-                < layout.entry + len(runtime)
-            }
             expected = {offset: (2, target, 2) for offset, target in expected_fixups.items()}
             expected[0x70] = (1, 3, 2)
             expected[0x159] = (1, layout.entry + 0x74, 4)
+            expected[0x232] = (1, layout.entry + 0x76, 4)
+            expected[0x263] = (1, layout.entry + 0x74, 4)
             for offset in (0x172, 0x1EF, 0x20B):
                 expected[offset] = (2, bss_end, 4)
-            if actual_fixups != expected:
-                raise ValueError(f"{label}: runtime entry fixups differ")
+            compare_code_fixups(pages, layout.entry, len(runtime), expected, label)
+
+            callbacks = assemble(nasm, work, "game/runtime_callbacks", f"-DBSS_START={bss_start}")
+            callback_start = layout.entry + init
+            compare(blob, data_at + callback_start, callbacks, f"{label} callback dispatch")
+            callback_fixups = {
+                0x05: (2, bss_start - 0x60, 2), 0x0A: (2, bss_start - 0x30, 2),
+                0x46: (2, bss_start - 0x30, 2), 0x4B: (2, bss_start - 0x24, 2),
+            }
+            compare_code_fixups(pages, callback_start, len(callbacks), callback_fixups, label)
             padding = layout.code_pages * PAGE_SIZE - layout.code_size
             compare(blob, data_at + layout.code_size, bytes(padding), f"{label} code padding")
             expected_size = data_at + (len(pages) - 1) * PAGE_SIZE + layout.final_page_size
             if len(blob) != expected_size:
                 raise ValueError(f"{label}: trailing page size differs")
-            print(f"{label}: {len(runtime)} reconstructed entry bytes, "
+            print(f"{label}: {len(runtime) + len(callbacks)} reconstructed runtime bytes, "
                   f"{len(loader)} re-encoded loader bytes, {padding} zero padding bytes")
 
 
