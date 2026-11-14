@@ -141,6 +141,11 @@ buffered bytes, character reads and refills, and DOS text-mode reads that
 filter carriage returns and treat Ctrl-Z as EOF. The environment lookup
 and far-memory copy used by the path and process helpers match as well.
 
+The launcher also matches DOS file opening, creation and truncation,
+stream buffer configuration, and environment table updates. Its path
+splitter separates drive, directory, filename, and extension and
+reports wildcard and component flags.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 
