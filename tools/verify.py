@@ -1308,13 +1308,37 @@ def verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
-def verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name):
-    if name != "LTART000.DAT":
-        return 0
+# Offsets of the instrument-load flag and the first music filename in object 2.
+MUSIC_DATA_LAYOUT = {
+    (RETAIL, "LAART000.DAT"): (0x19D8, 0x6BA),
+    (PATCH, "LAART000.DAT"): (0x3A88, 0x47A),
+    (RETAIL, "LTART000.DAT"): (0x1974, 0x62A),
+    (PATCH, "LTART000.DAT"): (0x3B70, 0x536),
+}
 
-    patched = version == PATCH
-    map_version = MAP_LOAD_LAYOUT[version, name][6]
-    start = 0x7B54 if patched else 0x7B8E
+# Object 1 code locations and external calls relative to the start of each section.
+MUSIC_EVENT_LAYOUT = {
+    (RETAIL, "LAART000.DAT"): (0xF88D, 0x15FBB),
+    (PATCH, "LAART000.DAT"): (0xF730, 0x15FC4),
+    (RETAIL, "LTART000.DAT"): (0x7B8E, 0x15F92),
+    (PATCH, "LTART000.DAT"): (0x7B54, 0x15F98),
+}
+
+# Playback start, file runtime displacement, extension helper, and print helper.
+MUSIC_PLAYBACK_LAYOUT = {
+    (RETAIL, "LAART000.DAT"): (0x19A7F, 0x29, 0xB7CE, 0x9F3F),
+    (PATCH, "LAART000.DAT"): (0x19922, 0x32, 0xB7BB, 0x9F2C),
+    (RETAIL, "LTART000.DAT"): (0x11D80, 0, 0xB80D, 0x9F3E),
+    (PATCH, "LTART000.DAT"): (0x11D46, 6, 0xB7F7, 0x9F28),
+}
+
+
+def verify_music_event(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    start, enter_interrupt = MUSIC_EVENT_LAYOUT[edition]
+    instrument_flag, _ = MUSIC_DATA_LAYOUT[edition]
+    map_version = MAP_LOAD_LAYOUT[edition][6]
+    data_shift = map_version - 0xEBB68
     first_case = start + 0x46C
     fields = (
         ("MUSIC_TICK", map_version - 0x620, 4, (0x28, 0x31, 0x4B, 0x78F)),
@@ -1325,7 +1349,7 @@ def verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name)
           0x4E6, 0x508, 0x51B, 0x52F, 0x557, 0x55F, 0x572, 0x585, 0x599, 0x5C9, 0x61E, 0x634, 0x63C,
           0x658, 0x670, 0x6BF, 0x6CF, 0x6DC, 0x6E4, 0x6FD, 0x704, 0x713, 0x71B, 0x72F, 0x748, 0x832)),
         ("EVENT_INDEX", map_version + 0x10AA, 4, (0x5E, 0x74F, 0x757, 0x769, 0x770, 0x783)),
-        ("EVENT_TABLE", 0xC070 if patched else 0x9E4C, 2, (0x65, 0x777)),
+        ("EVENT_TABLE", 0x9E4C + data_shift, 2, (0x65, 0x777)),
         ("CURRENT_EVENT", map_version - 0x648, 4,
          (0x6A, 0x7C, 0xA1, 0xB9, 0x123, 0x18C, 0x1BC, 0x377, 0x3EF, 0x42C, 0x77C, 0x794, 0x7C0)),
         ("EVENT_CHANNEL", map_version + 0x1098, 4, (0x76, 0x179, 0x1EF, 0x244, 0x2BE, 0x5D0, 0x5ED)),
@@ -1335,36 +1359,35 @@ def verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name)
         ("VOICE_NOTE", map_version + 0x78, 4, (0x9B, 0x15A, 0x3F8)),
         ("VOICE_CHANNEL", map_version + 0x66, 4, (0xAE, 0x23B)),
         ("VOICE_COUNT", map_version + 0x10AC, 4, (0xD0, 0xE8, 0x207, 0x21D)),
-        ("OUTPUT_VALUES", 0x140C8 if patched else 0x11EA4, 4,
+        ("OUTPUT_VALUES", 0x11EA4 + data_shift, 4,
          (0xFD, 0x11E, 0x14B, 0x286, 0x2A7, 0x2B7, 0x303, 0x326, 0x33F, 0x354, 0x371, 0x399, 0x3AE,
           0x3C1, 0x3E9, 0x4D7, 0x4F8, 0x511, 0x526, 0x53F, 0x568, 0x57B, 0x58E, 0x5B2, 0x626, 0x64E,
           0x667, 0x6AE, 0x6D5, 0x6F3, 0x70C, 0x724, 0x73E, 0x7FB)),
-        ("NOTE_FREQUENCIES", 0x3B7B if patched else 0x197F, 2, (0x12E, 0x381, 0x3C9, 0x437)),
-        ("VOICE_STATE", 0x14080 if patched else 0x11E5C, 4, (0x163, 0x22D, 0x405)),
-        ("CHANNEL_LEVELS", 0xBE40 if patched else 0x9C1C, 2, (0x17F,)),
+        ("NOTE_FREQUENCIES", instrument_flag + 11, 2, (0x12E, 0x381, 0x3C9, 0x437)),
+        ("VOICE_STATE", 0x11E5C + data_shift, 4, (0x163, 0x22D, 0x405)),
+        ("CHANNEL_LEVELS", 0x9C1C + data_shift, 2, (0x17F,)),
         ("EVENT_LEVEL", map_version + 0x109A, 4,
          (0x187, 0x19F, 0x1A9, 0x1B7, 0x1CE, 0x1D9, 0x1E6, 0x2DE, 0x60C, 0x698)),
         ("OLDEST_VOICE_AGE", map_version - 0x644, 4, (0x201, 0x233, 0x24C)),
         ("CANDIDATE_VOICE", map_version + 0x10A2, 4, (0x216, 0x252, 0x25F, 0x265)),
-        ("CHANNEL_INSTRUMENTS", 0x148C8 if patched else 0x126A4, 4, (0x2C4, 0x5F3, 0x67E)),
-        ("INSTRUMENT_LEVEL", 0x148D9 if patched else 0x126B5, 4, (0x2D2, 0x601)),
+        ("CHANNEL_INSTRUMENTS", 0x126A4 + data_shift, 4, (0x2C4, 0x5F3, 0x67E)),
+        ("INSTRUMENT_LEVEL", 0x126B5 + data_shift, 4, (0x2D2, 0x601)),
         ("OUTPUT_LEVEL", map_version + 0x1096, 4, (0x2F8, 0x339, 0x617, 0x661, 0x6A3, 0x6ED)),
-        ("OPERATOR_OFFSETS", 0x3B72 if patched else 0x1976, 2, (0x31A, 0x642, 0x6C5)),
+        ("OPERATOR_OFFSETS", instrument_flag + 2, 2, (0x31A, 0x642, 0x6C5)),
         ("DRUM_FREQUENCY", map_version + 0x109E, 4, (0x43D, 0x45A, 0x4C8, 0x4FE, 0x546)),
         ("RHYTHM_CONTROL", map_version + 0x10B0, 4, (0x41A, 0x5A7, 0x5BF, 0x738)),
         ("DRUM_MASK", map_version + 0x10A4, 4, (0x46F, 0x483, 0x497, 0x4AB, 0x4B6, 0x5A1, 0x5B8)),
         ("DRUM_VOICE", map_version + 0x109C, 4,
          (0x478, 0x48C, 0x4A0, 0x4BF, 0x4EC, 0x535, 0x62D, 0x6B5)),
-        ("INSTRUMENT_MODULATOR_LEVEL", 0x148DE if patched else 0x126BA, 4, (0x68C,)),
+        ("INSTRUMENT_MODULATOR_LEVEL", 0x126BA + data_shift, 4, (0x68C,)),
         ("EVENT_QUANTUM", map_version + 0x1094, 4, (0x7B4,)),
-        ("CHANNEL_TIMING_DIVISORS", 0x14070 if patched else 0x11E4C, 4, (0x7A2,)),
+        ("CHANNEL_TIMING_DIVISORS", 0x11E4C + data_shift, 4, (0x7A2,)),
         ("EVENT_COUNT", map_version + 0x10A8, 4, (0x75E,)),
-        ("OUTPUT_REGISTER", 0x140C9 if patched else 0x11EA5, 4, (0x7F5,)),
-        ("OUTPUT_DATA", 0x140CA if patched else 0x11EA6, 4, (0x7ED,)),
+        ("OUTPUT_REGISTER", 0x11EA5 + data_shift, 4, (0x7F5,)),
+        ("OUTPUT_DATA", 0x11EA6 + data_shift, 4, (0x7ED,)),
     )
-    enter_interrupt = 0x1726B + 0x2A if patched else 0x1728F
-    code = assemble(nasm, work, "game/prologue_music_event", f"-DCODE_BASE={start}",
-                    f"-DENTER_INTERRUPT={enter_interrupt - 0x12FD}",
+    code = assemble(nasm, work, "game/music_event", f"-DCODE_BASE={start}",
+                    f"-DENTER_INTERRUPT={enter_interrupt}",
                     "-DACKNOWLEDGE_TIMER=-0x204",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
     label = f"{version}/{name} music event interrupt"
@@ -1381,26 +1404,23 @@ def verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name)
 
 
 
-
-def verify_prologue_music_playback(blob, data_at, pages, nasm, work, version, name):
-    if name != "LTART000.DAT":
-        return 0
-
-    patched = version == PATCH
-    start = 0x11D46 if patched else 0x11D80
-    data_shift = 0x2224 if patched else 0
+def verify_music_playback(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    start, file_runtime_shift, append_extension, print_error = MUSIC_PLAYBACK_LAYOUT[edition]
+    instrument_flag, instrument_filename = MUSIC_DATA_LAYOUT[edition]
+    data_shift = MAP_LOAD_LAYOUT[edition][6] - 0xEBB68
     channel_instruments = 0x126A4 + data_shift
     channel_levels = 0x9C1C + data_shift
     fields = (
         ("MUSIC_ENABLED", 0xECBF8 + data_shift, 4, (0xF, 0x51C, 0x6B0)),
-        ("INSTRUMENTS_PENDING", 0x3B70 if patched else 0x1974, 2, (0x1D, 0x109)),
-        ("INSTRUMENT_FILE", 0x536 if patched else 0x62A, 2, (0x33,)),
-        ("INSTRUMENT_FILE_ERROR", 0x540 if patched else 0x634, 2, (0x47,)),
+        ("INSTRUMENTS_PENDING", instrument_flag, 2, (0x1D, 0x109)),
+        ("INSTRUMENT_FILE", instrument_filename, 2, (0x33,)),
+        ("INSTRUMENT_FILE_ERROR", instrument_filename + 0xA, 2, (0x47,)),
         ("INSTRUMENT_TABLE", 0x126B4 + data_shift, 4, (0x6C, 0x246, 0x2F8, 0x31B, 0x3E8, 0x40B, 0x5DF)),
         ("VOICE_COUNT", 0xECC14 + data_shift, 4, (0x89, 0x1FE, 0x4D6, 0x53D, 0x579, 0x590, 0x66C, 0x716)),
-        ("UPPERCASE_EXTENSION", 0x559 if patched else 0x64D, 2, (0x110, 0x130)),
-        ("LOWERCASE_EXTENSION", 0x55E if patched else 0x652, 2, (0x120,)),
-        ("SONG_OPEN_ERROR", 0x563 if patched else 0x657, 2, (0x155,)),
+        ("UPPERCASE_EXTENSION", instrument_filename + 0x23, 2, (0x110, 0x130)),
+        ("LOWERCASE_EXTENSION", instrument_filename + 0x28, 2, (0x120,)),
+        ("SONG_OPEN_ERROR", instrument_filename + 0x2D, 2, (0x155,)),
         ("CHANNEL_INSTRUMENTS", channel_instruments, 4, (0x169, 0x5D5)),
         ("CHANNEL_TIMING_DIVISORS", 0x11E4C + data_shift, 4, (0x17A,)),
         ("CHANNEL_VOICE_COUNTS", 0x9C2C + data_shift, 2, (0x18B, 0x56F, 0x589)),
@@ -1417,19 +1437,19 @@ def verify_prologue_music_playback(blob, data_at, pages, nasm, work, version, na
         ("MUSIC_TICK", 0xEB548 + data_shift, 4, (0x684,)),
         ("NEXT_EVENT_TICK", 0xEB540 + data_shift, 4, (0x689,)),
         ("EVENT_INDEX", 0xECC12 + data_shift, 4, (0x692,)),
-        ("OPERATOR_OFFSETS", 0x3B72 if patched else 0x1976, 2, (0x7BB,)),
+        ("OPERATOR_OFFSETS", instrument_flag + 2, 2, (0x7BB,)),
     )
-    code = assemble(nasm, work, "game/prologue_music_playback",
-                    f"-DOPEN_FILE={0xBDF8 if patched else 0xBDF2}",
-                    f"-DREAD_FILE={0xC061 if patched else 0xC05B}",
-                    f"-DCLOSE_FILE={0xC131 if patched else 0xC12B}",
-                    f"-DFIND_SUBSTRING={0xC3DD if patched else 0xC3D7}",
-                    f"-DAPPEND_EXTENSION={0xB7F7 if patched else 0xB80D}",
-                    f"-DPRINT_ERROR={0x9F28 if patched else 0x9F3E}",
+    code = assemble(nasm, work, "game/music_playback",
+                    f"-DOPEN_FILE={0xBDF2 + file_runtime_shift}",
+                    f"-DREAD_FILE={0xC05B + file_runtime_shift}",
+                    f"-DCLOSE_FILE={0xC12B + file_runtime_shift}",
+                    f"-DFIND_SUBSTRING={0xC3D7 + file_runtime_shift}",
+                    f"-DAPPEND_EXTENSION={append_extension}",
+                    f"-DPRINT_ERROR={print_error}",
                     "-DREPORT_INSTRUMENT_ERROR=-0x3DB8", "-DEXIT_AFTER_OPEN_FAILURE=-0x3DB0",
                     "-DLOAD_SONG_EPILOGUE=0x67C5", "-DSTART_SONG_EPILOGUE=-0x38D3",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
-    label = f"{version}/{name} prologue music loading and playback"
+    label = f"{version}/{name} music loading and playback"
     if len(code) != 0x968:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
@@ -3203,10 +3223,10 @@ def verify(reference, nasm):
             prologue_intro = verify_prologue_intro(blob, data_at, pages, nasm, work, version, name)
             prologue_timer = verify_prologue_timer(blob, data_at, pages, nasm, work, version, name)
             prologue_keyboard = verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name)
-            prologue_music = verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name)
+            music_event = verify_music_event(blob, data_at, pages, nasm, work, version, name)
             prologue_interrupts = verify_prologue_interrupts(blob, data_at, pages, nasm, work, version, name)
-            prologue_playback = verify_prologue_music_playback(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_playback + prologue_interrupts + prologue_music + prologue_keyboard + prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
+            matched = (music_playback + music_event + prologue_interrupts + prologue_keyboard + prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

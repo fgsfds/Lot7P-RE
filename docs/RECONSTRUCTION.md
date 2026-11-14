@@ -230,15 +230,17 @@ held. It clamps each axis to signed-byte limits and decays it toward
 zero. The routine matches 507 bytes and 50 LE relocation sites per
 release.
 
-The music interrupt checks the next event time, decodes the event's
-channel, and releases matching active voices for note-release events.
+The campaign and prologue use the same music interrupt code with
+edition-specific addresses. The interrupt checks the next event time
+and decodes the channel. For note-release events, it releases matching
+active voices.
 It also computes level changes for channels below 11, selects the
 oldest eligible voice on the channel, and queues OPL register writes
 for level and frequency. Channels 11 through 15 use the OPL rhythm
 register to retrigger drums. The interrupt advances and wraps the event
 index, rounds the next event time, and flushes the register queue to the
 OPL ports. The handler and adjacent dispatch table match 2,109 bytes and
-223 distinct LE relocation sites per release.
+223 distinct LE relocation sites in each of the four binaries.
 
 Timer installation saves the previous IRQ 0 vector, installs the game
 handler, and sets the interval from the requested rate. The keyboard
@@ -246,12 +248,12 @@ interrupt acknowledges the controller and updates the key-state table
 from make and break scan codes, including extended prefixes. Together
 the two routines match 410 bytes and 28 LE relocation sites per release.
 
-The prologue music loader reads 11 OPL parameters from each 33-byte
-instrument record in `insts.dat`, then reads the KSM channel tables and
+Both programs use the same music loader. It reads 11 OPL parameters
+from each 33-byte instrument record in `insts.dat`, then reads the KSM channel tables and
 packed events. The playback routines assign melodic voices, program
 percussion instruments in rhythm mode, and silence the voices when
 playback stops. These routines match 2,408 bytes and 66 LE relocation
-sites per release.
+sites in each of the four binaries.
 
 ## Launcher
 
