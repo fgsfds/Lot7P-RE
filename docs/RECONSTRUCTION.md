@@ -97,6 +97,11 @@ registered callbacks and finalizers and restore saved interrupt vectors.
 The verifier compares the startup, exit routines, and initial data against
 both releases byte for byte.
 
+The reconstructed process helpers build a length-prefixed DOS command
+tail and a paragraph-aligned environment block. The DOS filesystem
+wrappers match attribute queries and updates, directory searches that
+preserve the caller's disk transfer area, and drive selection.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 

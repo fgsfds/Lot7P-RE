@@ -289,6 +289,8 @@ def callback_targets(version, name):
 LAUNCHER_SPANS = {
     "mz_header": 0,
     "startup": 0x400,
+    "exec_arguments": 0x400 + 0x293,
+    "dos_filesystem": 0x400 + 0x527,
     "runtime_exit": 0x400 + 0x5ED,
     "startup_data": 0x400 + 0x4310,
     "dos_exec": 0x400 + 0x26B5,
