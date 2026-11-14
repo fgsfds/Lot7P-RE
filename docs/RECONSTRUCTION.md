@@ -378,3 +378,8 @@ an oscillating, forward, or backward frame offset. The tile loader
 opens the numbered archive as needed, allocates cache space, and
 reads the tile from its recorded file offset. The two helpers match
 424 code bytes and 23 LE relocation sites per executable.
+
+The tile cache allocator evicts overlapping allocations in FIFO order.
+Permanent tile allocation reserves space from the end of the buffer
+and resets cached entries. Reset and both allocation routines match
+685 code bytes and 61 LE relocation sites per executable.

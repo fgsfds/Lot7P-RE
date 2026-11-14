@@ -1573,6 +1573,41 @@ def verify_tile_helpers(blob, data_at, pages, nasm, work, version, name):
     return len(animation) + len(code)
 
 
+def verify_tile_cache(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] - 0x4489
+    map_version = layout[6]
+    cache_base = ENGINE_DATA_LAYOUT[edition][0] + 0xC8
+    code = assemble(nasm, work, "game/tile_cache",
+                    f"-DMAP_VERSION={map_version}", f"-DCACHE_BASE={cache_base}")
+    label = f"{version}/{name} tile cache allocation"
+    if len(code) != 0x2AD:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (map_version - 0x72EDC, 4, (0x0A0, 0x0E9, 0x160, 0x1AA)),
+        (map_version + 0x10, 4, (0x040, 0x07A, 0x0E1, 0x122, 0x1A3, 0x1C7)),
+        (map_version + 0xC, 4, (0x03A, 0x085, 0x096, 0x0B4, 0x0C3, 0x0DB, 0x0FD, 0x13F,
+                        0x156, 0x178)),
+        (map_version - 0x6CEDC, 4, (0x021, 0x029, 0x0A7, 0x0F0, 0x10B, 0x167, 0x18A, 0x1B3,
+                        0x1DE, 0x231, 0x2A4)),
+        (cache_base, 2, (0x019, 0x1D6, 0x226)),
+        (cache_base + 4, 2, (0x00E, 0x069, 0x212, 0x220)),
+        (map_version - 0x7B15C, 4, (0x08E, 0x0CC, 0x148, 0x1BA)),
+        (map_version + 0x8, 4, (0x046, 0x05C, 0x080, 0x117, 0x128, 0x130, 0x183, 0x19A)),
+        (map_version - 0x8015C, 4, (0x063, 0x0D3, 0x112, 0x137, 0x191, 0x248)),
+        (map_version - 0x7C15C, 4, (0x273, 0x298)),
+        (map_version - 0x689D4, 4, (0x251,)),
+        (map_version - 0x5E9D4, 4, (0x241,)),
+        (map_version - 0x609D4, 4, (0x239,)),
+    )
+    targets = {offset: (2, value, width)
+               for value, width, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1868,7 +1903,8 @@ def verify(reference, nasm):
             sprite_rendering = verify_sprite_rendering(
                 blob, data_at, layout.code_size, pages, nasm, work, version, name)
             tile_helpers = verify_tile_helpers(blob, data_at, pages, nasm, work, version, name)
-            matched = (tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            tile_cache = verify_tile_cache(blob, data_at, pages, nasm, work, version, name)
+            matched = (tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
