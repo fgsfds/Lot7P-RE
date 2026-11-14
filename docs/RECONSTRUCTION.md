@@ -234,8 +234,11 @@ The music interrupt checks the next event time, decodes the event's
 channel, and releases matching active voices for note-release events.
 It also computes level changes for channels below 11, selects the
 oldest eligible voice on the channel, and queues OPL register writes
-for level and frequency. The reconstructed interrupt paths and adjacent
-dispatch table match 1,048 bytes and 116 LE relocation sites per release.
+for level and frequency. Channels 11 through 15 use the OPL rhythm
+register to retrigger drums. The interrupt advances and wraps the event
+index, rounds the next event time, and flushes the register queue to the
+OPL ports. The handler and adjacent dispatch table match 2,109 bytes and
+223 distinct LE relocation sites per release.
 
 ## Launcher
 
