@@ -168,6 +168,13 @@ a train sound. The verifier checks the full 5,959-byte player update
 through its jump to the shared epilogue, plus 21 bytes of sound
 filenames and padding and 449 LE relocation sites per release.
 
+Each simulation tick saves player position, angle, pitch, and map zoom
+before updating players and sector effects. The view interpolates
+those values with a fraction clamped to 0�256 and takes the shortest
+arc for angles. The nearby sound helper scales volume by squared
+distance from the local player. These routines match 535 code bytes
+and 44 LE relocation sites in each prologue.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header

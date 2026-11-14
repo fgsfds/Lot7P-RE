@@ -830,6 +830,79 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
     return len(code) + len(sound_names)
 
 
+def verify_prologue_view_and_tick(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    map_version, _, sector_count = MAP_LOAD_LAYOUT[version, name][6:9]
+    start = 0x5B87 if version == RETAIL else 0x5B77
+    fields = (
+        ("FIRST_PLAYER", sector_count - 12, sector_count - 12, 4, (0x23,)),
+        ("PLAYER_X", 0x4F9C, 0x71B0, 2, (0x33,)),
+        ("OLD_PLAYER_X", 0x4F94, 0x7180, 2, (0x3A, 0x47)),
+        ("PLAYER_Y", 0x4FAC, 0x71B8, 2, (0x51,)),
+        ("OLD_PLAYER_Y", 0x4FA4, 0x7188, 2, (0x58, 0x65)),
+        ("PLAYER_Z", 0x4FBC, 0x71C0, 2, (0x70,)),
+        ("OLD_PLAYER_Z", 0x4FB4, 0x7190, 2, (0x77, 0x84)),
+        ("VIEW_PITCH", 0x4FDC, 0x71D8, 2, (0x8F,)),
+        ("OLD_VIEW_PITCH", 0x4F8C, 0x71A8, 2, (0x96, 0xA3)),
+        ("PLAYER_ANGLE", 0x8DA0, 0xAFB4, 2, (0xB1,)),
+        ("OLD_PLAYER_ANGLE", 0x8D94, 0xAF9C, 2, (0xB9,)),
+        ("MAP_ZOOM", 0x4FCC, 0x71D0, 2, (0xE1,)),
+        ("OLD_MAP_ZOOM", 0x4CF4, 0x7198, 2, (0xE8, 0xF5)),
+        ("NEXT_PLAYER", map_version - 0x68E14, map_version - 0x68E14, 4, (0x101,)),
+    )
+    definitions = [(symbol, retail if version == RETAIL else patch, width, offsets)
+                   for symbol, retail, patch, width, offsets in fields]
+    code = assemble(nasm, work, "game/prologue_view",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in definitions))
+    label = f"{version}/{name} prologue view interpolation"
+    if len(code) != 0x10A:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, width)
+               for _, address, width, offsets in definitions for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+
+    tick_fields = {
+        "FIRST_PLAYER": (0x04, 0x7F), "NEXT_PLAYER": (0x6A, 0x96),
+        "PLAYER_X": (0x13, 0xD1), "OLD_PLAYER_X": (0x1A,),
+        "PLAYER_Y": (0x21, 0xDD), "OLD_PLAYER_Y": (0x28,),
+        "PLAYER_Z": (0x2F,), "OLD_PLAYER_Z": (0x36,),
+        "VIEW_PITCH": (0x3D,), "OLD_VIEW_PITCH": (0x44,),
+        "PLAYER_ANGLE": (0x4C,), "OLD_PLAYER_ANGLE": (0x54,),
+        "MAP_ZOOM": (0x5B,), "OLD_MAP_ZOOM": (0x62,),
+    }
+    tick_definitions = [(symbol, address, width, tick_fields[symbol])
+                        for symbol, address, width, _ in definitions]
+    if version == RETAIL:
+        tick_start, tick_step, clock, local_player = 0x6784, 0x92A0, 0x8D9C, 0x17A8
+        animation = 0x5948
+    else:
+        tick_start, tick_step, clock, local_player = 0x6774, 0xB4C6, 0xAF94, 0x33F6
+        animation = 0x591E
+    tick_definitions.extend((
+        ("TICK_STEP", tick_step, 2, (0x73, 0x9F, 0xAE, 0xB9)),
+        ("PREVIOUS_TICK_STEP", tick_step - 1, 2, (0xB3,)),
+        ("ANIMATION_CLOCK", clock, 2, (0x79,)),
+        ("LOCAL_PLAYER", local_player, 2, (0xCA,)),
+    ))
+    sector_update = 0x2FC8 if version == RETAIL else 0x2FB6
+    tick = assemble(nasm, work, "game/prologue_tick",
+                    f"-DUPDATE_PLAYER={start - 0x1747 - tick_start}",
+                    f"-DADVANCE_ANIMATIONS={animation - 0x37BC}",
+                    f"-DUPDATE_SECTORS={sector_update - tick_start}",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in tick_definitions))
+    tick_label = f"{version}/{name} prologue simulation tick and sound volume"
+    if len(tick) != 0x10D:
+        raise ValueError(f"{tick_label}: wrong routine length")
+    compare(blob, data_at + tick_start, tick, tick_label)
+    tick_targets = {offset: (2, address, width)
+                    for _, address, width, offsets in tick_definitions for offset in offsets}
+    compare_fixups(pages, tick_start, len(tick), tick_targets, tick_label)
+    return len(code) + len(tick)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -2541,7 +2614,8 @@ def verify(reference, nasm):
             prologue_sequence = verify_prologue_sequence(blob, data_at, pages, nasm, work, version, name)
             prologue_player = verify_prologue_player(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
-            matched = (prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_view = verify_prologue_view_and_tick(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
