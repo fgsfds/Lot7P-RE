@@ -87,6 +87,7 @@ executable. Neither region contains LE fixups.
 
 LSPGDX's Java archive parser and the factory that calls it identify
 little-endian offset tables in `LVART000.DAT` and `LMART000.DAT`.
+[LSPGDX project](https://gitlab.com/m210/LSPGDX)
 [Archive parser](https://github.com/atsb/NuBuildGDX/blob/main/src/ru/m210projects/LSP/Types/LSPGroup.java)
 [Factory](https://github.com/atsb/NuBuildGDX/blob/main/src/ru/m210projects/LSP/Factory/LSPFactory.java)
 
@@ -186,3 +187,9 @@ copies.
 A preliminary comparison against the local Watcom 10.5 DOS runtime
 found five candidate code sections in each target with matching bytes
 outside their relocation fields. The compiler version remains unconfirmed.
+
+Shared assembly also reproduces the sector and status sprite-list reset
+and insertion routines called by the map loader. Each list initializes
+a free chain of 4,096 sprite slots and inserts an allocated slot at the
+head of its destination list. The verifier checks 555 code bytes and
+36 LE fixups per executable.

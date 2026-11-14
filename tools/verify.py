@@ -372,6 +372,42 @@ def verify_map_loader(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3]
+    map_version, sprites = layout[6], layout[-1]
+    code = assemble(nasm, work, "game/sprite_lists",
+                    f"-DMAP_VERSION={map_version}", f"-DSPRITES={sprites}")
+    label = f"{version}/{name} sprite lists"
+    if len(code) != 0x22B:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+
+    targets = {}
+    for index, (head_delta, list_delta, field) in enumerate((
+        (0, 0, 28), (0x802, 0x9800, 30),
+    )):
+        head = map_version + 0x8A + head_delta
+        free = head + 0x800
+        next_sprite = sprites - 0x14300 + list_delta
+        previous = next_sprite + 0x2000
+        reset = {
+            0x10: head, 0x21: free, 0x35: previous, 0x40: next_sprite,
+            0x4D: sprites + field, 0x61: previous, 0x68: previous - 2,
+        }
+        insert = {
+            0xFC: free, 0x112: free, 0x11D: next_sprite, 0x123: free,
+            0x131: previous, 0x13E: previous, 0x14C: head, 0x154: next_sprite,
+            0x164: previous, 0x16F: head, 0x181: sprites + field,
+        }
+        targets.update({offset + index * 0x67: (2, value, 4)
+                        for offset, value in reset.items()})
+        targets.update({offset + index * 0x9F: (2, value, 4)
+                        for offset, value in insert.items()})
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -624,7 +660,8 @@ def verify(reference, nasm):
                 compare(blob, data_at + start, payload, f"{label} {description}")
                 compare_fixups(pages, start, len(payload), {}, label)
             map_loader = verify_map_loader(blob, data_at, pages, nasm, work, version, name)
-            matched = (map_loader + len(engine_data) + len(music_defaults) + len(sound_data)
+            sprite_lists = verify_sprite_lists(blob, data_at, pages, nasm, work, version, name)
+            matched = (map_loader + sprite_lists + len(engine_data) + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)
                        + padding + resources)
