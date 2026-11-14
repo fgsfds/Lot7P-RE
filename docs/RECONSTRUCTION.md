@@ -126,6 +126,11 @@ attributes, control-character handling, and video-memory moves with
 optional retrace synchronization. The adjacent floating-point diagnostic
 stubs and zero-filled span also match both originals.
 
+The summary screen matches all 2,000 CP437 characters and their color
+attributes, along with the routine that copies the screen to DOS text
+memory. The far string helpers and DOS stream writes also match, including
+CRLF expansion in text mode and the close and flush routines.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 
