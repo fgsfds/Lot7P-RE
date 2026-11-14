@@ -218,6 +218,12 @@ from both scenes. The full timed intro and its audio helpers match
 1,780 bytes and 67 LE relocation sites in retail and 1,738 bytes and
 63 sites in the patch.
 
+The prologue timer interrupt adjusts the VESA display start using two
+eight-entry dispatch tables. It also updates the game clock and
+profiling counters, accumulates the timer period, and dispatches a
+registered callback when due. The handler and tables match 626 bytes
+and 54 LE relocation sites per release.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header

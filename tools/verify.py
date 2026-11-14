@@ -1235,6 +1235,47 @@ def verify_prologue_intro(blob, data_at, pages, nasm, work, version, name):
     return len(code) + len(helpers)
 
 
+def verify_prologue_timer(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    patched = version == PATCH
+    start = 0x76E7 if patched else 0x7721
+    callback = 0x3D79 if patched else 0x1B7D
+    engine_state = MAP_LOAD_LAYOUT[version, name][6]
+    fields = (
+        ("VIDEO_GATE", 0x3AAE if patched else 0x18B2, 2, (0x51,)),
+        ("PAN_PHASE", engine_state - 0x580, 4, (0x61, 0x67, 0x7E, 0x18D)),
+        ("PAN_STEP", engine_state - 0x59C, 4, (0x70,)),
+        ("TIMER_PERIOD", callback + 10, 2, (0xF7, 0x165, 0x23C)),
+        ("TICK_COUNT", engine_state + 0x44, 4, (0x10B, 0x111, 0x121, 0x212, 0x218, 0x228)),
+        ("TICK_OBSERVER", engine_state + 0x18, 4, (0x117, 0x21E)),
+        ("PROFILE_INDEX", engine_state - 0x5C4, 4, (0x128, 0x22F)),
+        ("PROFILE_COUNTERS", 0x16C18 if patched else 0x149F4, 4, (0x12F, 0x236)),
+        ("TIMER_CALLBACK_OFFSET", callback, 2, (0x135, 0x182, 0x249)),
+        ("TIMER_CALLBACK_SEGMENT", callback + 4, 2, (0x13F, 0x17D, 0x254, 0x25E)),
+        ("TIMER_INCREMENT", callback + 6, 2, (0x14C, 0x1F3)),
+        ("TIMER_ACCUMULATOR", callback + 8, 2, (0x153, 0x15C, 0x176, 0x1FA, 0x203, 0x243)),
+    )
+    interrupt_entry = 0x16405 if patched else 0x163FF
+    code = assemble(nasm, work, "game/prologue_timer", f"-DCODE_BASE={start}",
+                    f"-DENTER_INTERRUPT={interrupt_entry}", f"-DRUN_TIMER_CALLBACK={interrupt_entry + 8}",
+                    "-DUPDATE_INPUT_TICK=0x272", "-DLEAVE_INTERRUPT=0x10306",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
+    label = f"{version}/{name} timer interrupt and display panning"
+    if len(code) != 0x272:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, width)
+               for _, address, width, offsets in fields for offset in offsets}
+    cases = (0x90, 0x96, 0xA4, 0xB0, 0xBE, 0xCA, 0xD3, 0xDF,
+             0x19F, 0x1A8, 0x1B2, 0x1BE, 0x1C8, 0x1D4, 0x1DB, 0x1E7)
+    targets.update({index * 4: (1, start + offset, 2) for index, offset in enumerate(cases)})
+    targets.update({0x8C: (1, start, 2), 0x19B: (1, start + 0x20, 2)})
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -2951,7 +2992,8 @@ def verify(reference, nasm):
             prologue_spawn = verify_prologue_spawn(blob, data_at, pages, nasm, work, version, name)
             prologue_input = verify_prologue_input(blob, data_at, pages, nasm, work, version, name)
             prologue_intro = verify_prologue_intro(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_timer = verify_prologue_timer(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
