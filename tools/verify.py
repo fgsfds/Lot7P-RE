@@ -1147,6 +1147,53 @@ def verify_prologue_input(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_prologue_intro(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    patched = version == PATCH
+    origin = 0x6881 if patched else 0x6891
+    start = origin + 0x79C
+    audio = 0xE05 if patched else 0xE2F
+    display = 0x8448 if patched else 0x8472
+    next_scene = 0xAE8 if patched else 0xAFD
+    clock = 0xB0B8 if patched else 0x8EA0
+    key_state = MAP_LOAD_LAYOUT[version, name][-1] - 0x100
+    code = assemble(nasm, work, "game/prologue_intro", f"-DGAME_CLOCK={clock}",
+                    f"-DKEY_STATE={key_state}", f"-DSTART_INTRO_AUDIO={audio - 0x79C}",
+                    f"-DPREPARE_DISPLAY={display - 0x79C}", f"-DNEXT_SCENE={next_scene - 0x79C}")
+    label = f"{version}/{name} prologue timed intro startup"
+    if len(code) != 0x69:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    compare_fixups(pages, start, len(code), {
+        0x3B: (2, clock, 2), 0x41: (2, key_state + 1, 4),
+        0x4E: (2, key_state + 0x1C, 4), 0x5B: (2, clock, 2),
+    }, label)
+
+    enabled = 0x14FA if patched else 0x15EE
+    resources = 0x92D0 if patched else 0x70D4
+    resource_index = 0x14FC if patched else 0x15F0
+    table = 0x14D0 if patched else 0x15C4
+    sound_shift = 0x40 if patched else 0
+    helpers = assemble(nasm, work, "game/prologue_intro", "-DINTRO_AUDIO",
+                       f"-DAUDIO_ENABLED={enabled}", f"-DINTRO_AUDIO_RESOURCES={resources}",
+                       f"-DRESOURCE_INDEX={resource_index}", f"-DRESOURCE_TABLE={table}",
+                       f"-DQUERY_AUDIO={0x1652F - sound_shift - audio}",
+                       f"-DRESET_AUDIO={0x161AB - sound_shift - audio}",
+                       f"-DSELECT_AUDIO={0x161DF - sound_shift - audio}",
+                       f"-DAPPLY_AUDIO={0x16467 - sound_shift - audio}")
+    label = f"{version}/{name} prologue intro audio"
+    if len(helpers) != 0x61:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + origin + audio, helpers, label)
+    compare_fixups(pages, origin + audio, len(helpers), {
+        0x06: (2, enabled, 2), 0x22: (2, resources, 2), 0x2B: (2, resources, 2),
+        0x37: (2, resource_index, 2), 0x3E: (2, table, 2), 0x51: (2, enabled, 2),
+    }, label)
+    return len(code) + len(helpers)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -2862,7 +2909,8 @@ def verify(reference, nasm):
             prologue_interface = verify_prologue_interface(blob, data_at, pages, nasm, work, version, name)
             prologue_spawn = verify_prologue_spawn(blob, data_at, pages, nasm, work, version, name)
             prologue_input = verify_prologue_input(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_intro = verify_prologue_intro(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

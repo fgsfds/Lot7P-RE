@@ -206,6 +206,14 @@ keyboard state, handles the two resource selectors, and cycles the view
 mode. The complete input routine matches 1,159 code bytes and 98 LE
 relocation sites in each release.
 
+The timed prologue intro starts an audio resource, sets up the display,
+and leaves its first scene on Escape, Enter, or clock value 3,600.
+The accompanying audio helpers select or stop a resource when audio is
+enabled. These spans match 202 code bytes and ten LE relocation sites
+in both releases. The November patch omits the first scene's keyboard
+check at scan code `0x58`, which the retail build handles in the scene
+loop just after these matched instructions.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
