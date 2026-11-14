@@ -351,3 +351,9 @@ and floor. It visits nearby sectors through passable walls and tightens
 those bounds using the vertical extents of blocking sprites. The shared
 routine matches 1,225 code bytes and 51 LE relocation sites per
 executable.
+
+Viewport setup computes the horizontal scale and viewing-angle table,
+then initializes per-column clipping limits. The map tile cache pass
+loads uncached textures referenced by sectors, walls, and active sprites.
+These routines match 608 code bytes and 32 LE relocation sites per
+executable.

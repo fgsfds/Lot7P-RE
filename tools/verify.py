@@ -1405,6 +1405,38 @@ def verify_vertical_bounds(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_view_window(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] + 0x63C8
+    map_version, _, count, sectors, sprites = layout[6:]
+    code = assemble(nasm, work, "game/view_window",
+                    f"-DMAP_VERSION={map_version}", f"-DSECTOR_COUNT={count}",
+                    f"-DSECTORS={sectors}", f"-DSPRITES={sprites}")
+    label = f"{version}/{name} viewport setup and map tile caching"
+    if len(code) != 0x260:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    walls = sectors + 0x8000
+    operands = (
+        (map_version - 0x7315C, (0x644F, 0x6463, 0x646D)),
+        (map_version - 0x520, (0x6491,)), (map_version - 0x50C, (0x6497,)),
+        (map_version - 0x51C, (0x649D,)), (map_version - 0x508, (0x64A3,)),
+        (map_version - 0x528, (0x64AC, 0x64CF, 0x64F5, 0x6525, 0x6548)),
+        (map_version - 0x510, (0x64C9,)), (map_version - 0x514, (0x64EA,)),
+        (map_version - 0x524, (0x64F0,)), (map_version - 0x518, (0x6542,)),
+        (map_version - 0x51CD4, (0x6515, 0x652D, 0x6560)),
+        (map_version - 0x521D4, (0x651E, 0x6569)),
+        (map_version - 0x6CEDC, (0x658F, 0x65AB, 0x65D7, 0x6611)),
+        (sectors + 12, (0x6587,)), (sectors + 24, (0x65A3,)),
+        (count, (0x65BB,)), (walls + 16, (0x65CF,)), (count - 2, (0x65E7,)),
+        (sprites + 30, (0x65FE,)), (sprites + 16, (0x6609,)),
+    )
+    targets = {offset - 0x63C8: (2, value, 4)
+               for value, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1695,7 +1727,9 @@ def verify(reference, nasm):
             serial_buffers = verify_serial_buffers(blob, data_at, pages, nasm, work, version, name)
             control_packets = verify_control_packets(blob, data_at, pages, nasm, work, version, name)
             vertical_bounds = verify_vertical_bounds(blob, data_at, pages, nasm, work, version, name)
-            matched = (vertical_bounds + control_packets + serial_buffers + communications_setup + game_packet_receive + game_packet_send
+            view_window = verify_view_window(blob, data_at, pages, nasm, work, version, name)
+            matched = (view_window + vertical_bounds + control_packets + serial_buffers
+                       + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
                        + serial_init + ipx_init + screen_text + planar_text
