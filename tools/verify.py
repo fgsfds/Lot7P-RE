@@ -110,6 +110,14 @@ def verify_main_resources(blob, data_at, layout, pages, nasm, work, version, nam
     return len(code) + len(filenames) + options
 
 
+SHARED_DATA_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): 0x610,
+    (RETAIL, "LTART000.DAT"): 0x580,
+    (PATCH, "LAART000.DAT"): 0x3D0,
+    (PATCH, "LTART000.DAT"): 0x48C,
+}
+
+
 # Main-relative command-line parser boundaries and early return destinations.
 OPTION_FLOW = {
     (RETAIL, "LAART000.DAT"): (0xEE, 0x298, 0x882, 0x183C),
@@ -262,6 +270,8 @@ def verify(reference, nasm):
     with TemporaryDirectory(prefix="lot7p-re-") as temporary:
         work = Path(temporary)
         launcher = {name: assemble(nasm, work, f"launcher/{name}") for name in LAUNCHER_SPANS}
+        shared_data = assemble(nasm, work, "game/shared_data")
+        strings = assemble(nasm, work, "game/runtime_strings")
         thunks = assemble(nasm, work, "game/runtime_callback_thunks")
         for (version, name), sha256 in TARGETS.items():
             label = f"{version}/{name}"
@@ -349,7 +359,18 @@ def verify(reference, nasm):
             if len(blob) != expected_size:
                 raise ValueError(f"{label}: trailing page size differs")
             resources = verify_main_resources(blob, data_at, layout, pages, nasm, work, version, name)
-            matched = len(runtime) + len(wrapper) + len(callbacks) + table_bytes + len(selector) + len(thunks) + padding + resources
+            edition = version, name
+            main = wrapper_start + game_main
+            uppercase = MAIN_RESOURCES[edition][RESOURCE_SYMBOLS.index("UPPERCASE")]
+            string_code = main + uppercase
+            compare(blob, data_at + string_code, strings, f"{label} string routines")
+            compare_fixups(pages, string_code, len(strings), {}, label)
+            data_offset = layout.code_pages * PAGE_SIZE + SHARED_DATA_OFFSETS[edition]
+            compare(blob, data_at + data_offset, shared_data, f"{label} shared data")
+            compare_fixups(pages, data_offset, len(shared_data), {}, label)
+            matched = (len(shared_data) + len(strings) + len(runtime) + len(wrapper)
+                       + len(callbacks) + table_bytes + len(selector) + len(thunks)
+                       + padding + resources)
             print(f"{label}: {matched}/{len(blob)} restored bytes ({matched / len(blob):.2%}), "
                   f"{len(loader)} loader bytes checked separately")
 

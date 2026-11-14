@@ -54,6 +54,13 @@ extension when the argument has none. The campaign checks distinct
 The parser also matches the build-specific `PSW=` handling and early
 return. Verification checks every relocation in this block.
 
+All four game programs use the same six string routines called by resource
+initialization and command-line parsing. The data objects also share a
+4,008-byte block of resource filenames, engine and sound-driver messages,
+Watcom diagnostics, and character classification data. Its base address
+varies by build. The reconstructed data preserves the original nonzero
+padding between some driver strings.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
