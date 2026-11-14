@@ -249,3 +249,10 @@ invoke BIOS print screen. The planar VGA line routine clips endpoints
 to the screen and uses separate vertical, horizontal, and diagonal
 drawing paths. These routines match 1,883 code bytes and 18 LE fixups
 per executable.
+
+The planar display setup uses BIOS modes 10h and 12h. The mode 12h
+path programs the VGA line compare and display start for the split
+layout. The map grid renderer projects fixed-point coordinates,
+groups vertical pixels by VGA byte, and calls the line routine for
+horizontal lines. Mode setup, screen clearing, and grid drawing match
+1,289 code bytes and 20 LE fixups per executable.

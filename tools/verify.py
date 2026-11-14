@@ -753,6 +753,50 @@ def verify_vga_line(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+VGA_MODE_HEIGHT_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): 0x191B,
+    (RETAIL, "LTART000.DAT"): 0x18B7,
+    (PATCH, "LAART000.DAT"): 0x39CB,
+    (PATCH, "LTART000.DAT"): 0x3AB3,
+}
+
+
+def verify_vga_modes_and_grid(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    base = layout[0] + layout[3]
+    height = layout[6] - 0x5A4
+    offset = height + 4
+    mode = VGA_MODE_HEIGHT_OFFSETS[edition]
+    flag = mode - 5
+    start = base + 0x2E68
+    code = assemble(nasm, work, "game/vga_modes",
+                    f"-DSAVED_MODE_HEIGHT={mode}", f"-DSCREEN_HEIGHT={height}")
+    label = f"{version}/{name} VGA mode setup and clear"
+    if len(code) != 0x23B:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (mode, 2, (0x2E6E, 0x2F10, 0x2F23, 0x3045, 0x3060)),
+        (flag, 2, (0x2E7E, 0x2E87, 0x2F33, 0x2F3C)),
+        (height, 4, (0x2EA0, 0x303B)),
+        (offset, 4, (0x2E9A, 0x2EB4, 0x2FA2, 0x2FB2, 0x3035, 0x3057)),
+    )
+    targets = {at - 0x2E68: (2, value, width)
+               for value, width, addresses in operands for at in addresses}
+    compare_fixups(pages, start, len(code), targets, label)
+
+    start = base + 0x30A3
+    grid = assemble(nasm, work, "game/draw_map_grid", f"-DSCREEN_HEIGHT={height}")
+    label = f"{version}/{name} map grid drawing"
+    if len(grid) != 0x2CE:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, grid, label)
+    compare_fixups(pages, start, len(grid),
+                   {0x56: (2, height, 4), 0x63: (2, height, 4), 0xA3: (2, offset, 4)}, label)
+    return len(code) + len(grid)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1018,7 +1062,8 @@ def verify(reference, nasm):
             clip_build = verify_clip_build(blob, data_at, pages, nasm, work, version, name)
             sector_and_input = verify_sector_and_input(blob, data_at, pages, nasm, work, version, name)
             vga_line = verify_vga_line(blob, data_at, pages, nasm, work, version, name)
-            matched = (vga_line + sector_and_input + clip_build + clip_move
+            vga_modes = verify_vga_modes_and_grid(blob, data_at, pages, nasm, work, version, name)
+            matched = (vga_modes + vga_line + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_lists
                        + animations + neighbor + len(engine_data)
