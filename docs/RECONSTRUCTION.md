@@ -240,6 +240,12 @@ index, rounds the next event time, and flushes the register queue to the
 OPL ports. The handler and adjacent dispatch table match 2,109 bytes and
 223 distinct LE relocation sites per release.
 
+Timer installation saves the previous IRQ 0 vector, installs the game
+handler, and sets the interval from the requested rate. The keyboard
+interrupt acknowledges the controller and updates the key-state table
+from make and break scan codes, including extended prefixes. Together
+the two routines match 410 bytes and 28 LE relocation sites per release.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header

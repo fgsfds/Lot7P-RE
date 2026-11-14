@@ -1380,6 +1380,47 @@ def verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name)
     return len(code)
 
 
+
+def verify_prologue_interrupts(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    patched = version == PATCH
+    start = 0x8391 if patched else 0x83CB
+    timer_handler = start - 0xC6A
+    callback = 0x3D79 if patched else 0x1B7D
+    map_version, _, _, _, sprites = MAP_LOAD_LAYOUT[version, name][6:]
+    fields = (
+        ("TIMER_CALLBACK_SEGMENT", callback + 4, 2, (0x10,)),
+        ("TIMER_CALLBACK_OFFSET", callback, 2, (0x16,)),
+        ("VIDEO_GATE", 0x3AAE if patched else 0x18B2, 2, (0x40, 0x96)),
+        ("TIMER_INCREMENT", callback + 6, 2, (0x6B, 0xC8)),
+        ("TIMER_PERIOD", callback + 10, 2, (0x72, 0xD1)),
+        ("TIMER_ACCUMULATOR", callback + 8, 2, (0x7D, 0xDA)),
+        ("CURRENT_SCAN_CODE", map_version + 0x110A, 4, (0xF6, 0x102, 0x111, 0x12E, 0x137, 0x13F, 0x15E)),
+        ("PREVIOUS_SCAN_CODE", map_version + 0x1109, 4, (0xFB, 0x128)),
+        ("EXTENDED_KEY_OFFSET", map_version + 0x110B, 4, (0x11D, 0x14F, 0x16B, 0x180, 0x191)),
+        ("KEY_STATE", sprites - 0x100, 4, (0x156, 0x172, 0x189)),
+    )
+    enter_interrupt = 0x1575B if patched else 0x15755
+    code = assemble(nasm, work, "game/prologue_interrupts", f"-DTIMER_HANDLER={timer_handler}",
+                    f"-DENTER_INTERRUPT={enter_interrupt}",
+                    f"-DGET_INTERRUPT_VECTOR={enter_interrupt + 0x21}",
+                    f"-DSET_INTERRUPT_VECTOR={enter_interrupt + 0x23}",
+                    f"-DEND_VECTOR_UPDATE={enter_interrupt + 0x50}",
+                    "-DACKNOWLEDGE_INTERRUPT=-0xA41",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
+    label = f"{version}/{name} prologue timer installation and keyboard interrupt"
+    if len(code) != 0x19A:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, width)
+               for _, address, width, offsets in fields for offset in offsets}
+    targets[0x2F] = (1, timer_handler, 2)
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -3099,7 +3140,8 @@ def verify(reference, nasm):
             prologue_timer = verify_prologue_timer(blob, data_at, pages, nasm, work, version, name)
             prologue_keyboard = verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name)
             prologue_music = verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_music + prologue_keyboard + prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_interrupts = verify_prologue_interrupts(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_interrupts + prologue_music + prologue_keyboard + prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
