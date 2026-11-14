@@ -1469,6 +1469,50 @@ def verify_wall_projection(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+SPRITE_COLUMN_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): 0x1B21F,
+    (RETAIL, "LTART000.DAT"): 0x1B1FE,
+    (PATCH, "LAART000.DAT"): 0x1B24C,
+    (PATCH, "LTART000.DAT"): 0x1B218,
+}
+
+
+def verify_sprite_rendering(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x6D8A
+    map_version = layout[6]
+    code = assemble(nasm, work, "game/draw_projected_sprite",
+                    f"-DMAP_VERSION={map_version}", f"-DDRAW_COLUMN={SPRITE_COLUMN_OFFSETS[edition]}")
+    label = f"{version}/{name} projected sprite rendering"
+    if len(code) != 0x57B:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (-0x6CEDC, (0x255, 0x269)),
+        (-0x689D4, (0x035,)),
+        (-0x609D4, (0x01E, 0x04E)),
+        (-0x5E9D4, (0x026, 0x056)),
+        (-0x521D4, (0x334,)),
+        (-0x51CD4, (0x327,)),
+        (-0x517D4, (0x0D1, 0x0EA)),
+        (-0x5A8, (0x4B0,)),
+        (-0x57C, (0x487,)),
+        (-0x554, (0x51A,)),
+        (-0x550, (0x524,)),
+        (-0x54C, (0x52D,)),
+        (-0x548, (0x532,)),
+        (-0x520, (0x320,)),
+        (-0x50C, (0x286,)),
+        (-0x508, (0x28C,)),
+        (0x108E, (0x273, 0x457)),
+    )
+    targets = {offset: (2, map_version + displacement, 4)
+               for displacement, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1761,7 +1805,8 @@ def verify(reference, nasm):
             vertical_bounds = verify_vertical_bounds(blob, data_at, pages, nasm, work, version, name)
             view_window = verify_view_window(blob, data_at, pages, nasm, work, version, name)
             wall_projection = verify_wall_projection(blob, data_at, pages, nasm, work, version, name)
-            matched = (wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            sprite_rendering = verify_sprite_rendering(blob, data_at, pages, nasm, work, version, name)
+            matched = (sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
