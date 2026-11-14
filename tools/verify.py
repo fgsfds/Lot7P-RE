@@ -419,6 +419,51 @@ def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+ANIMATION_ADVANCE_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): 0x1060F,
+    (RETAIL, "LTART000.DAT"): 0x8910,
+    (PATCH, "LAART000.DAT"): 0x104B2,
+    (PATCH, "LTART000.DAT"): 0x88D6,
+}
+
+
+def verify_animations(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    map_version, sprites = layout[6], layout[-1]
+    count = map_version + 0x20
+    pointers = sprites - 0xC300
+    speeds = pointers + 0x800
+    goals = pointers + 0x1000
+    register_fixups = {
+        0x0E: count, 0x17: pointers, 0x37: count, 0x55: pointers,
+        0x62: count, 0x6B: pointers, 0x72: goals, 0x79: speeds,
+        0x7E: count, 0x8B: count, 0x90: count,
+    }
+    advance_fixups = {
+        0x0A: count, 0x1A: pointers, 0x22: goals, 0x2A: speeds,
+        0x35: goals, 0x46: goals, 0x50: speeds, 0x66: pointers,
+        0x6E: goals, 0x76: count, 0x7D: count, 0x84: pointers,
+        0x8A: pointers, 0x91: goals, 0x97: goals, 0x9E: speeds, 0xA4: speeds,
+    }
+
+    matched = 0
+    for routine, start, size, targets in (
+        ("animation_register", layout[0] + layout[3] + 0x49F, 0x99, register_fixups),
+        ("animation_advance", ANIMATION_ADVANCE_OFFSETS[edition], 0xB6, advance_fixups),
+    ):
+        code = assemble(nasm, work, f"game/{routine}",
+                        f"-DMAP_VERSION={map_version}", f"-DSPRITES={sprites}")
+        label = f"{version}/{name} {routine}"
+        if len(code) != size:
+            raise ValueError(f"{label}: wrong routine length")
+        compare(blob, data_at + start, code, label)
+        compare_fixups(pages, start, size,
+                       {offset: (2, value, 4) for offset, value in targets.items()}, label)
+        matched += size
+    return matched
+
+
 def verify_neighbor_height(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] + 0x538
@@ -526,7 +571,9 @@ def compare(blob, offset, expected, label):
 def assemble(nasm, directory, name, *defines):
     source = ROOT / "src" / f"{name}.asm"
     output = directory / (source.stem + ".bin")
-    subprocess.run([str(nasm), "-f", "bin", *defines, str(source), "-o", str(output)], check=True)
+    include = source.parent.as_posix() + "/"
+    subprocess.run([str(nasm), "-f", "bin", "-I", include, *defines,
+                    str(source), "-o", str(output)], check=True)
     return output.read_bytes()
 
 
@@ -693,7 +740,8 @@ def verify(reference, nasm):
             map_loader = verify_map_loader(blob, data_at, pages, nasm, work, version, name)
             sprite_lists = verify_sprite_lists(blob, data_at, pages, nasm, work, version, name)
             neighbor = verify_neighbor_height(blob, data_at, pages, nasm, work, version, name)
-            matched = (map_loader + sprite_lists + neighbor + len(engine_data)
+            animations = verify_animations(blob, data_at, pages, nasm, work, version, name)
+            matched = (map_loader + sprite_lists + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)

@@ -198,3 +198,9 @@ The neighboring-sector search scans the walls of the current sector
 for an adjacent sector with the nearest floor or ceiling Z coordinate
 in the specified direction. The verifier checks 195 code bytes and
 eight LE fixups per executable.
+
+The animation table stores a pointer, goal, and speed for each entry.
+The update routine steps the pointed-to value toward its goal and
+replaces each completed entry with the last active entry. Lookup,
+registration, and per-tick advancement match 335 code bytes and 28 LE
+fixups per executable.
