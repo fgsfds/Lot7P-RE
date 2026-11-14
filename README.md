@@ -2,11 +2,18 @@
 
 Matching reconstruction of Legend of the Seven Paladins 3D for DOS.
 
-| Target | Current verification |
-| --- | --- |
-| Retail 1.00 campaign and prologue | LE loader serialization, entry code, and padding |
-| 1994-11-04 patch campaign and prologue | LE loader serialization, entry code, and padding |
-| Shared `75.EXE` | MZ header, launcher control flow, DOS EXEC wrapper, status reader, and launch strings |
+| Release | Program | Restoration |
+| --- | --- | ---: |
+| Retail 1.00 | `LAART000.DAT` | 0.91% |
+| Retail 1.00 | `LTART000.DAT` | 0.82% |
+| 1994-11-04 patch | `LAART000.DAT` | 0.97% |
+| 1994-11-04 patch | `LTART000.DAT` | 0.81% |
+| Both releases | `75.EXE` | 7.26% |
+
+Restoration is the fraction of each original file independently reproduced
+and checked byte for byte, including reproducible padding. The verifier
+reports LE loader bytes separately because it still reads their relocation
+records from the originals.
 
 ## Verify
 

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import subprocess
+from struct import pack
 from tempfile import TemporaryDirectory
 
 from le import LE_OFFSET, PAGE_SIZE, parse, serialize_loader
@@ -38,6 +39,30 @@ STARTUP_CALLS = {
 }
 
 
+# Callback order in the data object. For corresponding Watcom routine
+# targets, most patched offsets move by the same amount within each program.
+RETAIL_CALLBACKS = {
+    "LAART000.DAT": (
+        0x2E7B4, 0x25F8C, 0x2EE24, 0x348EE, 0x366EE, 0x30E00, 0x36995, 0x3774B,
+        0x3492B, 0x30E05, 0x2F680, 0x30A64, 0x316D0, 0x35CBC, 0x36140, 0x37160,
+    ),
+    "LTART000.DAT": (
+        0x26A94, 0x1E264, 0x27104, 0x2CC6D, 0x2E9CE, 0x290E0, 0x2EC75, 0x2FA2B,
+        0x2CCAA, 0x290E5, 0x27960, 0x28D44, 0x299B0, 0x2DF9C, 0x2E420, 0x2F440,
+    ),
+}
+CALLBACK_SECTION_SHIFT = {"LAART000.DAT": -0x130, "LTART000.DAT": -0x20}
+CALLBACK_PRIORITY = (32, 32, 32, 32, 32, 1, 2, 32, 32, 1, 1, 0, 2, 0, 0, 0)
+
+
+def callback_targets(version, name):
+    if version == RETAIL:
+        return RETAIL_CALLBACKS[name]
+    targets = [address + CALLBACK_SECTION_SHIFT[name] for address in RETAIL_CALLBACKS[name]]
+    targets[1] = {"LAART000.DAT": 0x25E38, "LTART000.DAT": 0x1E230}[name]
+    return targets
+
+
 LAUNCHER_SPANS = {
     "mz_header": 0,
     "dos_exec": 0x400 + 0x26B5,
@@ -62,7 +87,7 @@ def assemble(nasm, directory, name, *defines):
     return output.read_bytes()
 
 
-def compare_code_fixups(pages, start, size, expected, label):
+def compare_fixups(pages, start, size, expected, label):
     actual = {
         address - start: (target, operand, width)
         for page_index, page in enumerate(pages)
@@ -73,13 +98,30 @@ def compare_code_fixups(pages, start, size, expected, label):
         differing = actual.keys() ^ expected.keys() or {
             offset for offset in actual if actual[offset] != expected[offset]
         }
-        raise ValueError(f"{label}: relocation differs at code offset {start + min(differing):#x}")
+        raise ValueError(f"{label}: relocation differs at mapped offset {start + min(differing):#x}")
+
+
+def verify_callback_data(blob, data_at, layout, pages, bss_start, targets, label):
+    table = b"".join(pack("<BBI", 0, priority, target)
+                     for priority, target in zip(CALLBACK_PRIORITY, targets, strict=True))
+    start = layout.code_pages * PAGE_SIZE + bss_start - len(table)
+    # The final high byte is supplied by the loader's zero-filled page tail.
+    stored_end = layout.code_pages * PAGE_SIZE + (layout.data_pages - 1) * PAGE_SIZE + layout.final_page_size
+    stored_size = stored_end - start
+    if stored_size != len(table) - 1 or table[-1] != 0:
+        raise ValueError(f"{label}: unexpected callback table truncation")
+    compare(blob, data_at + start, table[:stored_size], f"{label} callback tables")
+    expected = {6 * index + 2: (1, target, 4)
+                for index, target in enumerate(targets)}
+    compare_fixups(pages, start, len(table), expected, label)
+    return stored_size
 
 
 def verify(reference, nasm):
     with TemporaryDirectory(prefix="lot7p-re-") as temporary:
         work = Path(temporary)
         launcher = {name: assemble(nasm, work, f"launcher/{name}") for name in LAUNCHER_SPANS}
+        thunks = assemble(nasm, work, "game/runtime_callback_thunks")
         for (version, name), sha256 in TARGETS.items():
             label = f"{version}/{name}"
             blob = (reference / version / name).read_bytes()
@@ -88,7 +130,8 @@ def verify(reference, nasm):
             if name == "75.EXE":
                 for span, offset in LAUNCHER_SPANS.items():
                     compare(blob, offset, launcher[span], f"{label} {span}")
-                print(f"{label}: {sum(map(len, launcher.values()))} reconstructed bytes")
+                matched = sum(map(len, launcher.values()))
+                print(f"{label}: {matched}/{len(blob)} restored bytes ({matched / len(blob):.2%})")
                 continue
 
             layout, pages, data_at = parse(blob)
@@ -124,7 +167,7 @@ def verify(reference, nasm):
             expected[0x263] = (1, layout.entry + 0x74, 4)
             for offset in (0x172, 0x1EF, 0x20B):
                 expected[offset] = (2, bss_end, 4)
-            compare_code_fixups(pages, layout.entry, len(runtime), expected, label)
+            compare_fixups(pages, layout.entry, len(runtime), expected, label)
 
             callbacks = assemble(nasm, work, "game/runtime_callbacks", f"-DBSS_START={bss_start}")
             callback_start = layout.entry + init
@@ -133,14 +176,22 @@ def verify(reference, nasm):
                 0x05: (2, bss_start - 0x60, 2), 0x0A: (2, bss_start - 0x30, 2),
                 0x46: (2, bss_start - 0x30, 2), 0x4B: (2, bss_start - 0x24, 2),
             }
-            compare_code_fixups(pages, callback_start, len(callbacks), callback_fixups, label)
+            compare_fixups(pages, callback_start, len(callbacks), callback_fixups, label)
+            targets = callback_targets(version, name)
+            table_bytes = verify_callback_data(blob, data_at, layout, pages, bss_start, targets, label)
+            selector = assemble(nasm, work, "game/save_stack_selector", f"-DENV_BLOCK={env_block}")
+            compare(blob, data_at + targets[1], selector, f"{label} save stack selector")
+            compare_fixups(pages, targets[1], len(selector), {2: (2, env_block + 16, 2)}, label)
+            compare(blob, data_at + targets[5], thunks, f"{label} runtime callback thunks")
+            compare_fixups(pages, targets[5], len(thunks), {}, label)
             padding = layout.code_pages * PAGE_SIZE - layout.code_size
             compare(blob, data_at + layout.code_size, bytes(padding), f"{label} code padding")
             expected_size = data_at + (len(pages) - 1) * PAGE_SIZE + layout.final_page_size
             if len(blob) != expected_size:
                 raise ValueError(f"{label}: trailing page size differs")
-            print(f"{label}: {len(runtime) + len(callbacks)} reconstructed runtime bytes, "
-                  f"{len(loader)} re-encoded loader bytes, {padding} zero padding bytes")
+            matched = len(runtime) + len(callbacks) + table_bytes + len(selector) + len(thunks) + padding
+            print(f"{label}: {matched}/{len(blob)} restored bytes ({matched / len(blob):.2%}), "
+                  f"{len(loader)} loader bytes checked separately")
 
 
 def main():

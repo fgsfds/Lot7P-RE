@@ -23,6 +23,15 @@ code copies the DOS command tail, scans for the `no87` environment setting,
 clears the BSS, runs the initialization callbacks, and calls the main wrapper.
 The exit path runs finalization callbacks in reverse priority order.
 
+The callback tables contain 16 six-byte records in the same order across all
+four game programs. The final record's high pointer byte is supplied by
+the LE loader's zero-filled page tail, so only 95 bytes are stored. The
+reconstruction emits those bytes, verifies all 16 pointer relocations,
+and matches the stack-selector callback and two runtime jump thunks.
+The patched campaign and prologue shift 15 corresponding callback
+targets by `-0x130` and `-0x20`, respectively. The stack-selector callback
+has a different displacement in each patch.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
