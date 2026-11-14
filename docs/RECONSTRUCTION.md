@@ -159,9 +159,11 @@ Wall tag 7 changes water tiles and repeats `water.wav` on a timer.
 Wall tag 101 updates control tiles and dispatches commands based on
 their tile numbers. Wall tag 102 uses two dispatch tables for tiles
 810 through 819. Selecting an entry can change the wall tile, select an
-associated resource, and play a sound. The verifier checks 4,347 code
-bytes, 21 bytes of sound filenames and padding, and 310 LE relocation
-sites per release.
+associated resource, and play a sound. Wall tag 103 uses tiles 820
+through 829 to select resources. Wall tag 2 operates sectors with the
+same high tag, excludes sectors with low tag 1, and updates the wall
+overlay. The verifier checks 5,522 code bytes, 21 bytes of sound
+filenames and padding, and 412 LE relocation sites per release.
 
 ## Launcher
 

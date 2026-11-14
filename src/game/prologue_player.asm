@@ -588,7 +588,7 @@ update_prologue_player:
     xor bl, bl
     and bh, 0x4
     test bx, bx
-    jng near RELEASE_USE
+    jng near .release_use
     push dword 0x400
     push dword NEAR_TAG_DISTANCE
     push dword NEAR_TAG_SPRITE
@@ -770,7 +770,7 @@ update_prologue_player:
 .operate_nearby_geometry:
     movsx eax, si
     cmp byte [eax + USE_LATCH], 0x0
-    jnz near AFTER_USE
+    jnz near .after_use
     cmp word [NEAR_TAG_SECTOR], 0x0
     jl short .check_nearby_wall
     movsx edx, word [NEAR_TAG_SECTOR]
@@ -785,15 +785,15 @@ update_prologue_player:
     mov byte [eax + USE_LATCH], 0x1
 .check_nearby_wall:
     cmp word [NEAR_TAG_WALL], 0x0
-    jl near AFTER_USE
+    jl near .after_use
     movsx eax, word [NEAR_TAG_WALL]
     shl eax, byte 0x5
     mov eax, [eax + WALL_TAGS]
     and eax, 0xffff
     cmp eax, 0x2
-    jnz near AFTER_USE
+    jnz near .after_use
     xor edx, edx
-    jmp near OPERATE_TAGGED_WALL
+    jmp near .check_linked_sector
 
 ; Tag 102 steps through the control tiles and selects the associated resource.
 .check_other_wall_tags:
@@ -1018,4 +1018,215 @@ update_prologue_player:
     jz near .operate_nearby_geometry
     mov word [PANEL_RESOURCE_INDEX], 0x8
     jmp near .select_resource_9
+
+; Tag 103 changes the wall tile and selects the corresponding resource.
 .check_next_wall_tag:
+    cmp dword [eax + WALL_TAGS], 0x67
+    jnz near .operate_nearby_geometry
+    cmp word [SELECTOR_ACTIVE], 0x0
+    jz near .dispatch_inactive_selector
+    mov ax, [eax + WALL_PIC]
+    db 0x81, 0xe8
+    dd 0x334  ; sub eax, 0x334
+    cmp ax, strict word 0x9
+    ja near .operate_nearby_geometry
+    movzx eax, ax
+    jmp dword near [cs:eax * 4 + PLAYER_DISPATCH + 0x70]
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x335
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x1
+.load_selected_resource:
+    movsx eax, word [SELECTOR_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+.apply_selected_resource:
+    call APPLY_SELECTOR_RESOURCE
+    jmp near .operate_nearby_geometry
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x336
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x2
+    jmp short .load_selected_resource
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x337
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x3
+    jmp short .load_selected_resource
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x338
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x4
+    jmp near .load_selected_resource
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x339
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x5
+    jmp near .load_selected_resource
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x33a
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x6
+    jmp near .load_selected_resource
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x33b
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x7
+    jmp near .load_selected_resource
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x33c
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x8
+    jmp near .load_selected_resource
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x33d
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x9
+    jmp near .load_selected_resource
+    mov word [SELECTOR_ACTIVE], 0x0
+    jmp near .operate_nearby_geometry
+.dispatch_inactive_selector:
+    mov dx, [eax + WALL_PIC]
+    sub edx, 0x334
+    cmp dx, 0x9
+    ja near .operate_nearby_geometry
+    movzx edx, dx
+    jmp dword near [cs:edx * 4 + PLAYER_DISPATCH + 0x98]
+    mov word [SELECTOR_ACTIVE], 0x1
+    jmp near .operate_nearby_geometry
+    mov word [eax + WALL_PIC], 0x334
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x0
+    mov eax, [PANEL_RESOURCES]
+    jmp near .apply_selected_resource
+    mov word [eax + WALL_PIC], 0x335
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x1
+    mov eax, [PANEL_RESOURCES + 4]
+    jmp near .apply_selected_resource
+    mov word [eax + WALL_PIC], 0x336
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x2
+    mov eax, [PANEL_RESOURCES + 8]
+    jmp near .apply_selected_resource
+    mov word [eax + WALL_PIC], 0x337
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x3
+    mov eax, [PANEL_RESOURCES + 12]
+    jmp near .apply_selected_resource
+    mov word [eax + WALL_PIC], 0x338
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x4
+    mov eax, [PANEL_RESOURCES + 16]
+    jmp near .apply_selected_resource
+    mov word [eax + WALL_PIC], 0x339
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x5
+    mov eax, [PANEL_RESOURCES + 20]
+    jmp near .apply_selected_resource
+    mov word [eax + WALL_PIC], 0x33a
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x6
+    mov eax, [PANEL_RESOURCES + 24]
+    jmp near .apply_selected_resource
+    mov word [eax + WALL_PIC], 0x33b
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x7
+    mov eax, [PANEL_RESOURCES + 28]
+    jmp near .apply_selected_resource
+    mov word [eax + WALL_PIC], 0x33c
+    cmp word [SELECTOR_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [SELECTOR_RESOURCE_INDEX], 0x8
+    mov eax, [PANEL_RESOURCES + 32]
+    jmp near .apply_selected_resource
+
+; Operate sectors with the same high tag, then update the wall overlay.
+.test_linked_sector:
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov ebx, [eax + WALL_TAGS]
+    or bx, -1
+    mov eax, edx
+    shl eax, byte 0x5
+    mov edi, [eax + SECTORS + 28]
+    or di, -1
+    cmp edi, ebx
+    jnz short .next_linked_sector
+    mov eax, [eax + SECTORS + 28]
+    and eax, 0xffff
+    cmp eax, 0x1
+    jz short .next_linked_sector
+    movsx eax, dx
+    call OPERATE_SECTOR
+.next_linked_sector:
+    inc edx
+.check_linked_sector:
+    movsx eax, word [SECTOR_COUNT]
+    cmp edx, eax
+    jl short .test_linked_sector
+    movsx edx, word [TRIGGER_SPRITE_HEAD]
+.walk_status_sprites:
+    cmp edx, -1
+    jz short .update_switch_tile
+    movsx edx, word [nosplit edx * 2 + NEXT_STATUS_SPRITE]
+    jmp short .walk_status_sprites
+.update_switch_tile:
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    movsx edx, word [eax + WALL_OVERPIC]
+    cmp edx, 0x3b
+    jnz short .check_overlay_55
+    mov word [eax + WALL_OVERPIC], 0x37
+    mov dword [eax + WALL_TAGS], 0x0
+.check_overlay_55:
+    cmp edx, 0x37
+    jnz short .check_overlay_5
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_OVERPIC], 0x3b
+    mov dword [eax + WALL_TAGS], 0x0
+.check_overlay_5:
+    cmp edx, 0x5
+    jnz short .check_overlay_9
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_OVERPIC], 0x9
+.check_overlay_9:
+    cmp edx, 0x9
+    jnz short .latch_wall_use
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_OVERPIC], 0x5
+.latch_wall_use:
+    movsx eax, si
+    mov byte [eax + USE_LATCH], 0x1
+    jmp short .after_use
+.release_use:
+    mov [edx + USE_LATCH], bl
+.after_use:
