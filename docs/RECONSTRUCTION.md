@@ -125,8 +125,11 @@ places them at the average of the destination wall vertices, and sets
 their facing using a wall midpoint. A per-player flag prevents another
 warp while the player stays in a tag 10 sector. The same update pans
 wall and floor textures, reverses moving sectors at their bounds, and
-carries players with those sectors as their floors bob. The verifier
-checks 2,150 code bytes and 166 LE relocation sites per release.
+carries players with those sectors as their floors bob. Swinging doors
+rotate three vertices around a hinge. When an edge intersects a player
+in the door's sector, the update restores the previous angle and
+reverses direction. The verifier checks 2,765 code bytes and 210 LE
+relocation sites per release.
 
 ## Launcher
 

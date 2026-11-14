@@ -398,7 +398,7 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
         warp_source_effect, warp_message_effect = 0x387F, 0x173A3
         update_sector, vector_angle, position_sprite = 0x12009, 0xC451, 0xF6F8
 
-    pan_and_motion = {
+    sector_effects = {
         symbol: retail if version == RETAIL else patch
         for symbol, retail, patch in (
             ("WALL_PAN_SECTORS", 0x4C44, 0x6EC0),
@@ -412,15 +412,27 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
             ("SECTOR_MAX_X", 0x4C94, 0x6440),
             ("SECTOR_MAX_Y", 0x4CD4, 0x6480),
             ("SECTOR_BASE_Z", 0x38A4, 0x6230),
+            ("DOOR_ANGLE_STEP", 0x3954, 0x62D0),
+            ("DOOR_ANGLE", 0x38C4, 0x6250),
+            ("DOOR_SOUND_STOP_ANGLE", 0x3A94, 0x6370),
+            ("DOOR_OTHER_STOP_ANGLE", 0x3914, 0x6290),
+            ("DOOR_TICK_STEP", 0x92A0, 0xB4C6),
+            ("DOOR_WALLS", 0x41D4, 0x64A0),
+            ("DOOR_VERTEX_Y", 0x47D4, 0x6AA0),
+            ("DOOR_VERTEX_X", 0x43D4, 0x66A0),
+            ("DOOR_SECTORS", 0x4194, 0x63E0),
         )
     }
     drag_point = 0x10F72 if version == RETAIL else 0x10F4A
+    play_door_sound = -0x2A46 if version == RETAIL else -0x2A34
+    rotate_point = 0x120E7 if version == RETAIL else 0x120BF
+    segment_box_test = 0xBD6F if version == RETAIL else 0xBD47
     fields = (
-        ("FIRST_PLAYER", sector_count - 12, 4, (0x0B, 0x330, 0x7A2)),
-        ("NEXT_PLAYER", map_version - 0x68E14, 4, (0x298, 0x557, 0x84D)),
+        ("FIRST_PLAYER", sector_count - 12, 4, (0x0B, 0x330, 0x7A2, 0x96C)),
+        ("NEXT_PLAYER", map_version - 0x68E14, 4, (0x298, 0x557, 0x84D, 0xAB4)),
         ("PLAYER_SECTOR", player_sector, 2,
          (0x25, 0xC6, 0xEE, 0x153, 0x18F, 0x1AA, 0x1C9, 0x1E7, 0x24C, 0x288,
-          0x34C, 0x3AC, 0x3C1, 0x3DE, 0x473, 0x48D, 0x7BE)),
+          0x34C, 0x3AC, 0x3C1, 0x3DE, 0x473, 0x48D, 0x7BE, 0x986)),
         ("PREVIOUS_SECTOR", player_sector - 4, 2, (0x1D0, 0x290)),
         ("SECTOR_TAGS", sectors + 28, 4,
          (0x2E, 0xCF, 0xF7, 0x106, 0x114, 0x15C, 0x198, 0x1B3, 0x1F0, 0x1FF, 0x20D, 0x255, 0x355)),
@@ -444,43 +456,55 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
         ("WALL_SHADE", sectors + 0x800B, 4, (0x312,)),
         ("SHADE_SECTOR_COUNT", shade_count, 2, (0x322, 0x392)),
         ("WARP_LATCH", warp_latch, 2, (0x363, 0x53D, 0x548)),
-        ("PLAYER_X", player_x, 2, (0x378, 0x459, 0x49D, 0x4E4, 0x50B, 0x7D4, 0x817)),
-        ("PLAYER_Y", player_y, 2, (0x371, 0x46A, 0x496, 0x4D9, 0x504, 0x7E3, 0x810)),
+        ("PLAYER_X", player_x, 2, (0x378, 0x459, 0x49D, 0x4E4, 0x50B, 0x7D4, 0x817, 0x9C5, 0x9F6)),
+        ("PLAYER_Y", player_y, 2, (0x371, 0x46A, 0x496, 0x4D9, 0x504, 0x7E3, 0x810, 0x9D9, 0xA06)),
         ("PLAYER_Z", player_z, 2, (0x488, 0x4F7, 0x7FC, 0x803)),
         ("WARP_MESSAGE", warp_message, 2, (0x384,)),
-        ("WALLS", sectors + 0x8000, 4, (0x415, 0x4B5, 0x4BB, 0x65A, 0x6AE, 0x716)),
+        ("WALLS", sectors + 0x8000, 4, (0x415, 0x4B5, 0x4BB, 0x65A, 0x6AE, 0x716, 0x91C, 0x9BE, 0x9EF, 0xA59)),
         ("PLAYER_ANGLE", player_angle, 2, (0x4F0, 0x52E, 0x838)),
         ("PLAYER_SPRITE", player_sprite, 2, (0x512, 0x520, 0x81E, 0x82A)),
         ("SPRITE_ANGLE", sprites + 18, 4, (0x536, 0x840)),
-        ("WALL_PAN_SECTORS", pan_and_motion["WALL_PAN_SECTORS"], 2, (0x568,)),
+        ("WALL_PAN_SECTORS", sector_effects["WALL_PAN_SECTORS"], 2, (0x568,)),
         ("WALL_X_PANNING", sectors + 0x800E, 4, (0x5A4,)),
         ("WALL_PAN_SECTOR_COUNT", shade_count - 2, 2, (0x5B4,)),
-        ("WALL_Y_PAN_LIST", pan_and_motion["WALL_Y_PAN_LIST"], 2, (0x5CC,)),
+        ("WALL_Y_PAN_LIST", sector_effects["WALL_Y_PAN_LIST"], 2, (0x5CC,)),
         ("WALL_Y_PANNING", sectors + 0x800F, 4, (0x5D5,)),
         ("WALL_Y_PAN_COUNT", shade_count - 4, 2, (0x5DD,)),
-        ("FLOOR_PAN_SECTORS", pan_and_motion["FLOOR_PAN_SECTORS"], 2, (0x5FC,)),
+        ("FLOOR_PAN_SECTORS", sector_effects["FLOOR_PAN_SECTORS"], 2, (0x5FC,)),
         ("FLOOR_X_PANNING", sectors + 17, 4, (0x605, 0x74A, 0x752)),
         ("FLOOR_Y_PANNING", sectors + 18, 4, (0x60B, 0x763, 0x76B)),
         ("FLOOR_PAN_COUNT", shade_count - 6, 2, (0x613,)),
-        ("MOVING_SECTORS", pan_and_motion["MOVING_SECTORS"], 2, (0x628,)),
-        ("SECTOR_X_STEP", pan_and_motion["SECTOR_X_STEP"], 2, (0x654, 0x66A, 0x6A8, 0x6BE, 0x710, 0x740, 0x7CD)),
-        ("SECTOR_MIN_X", pan_and_motion["SECTOR_MIN_X"], 2, (0x661,)),
-        ("SECTOR_Y_STEP", pan_and_motion["SECTOR_Y_STEP"], 2, (0x67E, 0x694, 0x6D2, 0x6E8, 0x703, 0x759, 0x7DC)),
-        ("SECTOR_MIN_Y", pan_and_motion["SECTOR_MIN_Y"], 2, (0x68B,)),
-        ("SECTOR_MAX_X", pan_and_motion["SECTOR_MAX_X"], 2, (0x6B5,)),
-        ("SECTOR_MAX_Y", pan_and_motion["SECTOR_MAX_Y"], 2, (0x6DF,)),
+        ("MOVING_SECTORS", sector_effects["MOVING_SECTORS"], 2, (0x628,)),
+        ("SECTOR_X_STEP", sector_effects["SECTOR_X_STEP"], 2, (0x654, 0x66A, 0x6A8, 0x6BE, 0x710, 0x740, 0x7CD)),
+        ("SECTOR_MIN_X", sector_effects["SECTOR_MIN_X"], 2, (0x661,)),
+        ("SECTOR_Y_STEP", sector_effects["SECTOR_Y_STEP"], 2, (0x67E, 0x694, 0x6D2, 0x6E8, 0x703, 0x759, 0x7DC)),
+        ("SECTOR_MIN_Y", sector_effects["SECTOR_MIN_Y"], 2, (0x68B,)),
+        ("SECTOR_MAX_X", sector_effects["SECTOR_MAX_X"], 2, (0x6B5,)),
+        ("SECTOR_MAX_Y", sector_effects["SECTOR_MAX_Y"], 2, (0x6DF,)),
         ("SINE_TABLE", sprites - 0x1100, 4, (0x78C,)),
-        ("SECTOR_BASE_Z", pan_and_motion["SECTOR_BASE_Z"], 2, (0x796,)),
+        ("SECTOR_BASE_Z", sector_effects["SECTOR_BASE_Z"], 2, (0x796,)),
         ("MOVING_SECTOR_COUNT", shade_count - 8, 2, (0x85A,)),
+        ("DOOR_ANGLE_STEP", sector_effects["DOOR_ANGLE_STEP"], 2, (0x873, 0x8A3, 0x8CE, 0x8EA, 0x95F, 0xA9C, 0xAA5)),
+        ("DOOR_ANGLE", sector_effects["DOOR_ANGLE"], 2, (0x881, 0x899, 0x8AD, 0x8DA, 0x92B, 0xA3D, 0xA68)),
+        ("DOOR_SOUND_STOP_ANGLE", sector_effects["DOOR_SOUND_STOP_ANGLE"], 2, (0x8B4,)),
+        ("DOOR_OTHER_STOP_ANGLE", sector_effects["DOOR_OTHER_STOP_ANGLE"], 2, (0x8E1,)),
+        ("DOOR_TICK_STEP", sector_effects["DOOR_TICK_STEP"], 2, (0x8F7,)),
+        ("DOOR_WALLS", sector_effects["DOOR_WALLS"], 2, (0x914, 0x9B0, 0xA51)),
+        ("DOOR_VERTEX_Y", sector_effects["DOOR_VERTEX_Y"], 2, (0x93A, 0x947, 0xA77, 0xA84)),
+        ("DOOR_VERTEX_X", sector_effects["DOOR_VERTEX_X"], 2, (0x941, 0x94D, 0xA7E, 0xA8A)),
+        ("DOOR_SECTORS", sector_effects["DOOR_SECTORS"], 2, (0x98E,)),
+        ("SWING_DOOR_COUNT", shade_count - 10, 2, (0xAC1,)),
     )
     code = assemble(nasm, work, "game/prologue_sector_tags",
                     f"-DOPERATE_SECTOR={operate_sector}", f"-DOPERATE_SPRITE={operate_sprite}",
                     f"-DWARP_SOURCE_EFFECT={warp_source_effect}", f"-DWARP_MESSAGE_EFFECT={warp_message_effect}",
                     f"-DUPDATE_SECTOR={update_sector}", f"-DVECTOR_ANGLE={vector_angle}",
                     f"-DPOSITION_SPRITE={position_sprite}", f"-DDRAG_POINT={drag_point}",
+                    f"-DPLAY_DOOR_SOUND={play_door_sound}", f"-DROTATE_POINT={rotate_point}",
+                    f"-DSEGMENT_BOX_TEST={segment_box_test}",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
     label = f"{version}/{name} prologue sector update"
-    if len(code) != 0x866:
+    if len(code) != 0xACD:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
@@ -499,6 +523,9 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
         0x771: (2, sectors + 20, 4),
         0x79C: (2, sectors + 20, 4),
         0x7F1: (2, sectors + 20, 4),
+        0x9D2: (2, sectors + 0x8004, 4),
+        0x9E6: (2, sectors + 0x8008, 4),
+        0x9FF: (2, sectors + 0x8004, 4),
     })
     compare_fixups(pages, start, len(code), targets, label)
     return len(code)

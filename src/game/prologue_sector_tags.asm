@@ -558,4 +558,159 @@ prologue_sector_tags:
     movsx eax, word [MOVING_SECTOR_COUNT]
     cmp edi, eax
     jl near .move_sector
+
+; Swing the door about its hinge. Restore the previous angle and reverse
+; direction if a moving edge intersects a player.
 .after_moving_sectors:
+    xor edi, edi
+    jmp near .check_swing_door
+.swing_door:
+    lea eax, [edi + edi]
+    cmp word [eax + DOOR_ANGLE_STEP], 0x0
+    jz near .next_swing_door
+    mov ax, [eax + DOOR_ANGLE]
+    mov [esp + 0x1c], eax
+    mov dword [esp + 0xc], 0x0
+    jmp short .check_door_step
+.step_door_angle:
+    lea ecx, [edi + edi]
+    mov ax, [ecx + DOOR_ANGLE]
+    add ah, 0x8
+    add ax, [ecx + DOOR_ANGLE_STEP]
+    and ah, 0x7
+    mov [ecx + DOOR_ANGLE], ax
+    cmp ax, [ecx + DOOR_SOUND_STOP_ANGLE]
+    jnz short .check_door_other_limit
+    mov eax, 0x15
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_DOOR_SOUND
+    mov word [ecx + DOOR_ANGLE_STEP], 0x0
+.check_door_other_limit:
+    lea eax, [edi + edi]
+    mov dx, [eax + DOOR_ANGLE]
+    cmp dx, [eax + DOOR_OTHER_STOP_ANGLE]
+    jnz short .next_door_step
+    mov word [eax + DOOR_ANGLE_STEP], 0x0
+.next_door_step:
+    inc dword [esp + 0xc]
+.check_door_step:
+    movzx eax, byte [DOOR_TICK_STEP]
+    shl eax, byte 0x2
+    cmp eax, [esp + 0xc]
+    jg short .step_door_angle
+    mov esi, 0x1
+.rotate_door_vertex:
+    mov edx, edi
+    shl edx, byte 0x4
+    mov eax, esi
+    movsx eax, word [edx + eax * 2 + DOOR_WALLS]
+    shl eax, byte 0x5
+    add eax, WALLS
+    lea edx, [eax + 0x4]
+    push edx
+    push eax
+    lea ebp, [edi + edi]
+    movsx eax, word [ebp + DOOR_ANGLE]
+    push eax
+    mov eax, edi
+    shl eax, byte 0x5
+    mov edx, esi
+    mov ecx, [eax + edx * 4 + DOOR_VERTEX_Y]
+    mov ebx, [eax + edx * 4 + DOOR_VERTEX_X]
+    mov edx, [eax + DOOR_VERTEX_Y]
+    mov eax, [eax + DOOR_VERTEX_X]
+    call ROTATE_POINT
+    inc esi
+    cmp esi, 0x3
+    jng short .rotate_door_vertex
+    cmp word [ebp + DOOR_ANGLE_STEP], 0x0
+    jz near .next_swing_door
+    mov ax, [FIRST_PLAYER]
+.next_door_player:
+    mov [esp + 0x14], eax
+    movsx edx, word [esp + 0x14]
+    cmp edx, -1
+    jz near .next_swing_door
+    mov dx, [nosplit edx * 2 + PLAYER_SECTOR]
+    cmp dx, [nosplit edi * 2 + DOOR_SECTORS]
+    jnz near .advance_door_player
+    mov dword [esp + 0x8], 0x1
+    mov esi, 0x1
+.test_door_edge:
+    mov eax, edi
+    shl eax, byte 0x4
+    mov edx, esi
+    movsx edx, word [eax + edx * 2 + DOOR_WALLS]
+    shl edx, byte 0x5
+    movsx eax, word [esp + 0x14]
+    mov ebx, [edx + WALLS]
+    sub ebx, [eax * 4 + PLAYER_X]
+    add ebx, 0x40
+    mov [esp + 0x4], ebx
+    mov ebx, [edx + WALLS + 4]
+    sub ebx, [eax * 4 + PLAYER_Y]
+    add ebx, 0x40
+    mov [esp], ebx
+    movsx edx, word [edx + WALLS + 8]
+    shl edx, byte 0x5
+    mov ebx, [edx + WALLS]
+    sub ebx, [eax * 4 + PLAYER_X]
+    add ebx, 0x40
+    mov edx, [edx + WALLS + 4]
+    sub edx, [eax * 4 + PLAYER_Y]
+    lea ecx, [edx + 0x40]
+    push dword 0x80
+    mov eax, [esp + 0x8]
+    mov edx, [esp + 0x4]
+    call SEGMENT_BOX_TEST
+    cmp eax, 0x1
+    jz short .restore_door_angle
+    inc esi
+    cmp esi, 0x3
+    jng near .test_door_edge
+    cmp dword [esp + 0x8], 0x0
+    jnz short .advance_door_player
+.restore_door_angle:
+    mov edx, [esp + 0x1c]
+    mov [nosplit edi * 2 + DOOR_ANGLE], dx
+    mov esi, 0x1
+.restore_door_vertex:
+    mov edx, edi
+    shl edx, byte 0x4
+    mov eax, esi
+    movsx eax, word [edx + eax * 2 + DOOR_WALLS]
+    shl eax, byte 0x5
+    add eax, WALLS
+    lea edx, [eax + 0x4]
+    push edx
+    push eax
+    lea ebp, [edi + edi]
+    movsx eax, word [ebp + DOOR_ANGLE]
+    push eax
+    mov eax, edi
+    shl eax, byte 0x5
+    mov edx, esi
+    mov ecx, [eax + edx * 4 + DOOR_VERTEX_Y]
+    mov ebx, [eax + edx * 4 + DOOR_VERTEX_X]
+    mov edx, [eax + DOOR_VERTEX_Y]
+    mov eax, [eax + DOOR_VERTEX_X]
+    call ROTATE_POINT
+    inc esi
+    cmp esi, 0x3
+    jng short .restore_door_vertex
+    mov ax, [ebp + DOOR_ANGLE_STEP]
+    neg eax
+    mov [ebp + DOOR_ANGLE_STEP], ax
+    jmp short .next_swing_door
+.advance_door_player:
+    movsx eax, word [esp + 0x14]
+    mov ax, [nosplit eax * 2 + NEXT_PLAYER]
+    jmp near .next_door_player
+.next_swing_door:
+    inc edi
+.check_swing_door:
+    movsx eax, word [SWING_DOOR_COUNT]
+    cmp edi, eax
+    jl near .swing_door
+.after_swing_doors:
