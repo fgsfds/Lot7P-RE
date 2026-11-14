@@ -415,6 +415,12 @@ front to back before drawing walls and planes. It can also mark
 visible walls for the automap. The shared routine matches 939 bytes
 and 94 LE fixups in each game executable.
 
+The visibility pass visits queued sectors, projects sprites that clear
+the near plane, and groups adjacent wall scans. The ordering routines
+reject disjoint screen ranges and use cross products to order the
+overlapping groups. The shared routines match 1,481 bytes and 94 LE
+fixups in each game executable.
+
 The planar display setup uses BIOS modes 10h and 12h. The mode 12h
 path programs the VGA line compare and display start for the split
 layout. The map grid renderer projects fixed-point coordinates,

@@ -1675,6 +1675,61 @@ def verify_draw_rooms(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+
+def verify_wall_visibility(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    map_version, _, _, sectors, sprites = MAP_LOAD_LAYOUT[edition][6:]
+    walls = sectors + 0x8000
+    start = ANIMATION_ADVANCE_OFFSETS[edition] + 0xB6
+    fields = (
+        ("SECTOR_STACK", map_version - 0xD3EDC, (0x19, 0x18E)),
+        ("SECTOR_STACK_COUNT", map_version + 0x10D8, (0x20, 0x16D, 0x17B, 0x183)),
+        ("VISITED_SECTORS", map_version - 0xC3CDC, (0x31,)),
+        ("SECTOR_WALL_START", sectors, (0x3C,)),
+        ("SECTOR_WALL_COUNT", sectors + 2, (0x43,)),
+        ("SCAN_COUNT", map_version + 0x10B6, (0x4C, 0x6C, 0x73, 0x90, 0xA5, 0x126)),
+        ("PREVIOUS_SCAN_LINK", map_version - 0x9D3DE, (0x7B, 0x9E)),
+        ("WALL_POINT2", walls + 8, (0x88, 0xD5, 0x290, 0x2C9, 0x48C)),
+        ("WALL_GROUP_COUNT", map_version + 0x10C4, (0xB2, 0xF9, 0x11E, 0x164)),
+        ("SCAN_WALL", map_version - 0x853DC, (0xC3, 0xDD, 0x27A, 0x2B3)),
+        ("NEXT_SCAN", map_version - 0x9D3DC, (0xCE, 0x104, 0x114, 0x143, 0x14F, 0x551, 0x59A)),
+        ("SCAN_RIGHT", map_version - 0xAFBDC, (0xE6, 0x4FB, 0x51D, 0x547, 0x590)),
+        ("SCAN_LEFT", map_version - 0xB3BDC, (0xED, 0x4EC, 0x50F)),
+        ("GROUP_FIRST_SCAN", map_version - 0x9F3DC, (0x10C, 0x137, 0x4E5, 0x508, 0x53D, 0x55E, 0x586, 0x5A8)),
+        ("GROUP_LAST_SCAN", map_version - 0xA9BDC, (0x15C, 0x4F4, 0x516)),
+        ("SECTOR_SPRITE_HEADS", map_version + 0x8A, (0x19C,)),
+        ("SPRITE_X", sprites, (0x1B8, 0x4AC)),
+        ("VIEW_X", map_version - 0x52C, (0x1BE, 0x367, 0x41C)),
+        ("SPRITE_Y", sprites + 4, (0x1C8, 0x4B3)),
+        ("VIEW_Y", map_version - 0x55C, (0x1CE, 0x37E, 0x433)),
+        ("VIEW_COS", map_version - 0x560, (0x1D4, 0x1F4)),
+        ("VIEW_SIN", map_version - 0x564, (0x1DD, 0x1FB)),
+        ("VIEW_WIDTH", map_version - 0x528, (0x206,)),
+        ("VISIBLE_SPRITE_COUNT", map_version + 0x24, (0x220, 0x257)),
+        ("SPRITE_SCREEN_X", map_version - 0xC2EDC, (0x227,)),
+        ("SPRITE_DEPTH", map_version - 0xBEEDC, (0x22E,)),
+        ("SPRITE_TILE", sprites + 16, (0x235,)),
+        ("VISIBLE_SPRITE_TILE", map_version - 0x541D4, (0x23D,)),
+        ("BASE_SHADE", map_version - 0x538, (0x243,)),
+        ("VISIBLE_SPRITE_SHADE", map_version - 0x551D4, (0x249,)),
+        ("VISIBLE_SPRITE_INDEX", map_version - 0x571D4, (0x251,)),
+        ("NEXT_SECTOR_SPRITE", map_version - 0x649D4, (0x262,)),
+        ("WALL_X", walls, (0x283, 0x299, 0x2BC, 0x2D2, 0x47F, 0x495)),
+        ("WALL_Y", walls + 4, (0x289, 0x2A3, 0x2C2, 0x2DC, 0x485, 0x49B)),
+    )
+    code = assemble(nasm, work, "game/wall_visibility",
+                    "-DSCAN_SECTORS_RETURN=0x7499", "-DPROJECT_WALL=0x20D3",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} visible sector scanning and wall ordering tests"
+    if len(code) != 0x5C9:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_animations(blob, data_at, pages, nasm, work, version, name):
     edition = version, name
     layout = MAP_LOAD_LAYOUT[edition]
@@ -3282,6 +3337,7 @@ def verify(reference, nasm):
             sprite_lists = verify_sprite_lists(blob, data_at, pages, nasm, work, version, name)
             neighbor = verify_neighbor_height(blob, data_at, pages, nasm, work, version, name)
             draw_rooms = verify_draw_rooms(blob, data_at, pages, nasm, work, version, name)
+            wall_visibility = verify_wall_visibility(blob, data_at, pages, nasm, work, version, name)
             animations = verify_animations(blob, data_at, pages, nasm, work, version, name)
             visibility = verify_visibility(blob, data_at, pages, nasm, work, version, name)
             vertices = verify_wall_vertices(blob, data_at, pages, nasm, work, version, name)
@@ -3352,7 +3408,7 @@ def verify(reference, nasm):
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_movement + sprite_lists
-                       + draw_rooms + animations + neighbor + len(engine_data)
+                       + draw_rooms + wall_visibility + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)
