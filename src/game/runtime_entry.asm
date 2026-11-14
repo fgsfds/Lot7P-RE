@@ -59,7 +59,7 @@ startup:
     mov ecx, ds
     mov al, 9
 .selected:
-    jmp short 0x14f
+    jmp short .read_psp
 
 .query_extender:
     mov dx, 0x78
@@ -77,7 +77,7 @@ startup:
     mov [STACK_BASE], es
     db 0x66, 0x26, 0x8b, 0x0d
     dd 0x2c            ; mov cx, [es:0x2c] with original prefix order
-    jmp short 0x14f
+    jmp short .read_psp
 .default_selectors:
     mov edx, ds
     mov cx, 0x24
@@ -86,3 +86,83 @@ startup:
     mov ds, edx
     mov bx, 0x17
     mov al, 0
+
+.read_psp:
+    mov [STACK_BASE + 34], al
+    mov es, ebx
+    mov [es:ENTRY_OFFSET + 0x74], ds
+    mov [STACK_BASE + 36], esi
+    mov [STACK_BASE + 40], cx
+    push esi
+    mov es, [STACK_BASE]
+    mov edx, BSS_END
+    add edx, byte 15
+    and dl, 0xf0
+    db 0x2b, 0xc9       ; sub ecx, ecx
+    mov cl, [es:edi - 1]
+    cld
+    mov al, ' '
+    repe scasb
+    lea esi, [edi - 1]
+    db 0x8b, 0xfa       ; mov edi, edx
+    mov ebx, es
+    mov edx, ds
+    mov ds, ebx
+    mov es, edx
+    jz near .end_command_tail
+    inc ecx
+    rep movsb
+.end_command_tail:
+    db 0x2a, 0xc0       ; sub al, al
+    stosb
+    stosb
+    pop esi
+    dec edi
+    push edi
+    push edx
+    mov ds, [es:STACK_BASE + 40]
+    db 0x2b, 0xed       ; sub ebp, ebp
+
+.scan_environment:
+    mov eax, [esi]
+    or eax, 0x20202020
+    cmp eax, 'no87'
+    jne short .skip_variable
+    cmp byte [esi + 4], '='
+    jne short .skip_variable
+    inc ebp
+.skip_variable:
+    cmp byte [esi], 0
+    lodsb
+    jne short .skip_variable
+    cmp byte [esi], 0
+    jne short .scan_environment
+    lodsb
+    inc esi
+    inc esi
+.copy_program_name:
+    cmp byte [esi], 0
+    movsb
+    jne short .copy_program_name
+    pop ds
+    pop esi
+    db 0x8b, 0xdc       ; mov ebx, esp
+    mov [STACK_BASE + 32], bp
+    mov [STACK_BASE + 4], edi
+    mov [STACK_BASE - 16], ebx
+
+    mov ecx, BSS_END
+    mov edi, BSS_START
+    db 0x2b, 0xcf       ; sub ecx, edi
+    db 0x8a, 0xd1       ; mov dl, cl
+    shr ecx, 2
+    db 0x2b, 0xc0       ; sub eax, eax
+    rep stosd
+    db 0x8a, 0xca       ; mov cl, dl
+    and cl, 3
+    rep stosb
+    mov eax, BSS_END
+    add eax, strict dword 15
+    and al, 0xf0
+    mov [STACK_BASE - 8], eax
+    mov [STACK_BASE - 4], esi

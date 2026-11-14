@@ -22,10 +22,10 @@ TARGETS = {
     (PATCH, "LTART000.DAT"): "5a6c34efd71044fbc323a2609250a7ab9098b071d3e97648e4c58c80bcab2447",
 }
 RUNTIME_GLOBALS = {
-    (RETAIL, "LAART000.DAT"): (0x2740, 0x1C60),
-    (RETAIL, "LTART000.DAT"): (0x26DC, 0x1BFC),
-    (PATCH, "LAART000.DAT"): (0x47F0, 0x3D10),
-    (PATCH, "LTART000.DAT"): (0x48D8, 0x3DF8),
+    (RETAIL, "LAART000.DAT"): (0x2740, 0x1C60, 0x383C, 0xF603C),
+    (RETAIL, "LTART000.DAT"): (0x26DC, 0x1BFC, 0x37CC, 0xF66CC),
+    (PATCH, "LAART000.DAT"): (0x47F0, 0x3D10, 0x58EC, 0xF874C),
+    (PATCH, "LTART000.DAT"): (0x48D8, 0x3DF8, 0x59C8, 0xF88F8),
 }
 
 
@@ -75,14 +75,21 @@ def verify(reference, nasm):
             if len(loader) != data_at - LE_OFFSET:
                 raise ValueError(f"{label}: loader size differs")
             compare(blob, LE_OFFSET, loader, f"{label} LE loader")
-            stack_base, env_block = RUNTIME_GLOBALS[(version, name)]
+            stack_base, env_block, bss_start, bss_end = RUNTIME_GLOBALS[(version, name)]
             runtime = assemble(nasm, work, "game/runtime_entry",
-                               f"-DSTACK_BASE={stack_base}", f"-DENV_BLOCK={env_block}")
+                               f"-DSTACK_BASE={stack_base}", f"-DENV_BLOCK={env_block}",
+                               f"-DENTRY_OFFSET={layout.entry}",
+                               f"-DBSS_START={bss_start}", f"-DBSS_END={bss_end}")
             compare(blob, data_at + layout.entry, runtime, f"{label} runtime entry")
             expected_fixups = {
                 0x82: stack_base + 8, 0x88: stack_base - 12, 0x92: stack_base,
                 0xA2: stack_base + 42, 0xA8: stack_base + 43, 0xDB: env_block,
                 0xF0: stack_base, 0x120: env_block + 4, 0x12A: stack_base,
+                0x150: stack_base + 34, 0x15F: stack_base + 36,
+                0x166: stack_base + 40, 0x16D: stack_base, 0x1A8: stack_base + 40,
+                0x1DE: stack_base + 32, 0x1E4: stack_base + 4,
+                0x1EA: stack_base - 16, 0x1F4: bss_start,
+                0x217: stack_base - 8, 0x21D: stack_base - 4,
             }
             actual_fixups = {
                 address - layout.entry: (target, operand, width)
@@ -93,6 +100,9 @@ def verify(reference, nasm):
             }
             expected = {offset: (2, target, 2) for offset, target in expected_fixups.items()}
             expected[0x70] = (1, 3, 2)
+            expected[0x159] = (1, layout.entry + 0x74, 4)
+            for offset in (0x172, 0x1EF, 0x20B):
+                expected[offset] = (2, bss_end, 4)
             if actual_fixups != expected:
                 raise ValueError(f"{label}: runtime entry fixups differ")
             padding = layout.code_pages * PAGE_SIZE - layout.code_size
