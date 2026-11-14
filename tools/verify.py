@@ -1975,6 +1975,93 @@ def verify_project_wall_span(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+
+FLAT_SPAN_SETUP_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): 0x28FA0,
+    (PATCH, "LAART000.DAT"): 0x28FCD,
+    (RETAIL, "LTART000.DAT"): 0x28F7F,
+    (PATCH, "LTART000.DAT"): 0x28F99,
+}
+
+
+def verify_draw_flat_planes(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    map_version, _, _, sectors, sprites = MAP_LOAD_LAYOUT[edition][6:]
+    walls = sectors + 0x8000
+    start = ANIMATION_ADVANCE_OFFSETS[edition] + 0x258D
+    setup_spans = FLAT_SPAN_SETUP_OFFSETS[edition]
+    fields = (
+        ("SECTOR_CEILING_Z", sectors + 8, (0x19,)),
+        ("VIEW_Z", map_version - 0x558, (0x1F, 0x446)),
+        ("PLANE_Z_DELTA", map_version - 0x56C, (0x27, 0x454)),
+        ("SECTOR_CEILING_TILE", sectors + 12, (0x36,)),
+        ("TEXTURE_TILE", map_version + 0x10DE,
+         (0x3C, 0x4D, 0x54, 0x6A, 0x71, 0xA6, 0x206, 0x23D, 0x29E, 0x2CA, 0x469, 0x47A, 0x481, 0x4B6,
+          0x4BD, 0x4D3, 0x633, 0x66A, 0x6CB, 0x6F7)),
+        ("TILE_ANIMATION", map_version - 0x689D4, (0x5B, 0x4A7)),
+        ("TILE_WIDTHS", map_version - 0x609D4, (0x7B, 0x48B)),
+        ("TILE_HEIGHTS", map_version - 0x5E9D4, (0x89, 0x499)),
+        ("TILE_CACHE_OFFSETS", map_version - 0x6CEDC, (0x97, 0xAD, 0x4C4, 0x4DA)),
+        ("TEXTURE_CACHE_OFFSET", map_version - 0x570, (0xB2, 0x297, 0x2C3, 0x4DF, 0x6C4, 0x6F0)),
+        ("SECTOR_CEILING_PALETTE", sectors + 7, (0xC0,)),
+        ("TEXTURE_PALETTE", map_version + 0x1110, (0xC6, 0x4F3)),
+        ("SECTOR_CEILING_FLAGS", sectors + 4, (0xCC,)),
+        ("PLANE_FLAGS", map_version + 0x1111, (0xD2, 0xFA, 0x1FC, 0x4FF, 0x527, 0x629)),
+        ("SECTOR_CEILING_SHADE", sectors + 5, (0xDA,)),
+        ("TEXTURE_SHADE", map_version - 0x53C, (0xE3, 0x510)),
+        ("SECTOR_CEILING_PAN", sectors + 6, (0xEB,)),
+        ("TEXTURE_PAN", map_version - 0x540, (0xF4, 0x521)),
+        ("SECTOR_WALL_START", sectors, (0x10C, 0x539)),
+        ("WALL_X", walls, (0x11A, 0x13C, 0x547, 0x569)),
+        ("PLANE_ORIGIN_X", map_version - 0x590, (0x120, 0x142, 0x16D, 0x54D, 0x56F, 0x59A)),
+        ("WALL_Y", walls + 4, (0x126, 0x150, 0x553, 0x57D)),
+        ("PLANE_ORIGIN_Y", map_version - 0x578, (0x12C, 0x156, 0x17D, 0x559, 0x583, 0x5AA)),
+        ("WALL_POINT2", walls + 8, (0x133, 0x560)),
+        ("ALIGNMENT_X", map_version - 0x58C, (0x14A, 0x182, 0x1DE, 0x1E7, 0x577, 0x5B0, 0x60B, 0x614)),
+        ("ALIGNMENT_Y", map_version - 0x574, (0x15D, 0x18B, 0x1ED, 0x1F6, 0x58A, 0x5B8, 0x61A, 0x623)),
+        ("VIEW_X", map_version - 0x52C, (0x165, 0x592)),
+        ("VIEW_Y", map_version - 0x55C, (0x175, 0x5A2)),
+        ("SQRT_TABLE", map_version - 0x8315C, (0x1A7, 0x1BE, 0x5D4, 0x5EB)),
+        ("ALIGNMENT_SCALE", map_version - 0x568, (0x1D8, 0x605)),
+        ("TILE_SIZE_BITS", map_version - 0x7C15C,
+         (0x20C, 0x21F, 0x243, 0x2A6, 0x2AF, 0x2D2, 0x2DB, 0x639, 0x64C, 0x670, 0x6D3, 0x6DC, 0x6FF,
+          0x708)),
+        ("TEXTURE_U_SHIFT", map_version + 0x110F, (0x219, 0x24E, 0x25E, 0x646, 0x67B, 0x68B)),
+        ("TEXTURE_V_SHIFT", map_version + 0x110E, (0x234, 0x254, 0x264, 0x661, 0x681, 0x691)),
+        ("PROFILE_INDEX", map_version - 0x5C4, (0x26A, 0x41D, 0x697, 0x854)),
+        ("GRAVE_KEY_STATE", sprites - 0xD7, (0x274, 0x6A1)),
+        ("BACKSPACE_KEY_STATE", sprites - 0xF2, (0x27D, 0x288, 0x6AA, 0x6B5)),
+        ("SPAN_SETUP_MODE", map_version + 0x108E, (0x28E, 0x6BB)),
+        ("CLIP_UPPER_Y", map_version - 0xC33DC, (0x2EE, 0x301, 0x723, 0x744)),
+        ("SCAN_CEILING_Y", map_version - 0xB9FDC, (0x30C,)),
+        ("CLIP_LOWER_Y", map_version - 0xC38DC, (0x316, 0x754)),
+        ("SPAN_START_X", map_version - 0xD494C,
+         (0x34A, 0x36F, 0x387, 0x3A0, 0x3B8, 0x3D5, 0x40A, 0x77F, 0x7A4, 0x7BC, 0x7D4, 0x7EB, 0x805,
+          0x841)),
+        ("CLIP_UPPER_Y_NEXT", map_version - 0xC33D8, (0x3E8, 0x81D)),
+        ("SECTOR_FLOOR_Z", sectors + 20, (0x44C,)),
+        ("SECTOR_FLOOR_TILE", sectors + 24, (0x463,)),
+        ("SECTOR_FLOOR_PALETTE", sectors + 19, (0x4ED,)),
+        ("SECTOR_FLOOR_FLAGS", sectors + 16, (0x4F9,)),
+        ("SECTOR_FLOOR_SHADE", sectors + 17, (0x507,)),
+        ("SECTOR_FLOOR_PAN", sectors + 18, (0x518,)),
+        ("SCAN_FLOOR_Y", map_version - 0xBA4DC, (0x71B, 0x738)),
+        ("SCAN_FLOOR_Y_NEXT", map_version - 0xBA4D8, (0x815,)),
+    )
+    code = assemble(nasm, work, "game/draw_flat_planes",
+                    "-DTILE_ANIMATION_OFFSET=0x79BF", "-DLOAD_TILE=0x3873", "-DDRAW_PLANE_SPAN=0x2743",
+                    f"-DSET_UP_SPANS={setup_spans}", f"-DSET_UP_ALTERNATE_SPANS={setup_spans - 0x77}",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} flat ceiling and floor rendering"
+    if len(code) != 0x864:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_animations(blob, data_at, pages, nasm, work, version, name):
     edition = version, name
     layout = MAP_LOAD_LAYOUT[edition]
@@ -3586,6 +3673,7 @@ def verify(reference, nasm):
             draw_wall_group = verify_draw_wall_group(blob, data_at, pages, nasm, work, version, name)
             draw_portal_walls = verify_draw_portal_walls(blob, data_at, pages, nasm, work, version, name)
             wall_span = verify_project_wall_span(blob, data_at, pages, nasm, work, version, name)
+            flat_planes = verify_draw_flat_planes(blob, data_at, pages, nasm, work, version, name)
             animations = verify_animations(blob, data_at, pages, nasm, work, version, name)
             visibility = verify_visibility(blob, data_at, pages, nasm, work, version, name)
             vertices = verify_wall_vertices(blob, data_at, pages, nasm, work, version, name)
@@ -3656,7 +3744,7 @@ def verify(reference, nasm):
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_movement + sprite_lists
-                       + draw_rooms + wall_visibility + draw_wall_group + draw_portal_walls + wall_span + animations + neighbor + len(engine_data)
+                       + draw_rooms + wall_visibility + draw_wall_group + draw_portal_walls + wall_span + flat_planes + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)

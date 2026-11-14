@@ -439,6 +439,12 @@ an unvisited adjoining sector when the camera is close to the portal
 line. The shared routine matches 1,028 bytes and 64 LE fixups in each
 game executable.
 
+The flat ceiling and floor routines resolve animated tiles, load their
+textures, and optionally align the texture axes to the sector's first
+wall. They turn the per-column clip bounds into horizontal spans.
+Together they match 2,148 bytes and 178 LE fixups in each game
+executable.
+
 The planar display setup uses BIOS modes 10h and 12h. The mode 12h
 path programs the VGA line compare and display start for the split
 layout. The map grid renderer projects fixed-point coordinates,
