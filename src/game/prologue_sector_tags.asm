@@ -221,3 +221,142 @@ prologue_sector_tags:
     movsx eax, word [SHADE_SECTOR_COUNT]
     cmp edi, eax
     jl near .shade_sector
+
+; Move a player entering tag 10 to the next sector in the list.
+    mov ax, [FIRST_PLAYER]
+.next_warp_player:
+    mov [esp + 0x14], eax
+    movsx edi, word [esp + 0x14]
+    cmp edi, -1
+    jz near .after_warp_players
+    lea eax, [edi + edi]
+    movsx edx, word [eax + PLAYER_SECTOR]
+    shl edx, byte 0x5
+    cmp dword [edx + SECTOR_TAGS], 10
+    jnz near .reset_warp_latch
+    cmp word [eax + WARP_LATCH], 0x0
+    jnz near .advance_warp_player
+    mov edx, [edi * 4 + PLAYER_Y]
+    mov eax, [edi * 4 + PLAYER_X]
+    call WARP_SOURCE_EFFECT
+    mov edx, eax
+    mov eax, WARP_MESSAGE
+    call WARP_MESSAGE_EFFECT
+    xor edi, edi
+    movsx ebx, word [SHADE_SECTOR_COUNT]
+    jmp short .check_warp_sector
+.find_warp_sector:
+    movsx eax, word [esp + 0x14]
+    add eax, eax
+    lea edx, [edi + edi]
+    mov cx, [edx + SHADE_SECTORS]
+    cmp cx, [eax + PLAYER_SECTOR]
+    jnz short .next_warp_sector
+    dec ebx
+    cmp edi, ebx
+    jnz short .following_warp_sector
+    mov dx, [SHADE_SECTORS]
+.assign_warp_sector:
+    mov [eax + PLAYER_SECTOR], dx
+    jmp short .measure_destination
+.following_warp_sector:
+    mov dx, [edx + SHADE_SECTORS + 2]
+    jmp short .assign_warp_sector
+.next_warp_sector:
+    inc edi
+.check_warp_sector:
+    cmp edi, ebx
+    jl short .find_warp_sector
+.measure_destination:
+    movsx eax, word [esp + 0x14]
+    movsx eax, word [nosplit eax * 2 + PLAYER_SECTOR]
+    shl eax, byte 0x5
+    mov dx, [eax + SECTORS]
+    mov [esp + 0x18], edx
+    mov ecx, edx
+    add cx, [eax + SECTORS + 2]
+    dec ecx
+    mov dword [esp + 0x4], 0x0
+    mov dword [esp], 0x0
+    movsx edx, dx
+    jmp short .check_destination_wall
+.sum_destination_wall:
+    mov ebx, edx
+    shl ebx, byte 0x5
+    mov eax, [ebx + WALLS]
+    add [esp + 0x4], eax
+    mov eax, [ebx + WALLS + 4]
+    add [esp], eax
+    cmp word [ebx + WALLS + 20], 0x0
+    jl short .next_destination_wall
+    mov edi, edx
+.next_destination_wall:
+    inc edx
+.check_destination_wall:
+    movsx eax, cx
+    cmp edx, eax
+    jng short .sum_destination_wall
+    movsx edx, word [esp + 0x18]
+    sub eax, edx
+    lea ebx, [eax + 0x1]
+    mov eax, [esp + 0x4]
+    mov edx, eax
+    sar edx, byte 0x1f
+    idiv ebx
+    movsx esi, word [esp + 0x14]
+    mov ecx, esi
+    mov [esi * 4 + PLAYER_X], eax
+    mov eax, [esp]
+    mov edx, eax
+    sar edx, byte 0x1f
+    idiv ebx
+    mov [esi * 4 + PLAYER_Y], eax
+    add esi, esi
+    movsx eax, word [esi + PLAYER_SECTOR]
+    shl eax, byte 0x5
+    mov eax, [eax + SECTORS + 20]
+    sub eax, 0x2000
+    mov [ecx * 4 + PLAYER_Z], eax
+    mov ebx, PLAYER_SECTOR
+    add ebx, esi
+    mov edx, [ecx * 4 + PLAYER_Y]
+    mov eax, [ecx * 4 + PLAYER_X]
+    call UPDATE_SECTOR
+    shl edi, byte 0x5
+    movsx eax, word [edi + WALLS + 8]
+    shl eax, byte 0x5
+    mov edx, [edi + WALLS]
+    add edx, [eax + WALLS]
+    sar edx, 1
+    mov [esp + 0x4], edx
+    mov edx, [edi + WALLS + 4]
+    add edx, [eax + WALLS + 4]
+    sar edx, 1
+    mov [esp], edx
+    sub edx, [ecx * 4 + PLAYER_Y]
+    mov eax, [esp + 0x4]
+    sub eax, [ecx * 4 + PLAYER_X]
+    call VECTOR_ANGLE
+    mov [esi + PLAYER_ANGLE], ax
+    mov edi, [ecx * 4 + PLAYER_Z]
+    add edi, 0x2000
+    mov ebx, [ecx * 4 + PLAYER_Y]
+    mov edx, [ecx * 4 + PLAYER_X]
+    movsx eax, word [esi + PLAYER_SPRITE]
+    mov ecx, edi
+    call POSITION_SPRITE
+    movsx edx, word [esi + PLAYER_SPRITE]
+    mov eax, edx
+    shl eax, byte 0x2
+    add eax, edx
+    mov dx, [esi + PLAYER_ANGLE]
+    mov [eax * 8 + SPRITE_ANGLE], dx
+    mov word [esi + WARP_LATCH], 0x1
+    jmp short .advance_warp_player
+.reset_warp_latch:
+    mov word [eax + WARP_LATCH], 0x0
+.advance_warp_player:
+    movsx eax, word [esp + 0x14]
+    mov ax, [nosplit eax * 2 + NEXT_PLAYER]
+    jmp near .next_warp_player
+.after_warp_players:

@@ -382,20 +382,31 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
         player_sector, start_wall, stop_wall = 0x8DC4, 0x8D70, 0x8D6C
         train_active, shade_sectors, shade_clock, shade_count = 0x17C2, 0x4C64, 0x8D9C, 0x9112
         operate_sector, operate_sprite = -0x1CF4, -0x1307
+        player_x, player_y, player_z = 0x4F9C, 0x4FAC, 0x4FBC
+        warp_latch, player_angle, player_sprite = 0x8D90, 0x8DA0, 0x8DB0
+        warp_message = 0x562
+        warp_source_effect, warp_message_effect = 0x387D, 0x173CB
+        update_sector, vector_angle, position_sprite = 0x12031, 0xC479, 0xF720
     else:
         start = 0x2FB6
         player_sector, start_wall, stop_wall = 0xAFDC, 0xAF6C, 0xAF68
         train_active, shade_sectors, shade_clock, shade_count = 0x3410, 0x6EE0, 0xAF94, 0xB32A
         operate_sector, operate_sprite = -0x1D3B, -0x134E
+        player_x, player_y, player_z = 0x71B0, 0x71B8, 0x71C0
+        warp_latch, player_angle, player_sprite = 0xAF98, 0xAFB4, 0xAFD4
+        warp_message = 0x46E
+        warp_source_effect, warp_message_effect = 0x387F, 0x173A3
+        update_sector, vector_angle, position_sprite = 0x12009, 0xC451, 0xF6F8
 
     fields = (
-        ("FIRST_PLAYER", sector_count - 12, 4, (0x0B,)),
-        ("NEXT_PLAYER", map_version - 0x68E14, 4, (0x298,)),
+        ("FIRST_PLAYER", sector_count - 12, 4, (0x0B, 0x330)),
+        ("NEXT_PLAYER", map_version - 0x68E14, 4, (0x298, 0x557)),
         ("PLAYER_SECTOR", player_sector, 2,
-         (0x25, 0xC6, 0xEE, 0x153, 0x18F, 0x1AA, 0x1C9, 0x1E7, 0x24C, 0x288)),
+         (0x25, 0xC6, 0xEE, 0x153, 0x18F, 0x1AA, 0x1C9, 0x1E7, 0x24C, 0x288,
+          0x34C, 0x3AC, 0x3C1, 0x3DE, 0x473, 0x48D)),
         ("PREVIOUS_SECTOR", player_sector - 4, 2, (0x1D0, 0x290)),
         ("SECTOR_TAGS", sectors + 28, 4,
-         (0x2E, 0xCF, 0xF7, 0x106, 0x114, 0x15C, 0x198, 0x1B3, 0x1F0, 0x1FF, 0x20D, 0x255)),
+         (0x2E, 0xCF, 0xF7, 0x106, 0x114, 0x15C, 0x198, 0x1B3, 0x1F0, 0x1FF, 0x20D, 0x255, 0x355)),
         ("SECTOR_COUNT", sector_count, 4, (0x12E, 0x227)),
         ("TRAIN_START_WALL", start_wall, 2, (0x3D,)),
         ("TRAIN_STOP_WALL", stop_wall, 2, (0x65,)),
@@ -408,24 +419,42 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
         ("TRIGGER_SPRITE_HEAD", sector_count - 0x86A, 4, (0x139, 0x232)),
         ("NEXT_STATUS_SPRITE", sprites - 0xAB00, 4, (0x146, 0x23F)),
         ("SPRITE_TAGS", sprites + 32, 4, (0x16E, 0x267)),
-        ("SHADE_SECTORS", shade_sectors, 2, (0x2AC,)),
+        ("SHADE_SECTORS", shade_sectors, 2, (0x2AC, 0x3A5, 0x3BA)),
         ("SHADE_CLOCK", shade_clock, 2, (0x2B5,)),
         ("CEILING_SHADE", sectors + 7, 4, (0x2E3,)),
         ("FLOOR_SHADE", sectors + 19, 4, (0x2E9,)),
-        ("SECTORS", sectors, 4, (0x2F0,)),
+        ("SECTORS", sectors, 4, (0x2F0, 0x3E8)),
         ("WALL_SHADE", sectors + 0x800B, 4, (0x312,)),
-        ("SHADE_SECTOR_COUNT", shade_count, 2, (0x322,)),
+        ("SHADE_SECTOR_COUNT", shade_count, 2, (0x322, 0x392)),
+        ("WARP_LATCH", warp_latch, 2, (0x363, 0x53D, 0x548)),
+        ("PLAYER_X", player_x, 2, (0x378, 0x459, 0x49D, 0x4E4, 0x50B)),
+        ("PLAYER_Y", player_y, 2, (0x371, 0x46A, 0x496, 0x4D9, 0x504)),
+        ("PLAYER_Z", player_z, 2, (0x488, 0x4F7)),
+        ("WARP_MESSAGE", warp_message, 2, (0x384,)),
+        ("WALLS", sectors + 0x8000, 4, (0x415, 0x4B5, 0x4BB)),
+        ("PLAYER_ANGLE", player_angle, 2, (0x4F0, 0x52E)),
+        ("PLAYER_SPRITE", player_sprite, 2, (0x512, 0x520)),
+        ("SPRITE_ANGLE", sprites + 18, 4, (0x536,)),
     )
     code = assemble(nasm, work, "game/prologue_sector_tags",
                     f"-DOPERATE_SECTOR={operate_sector}", f"-DOPERATE_SPRITE={operate_sprite}",
+                    f"-DWARP_SOURCE_EFFECT={warp_source_effect}", f"-DWARP_MESSAGE_EFFECT={warp_message_effect}",
+                    f"-DUPDATE_SECTOR={update_sector}", f"-DVECTOR_ANGLE={vector_angle}",
+                    f"-DPOSITION_SPRITE={position_sprite}",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
-    label = f"{version}/{name} prologue sector tags and shading"
-    if len(code) != 0x32E:
+    label = f"{version}/{name} prologue sector tags, shading and warp"
+    if len(code) != 0x560:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
                for _, address, width, offsets in fields for offset in offsets}
-    targets[0x2FD] = (2, sectors + 2, 4)
+    targets.update({
+        0x2FD: (2, sectors + 2, 4), 0x3CA: (2, shade_sectors + 2, 2),
+        0x3F5: (2, sectors + 2, 4), 0x41F: (2, sectors + 0x8004, 4),
+        0x429: (2, sectors + 0x8014, 4), 0x47C: (2, sectors + 20, 4),
+        0x4AC: (2, sectors + 0x8008, 4), 0x4C7: (2, sectors + 0x8004, 4),
+        0x4CD: (2, sectors + 0x8004, 4),
+    })
     compare_fixups(pages, start, len(code), targets, label)
     return len(code)
 

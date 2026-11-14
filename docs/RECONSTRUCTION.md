@@ -120,8 +120,11 @@ adjacent shade update in both releases. Tag 1 activates matching sectors
 and sprites by high tag and clears the trigger's tags. Tag 2 activates
 matching targets when the player enters the sector and preserves the
 tags. The shade update applies a triangular cycle to the listed sectors
-and their walls. The verifier checks 814 code bytes and 55 LE relocation
-sites per release.
+and their walls. Tag 10 cycles the player through that same sector list,
+places them at the average of the destination wall vertices, and sets
+their facing using a wall midpoint. A per-player flag prevents another
+warp while the player stays in a tag 10 sector. The verifier checks
+1,376 code bytes and 100 LE relocation sites per release.
 
 ## Launcher
 
