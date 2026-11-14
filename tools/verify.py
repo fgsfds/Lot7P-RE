@@ -127,6 +127,15 @@ SOUND_DATA_OFFSETS = {
 }
 
 
+# Data-object offsets for the engine block and channel defaults.
+ENGINE_DATA_LAYOUT = {
+    (RETAIL, "LAART000.DAT"): (0x1840, 0x30B0),
+    (RETAIL, "LTART000.DAT"): (0x17DC, 0x304C),
+    (PATCH, "LAART000.DAT"): (0x38F0, 0x5160),
+    (PATCH, "LTART000.DAT"): (0x39D8, 0x5248),
+}
+
+
 # Main-relative command-line parser boundaries and early return destinations.
 OPTION_FLOW = {
     (RETAIL, "LAART000.DAT"): (0xEE, 0x298, 0x882, 0x183C),
@@ -337,6 +346,8 @@ def verify(reference, nasm):
         launcher = {name: assemble(nasm, work, f"launcher/{name}") for name in LAUNCHER_SPANS}
         shared_data = assemble(nasm, work, "game/shared_data")
         sound_data = assemble(nasm, work, "game/sound_driver_data")
+        engine_data = assemble(nasm, work, "game/engine_data")
+        music_defaults = assemble(nasm, work, "game/music_defaults")
         strings = assemble(nasm, work, "game/runtime_strings")
         thunks = assemble(nasm, work, "game/runtime_callback_thunks")
         for (version, name), sha256 in TARGETS.items():
@@ -437,7 +448,16 @@ def verify(reference, nasm):
             sound_offset = layout.code_pages * PAGE_SIZE + SOUND_DATA_OFFSETS[edition]
             compare(blob, data_at + sound_offset, sound_data, f"{label} sound-driver data")
             compare_fixups(pages, sound_offset, len(sound_data), {}, label)
-            matched = (len(sound_data) + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
+            engine_offset, music_offset = ENGINE_DATA_LAYOUT[edition]
+            for offset, payload, description in (
+                (engine_offset, engine_data, "engine data"),
+                (music_offset, music_defaults, "music defaults"),
+            ):
+                start = layout.code_pages * PAGE_SIZE + offset
+                compare(blob, data_at + start, payload, f"{label} {description}")
+                compare_fixups(pages, start, len(payload), {}, label)
+            matched = (len(engine_data) + len(music_defaults) + len(sound_data)
+                       + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)
                        + padding + resources)
             print(f"{label}: {matched}/{len(blob)} restored bytes ({matched / len(blob):.2%}), "

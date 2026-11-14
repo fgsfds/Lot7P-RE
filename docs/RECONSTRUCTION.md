@@ -72,6 +72,11 @@ A separate 2,044-byte sound-driver data block matches across all four
 builds. It includes operator offsets, frequency numbers, and
 `ULTRAMID.INI` defaults.
 
+The four data objects also share engine profiling labels, palette and
+note tables, a 16-bit serial interrupt handler, and music channel
+defaults. These two regions account for 1,476 verified bytes per
+executable. Neither region contains LE fixups.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
