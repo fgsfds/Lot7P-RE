@@ -541,7 +541,7 @@ draw_wall_group:
     imul ebx
     shrd eax, edx, cl
 .store_ceiling_linear_column:
-    mov edx, [esi * 4 + CLIP_RIGHT_EDGE]
+    mov edx, [esi * 4 + CLIP_UPPER_Y]
     mov [esi * 4 + SKY_COLUMN_STEP], edx
     mov edx, [esi * 4 + SCAN_CEILING_Y]
     mov [esi * 4 + SKY_COLUMN_U], edx
@@ -572,7 +572,7 @@ draw_wall_group:
     movsx edx, word [VIEW_ANGLE]
     jmp short .check_ceiling_angle_column
 .ceiling_angle_column:
-    mov eax, [esi * 4 + CLIP_RIGHT_EDGE]
+    mov eax, [esi * 4 + CLIP_UPPER_Y]
     mov [esi * 4 + SKY_COLUMN_STEP], eax
     mov eax, [esi * 4 + SCAN_CEILING_Y]
     mov [esi * 4 + SKY_COLUMN_U], eax
@@ -597,7 +597,7 @@ draw_wall_group:
 .ceiling_sine_column:
     mov ebp, esi
     shl ebp, byte 0x2
-    mov eax, [ebp + CLIP_RIGHT_EDGE]
+    mov eax, [ebp + CLIP_UPPER_Y]
     mov [ebp + SKY_COLUMN_STEP], eax
     mov eax, [ebp + SCAN_CEILING_Y]
     mov [ebp + SKY_COLUMN_U], eax
@@ -645,7 +645,7 @@ draw_wall_group:
     mov eax, edi
     mov ebx, SKY_COLUMN_STEP
     mov ecx, SKY_COLUMN_U
-    call DRAW_SKY_STRIP
+    call DRAW_TEXTURED_COLUMNS
     mov edi, -1
 .next_ceiling_sky_scan:
     movsx eax, word [esp + 0x24]
@@ -664,7 +664,7 @@ draw_wall_group:
     mov eax, edi
     mov ebx, SKY_COLUMN_STEP
     mov ecx, SKY_COLUMN_U
-    call DRAW_SKY_STRIP
+    call DRAW_TEXTURED_COLUMNS
 
 .check_floor:
     ; Handle the same two rendering paths for the floor.
@@ -796,7 +796,7 @@ draw_wall_group:
 .store_floor_linear_column:
     mov edx, [esi * 4 + SCAN_FLOOR_Y]
     mov [esi * 4 + SKY_COLUMN_STEP], edx
-    mov edx, [esi * 4 + CLIP_LEFT_EDGE]
+    mov edx, [esi * 4 + CLIP_LOWER_Y]
     mov [esi * 4 + SKY_COLUMN_U], edx
     mov edx, [HORIZON_SCALE]
     mov [esi * 4 + SKY_BOTTOM_Y], edx
@@ -826,7 +826,7 @@ draw_wall_group:
 .floor_angle_column:
     mov eax, [esi * 4 + SCAN_FLOOR_Y]
     mov [esi * 4 + SKY_COLUMN_STEP], eax
-    mov eax, [esi * 4 + CLIP_LEFT_EDGE]
+    mov eax, [esi * 4 + CLIP_LOWER_Y]
     mov [esi * 4 + SKY_COLUMN_U], eax
     mov eax, [HORIZON_SCALE]
     mov [esi * 4 + SKY_BOTTOM_Y], eax
@@ -852,7 +852,7 @@ draw_wall_group:
     shl ebp, byte 0x2
     mov eax, [ebp + SCAN_FLOOR_Y]
     mov [ebp + SKY_COLUMN_STEP], eax
-    mov eax, [ebp + CLIP_LEFT_EDGE]
+    mov eax, [ebp + CLIP_LOWER_Y]
     mov [ebp + SKY_COLUMN_U], eax
     movsx eax, word [nosplit esi * 2 + SKY_ANGLE_TABLE]
     add eax, strict dword 0xa00
@@ -898,7 +898,7 @@ draw_wall_group:
     mov eax, edi
     mov ebx, SKY_COLUMN_STEP
     mov ecx, SKY_COLUMN_U
-    call DRAW_SKY_STRIP
+    call DRAW_TEXTURED_COLUMNS
     mov edi, -1
 .next_floor_sky_scan:
     movsx eax, word [esp + 0x24]
@@ -917,7 +917,7 @@ draw_wall_group:
     mov eax, edi
     mov ebx, SKY_COLUMN_STEP
     mov ecx, SKY_COLUMN_U
-    call DRAW_SKY_STRIP
+    call DRAW_TEXTURED_COLUMNS
 .return:
     add esp, 0x40
     jmp near DRAW_GROUP_RETURN

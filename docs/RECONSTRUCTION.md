@@ -427,6 +427,12 @@ under a screen-space pick point. It dispatches flat or parallax drawing
 based on the sector flags. The routine matches 3,664 bytes and 290 LE
 fixups in each game executable.
 
+The wall drawing pass handles solid walls and upper and lower portal
+surfaces. It queues masked walls, saves clip bounds for occlusion, and
+scans an unvisited adjoining sector only when the portal still has an
+open column. The shared routine matches 3,258 bytes and 322 LE fixups
+in each game executable.
+
 The planar display setup uses BIOS modes 10h and 12h. The mode 12h
 path programs the VGA line compare and display start for the split
 layout. The map grid renderer projects fixed-point coordinates,

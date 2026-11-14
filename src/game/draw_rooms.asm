@@ -111,12 +111,12 @@ draw_rooms:
     xor eax, eax
     rep stosd
     mov ecx, [VIEW_WIDTH]
-    mov esi, INITIAL_RIGHT_EDGE
-    mov edi, CLIP_RIGHT_EDGE
+    mov esi, INITIAL_UPPER_Y
+    mov edi, CLIP_UPPER_Y
     rep movsd
     mov ecx, [VIEW_WIDTH]
-    mov esi, INITIAL_LEFT_EDGE
-    mov edi, CLIP_LEFT_EDGE
+    mov esi, INITIAL_LOWER_Y
+    mov edi, CLIP_LOWER_Y
     rep movsd
     mov ecx, [VIEW_WIDTH]
     mov edi, COLUMN_DEPTH
@@ -131,9 +131,9 @@ draw_rooms:
     xor edx, edx
     mov [SCAN_COUNT], dx
     mov [WALL_GROUP_COUNT], dx
-    mov [RENDER_COUNT_A], dx
-    mov [RENDER_COUNT_B], dx
-    mov [RENDER_COUNT_C], dx
+    mov [MASKED_SCAN_COUNT], dx
+    mov [OCCLUSION_COUNT], dx
+    mov [SAVED_CLIP_COUNT], dx
     xor edx, edx
     mov [VISIBLE_SPRITE_COUNT], edx
     ; Collect wall groups starting at the resolved view sector.
@@ -207,7 +207,7 @@ draw_rooms:
     mov eax, edx
     call DRAW_WALL_GROUP
     mov eax, edx
-    call DRAW_GROUP_PLANES
+    call DRAW_PORTAL_WALLS
     cmp byte [RECORD_VISIBLE_WALLS], 0x1
     jnz short .remove_group
     movsx eax, word [nosplit esi * 2 + GROUP_FIRST_SCAN]
