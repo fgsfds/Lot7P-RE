@@ -298,3 +298,10 @@ or addressed packet and submits it to the DOS driver. The serial
 sender escapes reserved bytes before adding them to the 4 KiB output
 ring. These routines match 758 code bytes and 66 LE relocation sites
 per executable.
+
+The IPX receive handler copies the payload and a length prefix into
+the receive ring. The serial interrupt handler services the UART's
+transmit and receive queues and updates the receive timestamp when it
+sees the packet delimiter. The two handlers share their interrupt
+return sequence and match 604 code bytes and 47 LE relocation sites
+per executable.

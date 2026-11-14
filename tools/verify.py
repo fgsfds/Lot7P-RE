@@ -1073,6 +1073,46 @@ def verify_communications_send(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_communications_interrupts(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x4EE7
+    map_version = layout[6]
+    restore_ds = RESTORE_DS_OFFSETS[edition] + 0x5FB - 0x4EE7
+    read_port = IPX_INIT_LAYOUT[edition][1] - 0x979 + 0x4AE2 - 0x4EE7
+    code = assemble(nasm, work, "game/communications_interrupts",
+                    f"-DMAP_VERSION={map_version}", f"-DRESTORE_DS={restore_ds}",
+                    f"-DREAD_PORT={read_port}")
+    label = f"{version}/{name} IPX and serial interrupt handlers"
+    if len(code) != 0x25C:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (-0x6D4, (0x08D,)),
+        (-0x6D0, (0x01D,)),
+        (-0x6C0, (0x085, 0x0B3, 0x0B8)),
+        (-0x690, (0x12D, 0x156, 0x177)),
+        (-0x68C, (0x10E, 0x21F)),
+        (-0x688, (0x160,)),
+        (-0x684, (0x11A, 0x120, 0x136)),
+        (-0x680, (0x184, 0x1B6)),
+        (-0x678, (0x19E,)),
+        (-0x674, (0x053, 0x07A, 0x0A8, 0x1E5, 0x1F6)),
+        (-0x664, (0x100, 0x241)),
+        (-0x660, (0x18A,)),
+        (-0x65C, (0x045, 0x06B, 0x095, 0x0C5, 0x1DC, 0x1ED, 0x210)),
+        (-0x658, (0x039, 0x03F, 0x05B, 0x0BE, 0x0CF)),
+        (-0x650, (0x0F1, 0x145, 0x167, 0x1A8, 0x1CF, 0x229)),
+        (0x14, (0x010, 0x207)),
+        (0x18, (0x201,)),
+        (0x44, (0x016,)),
+    )
+    targets = {offset: (2, map_version + displacement, 4)
+               for displacement, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1349,7 +1389,10 @@ def verify(reference, nasm):
             serial_shutdown = verify_serial_shutdown(blob, data_at, pages, nasm, work, version, name)
             communications_send = verify_communications_send(
                 blob, data_at, pages, nasm, work, version, name)
-            matched = (communications_send + serial_shutdown + serial_init + ipx_init + screen_text + planar_text
+            communications_interrupts = verify_communications_interrupts(
+                blob, data_at, pages, nasm, work, version, name)
+            matched = (communications_interrupts + communications_send + serial_shutdown
+                       + serial_init + ipx_init + screen_text + planar_text
                        + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
