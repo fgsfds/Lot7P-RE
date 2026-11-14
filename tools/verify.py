@@ -1308,6 +1308,47 @@ def verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name):
+    if name != "LTART000.DAT":
+        return 0
+
+    patched = version == PATCH
+    map_version = MAP_LOAD_LAYOUT[version, name][6]
+    start = 0x7B54 if patched else 0x7B8E
+    first_case = 0x7FC0 if patched else 0x7FFA
+    fields = (
+        ("MUSIC_TICK", map_version - 0x620, 4, (0x11, 0x1A, 0x34)),
+        ("NEXT_EVENT_TICK", map_version - 0x628, 4, (0x20, 0x3A)),
+        ("OUTPUT_COUNT", map_version + 0x10A6, 4, (0x2F, 0xDE, 0xED, 0xF5, 0x12B, 0x156)),
+        ("EVENT_INDEX", map_version + 0x10AA, 4, (0x47,)),
+        ("EVENT_TABLE", 0xC070 if patched else 0x9E4C, 2, (0x4E,)),
+        ("CURRENT_EVENT", map_version - 0x648, 4, (0x53, 0x65, 0x8A, 0xA2, 0x10C)),
+        ("EVENT_CHANNEL", map_version + 0x1098, 4, (0x5F,)),
+        ("VOICE_INDEX", map_version + 0x10A0, 4, (0x75, 0x7C, 0xB2, 0xC2, 0xCA, 0xFB, 0x13B)),
+        ("VOICE_NOTE", map_version + 0x78, 4, (0x84, 0x143)),
+        ("VOICE_CHANNEL", map_version + 0x66, 4, (0x97,)),
+        ("VOICE_COUNT", map_version + 0x10AC, 4, (0xB9, 0xD1)),
+        ("OUTPUT_VALUES", 0x140C8 if patched else 0x11EA4, 4, (0xE6, 0x107, 0x134)),
+        ("NOTE_FREQUENCIES", 0x3B7B if patched else 0x197F, 2, (0x117,)),
+        ("VOICE_STATE", 0x14080 if patched else 0x11E5C, 4, (0x14C,)),
+    )
+    enter_interrupt = 0x1726B + 0x2A if patched else 0x1728F
+    code = assemble(nasm, work, "game/prologue_music_event", f"-DFIRST_EVENT_CASE={first_case}",
+                    f"-DENTER_INTERRUPT={enter_interrupt - 0x12FD}",
+                    "-DACKNOWLEDGE_TIMER=-0x204", "-DFLUSH_OUTPUT=0x7DD", "-DADVANCE_EVENT=0x74C",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
+    label = f"{version}/{name} music event entry and note release"
+    if len(code) != 0x176:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {0x17 + offset: (2, address, width)
+               for _, address, width, offsets in fields for offset in offsets}
+    targets.update({3 + index * 4: (1, first_case + delta, 2)
+                    for index, delta in enumerate((0, 0x14, 0x28, 0x3C, 0x47))})
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3]
@@ -3026,7 +3067,8 @@ def verify(reference, nasm):
             prologue_intro = verify_prologue_intro(blob, data_at, pages, nasm, work, version, name)
             prologue_timer = verify_prologue_timer(blob, data_at, pages, nasm, work, version, name)
             prologue_keyboard = verify_prologue_keyboard(blob, data_at, pages, nasm, work, version, name)
-            matched = (prologue_keyboard + prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            prologue_music = verify_prologue_music_event(blob, data_at, pages, nasm, work, version, name)
+            matched = (prologue_music + prologue_keyboard + prologue_timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

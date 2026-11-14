@@ -230,6 +230,11 @@ held. It clamps each axis to signed-byte limits and decays it toward
 zero. The routine matches 507 bytes and 50 LE relocation sites per
 release.
 
+The music interrupt checks the next event time, decodes the event's
+channel, and releases matching active voices for note-release events.
+The entry, release code, and adjacent dispatch table match 374 bytes
+and 41 LE relocation sites per release.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
