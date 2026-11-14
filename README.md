@@ -8,7 +8,7 @@ Matching reconstruction of Legend of the Seven Paladins 3D for DOS.
 | Retail 1.00 | `LTART000.DAT` | 3.58% |
 | 1994-11-04 patch | `LAART000.DAT` | 3.34% |
 | 1994-11-04 patch | `LTART000.DAT` | 3.49% |
-| Both releases | `75.EXE` | 18.26% |
+| Both releases | `75.EXE` | 22.38% |
 
 Restoration is the fraction of each original file independently reproduced
 and checked byte for byte, including reproducible padding. The verifier

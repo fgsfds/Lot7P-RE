@@ -106,6 +106,11 @@ The matching launcher runtime also covers 32-bit shifts and multiplication,
 segmented pointer arithmetic, DOS error translation, integer formatting,
 temporary filename generation, and file-handle reads and seeks.
 
+The executable search routines construct uppercase paths, resolve relative
+directories through DOS, and walk semicolon-delimited search lists. They
+also match the original `.COM` and `.EXE` fallback order and wrappers for
+environment and explicit directory lists.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 

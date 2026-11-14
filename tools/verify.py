@@ -295,6 +295,8 @@ LAUNCHER_SPANS = {
     "long_arithmetic": 0x400 + 0x67F,
     "runtime_helpers": 0x400 + 0x700,
     "file_helpers": 0x400 + 0x827,
+    "path_search": 0x400 + 0x96C,
+    "path_strings": 0x400 + 0x4310 + 0x12E2,
     "startup_data": 0x400 + 0x4310,
     "dos_exec": 0x400 + 0x26B5,
     "child_status": 0x400 + 0x4116,
