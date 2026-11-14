@@ -1,5 +1,7 @@
 bits 32
 
+%include "table_sqrt.inc"
+
 %include "clip_lines.inc"
 
 %define WALLS (SECTORS + 0x8000)
@@ -35,25 +37,7 @@ build_clip_lines:
     sub eax, [esp + 0x8]
     imul eax, eax
     add eax, edx
-    or eax, eax
-    jz short .set_bounds
-    jns short .distance_bits
-    neg eax
-.distance_bits:
-    bsr ecx, eax
-    cmp ecx, 0xb
-    jnl short .scale_distance
-    mov eax, [eax*4 + SQRT_TABLE]
-    shr eax, 0xa
-    jmp near .set_bounds
-.scale_distance:
-    sub cl, 0x9
-    and cl, 0xfe
-    shr eax, cl
-    mov eax, [eax*4 + SQRT_TABLE]
-    shr cl, 1
-    shl eax, cl
-    shr eax, 0xa
+    lookup_sqrt_abs .set_bounds
 
     ; Set the search bounds around the midpoint of the movement.
 .set_bounds:

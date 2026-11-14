@@ -1,5 +1,7 @@
 bits 32
 
+%include "table_sqrt.inc"
+
 %define RADAR_ANGLE (MAP_VERSION - 0x833dc)
 %define SQRT_TABLE (MAP_VERSION - 0x8315c)
 
@@ -113,25 +115,7 @@ table_sqrt:
     push ebx
     push ecx
     push edx
-    or eax, eax
-    jz short .done
-    jns short .lookup
-    neg eax
-.lookup:
-    bsr ecx, eax
-    cmp ecx, 0xb
-    jnl short .rescale
-    mov eax, [eax * 4 + SQRT_TABLE]
-    shr eax, byte 0xa
-    jmp near .done
-.rescale:
-    sub cl, 0x9
-    and cl, 0xfe
-    shr eax, cl
-    mov eax, [eax * 4 + SQRT_TABLE]
-    shr cl, 1
-    shl eax, cl
-    shr eax, byte 0xa
+    lookup_sqrt_abs .done
 .done:
     pop edx
     pop ecx

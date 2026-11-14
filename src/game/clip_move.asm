@@ -1,5 +1,7 @@
 bits 32
 
+%include "table_sqrt.inc"
+
 %include "clip_lines.inc"
 
 ; Relative code-object addresses, measured from this routine.
@@ -102,25 +104,7 @@ clip_move:
     mov eax, [esp + 0xc]
     imul eax, eax
     add eax, edx
-    or eax, eax
-    jz short .normalize_wall
-    jns short .distance_bits
-    neg eax
-.distance_bits:
-    bsr ecx, eax
-    cmp ecx, 0xb
-    jnl short .scale_distance
-    mov eax, [eax*4 + SQRT_TABLE]
-    shr eax, 0xa
-    jmp near .normalize_wall
-.scale_distance:
-    sub cl, 0x9
-    and cl, 0xfe
-    shr eax, cl
-    mov eax, [eax*4 + SQRT_TABLE]
-    shr cl, 1
-    shl eax, cl
-    shr eax, 0xa
+    lookup_sqrt_abs .normalize_wall
 
     ; Project the remaining movement onto the hit line.
 .normalize_wall:

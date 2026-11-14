@@ -1928,6 +1928,53 @@ def verify_draw_portal_walls(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+
+def verify_project_wall_span(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    map_version, _, _, sectors, _ = MAP_LOAD_LAYOUT[edition][6:]
+    walls = sectors + 0x8000
+    start = ANIMATION_ADVANCE_OFFSETS[edition] + 0x2189
+    fields = (
+        ("WALL_X", walls, (0x12, 0x3C)),
+        ("VIEW_X", map_version - 0x52C, (0x18,)),
+        ("WALL_Y", walls + 4, (0x24, 0x48)),
+        ("VIEW_Y", map_version - 0x55C, (0x2A,)),
+        ("WALL_POINT2", walls + 8, (0x33,)),
+        ("WALL_NEXT_SECTOR", walls + 20, (0x55,)),
+        ("WALL_FLAGS", walls + 10, (0x64,)),
+        ("VISITED_SECTORS", map_version - 0xC3CDC, (0x74,)),
+        ("SQRT_TABLE", map_version - 0x8315C, (0xAA, 0xC1)),
+        ("SECTOR_STACK_COUNT", map_version + 0x10D8, (0xF6, 0x109)),
+        ("SECTOR_STACK", map_version - 0xD3EDC, (0x101,)),
+        ("VIEW_SIN", map_version - 0x564, (0x10F, 0x13E, 0x165, 0x196)),
+        ("VIEW_COS", map_version - 0x560, (0x11B, 0x144, 0x171, 0x19C)),
+        ("VIEW_WIDTH", map_version - 0x528, (0x1FA, 0x23E, 0x2CE, 0x315, 0x342)),
+        ("SCAN_COUNT", map_version + 0x10B6,
+         (0x20F, 0x22F, 0x252, 0x272, 0x2A1, 0x2E5, 0x306, 0x329, 0x34A,
+          0x379, 0x387, 0x3FB)),
+        ("SCAN_LEFT", map_version - 0xB3BDC, (0x218, 0x228, 0x238, 0x24B, 0x27B, 0x3AC)),
+        ("SCAN_LEFT_DEPTH", map_version - 0xA7BDC, (0x259, 0x2A8, 0x392)),
+        ("SCAN_RIGHT", map_version - 0xAFBDC, (0x2EF, 0x2FF, 0x30F, 0x322, 0x351, 0x3B2)),
+        ("SCAN_RIGHT_DEPTH", map_version - 0xA3BDC, (0x330, 0x380, 0x39F)),
+        ("SCAN_SECTOR", map_version - 0x933DC, (0x3C4,)),
+        ("SCAN_WALL", map_version - 0x853DC, (0x3CF,)),
+        ("SCAN_LEFT_VIEW_X", map_version - 0x9B3DC, (0x3D9,)),
+        ("SCAN_LEFT_VIEW_DEPTH", map_version - 0x913DC, (0x3DF,)),
+        ("SCAN_RIGHT_VIEW_X", map_version - 0x973DC, (0x3E9,)),
+        ("SCAN_RIGHT_VIEW_DEPTH", map_version - 0x8D3DC, (0x3EF,)),
+    )
+    code = assemble(nasm, work, "game/project_wall_span", "-DPROJECT_WALL_RETURN=-0x1C6B",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} wall span projection"
+    if len(code) != 0x404:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_animations(blob, data_at, pages, nasm, work, version, name):
     edition = version, name
     layout = MAP_LOAD_LAYOUT[edition]
@@ -3538,6 +3585,7 @@ def verify(reference, nasm):
             wall_visibility = verify_wall_visibility(blob, data_at, pages, nasm, work, version, name)
             draw_wall_group = verify_draw_wall_group(blob, data_at, pages, nasm, work, version, name)
             draw_portal_walls = verify_draw_portal_walls(blob, data_at, pages, nasm, work, version, name)
+            wall_span = verify_project_wall_span(blob, data_at, pages, nasm, work, version, name)
             animations = verify_animations(blob, data_at, pages, nasm, work, version, name)
             visibility = verify_visibility(blob, data_at, pages, nasm, work, version, name)
             vertices = verify_wall_vertices(blob, data_at, pages, nasm, work, version, name)
@@ -3608,7 +3656,7 @@ def verify(reference, nasm):
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_movement + sprite_lists
-                       + draw_rooms + wall_visibility + draw_wall_group + draw_portal_walls + animations + neighbor + len(engine_data)
+                       + draw_rooms + wall_visibility + draw_wall_group + draw_portal_walls + wall_span + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)

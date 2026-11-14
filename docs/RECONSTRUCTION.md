@@ -433,6 +433,12 @@ scans an unvisited adjoining sector only when the portal still has an
 open column. The shared routine matches 3,258 bytes and 322 LE fixups
 in each game executable.
 
+Wall span projection transforms endpoints into camera space, culls
+back-facing walls, and clips the span to the screen edges. It queues
+an unvisited adjoining sector when the camera is close to the portal
+line. The shared routine matches 1,028 bytes and 64 LE fixups in each
+game executable.
+
 The planar display setup uses BIOS modes 10h and 12h. The mode 12h
 path programs the VGA line compare and display start for the split
 layout. The map grid renderer projects fixed-point coordinates,
