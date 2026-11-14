@@ -1,0 +1,36 @@
+# Executable layout
+
+The target files come from archive revision
+`38a920c6e8a4fdf8748a23a95ad40c6cd6764698`. The November patch's internal
+version number remains unidentified. [Pinned archive](https://github.com/fgsfds/dos-build-exe-archive/tree/38a920c6e8a4fdf8748a23a95ad40c6cd6764698/binaries/lot7p)
+
+| Release | Program | File bytes | LE page data offset | Entry offset in code object |
+| --- | --- | ---: | --- | --- |
+| Retail 1.00 | `LAART000.DAT` | 373,307 | `0x1aa00` | `0x255e8` |
+| Retail 1.00 | `LTART000.DAT` | 325,067 | `0x16e00` | `0x1d8c0` |
+| 1994-11-04 patch | `LAART000.DAT` | 381,163 | `0x1a800` | `0x25494` |
+| 1994-11-04 patch | `LTART000.DAT` | 333,255 | `0x16c00` | `0x1d88c` |
+
+All four game executables share a DOS extender stub ending at file offset
+`0x28b8`. Their LE headers describe 4 KiB pages, a code object at logical
+`0x10000`, and a data object at logical `0x50000`. The startup code
+contains a Watcom runtime banner with a 1993 copyright. The verifier
+regenerates the LE tables and alignment from parsed metadata and checks the
+zero-filled gap after the code object. NASM independently assembles the
+128-byte entry span shared by all four builds.
+
+## Launcher
+
+Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
+contains 32 relocations. NASM reproduces the header, main routine,
+`SETUP.dat` status reader, DOS EXEC wrapper, and launch strings.
+
+The main routine starts `LTART000.DAT`, then `LAART000.DAT`. It checks
+the spawn result for 99 after either program. For the other branches it
+uses a byte read from `SETUP.dat`. A value of 9 after the prologue skips
+the campaign, and 2 after the campaign returns to the prologue. The status
+reader supplies 9 when the file cannot be opened. DOS EXEC obtains the
+child's exit status through INT 21h functions 4Bh and 4Dh.
+
+The remaining launcher runtime and game payloads still need independent
+source reconstruction. The archived binaries serve as comparison inputs.
