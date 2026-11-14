@@ -389,3 +389,8 @@ each tile's dimensions, animation flags, source archive, byte length,
 and file offset. It also allocates the cache and packs the base-2
 logarithms of tile dimensions. The routine matches 743 code bytes and
 50 LE relocation sites per executable.
+
+The profiling report prints each engine category's share of work and
+elapsed time, followed by the overall frame rate. The report and
+its format strings match 574 bytes and 16 LE relocation sites per
+executable.

@@ -1661,6 +1661,40 @@ def verify_art_initialization(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_profile_report(blob, data_at, code_pages, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] - 0x40C4 + 0x2E7
+    map_version = layout[6]
+    engine_labels = ENGINE_DATA_LAYOUT[edition][0]
+    row_format = IPX_INIT_LAYOUT[edition][0] - 0x96
+    print_formatted = ART_RUNTIME_OFFSETS[edition][1] + 0x366 - 0x2E7
+    code = assemble(nasm, work, "game/report_profile",
+                    f"-DMAP_VERSION={map_version}", f"-DENGINE_LABELS={engine_labels}",
+                    f"-DROW_FORMAT={row_format}", f"-DPRINT_FORMATTED={print_formatted}")
+    label = f"{version}/{name} engine profiling report"
+    if len(code) != 0x1F4:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    fields = {
+        0x2F7: -0xD7174, 0x30C: 0x40, 0x31F: -0xD7174,
+        0x39A: 0x44, 0x3A0: 0x44, 0x3B5: 0x40,
+        0x461: 0x44, 0x46E: 0x40, 0x48D: 0x44,
+    }
+    targets = {offset - 0x2E7: (2, map_version + delta, 4) for offset, delta in fields.items()}
+    strings = {0x388: 0, 0x3FA: 0x17, 0x417: 0x27, 0x43B: 0x29, 0x448: 0x2B, 0x4CA: 0x2D}
+    targets.update({offset - 0x2E7: (2, row_format + delta, 2) for offset, delta in strings.items()})
+    targets[0x34B - 0x2E7] = (2, engine_labels, 2)
+    compare_fixups(pages, start, len(code), targets, label)
+
+    formats = (b"%d - %2d.%1d%1d%% - %s\0(%3d.%1d%1dms) \0"
+               b"\xdb\0\xdd\0\n\0%d.%1d%1d frames per second\n\0")
+    start = code_pages * PAGE_SIZE + row_format
+    compare(blob, data_at + start, formats, f"{label} format strings")
+    compare_fixups(pages, start, len(formats), {}, label)
+    return len(code) + len(formats)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1958,7 +1992,9 @@ def verify(reference, nasm):
             tile_helpers = verify_tile_helpers(blob, data_at, pages, nasm, work, version, name)
             tile_cache = verify_tile_cache(blob, data_at, pages, nasm, work, version, name)
             art_init = verify_art_initialization(blob, data_at, pages, nasm, work, version, name)
-            matched = (art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            profile_report = verify_profile_report(
+                blob, data_at, layout.code_pages, pages, nasm, work, version, name)
+            matched = (profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
