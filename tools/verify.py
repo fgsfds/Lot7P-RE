@@ -1711,6 +1711,56 @@ def verify_timing_and_box_test(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_screen_capture(blob, data_at, code_pages, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] - 0x40C4 + 0x648
+    map_version = layout[6]
+    mode = VGA_MODE_HEIGHT_OFFSETS[edition]
+    filename = IPX_INIT_LAYOUT[edition][0] - 0x4C
+    open_file = TILE_OPEN_OFFSETS[edition] - 0x118 - 0x648
+    code = assemble(nasm, work, "game/screen_capture",
+                    f"-DMAP_VERSION={map_version}", f"-DMODE_HEIGHT={mode}",
+                    f"-DOPEN_FILE={open_file}", f"-DCAPTURE_NAME={filename}")
+    label = f"{version}/{name} VGA pixel read and PCX capture"
+    if len(code) != 0x4F1:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (filename, 2, (0x0EC,)),
+        (mode, 2, (0x01F, 0x14E, 0x1AC, 0x1B8, 0x1D9, 0x1E3, 0x213, 0x288,
+                       0x2EF, 0x34C, 0x42F)),
+        (mode + 0x9, 2, (0x203,)),
+        (mode + 0x11, 2, (0x15A, 0x19E)),
+        (mode + 0x12, 2, (0x162, 0x1A7)),
+        (mode + 0x13, 2, (0x168, 0x1B3)),
+        (mode + 0x14, 2, (0x171, 0x1C6)),
+        (mode + 0x15, 2, (0x179, 0x1CE)),
+        (mode + 0x16, 2, (0x17E, 0x1D4)),
+        (mode + 0x17, 2, (0x184, 0x1DE)),
+        (mode + 0x18, 2, (0x18B, 0x1F0)),
+        (mode + 0x4B, 2, (0x191, 0x1F6)),
+        (mode + 0x4C, 2, (0x196, 0x1FC)),
+        (mode + 0x89, 2, (0x489,)),
+        (map_version - 0x6EEDC, 4, (0x3A0, 0x3B0, 0x3DF, 0x3F3, 0x40B, 0x41C, 0x44E, 0x45E,
+                       0x496, 0x4A6, 0x4CB)),
+        (map_version - 0x5A8, 4, (0x23B,)),
+        (map_version - 0x5A0, 4, (0x017,)),
+        (map_version - 0x57C, 4, (0x22A,)),
+        (map_version + 0x108E, 4, (0x221, 0x29B, 0x2FB, 0x35B)),
+        (map_version + 0x10C8, 4, (0x0F7, 0x132, 0x3CE)),
+    )
+    targets = {offset: (2, value, width)
+               for value, width, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+
+    template = b"capturxx.pcx\0"
+    start = code_pages * PAGE_SIZE + filename
+    compare(blob, data_at + start, template, f"{label} filename")
+    compare_fixups(pages, start, len(template), {}, label)
+    return len(code) + len(template)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -2011,7 +2061,9 @@ def verify(reference, nasm):
             profile_report = verify_profile_report(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             timing_and_box = verify_timing_and_box_test(blob, data_at, pages, nasm, work, version, name)
-            matched = (timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            screen_capture = verify_screen_capture(
+                blob, data_at, layout.code_pages, pages, nasm, work, version, name)
+            matched = (screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

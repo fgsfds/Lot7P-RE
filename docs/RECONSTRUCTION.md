@@ -400,3 +400,9 @@ and shared serial timestamps. The segment-box test rejects endpoints
 outside the same boundary, then checks crossings of the diagonals.
 Together the routines match 365 code bytes and six LE relocation sites
 per executable.
+
+Screen capture reads pixels from the current VGA or linear framebuffer,
+writes a PCX header, and encodes runs of up to 63 pixels. The routine
+uses the filename template `capturxx.pcx`. The capture routine, planar
+pixel reader, and filename match 1,278 bytes and 55 LE relocation sites
+per executable.
