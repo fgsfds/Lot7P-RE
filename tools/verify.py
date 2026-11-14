@@ -715,6 +715,44 @@ def verify_clip_build(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_sector_and_input(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] + 0x270D
+    count, sectors, sprites = layout[8:11]
+    sine = sprites - 0x1100
+    code = assemble(nasm, work, "game/sector_and_input",
+                    f"-DSECTOR_COUNT={count}", f"-DSECTORS={sectors}", f"-DSPRITES={sprites}")
+    label = f"{version}/{name} sector update, rotation, and DOS/BIOS helpers"
+    if len(code) != 0x1A7:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = {
+        0x18: count, 0x3B: sectors, 0x42: sectors + 2,
+        0x5B: sectors + 0x8000 + 20, 0xA2: count,
+        0xDF: sine, 0x10F: sine, 0x13C: sine, 0x15A: sine,
+    }
+    compare_fixups(pages, start, len(code),
+                   {offset: (2, value, 4) for offset, value in operands.items()}, label)
+    return len(code)
+
+
+def verify_vga_line(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] + 0x28B4
+    height = layout[6] - 0x5A4
+    video_offset = height + 4
+    code = assemble(nasm, work, "game/draw_vga_line",
+                    f"-DSCREEN_HEIGHT={height}", f"-DVIDEO_OFFSET={video_offset}")
+    label = f"{version}/{name} planar VGA line drawing"
+    if len(code) != 0x5B4:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, height, 4) for offset in (0x45, 0x9A, 0x359, 0x39A, 0x413)}
+    targets.update({offset: (2, video_offset, 4) for offset in (0xC8, 0x17F, 0x49C, 0x545)})
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -978,7 +1016,10 @@ def verify(reference, nasm):
             clip_move = verify_clip_move(blob, data_at, pages, nasm, work, version, name)
             clip_trace = verify_clip_trace(blob, data_at, pages, nasm, work, version, name)
             clip_build = verify_clip_build(blob, data_at, pages, nasm, work, version, name)
-            matched = (clip_build + clip_move + clip_trace + visibility + vertices
+            sector_and_input = verify_sector_and_input(blob, data_at, pages, nasm, work, version, name)
+            vga_line = verify_vga_line(blob, data_at, pages, nasm, work, version, name)
+            matched = (vga_line + sector_and_input + clip_build + clip_move
+                       + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_lists
                        + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)

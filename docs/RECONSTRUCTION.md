@@ -241,3 +241,11 @@ walls, and offsets their edges and endpoints by the requested
 clearance. It also adds blocking sprites that overlap the movement
 height. The shared routine matches 2,274 code bytes and 136 LE
 fixups per executable.
+
+Sector reassignment tests the current sector, its neighbors, and then
+the full map. The adjacent routines rotate a point around a pivot using
+the fixed-point sine table, read DOS mouse motion and button state, and
+invoke BIOS print screen. The planar VGA line routine clips endpoints
+to the screen and uses separate vertical, horizontal, and diagonal
+drawing paths. These routines match 1,883 code bytes and 18 LE fixups
+per executable.
