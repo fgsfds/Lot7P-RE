@@ -1298,6 +1298,41 @@ def verify_communications_setup(blob, data_at, pages, nasm, work, version, name)
     return len(checksum) + len(vectors)
 
 
+def verify_serial_buffers(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x5CD9
+    map_version = layout[6]
+    ipx_error, print_error, _, _, _ = IPX_INIT_LAYOUT[edition]
+    serial_error = ipx_error + 0x29
+    print_error -= 0x5CD9 - 0x44D7
+    template = ENGINE_DATA_LAYOUT[edition][0] + 0x221
+    copy_bytes = COMMUNICATIONS_COPY_OFFSETS[edition] - (0x5CD9 - 0x4BF1)
+    code = assemble(nasm, work, "game/prepare_serial_buffers",
+                    f"-DMAP_VERSION={map_version}", f"-DALLOCATION_ERROR={serial_error}",
+                    f"-DPRINT_ERROR={print_error}", f"-DSERIAL_TEMPLATE={template}",
+                    f"-DCOPY_BYTES={copy_bytes}")
+    label = f"{version}/{name} serial buffer initialization"
+    if len(code) != 0xB1:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = {
+        0x27: -0x674, 0x32: -0x678, 0x38: -0x67C, 0x40: -0x65C,
+        0x48: -0x680, 0x50: -0x660, 0x58: -0x650, 0x60: -0x68C,
+        0x68: -0x690, 0x70: -0x688, 0x78: 0x14, 0x80: 0x18,
+        0x86: 0x44, 0x8E: 0x18, 0x93: 0x14,
+    }
+    targets = {offset: (2, map_version + delta, 4) for offset, delta in operands.items()}
+    targets[0x14] = (2, serial_error, 2)
+    targets[0x9E] = (2, template, 2)
+    compare_fixups(pages, start, len(code), targets, label)
+    copy = assemble(nasm, work, "game/copy_bytes")
+    label = f"{version}/{name} runtime byte copy"
+    compare(blob, data_at + start + copy_bytes, copy, label)
+    compare_fixups(pages, start + copy_bytes, len(copy), {}, label)
+    return len(code) + len(copy)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1585,7 +1620,8 @@ def verify(reference, nasm):
                 blob, data_at, pages, nasm, work, version, name)
             communications_setup = verify_communications_setup(
                 blob, data_at, pages, nasm, work, version, name)
-            matched = (communications_setup + game_packet_receive + game_packet_send
+            serial_buffers = verify_serial_buffers(blob, data_at, pages, nasm, work, version, name)
+            matched = (serial_buffers + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
                        + serial_init + ipx_init + screen_text + planar_text

@@ -335,3 +335,8 @@ The checksum initializer builds a 256-entry table with polynomial
 installing the real-mode and protected-mode handlers. Together the
 routines match 342 code bytes and 10 LE relocation sites per
 executable.
+
+The serial buffer initializer allocates conventional memory for two
+4 KiB rings and copies the 384-byte real-mode handler template into
+the same block. The initializer and the runtime byte-copy routine
+match 214 code bytes and 17 LE relocation sites per executable.
