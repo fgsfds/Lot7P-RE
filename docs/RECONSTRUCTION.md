@@ -102,6 +102,10 @@ tail and a paragraph-aligned environment block. The DOS filesystem
 wrappers match attribute queries and updates, directory searches that
 preserve the caller's disk transfer area, and drive selection.
 
+The matching launcher runtime also covers 32-bit shifts and multiplication,
+segmented pointer arithmetic, DOS error translation, integer formatting,
+temporary filename generation, and file-handle reads and seeks.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 
