@@ -311,3 +311,9 @@ node list, and queries the DOS driver for address information.
 Removal clears the slot and unlinks it from that list. The two
 routines match 723 code bytes and 55 LE relocation sites per
 executable.
+
+The DOS memory allocator requests conventional memory through DPMI.
+The real-mode interrupt wrapper fills the register block, converts
+buffer pointers to DOS segment offsets, and invokes DPMI function
+0300h. The allocator, wrapper, and runtime byte-fill helper match
+297 code bytes and 14 LE relocation sites per executable.

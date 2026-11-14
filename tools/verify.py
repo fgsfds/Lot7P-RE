@@ -1148,6 +1148,37 @@ def verify_ipx_nodes(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_dos_memory_and_interrupt(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x5416
+    map_version = layout[6]
+    _, print_error, get_vector, _, _ = IPX_INIT_LAYOUT[edition]
+    registers = get_vector + 0x12D - (0x5416 - 0x44D7)
+    fill_bytes = print_error - 0x2FB - (0x5416 - 0x44D7)
+    code = assemble(nasm, work, "game/dos_memory_and_interrupt",
+                    f"-DMAP_VERSION={map_version}", f"-DDPMI_REGISTERS={registers}",
+                    f"-DFILL_BYTES={fill_bytes}")
+    label = f"{version}/{name} DOS memory and real-mode interrupt"
+    if len(code) != 0x10B:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = {
+        0x5464: 0x1116, 0x5486: 0x1132, 0x548C: 0x1126, 0x5492: 0x112E,
+        0x549B: 0x112A, 0x54A0: -0x6A8, 0x54AC: 0x111A, 0x54B8: 0x1116,
+        0x54BE: -0x6AC, 0x54C4: 0x113A, 0x54CA: 0x1138, 0x54EC: 0x1116,
+        0x54F9: 0x1116, 0x5515: 0x1132,
+    }
+    targets = {offset - 0x5416: (2, map_version + delta, 4)
+               for offset, delta in operands.items()}
+    compare_fixups(pages, start, len(code), targets, label)
+    fill = assemble(nasm, work, "game/fill_bytes")
+    label = f"{version}/{name} runtime byte fill"
+    compare(blob, data_at + start + fill_bytes, fill, label)
+    compare_fixups(pages, start + fill_bytes, len(fill), {}, label)
+    return len(code) + len(fill)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1427,7 +1458,9 @@ def verify(reference, nasm):
             communications_interrupts = verify_communications_interrupts(
                 blob, data_at, pages, nasm, work, version, name)
             ipx_nodes = verify_ipx_nodes(blob, data_at, pages, nasm, work, version, name)
-            matched = (ipx_nodes + communications_interrupts + communications_send + serial_shutdown
+            dos_memory = verify_dos_memory_and_interrupt(
+                blob, data_at, pages, nasm, work, version, name)
+            matched = (dos_memory + ipx_nodes + communications_interrupts + communications_send + serial_shutdown
                        + serial_init + ipx_init + screen_text + planar_text
                        + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move
