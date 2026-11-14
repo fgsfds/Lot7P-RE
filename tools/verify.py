@@ -946,6 +946,41 @@ def verify_ipx_init(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_serial_and_ipx_shutdown(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x489F
+    map_version = layout[6]
+    set_vector = IPX_INIT_LAYOUT[edition][3] - 0x3C8
+    code = assemble(nasm, work, "game/serial_init_and_ipx_shutdown",
+                    f"-DMAP_VERSION={map_version}", f"-DSET_INTERRUPT_VECTOR={set_vector}")
+    label = f"{version}/{name} serial initialization and IPX shutdown"
+    if len(code) != 0x243:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (map_version - 0x69C, (0x027, 0x17E)),
+        (map_version - 0x698, (0x1F5,)),
+        (map_version - 0x694, (0x079, 0x0AB)),
+        (map_version - 0x690, (0x1EA,)),
+        (map_version - 0x68C, (0x10C, 0x116, 0x12D)),
+        (map_version - 0x680, (0x045,)),
+        (map_version - 0x67C, (0x031,)),
+        (map_version - 0x668, (0x1FB,)),
+        (map_version - 0x660, (0x04F,)),
+        (map_version - 0x65C, (0x03B,)),
+        (map_version - 0x654, (0x006, 0x059)),
+        (map_version - 0x650, (0x067, 0x08F, 0x0BA, 0x0C6, 0x0D2, 0x0E3, 0x0F4, 0x11E,
+                        0x13A, 0x151, 0x160, 0x171, 0x1A6, 0x1B2, 0x1BE, 0x1C7,
+                        0x1D3)),
+        (map_version + 0x60, (0x22C,)),
+        (map_version + 0x64, (0x226,)),
+    )
+    targets = {offset: (2, value, 4) for value, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1217,7 +1252,9 @@ def verify(reference, nasm):
             screen_text = verify_screen_text(blob, data_at, pages, nasm, work, version, name,
                                              string_code)
             ipx_init = verify_ipx_init(blob, data_at, pages, nasm, work, version, name)
-            matched = (ipx_init + screen_text + planar_text + automap + vga_modes + vga_line
+            serial_init = verify_serial_and_ipx_shutdown(
+                blob, data_at, pages, nasm, work, version, name)
+            matched = (serial_init + ipx_init + screen_text + planar_text + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_lists

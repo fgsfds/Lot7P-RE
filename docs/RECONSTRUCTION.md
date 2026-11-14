@@ -281,3 +281,9 @@ buffer, builds a real-mode timer stub, and installs a protected-mode
 timer handler. It then opens the IPX socket and posts a receive
 descriptor. The routine matches 968 code bytes and 96 relocation
 sites per executable.
+
+Serial setup reads the selected COM port address from the BIOS data
+area, programs the baud divisor and UART framing, probes FIFO support,
+and enables the serial IRQ. IPX shutdown closes the socket and restores
+the saved timer vector. Together the routines match 579 code bytes and
+35 LE relocation sites per executable.
