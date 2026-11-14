@@ -797,6 +797,55 @@ def verify_vga_modes_and_grid(blob, data_at, pages, nasm, work, version, name):
     return len(code) + len(grid)
 
 
+def verify_automap(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x3371
+    map_version, visibility, count, sectors, sprites = layout[6:11]
+    walls = sectors + 0x8000
+    screen_height = map_version - 0x5A4
+    mode_height = VGA_MODE_HEIGHT_OFFSETS[edition]
+    draw_mode = CLIP_HEIGHT_OVERRIDE[edition]
+    code = assemble(nasm, work, "game/draw_automap",
+                    f"-DSAVED_MODE_HEIGHT={mode_height}", f"-DMAP_DRAW_MODE={draw_mode}",
+                    f"-DSECTOR_VISIBILITY={visibility}", f"-DSECTOR_COUNT={count}",
+                    f"-DMAP_VERSION={map_version}", f"-DSECTORS={sectors}", f"-DSPRITES={sprites}")
+    label = f"{version}/{name} planar automap rendering"
+    if len(code) != 0xC28:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (mode_height, 2, (0x00C,)),
+        (draw_mode, 2, (0x01D, 0x054, 0x2FA, 0x694, 0x6BE, 0x709)),
+        (visibility, 4, (0x6CE, 0x74A)),
+        (visibility + 0x200, 4, (0x064, 0x09D, 0x381)),
+        (sprites - 0x14300, 4, (0xB34,)),
+        (sprites - 0x1100, 4, (0xABF, 0xAF4, 0xB68, 0xB99)),
+        (sprites, 4, (0x775,)),
+        (sprites + 4, 4, (0x78E,)),
+        (sprites + 12, 4, (0x6F7,)),
+        (sprites + 18, 4, (0xAAD, 0xAE2)),
+        (walls, 4, (0x181, 0x1CD)),
+        (walls + 4, 4, (0x1A2, 0x1F0)),
+        (walls + 8, 4, (0x1C4, 0x1E7)),
+        (walls + 10, 4, (0x11C, 0x134)),
+        (walls + 22, 4, (0x088, 0x0C0, 0x0E4, 0x162)),
+        (screen_height, 4, (0x339, 0x7D5)),
+        (screen_height + 4, 4, (0x3C1, 0x7F8)),
+        (map_version + 0x40, 4, (0x104, 0x16B, 0x356, 0x722)),
+        (map_version + 0x8A, 4, (0x6AE,)),
+        (count - 0x28, 4, (0x36E, 0x737)),
+        (count - 0x26, 4, (0x0F5, 0x146, 0x155)),
+        (count - 0x24, 4, (0x350, 0x716)),
+        (count - 2, 4, (0x678,)),
+        (count, 4, (0xB44,)),
+    )
+    targets = {offset: (2, value, width)
+               for value, width, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1063,7 +1112,8 @@ def verify(reference, nasm):
             sector_and_input = verify_sector_and_input(blob, data_at, pages, nasm, work, version, name)
             vga_line = verify_vga_line(blob, data_at, pages, nasm, work, version, name)
             vga_modes = verify_vga_modes_and_grid(blob, data_at, pages, nasm, work, version, name)
-            matched = (vga_modes + vga_line + sector_and_input + clip_build + clip_move
+            automap = verify_automap(blob, data_at, pages, nasm, work, version, name)
+            matched = (automap + vga_modes + vga_line + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_lists
                        + animations + neighbor + len(engine_data)

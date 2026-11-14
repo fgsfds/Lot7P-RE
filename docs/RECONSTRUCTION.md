@@ -256,3 +256,9 @@ layout. The map grid renderer projects fixed-point coordinates,
 groups vertical pixels by VGA byte, and calls the line routine for
 horizontal lines. Mode setup, screen clearing, and grid drawing match
 1,289 code bytes and 20 LE fixups per executable.
+
+The planar automap renderer draws walls and sprite markers, projects
+the viewing direction, and uses wall and sector visibility bitsets.
+It calls the planar clear, map grid, and line routines reconstructed
+above. The renderer matches 3,112 code bytes and 52 LE fixups per
+executable.
