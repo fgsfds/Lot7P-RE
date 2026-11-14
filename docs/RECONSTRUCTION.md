@@ -204,3 +204,10 @@ The update routine steps the pointed-to value toward its goal and
 replaces each completed entry with the last active entry. Lookup,
 registration, and per-tick advancement match 335 code bytes and 28 LE
 fixups per executable.
+
+The line-of-sight routine follows a segment through adjoining sectors.
+A wall intersection blocks sight if the wall has no neighboring sector
+or the intersection lies outside either sector's ceiling and floor.
+The intersection helper tests the segments in XY and interpolates the
+hit coordinates. Together the routines match 943 code bytes and 17 LE
+fixups per executable.

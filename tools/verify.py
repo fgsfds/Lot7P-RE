@@ -484,6 +484,40 @@ def verify_neighbor_height(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_visibility(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    base = layout[0] + layout[3]
+    sectors = layout[-2]
+    walls = sectors + 0x8000
+    queue = layout[6] - 0xD4D4C
+    code = assemble(nasm, work, "game/can_see",
+                    f"-DSECTORS={sectors}", f"-DSECTOR_QUEUE={queue}")
+    label = f"{version}/{name} line of sight"
+    if len(code) != 0x17C:
+        raise ValueError(f"{label}: wrong routine length")
+    start = base + 0x640
+    compare(blob, data_at + start, code, label)
+    targets = {
+        0x20: queue, 0x2A: queue + 2, 0x4D: queue,
+        0x5C: sectors, 0x63: sectors + 2, 0x7F: walls, 0x89: walls + 4,
+        0x90: walls + 8, 0x99: walls, 0x9F: walls + 4, 0xE5: walls + 20,
+        0x106: sectors + 8, 0x10E: sectors + 20,
+        0x11B: sectors + 8, 0x123: sectors + 20,
+        0x136: queue, 0x14E: queue,
+    }
+    compare_fixups(pages, start, len(code),
+                   {offset: (2, value, 4) for offset, value in targets.items()}, label)
+
+    intersection = assemble(nasm, work, "game/intersect_segments")
+    label = f"{version}/{name} segment intersection"
+    if len(intersection) != 0x233:
+        raise ValueError(f"{label}: wrong routine length")
+    start = base + 0x141B
+    compare(blob, data_at + start, intersection, label)
+    compare_fixups(pages, start, len(intersection), {}, label)
+    return len(code) + len(intersection)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -741,7 +775,8 @@ def verify(reference, nasm):
             sprite_lists = verify_sprite_lists(blob, data_at, pages, nasm, work, version, name)
             neighbor = verify_neighbor_height(blob, data_at, pages, nasm, work, version, name)
             animations = verify_animations(blob, data_at, pages, nasm, work, version, name)
-            matched = (map_loader + sprite_lists + animations + neighbor + len(engine_data)
+            visibility = verify_visibility(blob, data_at, pages, nasm, work, version, name)
+            matched = (visibility + map_loader + sprite_lists + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)
