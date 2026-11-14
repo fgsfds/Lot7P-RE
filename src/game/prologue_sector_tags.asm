@@ -360,3 +360,202 @@ prologue_sector_tags:
     mov ax, [nosplit eax * 2 + NEXT_PLAYER]
     jmp near .next_warp_player
 .after_warp_players:
+    xor edi, edi
+    jmp short .check_wall_pan_sector
+
+; Pan every wall in the listed sectors.
+.pan_wall_sector:
+    mov ax, [nosplit edi * 2 + WALL_PAN_SECTORS]
+    mov [esp + 0x10], eax
+    cwde
+    shl eax, byte 0x5
+    mov dx, [eax + SECTORS]
+    mov [esp + 0x18], edx
+    mov ecx, edx
+    add cx, [eax + SECTORS + 2]
+    dec ecx
+    movsx edx, dx
+    jmp short .check_pan_sector_wall
+.pan_sector_wall:
+    mov eax, [SHADE_CLOCK]
+    sar eax, byte 0x2
+    and eax, strict dword 0xff
+    mov bl, al
+    mov eax, edx
+    shl eax, byte 0x5
+    mov [eax + WALL_X_PANNING], bl
+    inc edx
+.check_pan_sector_wall:
+    movsx eax, cx
+    cmp edx, eax
+    jng short .pan_sector_wall
+    inc edi
+.check_wall_pan_sector:
+    movsx eax, word [WALL_PAN_SECTOR_COUNT]
+    cmp edi, eax
+    jl short .pan_wall_sector
+
+; Pan individual walls vertically and floors along both axes.
+    xor edi, edi
+    jmp short .check_wall_y_pan
+.pan_wall_y:
+    mov dl, [SHADE_CLOCK]
+    not dl
+    movsx eax, word [nosplit edi * 2 + WALL_Y_PAN_LIST]
+    shl eax, byte 0x5
+    mov [eax + WALL_Y_PANNING], dl
+    inc edi
+.check_wall_y_pan:
+    movsx eax, word [WALL_Y_PAN_COUNT]
+    cmp edi, eax
+    jl short .pan_wall_y
+    xor edi, edi
+    jmp short .check_floor_pan
+.pan_floor:
+    mov eax, [SHADE_CLOCK]
+    sar eax, byte 0x2
+    and eax, strict dword 0xff
+    mov dl, al
+    movsx eax, word [nosplit edi * 2 + FLOOR_PAN_SECTORS]
+    shl eax, byte 0x5
+    mov [eax + FLOOR_X_PANNING], dl
+    mov [eax + FLOOR_Y_PANNING], dl
+    inc edi
+.check_floor_pan:
+    movsx eax, word [FLOOR_PAN_COUNT]
+    cmp edi, eax
+    jl short .pan_floor
+
+; Move bounded sectors and bob their floors using the sine table.
+    xor edi, edi
+    jmp near .check_moving_sector
+.move_sector:
+    lea eax, [edi + edi]
+    mov dx, [eax + MOVING_SECTORS]
+    mov [esp + 0x10], edx
+    movsx edx, dx
+    shl edx, byte 0x5
+    mov bx, [edx + SECTORS]
+    mov [esp + 0x18], ebx
+    mov ecx, ebx
+    add cx, [edx + SECTORS + 2]
+    dec ecx
+    movsx edx, bx
+    shl edx, byte 0x5
+    movsx ebx, word [eax + SECTOR_X_STEP]
+    add ebx, [edx + WALLS]
+    cmp ebx, [edi * 4 + SECTOR_MIN_X]
+    jnl short .check_y_min
+    mov word [eax + SECTOR_X_STEP], 0x10
+.check_y_min:
+    movsx edx, word [esp + 0x18]
+    shl edx, byte 0x5
+    lea eax, [edi + edi]
+    movsx ebx, word [eax + SECTOR_Y_STEP]
+    add ebx, [edx + WALLS + 4]
+    cmp ebx, [edi * 4 + SECTOR_MIN_Y]
+    jnl short .check_x_max
+    mov word [eax + SECTOR_Y_STEP], 0x10
+.check_x_max:
+    movsx edx, word [esp + 0x18]
+    shl edx, byte 0x5
+    lea eax, [edi + edi]
+    movsx ebx, word [eax + SECTOR_X_STEP]
+    add ebx, [edx + WALLS]
+    cmp ebx, [edi * 4 + SECTOR_MAX_X]
+    jng short .check_y_max
+    mov word [eax + SECTOR_X_STEP], 0xfff0
+.check_y_max:
+    movsx edx, word [esp + 0x18]
+    shl edx, byte 0x5
+    lea eax, [edi + edi]
+    movsx ebx, word [eax + SECTOR_Y_STEP]
+    add ebx, [edx + WALLS + 4]
+    cmp ebx, [edi * 4 + SECTOR_MAX_Y]
+    jng short .prepare_wall_motion
+    mov word [eax + SECTOR_Y_STEP], 0xfff0
+.prepare_wall_motion:
+    movsx eax, word [esp + 0x18]
+    mov [esp + 0xc], eax
+    jmp short .check_moving_wall
+.move_wall:
+    mov edx, [esp + 0xc]
+    shl edx, byte 0x5
+    movsx ebx, word [eax + SECTOR_Y_STEP]
+    add ebx, [edx + WALLS + 4]
+    movsx eax, word [eax + SECTOR_X_STEP]
+    mov edx, [edx + WALLS]
+    add edx, eax
+    mov eax, [esp + 0xc]
+    call DRAG_POINT
+    inc dword [esp + 0xc]
+.check_moving_wall:
+    movsx edx, cx
+    lea eax, [edi + edi]
+    cmp edx, [esp + 0xc]
+    jnl short .move_wall
+    movsx edx, word [esp + 0x10]
+    shl edx, byte 0x5
+    movsx ecx, word [eax + SECTOR_X_STEP]
+    sar ecx, byte 0x2
+    movzx ebx, byte [edx + FLOOR_X_PANNING]
+    sub ebx, ecx
+    mov [edx + FLOOR_X_PANNING], bl
+    movsx ebx, word [eax + SECTOR_Y_STEP]
+    sar ebx, byte 0x2
+    movzx eax, byte [edx + FLOOR_Y_PANNING]
+    sub eax, ebx
+    mov [edx + FLOOR_Y_PANNING], al
+    mov eax, [edx + SECTORS + 20]
+    mov [esp + 0xc], eax
+    mov ebx, [SHADE_CLOCK]
+    shl ebx, byte 0x4
+    and ebx, 0x7ff
+    movsx ebx, word [nosplit ebx * 2 + SINE_TABLE]
+    sar ebx, byte 0x3
+    add ebx, [edi * 4 + SECTOR_BASE_Z]
+    mov [edx + SECTORS + 20], ebx
+
+; Carry players and their sprites with the sector.
+    mov ax, [FIRST_PLAYER]
+.next_riding_player:
+    mov [esp + 0x14], eax
+    movsx eax, word [esp + 0x14]
+    cmp eax, -1
+    jz near .next_moving_sector
+    lea esi, [eax + eax]
+    mov dx, [esi + PLAYER_SECTOR]
+    cmp dx, [esp + 0x10]
+    jnz short .advance_riding_player
+    movsx ebx, word [nosplit edi * 2 + SECTOR_X_STEP]
+    add [eax * 4 + PLAYER_X], ebx
+    movsx edx, word [nosplit edi * 2 + SECTOR_Y_STEP]
+    add [eax * 4 + PLAYER_Y], edx
+    movsx edx, word [esp + 0x10]
+    shl edx, byte 0x5
+    mov edx, [edx + SECTORS + 20]
+    sub edx, [esp + 0xc]
+    add [eax * 4 + PLAYER_Z], edx
+    mov ecx, [eax * 4 + PLAYER_Z]
+    add ecx, 0x2000
+    mov ebx, [eax * 4 + PLAYER_Y]
+    mov edx, [eax * 4 + PLAYER_X]
+    movsx eax, word [esi + PLAYER_SPRITE]
+    call POSITION_SPRITE
+    movsx edx, word [esi + PLAYER_SPRITE]
+    mov eax, edx
+    shl eax, byte 0x2
+    add eax, edx
+    mov dx, [esi + PLAYER_ANGLE]
+    mov [eax * 8 + SPRITE_ANGLE], dx
+.advance_riding_player:
+    movsx eax, word [esp + 0x14]
+    mov ax, [nosplit eax * 2 + NEXT_PLAYER]
+    jmp near .next_riding_player
+.next_moving_sector:
+    inc edi
+.check_moving_sector:
+    movsx eax, word [MOVING_SECTOR_COUNT]
+    cmp edi, eax
+    jl near .move_sector
+.after_moving_sectors:

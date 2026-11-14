@@ -123,8 +123,10 @@ tags. The shade update applies a triangular cycle to the listed sectors
 and their walls. Tag 10 cycles the player through that same sector list,
 places them at the average of the destination wall vertices, and sets
 their facing using a wall midpoint. A per-player flag prevents another
-warp while the player stays in a tag 10 sector. The verifier checks
-1,376 code bytes and 100 LE relocation sites per release.
+warp while the player stays in a tag 10 sector. The same update pans
+wall and floor textures, reverses moving sectors at their bounds, and
+carries players with those sectors as their floors bob. The verifier
+checks 2,150 code bytes and 166 LE relocation sites per release.
 
 ## Launcher
 
