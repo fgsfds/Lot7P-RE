@@ -1159,17 +1159,39 @@ def verify_prologue_intro(blob, data_at, pages, nasm, work, version, name):
     next_scene = 0xAE8 if patched else 0xAFD
     clock = 0xB0B8 if patched else 0x8EA0
     key_state = MAP_LOAD_LAYOUT[version, name][-1] - 0x100
+    elapsed = 0xB03C if patched else 0x8E38
+    sine_table = key_state - 0x1000
+    call_shift = 0x2A if patched else 0
+    scene_calls = {
+        "INTRO_KEY_ACTION": 0x86BF,
+        "DRAW_INTRO_TILE": 0xA46A - call_shift,
+        "DRAW_SCALED_TILE": 0x12DE5 - call_shift,
+        "PRESENT_FRAME": 0x793C - call_shift,
+    }
     code = assemble(nasm, work, "game/prologue_intro", f"-DGAME_CLOCK={clock}",
                     f"-DKEY_STATE={key_state}", f"-DSTART_INTRO_AUDIO={audio - 0x79C}",
-                    f"-DPREPARE_DISPLAY={display - 0x79C}", f"-DNEXT_SCENE={next_scene - 0x79C}")
-    label = f"{version}/{name} prologue timed intro startup"
-    if len(code) != 0x69:
+                    f"-DPREPARE_DISPLAY={display - 0x79C}", f"-DNEXT_SCENE={next_scene - 0x79C}",
+                    f"-DPATCHED={int(patched)}", f"-DSCENE_ELAPSED={elapsed}", f"-DSINE_TABLE={sine_table}",
+                    *(f"-D{symbol}={address - 0x79C}" for symbol, address in scene_calls.items()))
+    label = f"{version}/{name} prologue timed intro first scene"
+    if len(code) != next_scene - 0x79C:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
-    compare_fixups(pages, start, len(code), {
+    targets = {
         0x3B: (2, clock, 2), 0x41: (2, key_state + 1, 4),
         0x4E: (2, key_state + 0x1C, 4), 0x5B: (2, clock, 2),
-    }, label)
+    }
+    if not patched:
+        targets.update({offset: (2, key_state + 0x58, 4) for offset in (0x6B, 0x79)})
+    scene_shift = 0x15 if patched else 0
+    scene_fields = (
+        (clock, 2, (0x83, 0x8B, 0xAB, 0xB0, 0x278, 0x2BD, 0x2C6, 0x2D6, 0x2E7, 0x2F0, 0x305, 0x333, 0x341)),
+        (elapsed, 2, (0xB8, 0xBE, 0xCA, 0x134, 0x146, 0x15F, 0x181, 0x1A5, 0x1B7, 0x1CB, 0x1D7, 0x23E)),
+        (sine_table, 4, (0x1E8, 0x207)),
+    )
+    targets.update({offset - scene_shift: (2, address, width)
+                    for address, width, offsets in scene_fields for offset in offsets})
+    compare_fixups(pages, start, len(code), targets, label)
 
     enabled = 0x14FA if patched else 0x15EE
     resources = 0x92D0 if patched else 0x70D4

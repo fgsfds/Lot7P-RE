@@ -209,10 +209,12 @@ relocation sites in each release.
 The timed prologue intro starts an audio resource, sets up the display,
 and leaves its first scene on Escape, Enter, or clock value 3,600.
 The accompanying audio helpers select or stop a resource when audio is
-enabled. These spans match 202 code bytes and ten LE relocation sites
-in both releases. The November patch omits the first scene's keyboard
-check at scan code `0x58`, which the retail build handles in the scene
-loop just after these matched instructions.
+enabled. The first scene advances scrolling and title effects from
+the game clock, uses the sine table for caption movement, and presents
+each frame after drawing the fade. The November patch omits the
+retail keyboard check at scan code `0x58`. The startup, first scene,
+and audio helpers match 962 bytes and 39 LE relocation sites in retail
+and 941 bytes and 37 sites in the patch.
 
 ## Launcher
 
