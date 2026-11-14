@@ -146,3 +146,112 @@ draw_control_menu:
 ; Four code-object pointers follow the two-byte alignment instruction.
     db 0x8b, 0xc0  ; mov eax, eax
     dd FIRST_MENU_CASE, FIRST_MENU_CASE + 0x25, FIRST_MENU_CASE + 0x1a, FIRST_MENU_CASE + 0x25
+
+; Read menu keys, wrap the selection, and dispatch the chosen action.
+update_control_menu:
+    push ebx
+    push ecx
+    push edx
+    mov ecx, eax
+    cmp ax, strict word 2
+    jnl short .check_previous_keys
+    mov eax, [GAME_CLOCK]
+    sub eax, [ANIMATION_CLOCK]
+    cmp eax, 0xff
+    jng short .set_tick_step
+    mov eax, 0xff
+.set_tick_step:
+    mov [TICK_STEP], al
+.check_previous_keys:
+    cmp byte [KEY_STATE + 0x48], 0x0
+    ja short .select_previous
+    cmp byte [KEY_STATE + 0xc8], 0x0
+    ja short .select_previous
+    cmp byte [KEY_STATE + 0x4d], 0x0
+    ja short .select_previous
+    cmp byte [KEY_STATE + 0xcd], 0x0
+    jna short .check_next_keys
+.select_previous:
+    dec word [MENU_SELECTION]
+    cmp word [MENU_SELECTION], 0x0
+    jnl short .play_previous_sound
+    mov word [MENU_SELECTION], 0x3
+.play_previous_sound:
+    mov eax, 0x28
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_MENU_SOUND
+    mov byte [KEY_STATE + 0x48], 0x0
+    mov byte [KEY_STATE + 0xc8], 0x0
+    mov byte [KEY_STATE + 0x4d], 0x0
+    mov byte [KEY_STATE + 0xcd], 0x0
+.check_next_keys:
+    cmp byte [KEY_STATE + 0x50], 0x0
+    ja short .select_next
+    cmp byte [KEY_STATE + 0xd0], 0x0
+    ja short .select_next
+    cmp byte [KEY_STATE + 0x4b], 0x0
+    ja short .select_next
+    cmp byte [KEY_STATE + 0xcb], 0x0
+    jna short .check_confirm_keys
+.select_next:
+    inc word [MENU_SELECTION]
+    cmp word [MENU_SELECTION], 0x3
+    jng short .play_next_sound
+    mov word [MENU_SELECTION], 0x0
+.play_next_sound:
+    mov eax, 0x26
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_MENU_SOUND
+    mov byte [KEY_STATE + 0x50], 0x0
+    mov byte [KEY_STATE + 0xd0], 0x0
+    mov byte [KEY_STATE + 0x4b], 0x0
+    mov byte [KEY_STATE + 0xcb], 0x0
+.check_confirm_keys:
+    cmp byte [KEY_STATE + 0x1c], 0x0
+    ja short .dispatch_selection
+    cmp byte [KEY_STATE + 0x9c], 0x0
+    jna short .check_cancel_key
+.dispatch_selection:
+    cmp word [MENU_SELECTION], 0x3
+    ja short .confirm_selection
+    movzx eax, word [MENU_SELECTION]
+    jmp dword near [cs:eax * 4 + MENU_DISPATCH]
+    call SHOW_PROLOGUE_SCREENS
+    mov eax, [SAVED_CLOCK]
+    mov [GAME_CLOCK], eax
+    mov word [INTERFACE_STATE], 0x0
+    jmp short .confirm_selection
+    mov word [INTERFACE_STATE], 0x4
+    jmp short .confirm_selection
+    mov word [INTERFACE_STATE], 0x8
+.confirm_selection:
+    mov eax, [GAME_CLOCK]
+    mov [MENU_ACTION_TIME], eax
+    mov eax, 0x29
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_MENU_SOUND
+    mov byte [KEY_STATE + 0x1c], 0x0
+    mov byte [KEY_STATE + 0x9c], 0x0
+.check_cancel_key:
+    cmp byte [KEY_STATE + 0x1], 0x0
+    jna short .clear_movement
+    mov word [INTERFACE_STATE], 0x0
+    mov eax, [SAVED_CLOCK]
+    mov [GAME_CLOCK], eax
+    mov byte [KEY_STATE + 0x1], 0x0
+    mov eax, 0x2d
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_MENU_SOUND
+.clear_movement:
+    movsx eax, cx
+    mov byte [eax + FORWARD_INPUT], 0x0
+    mov byte [eax + STRAFE_INPUT], 0x0
+    mov byte [eax + TURN_INPUT], 0x0
+    pop edx
+    pop ecx
+    pop ebx
+    ret
