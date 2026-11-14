@@ -275,3 +275,9 @@ routine draws glyph pixels through either the VGA sequencer or the
 linear framebuffer. The adjacent random-state routine computes
 `(21 * seed + 1) & 0xffff`. These routines match 535 code bytes and
 17 LE fixups per executable.
+
+The IPX initializer checks for the DOS driver, partitions a DOS memory
+buffer, builds a real-mode timer stub, and installs a protected-mode
+timer handler. It then opens the IPX socket and posts a receive
+descriptor. The routine matches 968 code bytes and 96 relocation
+sites per executable.

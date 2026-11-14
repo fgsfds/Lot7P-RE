@@ -888,6 +888,64 @@ def verify_screen_text(blob, data_at, pages, nasm, work, version, name, string_c
     return len(code)
 
 
+# Diagnostic string, formatted output, get/set vector helpers, and timer handler.
+IPX_INIT_LAYOUT = {
+    (RETAIL, "LAART000.DAT"): (0x6F9, 0x4EFC, 0x7354, 0x6DA9, 0x1F4D2),
+    (RETAIL, "LTART000.DAT"): (0x669, 0x4EFB, 0x732B, 0x6D80, 0x177D3),
+    (PATCH, "LAART000.DAT"): (0x4B9, 0x4EE9, 0x735D, 0x6DB2, 0x1F375),
+    (PATCH, "LTART000.DAT"): (0x575, 0x4EE5, 0x7331, 0x6D86, 0x17799),
+}
+
+
+def verify_ipx_init(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x44D7
+    map_version = layout[6]
+    error, print_error, get_vector, set_vector, handler = IPX_INIT_LAYOUT[edition]
+    code = assemble(nasm, work, "game/ipx_init",
+                    f"-DMAP_VERSION={map_version}", f"-DALLOC_FAILURE={error}",
+                    f"-DPRINT_ERROR={print_error}", f"-DGET_INTERRUPT_VECTOR={get_vector}",
+                    f"-DSET_INTERRUPT_VECTOR={set_vector}", f"-DTIMER_HANDLER={handler}")
+    label = f"{version}/{name} IPX initialization"
+    if len(code) != 0x3C8:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (map_version - 0x68EDC, (0x23E,)),
+        (map_version - 0x6D4, (0x092, 0x347, 0x35A)),
+        (map_version - 0x6D0, (0x074, 0x24F, 0x2E9, 0x2FC)),
+        (map_version - 0x6CC, (0x0A1,)),
+        (map_version - 0x6C8, (0x083,)),
+        (map_version - 0x6C4, (0x0CE, 0x0D6, 0x0DF, 0x0E8, 0x0F1, 0x0FA, 0x103, 0x112,
+                        0x124, 0x12C, 0x135, 0x13E, 0x153, 0x16B, 0x173, 0x17C,
+                        0x185, 0x275, 0x28C)),
+        (map_version - 0x6BC, (0x067, 0x20B)),
+        (map_version - 0x6B8, (0x05F, 0x148, 0x15B, 0x202, 0x265, 0x284, 0x29C, 0x2AA,
+                        0x2BC, 0x2C4, 0x2CD, 0x2D6, 0x2DF, 0x2F4, 0x30C, 0x31A,
+                        0x32C, 0x334, 0x33D, 0x352, 0x36A, 0x378, 0x38A, 0x392,
+                        0x39B, 0x3A7)),
+        (map_version - 0x6B4, (0x0BF,)),
+        (map_version - 0x6B0, (0x0B0,)),
+        (map_version - 0x6AC, (0x055, 0x10D, 0x11A, 0x2A5, 0x2B2, 0x315, 0x322, 0x373,
+                        0x380)),
+        (map_version - 0x6A8, (0x037, 0x04D, 0x05A, 0x06C, 0x079, 0x088, 0x097, 0x0A6,
+                        0x0B5, 0x0C4, 0x14E, 0x161, 0x27B, 0x292, 0x2EF, 0x302,
+                        0x34D, 0x360)),
+        (map_version - 0x67C, (0x214,)),
+        (map_version - 0x65C, (0x21E,)),
+        (map_version + 0x60, (0x19F,)),
+        (map_version + 0x64, (0x19A,)),
+        (map_version + 0x10E6, (0x244,)),
+        (map_version + 0x10EC, (0x1CF, 0x22A, 0x236)),
+    )
+    targets = {offset: (2, value, 4) for value, offsets in operands for offset in offsets}
+    targets[0x040] = (2, error, 2)
+    targets[0x1B0] = (1, handler, 4)
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1158,7 +1216,8 @@ def verify(reference, nasm):
             planar_text = verify_planar_text(blob, data_at, pages, nasm, work, version, name)
             screen_text = verify_screen_text(blob, data_at, pages, nasm, work, version, name,
                                              string_code)
-            matched = (screen_text + planar_text + automap + vga_modes + vga_line
+            ipx_init = verify_ipx_init(blob, data_at, pages, nasm, work, version, name)
+            matched = (ipx_init + screen_text + planar_text + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_lists
