@@ -107,7 +107,8 @@ def verify_main_resources(blob, data_at, layout, pages, nasm, work, version, nam
         raise ValueError(f"{label}: code does not end at command-line parser")
     options = verify_main_options(blob, data_at, main, layout, pages, nasm, work,
                                   version, name, symbols)
-    return len(code) + len(filenames) + options
+    setup = verify_main_setup(blob, data_at, main, pages, nasm, work, version, name, symbols)
+    return len(code) + len(filenames) + options + setup
 
 
 SHARED_DATA_OFFSETS = {
@@ -115,6 +116,14 @@ SHARED_DATA_OFFSETS = {
     (RETAIL, "LTART000.DAT"): 0x580,
     (PATCH, "LAART000.DAT"): 0x3D0,
     (PATCH, "LTART000.DAT"): 0x48C,
+}
+
+
+SOUND_DATA_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): 0x1F70,
+    (RETAIL, "LTART000.DAT"): 0x1F0C,
+    (PATCH, "LAART000.DAT"): 0x4020,
+    (PATCH, "LTART000.DAT"): 0x4108,
 }
 
 
@@ -186,6 +195,62 @@ def verify_main_options(blob, data_at, main, layout, pages, nasm, work, version,
     compare(blob, data_at + start, strings, label)
     compare_fixups(pages, start, len(strings), {}, label)
     return len(code) + len(strings)
+
+
+# Initial SETUP.dat reads. Branch destinations and assembly origins are main-relative.
+SETUP_LAYOUT = {
+    (RETAIL, "LAART000.DAT"): (0x406, 0x51E, 0x477, 0x8748, 0x8AA8, 0x1769, 0x16C1, 0x1680, 0),
+    (RETAIL, "LTART000.DAT"): (0x3D5, 0, 0, 0x8DD4, 0x9140, 0x16D9, 0, 0x15F0, 0),
+    (PATCH, "LAART000.DAT"): (0x400, 0x518, 0x471, 0xAE50, 0xB1BE, 0x152B, 0x1483, 0, 0x1440),
+    (PATCH, "LTART000.DAT"): (0x3C2, 0, 0, 0xAFF8, 0xB366, 0x15E7, 0, 0, 0x14FC),
+}
+
+
+def verify_main_setup(blob, data_at, main, pages, nasm, work, version, name, resources):
+    edition = version, name
+    end, missing, resume, header, records, config, words, nibbles, defaults = SETUP_LAYOUT[edition]
+    offset = OPTION_FLOW[edition][1]
+    campaign = name == "LAART000.DAT"
+    retail = version == RETAIL
+    read_binary = resources["READ_BINARY"]
+    setup_file = read_binary + (0x57 if campaign else 0x50)
+    code = assemble(nasm, work, "game/main_setup",
+                    f"-DSETUP_OFFSET={offset}", f"-DCAMPAIGN={int(campaign)}",
+                    f"-DRETAIL_BUILD={int(retail)}", f"-DPATCH_DEFAULTS={defaults}",
+                    f"-DDEFAULT_VALUE={9 if campaign else 7}", f"-DSETUP_FILE={setup_file}",
+                    f"-DREAD_BINARY={read_binary}", f"-DOPEN_FILE={resources['OPEN_FILE']}",
+                    f"-DREAD_ITEMS={resources['READ_ITEMS']}", f"-DMISSING_SETUP={missing}",
+                    f"-DREMAINING_SETUP={resume}", f"-DSETUP_HEADER={header}",
+                    f"-DSETUP_RECORDS={records}", f"-DSETUP_BYTES={config}",
+                    f"-DSETUP_WORDS={words}", f"-DSETUP_NIBBLES={nibbles}",
+                    f"-DRESOURCE_ERROR={resources['RESOURCE_ERROR']}",
+                    f"-DCLOSE_FILE={resources['UPPERCASE'] + 0xCC}")
+    label = f"{version}/{name} setup reads"
+    if len(code) != end - offset:
+        raise ValueError(f"{label}: wrong span length")
+    compare(blob, data_at + main + offset, code, label)
+
+    targets = {1: setup_file, 6: read_binary, 0x1A: header, 0xF6: config}
+    targets.update({0x30 + i * 0x16: records + i * 0x27 for i in range(9)})
+    if campaign:
+        targets.update({0x116: config, 0x11C: words, 0x124: config + 1, 0x12A: words + 2})
+        first = 0x131
+        if retail:
+            targets.update({0x12F: config + 2, 0x13D: nibbles,
+                            0x142: config + 2, 0x14E: nibbles + 2})
+            first = 0x155
+        video_defaults = header + (0x94 if retail else 0x9C)
+        targets.update({first: video_defaults, first + 9: video_defaults + 4, first + 18: words})
+    elif retail:
+        targets.update({0x10C: config + 2, 0x11A: nibbles, 0x11F: config + 2, 0x12B: nibbles + 2})
+    if not retail:
+        targets = {position + 18: value for position, value in targets.items()}
+        targets.update({3: defaults, 12: defaults + 2})
+    if not campaign:
+        targets[0x13E if retail else 0x12C] = 0xBC
+    compare_fixups(pages, main + offset, len(code),
+                   {position: (2, value, 2) for position, value in targets.items()}, label)
+    return len(code)
 
 
 # Callback order in the data object. For corresponding Watcom routine
@@ -271,6 +336,7 @@ def verify(reference, nasm):
         work = Path(temporary)
         launcher = {name: assemble(nasm, work, f"launcher/{name}") for name in LAUNCHER_SPANS}
         shared_data = assemble(nasm, work, "game/shared_data")
+        sound_data = assemble(nasm, work, "game/sound_driver_data")
         strings = assemble(nasm, work, "game/runtime_strings")
         thunks = assemble(nasm, work, "game/runtime_callback_thunks")
         for (version, name), sha256 in TARGETS.items():
@@ -368,7 +434,10 @@ def verify(reference, nasm):
             data_offset = layout.code_pages * PAGE_SIZE + SHARED_DATA_OFFSETS[edition]
             compare(blob, data_at + data_offset, shared_data, f"{label} shared data")
             compare_fixups(pages, data_offset, len(shared_data), {}, label)
-            matched = (len(shared_data) + len(strings) + len(runtime) + len(wrapper)
+            sound_offset = layout.code_pages * PAGE_SIZE + SOUND_DATA_OFFSETS[edition]
+            compare(blob, data_at + sound_offset, sound_data, f"{label} sound-driver data")
+            compare_fixups(pages, sound_offset, len(sound_data), {}, label)
+            matched = (len(sound_data) + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)
                        + padding + resources)
             print(f"{label}: {matched}/{len(blob)} restored bytes ({matched / len(blob):.2%}), "

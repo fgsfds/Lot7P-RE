@@ -61,6 +61,17 @@ Watcom diagnostics, and character classification data. Its base address
 varies by build. The reconstructed data preserves the original nonzero
 padding between some driver strings.
 
+All four builds read a 23-byte header, nine 39-byte records, and six
+configuration bytes from `SETUP.dat`. The retail code splits the third
+configuration byte into two four-bit values. The patched builds instead
+initialize two words before attempting to open the file. Verification
+checks the initial reads and their relocations, up to the campaign's
+next configuration branch or the prologue's next initialization call.
+
+A separate 2,044-byte sound-driver data block matches across all four
+builds. It includes operator offsets, frequency numbers, and
+`ULTRAMID.INI` defaults.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
