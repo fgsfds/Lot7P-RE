@@ -198,4 +198,158 @@ update_prologue_player:
     cmp dword [eax + VIEW_PITCH], 0xc8
     jnl short .after_pitch
     add dword [eax + VIEW_PITCH], 0x4
+
+; Compute the desired height from sector geometry and vertical input.
 .after_pitch:
+    mov edi, [esp + 0x14]
+    sub edi, 0x2000
+    movsx ebx, si
+    lea edx, [ebx + ebx]
+    movsx eax, word [edx + PLAYER_SECTOR]
+    shl eax, byte 0x5
+    cmp dword [eax + SECTORS + 28], 0x4
+    jnz short .check_headroom
+    mov edi, [esp + 0x14]
+    sub edi, 0x800
+    mov eax, ebx
+    shl eax, byte 0x2
+    mov ebx, [esp + 0x14]
+    sub ebx, 0xa00
+    cmp ebx, [eax + PLAYER_Z]
+    jg short .check_headroom
+    push dword 0x0
+    push dword 0x400
+    push dword 0x400
+    push dword 0x80
+    movzx ebx, byte [TICK_STEP]
+    shl ebx, byte 0xe
+    neg ebx
+    push ebx
+    push ebx
+    mov ecx, PLAYER_SECTOR
+    add ecx, edx
+    mov ebx, PLAYER_Z
+    add ebx, eax
+    mov edx, PLAYER_Y
+    add edx, eax
+    add eax, PLAYER_X
+    call CLIP_MOVE
+.check_headroom:
+    mov eax, [esp + 0xc]
+    add eax, 0x1000
+    cmp edi, eax
+    jnl short .check_up_input
+    mov edi, [esp + 0x14]
+    add edi, [esp + 0xc]
+    sar edi, 1
+.check_up_input:
+    movsx eax, si
+    add eax, eax
+    mov dx, [eax + INPUT_FLAGS]
+    xor dh, dh
+    and dl, 0x1
+    test dx, dx
+    jng short .check_down_input
+    mov ax, [eax + INPUT_FLAGS]
+    xor al, al
+    and ah, 0x1
+    sub edi, 0x1000
+    test ax, ax
+    jng short .check_down_input
+    sub edi, 0x1800
+.check_down_input:
+    movsx eax, si
+    add eax, eax
+    mov dx, [eax + INPUT_FLAGS]
+    xor dh, dh
+    and dl, 0x2
+    test dx, dx
+    jng short .check_height_tile
+    mov ax, [eax + INPUT_FLAGS]
+    xor al, al
+    and ah, 0x1
+    add edi, 0xc00
+    test ax, ax
+    jng short .check_height_tile
+    add edi, 0xc00
+
+; A flagged sector samples a 64 by 64 tile to offset the target height.
+.check_height_tile:
+    movsx eax, si
+    movsx eax, word [nosplit eax * 2 + PLAYER_SECTOR]
+    shl eax, byte 0x5
+    mov dl, [eax + SECTORS + 16]
+    and dl, 0x2
+    test dl, dl
+    jna short .apply_target_height
+    movsx edx, word [eax + SECTORS + 26]
+    cmp dword [edx * 4 + HEIGHT_TILE_CACHE], -1
+    jnz short .sample_height_tile
+    mov eax, edx
+    call LOAD_HEIGHT_TILE
+.sample_height_tile:
+    movsx ebx, si
+    movsx eax, word [nosplit ebx * 2 + PLAYER_SECTOR]
+    shl eax, byte 0x5
+    movsx edx, word [eax + SECTORS + 26]
+    mov eax, ebx
+    mov ebx, [ebx * 4 + PLAYER_X]
+    sar ebx, byte 0x4
+    and ebx, 0x3f
+    shl ebx, byte 0x6
+    mov edx, [edx * 4 + HEIGHT_TILE_CACHE]
+    add edx, ebx
+    mov eax, [eax * 4 + PLAYER_Y]
+    sar eax, byte 0x4
+    and eax, 0x3f
+    movzx eax, byte [edx + eax]
+    shl eax, byte 0x8
+    sub edi, eax
+
+; Apply vertical velocity and clamp to the saved floor and ceiling.
+.apply_target_height:
+    movsx eax, si
+    shl eax, byte 0x2
+    cmp edi, [eax + PLAYER_Z]
+    jz near .after_vertical_movement
+    cmp byte [VERTICAL_SMOOTHING], 0x0
+    jz near .set_direct_height
+    cmp edi, [eax + PLAYER_Z]
+    jng short .check_upward_motion
+    movzx edx, byte [TICK_STEP]
+    shl edx, byte 0x6
+    add [eax + PLAYER_Z_VELOCITY], edx
+.check_upward_motion:
+    movsx eax, si
+    shl eax, byte 0x2
+    cmp edi, [eax + PLAYER_Z]
+    jnl short .integrate_velocity
+    sub edi, [eax + PLAYER_Z]
+    movzx edx, byte [TICK_STEP]
+    imul edx, edi
+    sar edx, byte 0x5
+    mov [eax + PLAYER_Z_VELOCITY], edx
+.integrate_velocity:
+    movsx eax, si
+    shl eax, byte 0x2
+    mov edx, [eax + PLAYER_Z_VELOCITY]
+    add [eax + PLAYER_Z], edx
+    mov edx, [esp + 0x14]
+    sub edx, 0x400
+    cmp edx, [eax + PLAYER_Z]
+    jnl short .clamp_to_ceiling
+    mov [eax + PLAYER_Z], edx
+    mov dword [eax + PLAYER_Z_VELOCITY], 0x0
+.clamp_to_ceiling:
+    movsx eax, si
+    shl eax, byte 0x2
+    mov edx, [esp + 0xc]
+    add edx, 0x400
+    cmp edx, [eax + PLAYER_Z]
+    jng short .after_vertical_movement
+    mov [eax + PLAYER_Z], edx
+    mov dword [eax + PLAYER_Z_VELOCITY], 0x0
+    jmp short .after_vertical_movement
+.set_direct_height:
+    mov [eax + PLAYER_Z], edi
+.after_vertical_movement:
