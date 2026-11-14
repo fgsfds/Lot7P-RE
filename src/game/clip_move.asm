@@ -1,13 +1,6 @@
 bits 32
 
-%define CLIP_X1 (SECTOR_QUEUE - 0x2000)
-%define CLIP_X2 (SECTOR_QUEUE - 0x1800)
-%define CLIP_Y1 (SECTOR_QUEUE - 0x1000)
-%define CLIP_Y2 (SECTOR_QUEUE - 0x800)
-%define CLIP_OBJECT (SECTOR_QUEUE - 0x2400)
-%define HIT_LINES (SECTOR_QUEUE + 0xe68)
-%define SQRT_TABLE (SECTOR_QUEUE + 0x51bf0)
-%define QUEUE_COUNT (SECTOR_COUNT - 0x2c)
+%include "clip_lines.inc"
 
 ; Relative code-object addresses, measured from this routine.
 %define BUILD_CLIP_LINES 0x349

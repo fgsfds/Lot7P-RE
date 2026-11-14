@@ -617,6 +617,34 @@ def verify_clip_move(blob, data_at, pages, nasm, work, version, name):
     return len(code) + len(inside)
 
 
+def verify_clip_trace(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    base = layout[0] + layout[3]
+    start = base + 0x2363
+    queue = layout[6] - 0xD4D4C
+    count = layout[8]
+    code = assemble(nasm, work, "game/clip_trace",
+                    f"-DSECTOR_QUEUE={queue}", f"-DSECTOR_COUNT={count}")
+    label = f"{version}/{name} clip-line tracing and adjustment"
+    if len(code) != 0x3AA:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    line_operands = {
+        -0x2000: (0x2387, 0x23A1, 0x23F5, 0x2430, 0x2457, 0x2493, 0x24B5, 0x2509),
+        -0x1800: (0x2380, 0x239A, 0x23EE, 0x2429, 0x248C, 0x251F),
+        -0x1000: (0x23BB, 0x23D8, 0x240B, 0x243D, 0x249C, 0x2514),
+        -0x800: (0x23B4, 0x23D1, 0x2404, 0x244C, 0x24A8, 0x252A),
+    }
+    targets = {
+        offset - 0x2363: (2, queue + delta, 4)
+        for delta, offsets in line_operands.items()
+        for offset in offsets
+    }
+    targets[0x26F6 - 0x2363] = (2, count - 0x22, 4)
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -878,7 +906,8 @@ def verify(reference, nasm):
             vertices = verify_wall_vertices(blob, data_at, pages, nasm, work, version, name)
             divide_error = verify_divide_error(blob, data_at, pages, nasm, work, version, name)
             clip_move = verify_clip_move(blob, data_at, pages, nasm, work, version, name)
-            matched = (clip_move + visibility + vertices + divide_error + map_loader + sprite_lists
+            clip_trace = verify_clip_trace(blob, data_at, pages, nasm, work, version, name)
+            matched = (clip_move + clip_trace + visibility + vertices + divide_error + map_loader + sprite_lists
                        + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)

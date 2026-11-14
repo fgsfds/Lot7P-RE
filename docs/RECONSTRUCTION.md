@@ -229,3 +229,9 @@ slide attempts, and returns the first collision object. It uses the
 point-in-sector test to resolve the final position, searching queued
 sectors before scanning the map. The two routines match 1,065 code bytes
 and 26 LE fixups per executable.
+
+The clip-line tracer finds the nearest blocking line by Manhattan
+distance from the start and backs the interpolated point off the
+line. A separate helper nudges a point to the permitted side by
+alternating X and Y steps. Together they match 938 code bytes and
+27 LE fixups per executable.
