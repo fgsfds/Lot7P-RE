@@ -96,3 +96,5 @@ main:
     pop si
     pop bp
     retf
+
+    times 6 db 0

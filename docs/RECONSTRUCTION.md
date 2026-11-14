@@ -152,8 +152,11 @@ keyboard I/O, and text rectangle copy and move. The formatter callback
 uses the stream's buffering and binary or text mode to choose how to
 write each chunk.
 
-The remaining launcher runtime and game payloads still need independent
-source reconstruction. The archived binaries serve as comparison inputs.
+The final launcher spans cover the DOS overlay loader, the paragraph-based
+heap allocator, and the BIOS text transfer and scrolling routines. The
+standalone build assembles every span in file order and checks the pinned
+launcher hash. Verification compares the full output with both archived
+copies.
 
 A preliminary comparison against the local Watcom 10.5 DOS runtime
 found five candidate code sections in each target with matching bytes

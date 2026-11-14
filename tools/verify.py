@@ -12,6 +12,7 @@ from le import LE_OFFSET, PAGE_SIZE, parse, serialize_loader
 ROOT = Path(__file__).resolve().parents[1]
 RETAIL = "retail-1.00"
 PATCH = "patched-1994-11-04"
+LAUNCHER_SIZE = 23_272
 LAUNCHER_HASH = "a18fe2e87b895212f41b10e4dd25d7322621b98af799e17b678c5215a8fe37e9"
 STUB_HASH = "07e5121527210a212101d84253200892b61840fc02925c2638753392cc72c9d4"
 TARGETS = {
@@ -301,6 +302,8 @@ LAUNCHER_SPANS = {
     "video_memory": 0x400 + 0x12BE,
     "console_output": 0x400 + 0x1391,
     "console_startup": 0x400 + 0x15A5,
+    "overlay_exec": 0x400 + 0x17A2,
+    "heap": 0x400 + 0x1A39,
     "far_strings": 0x400 + 0x3D8B,
     "stream_write": 0x400 + 0x3E43,
     "summary": 0x400 + 0x4045,
@@ -312,6 +315,9 @@ LAUNCHER_SPANS = {
     "console_io": 0x400 + 0x1FAB,
     "spawn_worker": 0x400 + 0x20F0,
     "move_text": 0x400 + 0x21BF,
+    "video_transfer": 0x400 + 0x2277,
+    "console_scroll": 0x400 + 0x2460,
+    "exec_prepare": 0x400 + 0x25CC,
     "dos_exec": 0x400 + 0x26B5,
     "spawn_and_handles": 0x400 + 0x2706,
     "stream_close": 0x400 + 0x2810,
@@ -348,6 +354,20 @@ def assemble(nasm, directory, name, *defines):
     return output.read_bytes()
 
 
+def build_launcher(nasm, work):
+    """Assemble the complete launcher without reading a reference executable."""
+    executable = bytearray()
+    for name, offset in sorted(LAUNCHER_SPANS.items(), key=lambda span: span[1]):
+        if offset != len(executable):
+            raise ValueError(f"75.EXE: expected {name} at {len(executable):#x}, got {offset:#x}")
+        executable.extend(assemble(nasm, work, f"launcher/{name}"))
+    if len(executable) != LAUNCHER_SIZE:
+        raise ValueError(f"75.EXE: rebuilt size differs ({len(executable)} bytes)")
+    if hashlib.sha256(executable).hexdigest() != LAUNCHER_HASH:
+        raise ValueError("75.EXE: rebuilt SHA-256 differs from the pinned launcher")
+    return bytes(executable)
+
+
 def compare_fixups(pages, start, size, expected, label):
     actual = {
         address - start: (target, operand, width)
@@ -381,12 +401,7 @@ def verify_callback_data(blob, data_at, layout, pages, bss_start, targets, label
 def verify(reference, nasm):
     with TemporaryDirectory(prefix="lot7p-re-") as temporary:
         work = Path(temporary)
-        launcher = {name: assemble(nasm, work, f"launcher/{name}") for name in LAUNCHER_SPANS}
-        previous_end = 0
-        for name, offset in sorted(LAUNCHER_SPANS.items(), key=lambda span: span[1]):
-            if offset < previous_end:
-                raise ValueError(f"75.EXE: overlapping span {name}")
-            previous_end = offset + len(launcher[name])
+        launcher = build_launcher(nasm, work)
         shared_data = assemble(nasm, work, "game/shared_data")
         sound_data = assemble(nasm, work, "game/sound_driver_data")
         engine_data = assemble(nasm, work, "game/engine_data")
@@ -399,10 +414,10 @@ def verify(reference, nasm):
             if hashlib.sha256(blob).hexdigest() != sha256:
                 raise ValueError(f"{label}: unexpected SHA-256")
             if name == "75.EXE":
-                for span, offset in LAUNCHER_SPANS.items():
-                    compare(blob, offset, launcher[span], f"{label} {span}")
-                matched = sum(map(len, launcher.values()))
-                print(f"{label}: {matched}/{len(blob)} restored bytes ({matched / len(blob):.2%})")
+                if len(launcher) != len(blob):
+                    raise ValueError(f"{label}: rebuilt executable size differs")
+                compare(blob, 0, launcher, label)
+                print(f"{label}: {len(launcher)}/{len(blob)} restored bytes (100.00%)")
                 continue
 
             layout, pages, data_at = parse(blob)
