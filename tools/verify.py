@@ -103,7 +103,81 @@ def verify_main_resources(blob, data_at, layout, pages, nasm, work, version, nam
     start = layout.code_pages * PAGE_SIZE + read_binary
     compare(blob, data_at + start, filenames, label)
     compare_fixups(pages, start, len(filenames), {}, label)
-    return len(code) + len(filenames)
+    if len(code) != OPTION_FLOW[version, name][0]:
+        raise ValueError(f"{label}: code does not end at command-line parser")
+    options = verify_main_options(blob, data_at, main, layout, pages, nasm, work,
+                                  version, name, symbols)
+    return len(code) + len(filenames) + options
+
+
+# Main-relative command-line parser boundaries and early return destinations.
+OPTION_FLOW = {
+    (RETAIL, "LAART000.DAT"): (0xEE, 0x298, 0x882, 0x183C),
+    (RETAIL, "LTART000.DAT"): (0xEE, 0x28E, 0x8C3, 0),
+    (PATCH, "LAART000.DAT"): (0xFB, 0x2A4, 0x8ED, 0x333E),
+    (PATCH, "LTART000.DAT"): (0xEE, 0x28D, 0x91B, 0),
+}
+
+
+def verify_main_options(blob, data_at, main, layout, pages, nasm, work, version, name, resources):
+    campaign = name == "LAART000.DAT"
+    retail = version == RETAIL
+    offset, end, early_return, sound_override = OPTION_FLOW[version, name]
+    option_at = resources["READ_BINARY"] + 55
+    sound = resources["SOUND_PATH"]
+    map_path = resources["MAP_PATH"]
+    sound_extension = option_at + (19 if campaign else 12)
+    password = sound_extension + 5
+    uppercase = resources["UPPERCASE"]
+    symbols = {
+        "ARGS_OFFSET": offset, "RETAIL_BUILD": int(retail), "CAMPAIGN": int(campaign),
+        "UPPERCASE": uppercase, "PREFIX_COMPARE": uppercase + 0x1F,
+        "STRING_COPY": uppercase + 0x44, "FIND_CHAR": uppercase + 0x65,
+        "STRING_LENGTH": uppercase + 0x7C, "STRING_APPEND": uppercase + 0x95,
+        "MAP_PATH": map_path, "SOUND_PATH": sound,
+        "ART_OPTION": option_at, "ART_EXTENSION": option_at + 7,
+        "SOUND_OPTION": option_at + 12 if campaign else option_at,
+        "SOUND_EXTENSION": sound_extension, "SOUND_OVERRIDE": sound_override,
+        "PASSWORD_OPTION": password, "DEFAULT_PASSWORD": password + 5,
+        "EARLY_RETURN": early_return,
+    }
+    code = assemble(nasm, work, "game/main_options",
+                    *(f"-D{symbol}={value}" for symbol, value in symbols.items()))
+    label = f"{version}/{name} command-line parser"
+    if len(code) != end - offset:
+        raise ValueError(f"{label}: wrong span length")
+    compare(blob, data_at + main + offset, code, label)
+    # Retail computes argv[i] with a LEA that is one byte longer.
+    # Only the campaign sets the override flag in the second filename branch.
+    index_shift = int(retail)
+    override_shift = 10 if campaign else 0
+    targets = {0x28: option_at, 0x78: option_at + 7,
+               0xAA: symbols["SOUND_OPTION"]}
+    for position, value in (
+        (0x40, map_path), (0x4A, map_path), (0x5D, map_path), (0x6D, map_path + 8),
+        (0x73, map_path), (0x84, map_path), (0x98, map_path + 12),
+    ):
+        targets[position] = value
+    if campaign:
+        targets[0xBE] = sound_override
+    for position, value in (
+        (0xC2, sound), (0xCC, sound), (0xDF, sound), (0xEF, sound + 8),
+        (0xF5, sound), (0xFA, sound_extension), (0x104, sound),
+        (0x118, sound + 12), (0x12A, password), (0x16A, password + 5),
+    ):
+        targets[position + override_shift] = value
+    compare_fixups(pages, main + offset, len(code),
+                   {position + index_shift: (2, value, 2)
+                    for position, value in targets.items()}, label)
+
+    # The prologue tests AFILE= twice. Only the campaign stores MFILE=.
+    strings = b"AFILE=\0.art\0" + (b"MFILE=\0" if campaign else b"") + b".map\0PSW=\0"
+    # The fallback password is exactly two bytes in each edition.
+    strings += (b"\xeb\x9f" if campaign else b"\xb2\xfa") + b"\0"
+    start = layout.code_pages * PAGE_SIZE + option_at
+    compare(blob, data_at + start, strings, label)
+    compare_fixups(pages, start, len(strings), {}, label)
+    return len(code) + len(strings)
 
 
 # Callback order in the data object. For corresponding Watcom routine

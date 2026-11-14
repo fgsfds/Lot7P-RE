@@ -47,6 +47,13 @@ supplies its own addresses. Conditional assembly preserves the patched
 campaign's extra voice-count calculation and the patched prologue's
 register ordering.
 
+The shared command-line parser walks the argument vector in reverse. It
+copies filename overrides into DOS-length buffers and appends a default
+extension when the argument has none. The campaign checks distinct
+`AFILE=` and `MFILE=` prefixes. Both checks in the prologue use `AFILE=`.
+The parser also matches the build-specific `PSW=` handling and early
+return. Verification checks every relocation in this block.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
