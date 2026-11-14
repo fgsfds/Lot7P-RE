@@ -421,6 +421,12 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
             ("DOOR_VERTEX_Y", 0x47D4, 0x6AA0),
             ("DOOR_VERTEX_X", 0x43D4, 0x66A0),
             ("DOOR_SECTORS", 0x4194, 0x63E0),
+            ("ROTATING_SECTORS", 0x8D7C, 0xAF78),
+            ("SECTOR_ROTATION_ANGLE", 0x8D78, 0xAF70),
+            ("ROTATING_VERTEX_Y", 0x3A34, 0x5AC8),
+            ("ROTATING_VERTEX_X", 0x39D4, 0x5A68),
+            ("ROTATING_PIVOT_Y", 0x390C, 0x59D0),
+            ("ROTATING_PIVOT_X", 0x3904, 0x59C8),
         )
     }
     drag_point = 0x10F72 if version == RETAIL else 0x10F4A
@@ -428,11 +434,11 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
     rotate_point = 0x120E7 if version == RETAIL else 0x120BF
     segment_box_test = 0xBD6F if version == RETAIL else 0xBD47
     fields = (
-        ("FIRST_PLAYER", sector_count - 12, 4, (0x0B, 0x330, 0x7A2, 0x96C)),
-        ("NEXT_PLAYER", map_version - 0x68E14, 4, (0x298, 0x557, 0x84D, 0xAB4)),
+        ("FIRST_PLAYER", sector_count - 12, 4, (0x0B, 0x330, 0x7A2, 0x96C, 0xB6A)),
+        ("NEXT_PLAYER", map_version - 0x68E14, 4, (0x298, 0x557, 0x84D, 0xAB4, 0xCC0)),
         ("PLAYER_SECTOR", player_sector, 2,
          (0x25, 0xC6, 0xEE, 0x153, 0x18F, 0x1AA, 0x1C9, 0x1E7, 0x24C, 0x288,
-          0x34C, 0x3AC, 0x3C1, 0x3DE, 0x473, 0x48D, 0x7BE, 0x986)),
+          0x34C, 0x3AC, 0x3C1, 0x3DE, 0x473, 0x48D, 0x7BE, 0x986, 0xB85)),
         ("PREVIOUS_SECTOR", player_sector - 4, 2, (0x1D0, 0x290)),
         ("SECTOR_TAGS", sectors + 28, 4,
          (0x2E, 0xCF, 0xF7, 0x106, 0x114, 0x15C, 0x198, 0x1B3, 0x1F0, 0x1FF, 0x20D, 0x255, 0x355)),
@@ -452,15 +458,15 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
         ("SHADE_CLOCK", shade_clock, 2, (0x2B5, 0x58F, 0x5C2, 0x5EA, 0x77B)),
         ("CEILING_SHADE", sectors + 7, 4, (0x2E3,)),
         ("FLOOR_SHADE", sectors + 19, 4, (0x2E9,)),
-        ("SECTORS", sectors, 4, (0x2F0, 0x3E8, 0x577, 0x639)),
+        ("SECTORS", sectors, 4, (0x2F0, 0x3E8, 0x577, 0x639, 0xAE2)),
         ("WALL_SHADE", sectors + 0x800B, 4, (0x312,)),
         ("SHADE_SECTOR_COUNT", shade_count, 2, (0x322, 0x392)),
         ("WARP_LATCH", warp_latch, 2, (0x363, 0x53D, 0x548)),
-        ("PLAYER_X", player_x, 2, (0x378, 0x459, 0x49D, 0x4E4, 0x50B, 0x7D4, 0x817, 0x9C5, 0x9F6)),
-        ("PLAYER_Y", player_y, 2, (0x371, 0x46A, 0x496, 0x4D9, 0x504, 0x7E3, 0x810, 0x9D9, 0xA06)),
+        ("PLAYER_X", player_x, 2, (0x378, 0x459, 0x49D, 0x4E4, 0x50B, 0x7D4, 0x817, 0x9C5, 0x9F6, 0xBCF, 0xC00)),
+        ("PLAYER_Y", player_y, 2, (0x371, 0x46A, 0x496, 0x4D9, 0x504, 0x7E3, 0x810, 0x9D9, 0xA06, 0xBE3, 0xC10)),
         ("PLAYER_Z", player_z, 2, (0x488, 0x4F7, 0x7FC, 0x803)),
         ("WARP_MESSAGE", warp_message, 2, (0x384,)),
-        ("WALLS", sectors + 0x8000, 4, (0x415, 0x4B5, 0x4BB, 0x65A, 0x6AE, 0x716, 0x91C, 0x9BE, 0x9EF, 0xA59)),
+        ("WALLS", sectors + 0x8000, 4, (0x415, 0x4B5, 0x4BB, 0x65A, 0x6AE, 0x716, 0x91C, 0x9BE, 0x9EF, 0xA59, 0xBC8, 0xBF9)),
         ("PLAYER_ANGLE", player_angle, 2, (0x4F0, 0x52E, 0x838)),
         ("PLAYER_SPRITE", player_sprite, 2, (0x512, 0x520, 0x81E, 0x82A)),
         ("SPRITE_ANGLE", sprites + 18, 4, (0x536, 0x840)),
@@ -488,12 +494,19 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
         ("DOOR_ANGLE", sector_effects["DOOR_ANGLE"], 2, (0x881, 0x899, 0x8AD, 0x8DA, 0x92B, 0xA3D, 0xA68)),
         ("DOOR_SOUND_STOP_ANGLE", sector_effects["DOOR_SOUND_STOP_ANGLE"], 2, (0x8B4,)),
         ("DOOR_OTHER_STOP_ANGLE", sector_effects["DOOR_OTHER_STOP_ANGLE"], 2, (0x8E1,)),
-        ("DOOR_TICK_STEP", sector_effects["DOOR_TICK_STEP"], 2, (0x8F7,)),
+        ("DOOR_TICK_STEP", sector_effects["DOOR_TICK_STEP"], 2, (0x8F7, 0xAF9)),
         ("DOOR_WALLS", sector_effects["DOOR_WALLS"], 2, (0x914, 0x9B0, 0xA51)),
         ("DOOR_VERTEX_Y", sector_effects["DOOR_VERTEX_Y"], 2, (0x93A, 0x947, 0xA77, 0xA84)),
         ("DOOR_VERTEX_X", sector_effects["DOOR_VERTEX_X"], 2, (0x941, 0x94D, 0xA7E, 0xA8A)),
         ("DOOR_SECTORS", sector_effects["DOOR_SECTORS"], 2, (0x98E,)),
         ("SWING_DOOR_COUNT", shade_count - 10, 2, (0xAC1,)),
+        ("ROTATING_SECTORS", sector_effects["ROTATING_SECTORS"], 2, (0xAD8, 0xB8D)),
+        ("SECTOR_ROTATION_ANGLE", sector_effects["SECTOR_ROTATION_ANGLE"], 2, (0xAEE, 0xB0B, 0xB1D, 0xC32, 0xC3E, 0xC50)),
+        ("ROTATING_VERTEX_Y", sector_effects["ROTATING_VERTEX_Y"], 2, (0xB31, 0xC64)),
+        ("ROTATING_VERTEX_X", sector_effects["ROTATING_VERTEX_X"], 2, (0xB38, 0xC6B)),
+        ("ROTATING_PIVOT_Y", sector_effects["ROTATING_PIVOT_Y"], 2, (0xB3F, 0xC72)),
+        ("ROTATING_PIVOT_X", sector_effects["ROTATING_PIVOT_X"], 2, (0xB46, 0xC79)),
+        ("ROTATING_SECTOR_COUNT", shade_count - 12, 2, (0xCCD,)),
     )
     code = assemble(nasm, work, "game/prologue_sector_tags",
                     f"-DOPERATE_SECTOR={operate_sector}", f"-DOPERATE_SPRITE={operate_sprite}",
@@ -504,7 +517,7 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
                     f"-DSEGMENT_BOX_TEST={segment_box_test}",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
     label = f"{version}/{name} prologue sector update"
-    if len(code) != 0xACD:
+    if len(code) != 0xCD9:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
@@ -526,6 +539,10 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
         0x9D2: (2, sectors + 0x8004, 4),
         0x9E6: (2, sectors + 0x8008, 4),
         0x9FF: (2, sectors + 0x8004, 4),
+        0xB9E: (2, sectors + 0x8014, 4),
+        0xBDC: (2, sectors + 0x8004, 4),
+        0xC09: (2, sectors + 0x8004, 4),
+        0xBF0: (2, sectors + 0x8008, 4),
     })
     compare_fixups(pages, start, len(code), targets, label)
     return len(code)

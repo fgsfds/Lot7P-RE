@@ -713,4 +713,146 @@ prologue_sector_tags:
     movsx eax, word [SWING_DOOR_COUNT]
     cmp edi, eax
     jl near .swing_door
+
+; Rotate twelve vertices around the sector pivot. Back off the angle
+; when a wall intersects a player in the sector or its neighbor.
 .after_swing_doors:
+    xor edi, edi
+    jmp near .check_rotating_sector
+.rotate_sector:
+    movsx edx, word [nosplit edi * 2 + ROTATING_SECTORS]
+    shl edx, byte 0x5
+    mov dx, [edx + SECTORS]
+    mov [esp + 0x18], edx
+    mov bx, [nosplit edi * 2 + SECTOR_ROTATION_ANGLE]
+    add bh, 0x8
+    movzx dx, byte [DOOR_TICK_STEP]
+    shl edx, byte 0x2
+    sub ebx, edx
+    mov edx, ebx
+    and dh, 0x7
+    mov [nosplit edi * 2 + SECTOR_ROTATION_ANGLE], dx
+    xor esi, esi
+.rotate_sector_vertex:
+    mov eax, esp
+    push eax
+    lea eax, [esp + 0x8]
+    push eax
+    movsx eax, word [nosplit edi * 2 + SECTOR_ROTATION_ANGLE]
+    push eax
+    mov edx, edi
+    shl edx, byte 0x2
+    sub edx, edi
+    shl edx, byte 0x4
+    mov eax, esi
+    mov ecx, [edx + eax * 4 + ROTATING_VERTEX_Y]
+    mov ebx, [edx + eax * 4 + ROTATING_VERTEX_X]
+    mov edx, [edi * 4 + ROTATING_PIVOT_Y]
+    mov eax, [edi * 4 + ROTATING_PIVOT_X]
+    call ROTATE_POINT
+    movsx eax, word [esp + 0x18]
+    add eax, esi
+    mov edx, [esp + 0x4]
+    mov ebx, [esp]
+    call DRAG_POINT
+    inc esi
+    cmp esi, 0xc
+    jl short .rotate_sector_vertex
+    mov ax, [FIRST_PLAYER]
+.next_rotating_sector_player:
+    mov [esp + 0x14], eax
+    movsx eax, word [esp + 0x14]
+    cmp eax, -1
+    jz near .next_rotating_sector
+    add eax, eax
+    mov bx, [eax + PLAYER_SECTOR]
+    cmp bx, [nosplit edi * 2 + ROTATING_SECTORS]
+    jz short .begin_rotation_collision
+    movsx edx, word [esp + 0x18]
+    shl edx, byte 0x5
+    cmp bx, [edx + WALLS + 20]
+    jnz near .advance_rotating_sector_player
+.begin_rotation_collision:
+    mov ebp, 0x100
+.retry_rotation_collision:
+    mov dword [esp + 0x8], 0x1
+    xor esi, esi
+.test_rotating_edge:
+    movsx edx, word [esp + 0x18]
+    add edx, esi
+    shl edx, byte 0x5
+    movsx eax, word [esp + 0x14]
+    mov ebx, [edx + WALLS]
+    sub ebx, [eax * 4 + PLAYER_X]
+    add ebx, 0x40
+    mov [esp + 0x4], ebx
+    mov ebx, [edx + WALLS + 4]
+    sub ebx, [eax * 4 + PLAYER_Y]
+    add ebx, 0x40
+    mov [esp], ebx
+    movsx edx, word [edx + WALLS + 8]
+    shl edx, byte 0x5
+    mov ebx, [edx + WALLS]
+    sub ebx, [eax * 4 + PLAYER_X]
+    add ebx, 0x40
+    mov edx, [edx + WALLS + 4]
+    sub edx, [eax * 4 + PLAYER_Y]
+    lea ecx, [edx + 0x40]
+    push dword 0x80
+    mov eax, [esp + 0x8]
+    mov edx, [esp + 0x4]
+    call SEGMENT_BOX_TEST
+    cmp eax, 0x1
+    jnz short .next_rotating_edge
+    mov dx, [nosplit edi * 2 + SECTOR_ROTATION_ANGLE]
+    inc edx
+    and dh, 0x7
+    mov [nosplit edi * 2 + SECTOR_ROTATION_ANGLE], dx
+    xor esi, esi
+.back_off_sector_vertex:
+    mov eax, esp
+    push eax
+    lea eax, [esp + 0x8]
+    push eax
+    movsx eax, word [nosplit edi * 2 + SECTOR_ROTATION_ANGLE]
+    push eax
+    mov eax, edi
+    shl eax, byte 0x2
+    sub eax, edi
+    shl eax, byte 0x4
+    mov edx, esi
+    mov ecx, [eax + edx * 4 + ROTATING_VERTEX_Y]
+    mov ebx, [eax + edx * 4 + ROTATING_VERTEX_X]
+    mov edx, [edi * 4 + ROTATING_PIVOT_Y]
+    mov eax, [edi * 4 + ROTATING_PIVOT_X]
+    call ROTATE_POINT
+    movsx eax, word [esp + 0x18]
+    add eax, esi
+    mov edx, [esp + 0x4]
+    mov ebx, [esp]
+    call DRAG_POINT
+    inc esi
+    cmp esi, 0xc
+    jl short .back_off_sector_vertex
+    dec ebp
+    jmp short .check_rotation_retries
+.next_rotating_edge:
+    inc esi
+    cmp esi, 0xc
+    jl near .test_rotating_edge
+    cmp dword [esp + 0x8], 0x0
+    jnz short .advance_rotating_sector_player
+.check_rotation_retries:
+    test ebp, ebp
+    jg near .retry_rotation_collision
+.advance_rotating_sector_player:
+    movsx eax, word [esp + 0x14]
+    mov ax, [nosplit eax * 2 + NEXT_PLAYER]
+    jmp near .next_rotating_sector_player
+.next_rotating_sector:
+    inc edi
+.check_rotating_sector:
+    movsx eax, word [ROTATING_SECTOR_COUNT]
+    cmp edi, eax
+    jl near .rotate_sector
+.after_rotating_sectors:

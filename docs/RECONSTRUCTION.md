@@ -128,8 +128,10 @@ wall and floor textures, reverses moving sectors at their bounds, and
 carries players with those sectors as their floors bob. Swinging doors
 rotate three vertices around a hinge. When an edge intersects a player
 in the door's sector, the update restores the previous angle and
-reverses direction. The verifier checks 2,765 code bytes and 210 LE
-relocation sites per release.
+reverses direction. Rotating sectors update twelve wall vertices around
+a pivot and back off the angle in one-unit steps if a wall intersects a
+player. The verifier checks 3,289 code bytes and 242 LE relocation sites
+per release.
 
 ## Launcher
 
