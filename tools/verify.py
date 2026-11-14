@@ -1437,6 +1437,38 @@ def verify_view_window(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_wall_projection(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] + 0x6628
+    map_version = layout[6]
+    code = assemble(nasm, work, "game/project_wall_rows", f"-DMAP_VERSION={map_version}")
+    label = f"{version}/{name} wall row projection"
+    if len(code) != 0x762:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (0x510, (0x218, 0x22C, 0x31B, 0x32F, 0x4BA, 0x4CE, 0x5BC, 0x5D0,
+                  0x6CB, 0x6DF)),
+        (0x528, (0x182, 0x20C, 0x30F, 0x427, 0x4AE, 0x5B0, 0x6BF)),
+        (0x530, (0x25E, 0x35F, 0x4FF, 0x602, 0x712)),
+        (0x544, (0x015, 0x03E, 0x074, 0x145, 0x3EE)),
+        (0x8D3DC, (0x158, 0x3FF)),
+        (0x913DC, (0x15E, 0x170, 0x405)),
+        (0x973DC, (0x164, 0x40D)),
+        (0x9B3DC, (0x16A, 0x17A, 0x413, 0x41F)),
+        (0xA3BDC, (0x048, 0x0AB, 0x2F2, 0x593, 0x6A2)),
+        (0xA7BDC, (0x01F, 0x07E, 0x1D0, 0x473, 0x685)),
+        (0xAFBDC, (0x0F8, 0x129, 0x2BA, 0x2CB, 0x346, 0x55B, 0x56C, 0x5E7,
+                  0x6F6)),
+        (0xB3BDC, (0x0E0, 0x111, 0x1C0, 0x249, 0x26B, 0x3A7, 0x463, 0x4EA,
+                  0x50C, 0x648, 0x6FD, 0x71F)),
+    )
+    targets = {offset: (2, map_version - distance, 4)
+               for distance, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1728,7 +1760,8 @@ def verify(reference, nasm):
             control_packets = verify_control_packets(blob, data_at, pages, nasm, work, version, name)
             vertical_bounds = verify_vertical_bounds(blob, data_at, pages, nasm, work, version, name)
             view_window = verify_view_window(blob, data_at, pages, nasm, work, version, name)
-            matched = (view_window + vertical_bounds + control_packets + serial_buffers
+            wall_projection = verify_wall_projection(blob, data_at, pages, nasm, work, version, name)
+            matched = (wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

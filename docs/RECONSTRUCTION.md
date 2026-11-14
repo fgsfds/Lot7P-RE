@@ -357,3 +357,8 @@ then initializes per-column clipping limits. The map tile cache pass
 loads uncached textures referenced by sectors, walls, and active sprites.
 These routines match 608 code bytes and 32 LE relocation sites per
 executable.
+
+Wall row projection converts a wall height into per-column screen
+coordinates. It clips spans at the top or bottom of the view and
+interpolates the visible rows in fixed point. The routine matches
+1,890 code bytes and 69 LE relocation sites per executable.
