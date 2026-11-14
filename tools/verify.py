@@ -576,6 +576,47 @@ def verify_divide_error(blob, data_at, pages, nasm, work, version, name):
     return len(code) + len(restore)
 
 
+def verify_clip_move(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] + 0x1738
+    queue = layout[6] - 0xD4D4C
+    count = layout[8]
+    code = assemble(nasm, work, "game/clip_move",
+                    f"-DSECTOR_QUEUE={queue}", f"-DSECTOR_COUNT={count}")
+    label = f"{version}/{name} collision movement"
+    if len(code) != 0x349:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    queue_targets = {
+        0xE9: -0x1800, 0xF0: -0x2000, 0xF7: -0x800, 0xFE: -0x1000,
+        0x129: 0x51BF0, 0x140: 0x51BF0, 0x1C1: 0xE68,
+        0x1C8: -0x1800, 0x1CF: -0x2000, 0x1E2: -0x800, 0x1E9: -0x1000,
+        0x27E: -0x2400, 0x293: 0xE68, 0x2C3: 0, 0x2E0: 0,
+    }
+    targets = {offset: (2, queue + delta, 4) for offset, delta in queue_targets.items()}
+    targets[0x2F0] = (2, count - 0x2C, 4)
+    targets[0x327] = (2, count, 4)
+    compare_fixups(pages, start, len(code), targets, label)
+
+    sectors = layout[-2]
+    walls = sectors + 0x8000
+    inside = assemble(nasm, work, "game/point_in_sector",
+                      f"-DSECTORS={sectors}", f"-DSECTOR_COUNT={count}")
+    label = f"{version}/{name} point-in-sector test"
+    if len(inside) != 0xE0:
+        raise ValueError(f"{label}: wrong routine length")
+    start = layout[0] + layout[3] - 0x358B
+    compare(blob, data_at + start, inside, label)
+    targets = {
+        0x13: count, 0x33: sectors, 0x3A: sectors + 2,
+        0x53: walls, 0x5A: walls + 8, 0x63: walls,
+        0x78: walls + 4, 0x7F: walls + 8, 0x88: walls + 4,
+    }
+    compare_fixups(pages, start, len(inside),
+                   {offset: (2, value, 4) for offset, value in targets.items()}, label)
+    return len(code) + len(inside)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -836,7 +877,8 @@ def verify(reference, nasm):
             visibility = verify_visibility(blob, data_at, pages, nasm, work, version, name)
             vertices = verify_wall_vertices(blob, data_at, pages, nasm, work, version, name)
             divide_error = verify_divide_error(blob, data_at, pages, nasm, work, version, name)
-            matched = (visibility + vertices + divide_error + map_loader + sprite_lists
+            clip_move = verify_clip_move(blob, data_at, pages, nasm, work, version, name)
+            matched = (clip_move + visibility + vertices + divide_error + map_loader + sprite_lists
                        + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)

@@ -222,3 +222,10 @@ The divide-error handler restores the runtime data selector, switches
 to text mode, and fills the display with slash and digit pairs before
 entering the exit path. The handler and selector helper match 77 code
 bytes and two LE fixups per executable.
+
+The collision-movement routine traces a fixed-point displacement against
+clip lines, projects the remainder onto blocking lines for up to three
+slide attempts, and returns the first collision object. It uses the
+point-in-sector test to resolve the final position, searching queued
+sectors before scanning the map. The two routines match 1,065 code bytes
+and 26 LE fixups per executable.
