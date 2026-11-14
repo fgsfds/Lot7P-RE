@@ -605,13 +605,7 @@ def verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
                     for index, offset in enumerate(dispatch_cases)})
     compare_fixups(pages, start, len(code), targets, label)
 
-    epilogue = assemble(nasm, work, "game/prologue_sequence", "-DSECTOR_UPDATE_EPILOGUE")
-    if len(epilogue) != 7:
-        raise ValueError(f"{label}: wrong epilogue length")
-    epilogue_start = start + sector_update_epilogue
-    compare(blob, data_at + epilogue_start, epilogue, f"{label} epilogue")
-    compare_fixups(pages, epilogue_start, len(epilogue), {}, label)
-    return len(code) + len(epilogue)
+    return len(code)
 
 
 def verify_prologue_sequence(blob, data_at, pages, nasm, work, version, name):
@@ -952,11 +946,11 @@ def verify_prologue_interface(blob, data_at, pages, nasm, work, version, name):
     resource_menu_dispatch = start + 0x468
     setup_records = 0xB366 if patched else 0x9140
     fields = (
-        ("GAME_CLOCK", 0xB0B8 if patched else 0x8EA0, 2, (0x214, 0x33B, 0x35F, 0x39F, 0x484, 0x4CF, 0x51B)),
-        ("ANIMATION_CLOCK", 0xAF94 if patched else 0x8D9C, 2, (0x21A, 0x48A)),
-        ("TICK_STEP", 0xB4C6 if patched else 0x92A0, 2, (0x22B, 0x49B)),
-        ("SAVED_CLOCK", 0xB07C if patched else 0x8E58, 2, (0x336, 0x39A, 0x4CA, 0x516)),
-        ("INTERFACE_STATE", selection - 2, 2, (0x342, 0x34D, 0x358, 0x393, 0x4D6, 0x522, 0x564, 0x577, 0x5A8)),
+        ("GAME_CLOCK", 0xB0B8 if patched else 0x8EA0, 2, (0x214, 0x33B, 0x35F, 0x39F, 0x484, 0x4CF, 0x51B, 0x6F2, 0x84D)),
+        ("ANIMATION_CLOCK", 0xAF94 if patched else 0x8D9C, 2, (0x21A, 0x48A, 0x6F8)),
+        ("TICK_STEP", 0xB4C6 if patched else 0x92A0, 2, (0x22B, 0x49B, 0x709)),
+        ("SAVED_CLOCK", 0xB07C if patched else 0x8E58, 2, (0x336, 0x39A, 0x4CA, 0x516, 0x848)),
+        ("INTERFACE_STATE", selection - 2, 2, (0x342, 0x34D, 0x358, 0x393, 0x4D6, 0x522, 0x564, 0x577, 0x5A8, 0x815, 0x854)),
         ("MENU_ACTION_TIME", 0xB050 if patched else 0x8E34, 2, (0x364,)),
         ("FORWARD_INPUT", 0xB363 if patched else 0x913D, 2, (0x3C0,)),
         ("STRAFE_INPUT", 0xB35D if patched else 0x9137, 2, (0x3C7,)),
@@ -966,14 +960,14 @@ def verify_prologue_interface(blob, data_at, pages, nasm, work, version, name):
         ("TIMED_CONTROL_ACTIVE", marker_frame - 34, 2, (0x5B1,)),
         ("SETUP_RECORD_SOUND", setup_records + 23, 2, (0x622,)),
         ("SOUND_NUMBERS", marker_frame + 4, 2, (0x62D,)),
-        ("SETUP_RECORDS", setup_records, 2, (0x684,)),
-        ("RESOURCE_SELECTION", marker_frame - 2, 2, (0x6B4,)),
+        ("SETUP_RECORDS", setup_records, 2, (0x684, 0x80B)),
+        ("RESOURCE_SELECTION", marker_frame - 2, 2, (0x6B4, 0x734, 0x73B, 0x745, 0x79F, 0x7A6, 0x7B0, 0x802)),
     )
     code = assemble(nasm, work, "game/prologue_interface",
                     "-DMENU_ROWS=0x61", f"-DFIRST_MENU_CASE={first_menu_case}",
                     f"-DMARKER_FRAME={marker_frame}", f"-DMENU_SELECTION={selection}",
                     f"-DDRAW_TILE={draw_tile}", f"-DFRAME_EPILOGUE={frame_epilogue}",
-                    "-DMENU_EPILOGUE=0x6E0", "-DSHOW_PROLOGUE_SCREENS=0x86B",
+                    "-DSHOW_PROLOGUE_SCREENS=0x86B",
                     f"-DPLAY_MENU_SOUND={play_menu_sound}", f"-DKEY_STATE={key_state}",
                     f"-DMENU_DISPATCH={menu_dispatch}",
                     "-DOPTION_TILES_LEFT=0x71", "-DOPTION_TILES_RIGHT=0x79",
@@ -981,7 +975,7 @@ def verify_prologue_interface(blob, data_at, pages, nasm, work, version, name):
                     f"-DRESOURCE_MENU_CASE={resource_menu_case}",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
     label = f"{version}/{name} prologue interface"
-    if len(code) != 0x6DF:
+    if len(code) != 0x86B:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, marker_frame, 2) for offset in (0x1BB, 0x1E4, 0x1EA, 0x6A7, 0x6D2, 0x6D8)}
@@ -991,16 +985,16 @@ def verify_prologue_interface(blob, data_at, pages, nasm, work, version, name):
                     for index, delta in enumerate((0, 0x25, 0x1A, 0x25))})
     targets[0x32C] = (1, menu_dispatch, 2)
     targets.update({offset: (2, selection, 2)
-                    for offset in (0x256, 0x25D, 0x267, 0x2C1, 0x2C8, 0x2D2, 0x31A, 0x324, 0x410, 0x42F, 0x4AF, 0x4BD)})
+                    for offset in (0x256, 0x25D, 0x267, 0x2C1, 0x2C8, 0x2D2, 0x31A, 0x324, 0x410, 0x42F, 0x4AF, 0x4BD, 0x7F8)})
     targets.update({offset: (2, key_state + key, 4)
                     for key, offsets in (
-                        (0x48, (0x231, 0x280)), (0xC8, (0x23A, 0x287)),
-                        (0x4D, (0x243, 0x28E)), (0xCD, (0x24C, 0x295)),
-                        (0x50, (0x29C, 0x2EB)), (0xD0, (0x2A5, 0x2F2)),
-                        (0x4B, (0x2AE, 0x2F9)), (0xCB, (0x2B7, 0x300)),
-                        (0x1C, (0x307, 0x37B, 0x50A, 0x557)),
-                        (0x9C, (0x310, 0x382, 0x501, 0x550)),
-                        (1, (0x389, 0x3A5, 0x4EF, 0x52A, 0x542)),
+                        (0x48, (0x231, 0x280, 0x70F, 0x75E)), (0xC8, (0x23A, 0x287, 0x718, 0x765)),
+                        (0x4D, (0x243, 0x28E, 0x721, 0x76C)), (0xCD, (0x24C, 0x295, 0x72A, 0x773)),
+                        (0x50, (0x29C, 0x2EB, 0x77A, 0x7C9)), (0xD0, (0x2A5, 0x2F2, 0x783, 0x7D0)),
+                        (0x4B, (0x2AE, 0x2F9, 0x78C, 0x7D7)), (0xCB, (0x2B7, 0x300, 0x795, 0x7DE)),
+                        (0x1C, (0x307, 0x37B, 0x50A, 0x557, 0x7E5, 0x82E)),
+                        (0x9C, (0x310, 0x382, 0x501, 0x550, 0x7EE, 0x835)),
+                        (1, (0x389, 0x3A5, 0x4EF, 0x52A, 0x542, 0x83C, 0x85C)),
                         (0x15, (0x4A1,)), (0x31, (0x4F8, 0x549)),
                     ) for offset in offsets})
     targets.update({offset: (2, address, width)

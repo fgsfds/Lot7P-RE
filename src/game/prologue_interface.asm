@@ -142,7 +142,7 @@ draw_control_menu:
     mov [MARKER_FRAME], ax
 menu_frame_epilogue:
     add esp, 0x10
-    jmp near MENU_EPILOGUE
+    jmp near restore_menu_registers
 
 ; Four code-object pointers follow the two-byte alignment instruction.
     db 0x8b, 0xc0  ; mov eax, eax
@@ -244,6 +244,7 @@ update_control_menu:
     mov [GAME_CLOCK], eax
     mov byte [KEY_STATE + 0x1], 0x0
     mov eax, 0x2d
+play_menu_exit_sound:
     xor edx, edx
     mov ebx, 0xa
     call PLAY_MENU_SOUND
@@ -458,3 +459,103 @@ draw_resource_menu:
     sub ax, [MARKER_FRAME]
     mov [MARKER_FRAME], ax
     add esp, 0xc
+    pop ebp
+restore_menu_registers:
+    pop edi
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+
+; Wrap the nine-entry resource selection and check whether it can open.
+update_resource_menu:
+    push ebx
+    push ecx
+    push edx
+    mov ecx, eax
+    cmp ax, strict word 2
+    jnl short .check_previous_keys
+    mov eax, [GAME_CLOCK]
+    sub eax, [ANIMATION_CLOCK]
+    cmp eax, 0xff
+    jng short .set_tick_step
+    mov eax, 0xff
+.set_tick_step:
+    mov [TICK_STEP], al
+.check_previous_keys:
+    cmp byte [KEY_STATE + 0x48], 0x0
+    ja short .select_previous
+    cmp byte [KEY_STATE + 0xc8], 0x0
+    ja short .select_previous
+    cmp byte [KEY_STATE + 0x4d], 0x0
+    ja short .select_previous
+    cmp byte [KEY_STATE + 0xcd], 0x0
+    jna short .check_next_keys
+.select_previous:
+    dec word [RESOURCE_SELECTION]
+    cmp word [RESOURCE_SELECTION], 0x0
+    jnl short .play_previous_sound
+    mov word [RESOURCE_SELECTION], 0x8
+.play_previous_sound:
+    mov eax, 0x28
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_MENU_SOUND
+    mov byte [KEY_STATE + 0x48], 0x0
+    mov byte [KEY_STATE + 0xc8], 0x0
+    mov byte [KEY_STATE + 0x4d], 0x0
+    mov byte [KEY_STATE + 0xcd], 0x0
+.check_next_keys:
+    cmp byte [KEY_STATE + 0x50], 0x0
+    ja short .select_next
+    cmp byte [KEY_STATE + 0xd0], 0x0
+    ja short .select_next
+    cmp byte [KEY_STATE + 0x4b], 0x0
+    ja short .select_next
+    cmp byte [KEY_STATE + 0xcb], 0x0
+    jna short .check_confirm_keys
+.select_next:
+    inc word [RESOURCE_SELECTION]
+    cmp word [RESOURCE_SELECTION], 0x8
+    jng short .play_next_sound
+    mov word [RESOURCE_SELECTION], 0x0
+.play_next_sound:
+    mov eax, 0x26
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_MENU_SOUND
+    mov byte [KEY_STATE + 0x50], 0x0
+    mov byte [KEY_STATE + 0xd0], 0x0
+    mov byte [KEY_STATE + 0x4b], 0x0
+    mov byte [KEY_STATE + 0xcb], 0x0
+.check_confirm_keys:
+    cmp byte [KEY_STATE + 0x1c], 0x0
+    ja short .check_menu_selection
+    cmp byte [KEY_STATE + 0x9c], 0x0
+    jna short .check_cancel_key
+.check_menu_selection:
+    cmp word [MENU_SELECTION], 0x2
+    jnz short .set_interface_state
+    movsx eax, word [RESOURCE_SELECTION]
+    imul eax, eax, 0x27
+    cmp byte [eax + SETUP_RECORDS], 0x0
+    jz short .play_confirm_sound
+.set_interface_state:
+    mov word [INTERFACE_STATE], 0x8
+.play_confirm_sound:
+    mov eax, 0x29
+    xor edx, edx
+    mov ebx, 0xa
+    call PLAY_MENU_SOUND
+    mov byte [KEY_STATE + 0x1c], 0x0
+    mov byte [KEY_STATE + 0x9c], 0x0
+.check_cancel_key:
+    cmp byte [KEY_STATE + 0x1], 0x0
+    jna near clear_menu_movement
+    mov eax, [SAVED_CLOCK]
+    mov [GAME_CLOCK], eax
+    mov word [INTERFACE_STATE], 0x0
+    mov byte [KEY_STATE + 0x1], 0x0
+    mov eax, 0x2f
+    jmp near play_menu_exit_sound

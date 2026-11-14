@@ -1,15 +1,5 @@
 bits 32
 
-%ifdef SECTOR_UPDATE_EPILOGUE
-    pop ebp
-    pop edi
-    pop esi
-    pop edx
-    pop ecx
-    pop ebx
-    ret
-%else
-
 ; Advance through the prologue screens when one of the input flags is set.
 show_prologue_screens:
     push ebx
@@ -50,4 +40,3 @@ show_prologue_screens:
     pop ecx
     pop ebx
     ret
-%endif

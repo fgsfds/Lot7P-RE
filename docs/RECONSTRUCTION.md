@@ -183,8 +183,11 @@ The input handler wraps the selection across four entries, dispatches
 the confirmed action, and clears movement input while the menu is
 active. The confirmation panel draws two columns of option tiles and
 dispatches the selected action. The resource menu draws nine entries
-from the setup records. The interface code, dispatch tables, and tile
-data match 1,791 bytes and 99 LE relocations per release.
+from the setup records. Its keyboard handler wraps the selection,
+checks the selected setup record on confirmation, and restores the
+saved clock on cancel. The interface code, shared register restore,
+dispatch tables, and tile data match 2,187 bytes and 137 LE relocations
+per release.
 
 ## Launcher
 
