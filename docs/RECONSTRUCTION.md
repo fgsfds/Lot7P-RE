@@ -317,3 +317,9 @@ The real-mode interrupt wrapper fills the register block, converts
 buffer pointers to DOS segment offsets, and invokes DPMI function
 0300h. The allocator, wrapper, and runtime byte-fill helper match
 297 code bytes and 14 LE relocation sites per executable.
+
+The game packet sender selects the serial or IPX framing path. Serial
+frames carry a table-driven 16-bit checksum and a delimiter. IPX
+frames carry the local node and sequence number in a two-byte prefix.
+The sender and checksum routine match 480 code bytes and 25 LE
+relocation sites per executable.

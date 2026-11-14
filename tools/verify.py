@@ -1179,6 +1179,48 @@ def verify_dos_memory_and_interrupt(blob, data_at, pages, nasm, work, version, n
     return len(code) + len(fill)
 
 
+def verify_game_packet_send(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    base = layout[0] + layout[3]
+    map_version = layout[6]
+    start = base + 0x5521
+    _, print_error, _, set_vector, _ = IPX_INIT_LAYOUT[edition]
+    disable = set_vector - 2 + 0x44D7 - 0x5521
+    read_port = print_error - 0x979 + 0x4AE2 - 0x5521
+    code = assemble(nasm, work, "game/send_game_packet",
+                    f"-DMAP_VERSION={map_version}", f"-DDISABLE_INTERRUPTS={disable}",
+                    f"-DREAD_PORT={read_port}")
+    label = f"{version}/{name} game packet send"
+    if len(code) != 0x19C:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (0x1092, (0x0F, 0x2E)),
+        (-0x64C, (0x28, 0x44, 0x58, 0x154, 0x189, 0x192)),
+        (-0x660, (0x3C, 0xA6, 0xB8, 0xE9)),
+        (-0x678, (0xAF, 0xFA)),
+        (-0x650, (0xCC, 0x102)),
+        (-0x680, (0xE3, 0x112)),
+        (-0x6BC, (0x12F,)),
+        (-0x6CC, (0x141, 0x14E, 0x161)),
+        (0x10EC, (0x147,)),
+    )
+    targets = {offset: (2, map_version + delta, 4)
+               for delta, offsets in operands for offset in offsets}
+    targets[0x4D] = (2, map_version - 0xE244C, 2)
+    compare_fixups(pages, start, len(code), targets, label)
+
+    checksum = assemble(nasm, work, "game/packet_checksum", f"-DMAP_VERSION={map_version}")
+    label = f"{version}/{name} packet checksum"
+    if len(checksum) != 0x44:
+        raise ValueError(f"{label}: wrong routine length")
+    start = base + 0x5B1C
+    compare(blob, data_at + start, checksum, label)
+    compare_fixups(pages, start, len(checksum), {0x2C: (2, map_version - 0xE234C, 2)}, label)
+    return len(code) + len(checksum)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1460,7 +1502,9 @@ def verify(reference, nasm):
             ipx_nodes = verify_ipx_nodes(blob, data_at, pages, nasm, work, version, name)
             dos_memory = verify_dos_memory_and_interrupt(
                 blob, data_at, pages, nasm, work, version, name)
-            matched = (dos_memory + ipx_nodes + communications_interrupts + communications_send + serial_shutdown
+            game_packet_send = verify_game_packet_send(
+                blob, data_at, pages, nasm, work, version, name)
+            matched = (game_packet_send + dos_memory + ipx_nodes + communications_interrupts + communications_send + serial_shutdown
                        + serial_init + ipx_init + screen_text + planar_text
                        + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move
