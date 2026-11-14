@@ -1031,6 +1031,48 @@ def verify_serial_shutdown(blob, data_at, pages, nasm, work, version, name):
     return len(code) + len(port_io) + len(vectors)
 
 
+COMMUNICATIONS_COPY_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): 0x63E5,
+    (RETAIL, "LTART000.DAT"): 0x63BD,
+    (PATCH, "LAART000.DAT"): 0x63ED,
+    (PATCH, "LTART000.DAT"): 0x63C2,
+}
+
+
+def verify_communications_send(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x4BF1
+    map_version = layout[6]
+    copy_bytes = COMMUNICATIONS_COPY_OFFSETS[edition]
+    code = assemble(nasm, work, "game/ipx_and_serial_send",
+                    f"-DMAP_VERSION={map_version}", f"-DCOPY_BYTES={copy_bytes}")
+    label = f"{version}/{name} IPX and serial sending"
+    if len(code) != 0x2F6:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (0x660, 4, (0x272, 0x282, 0x2A4, 0x2B6, 0x2D3, 0x2E3)),
+        (0x678, 4, (0x27A, 0x295, 0x2AD, 0x2C8, 0x2DB)),
+        (0x6A8, 4, (0x186, 0x19A, 0x1E5, 0x1F9)),
+        (0x6AC, 4, (0x1AB, 0x1B9, 0x20A, 0x218)),
+        (0x6BC, 4, (0x012, 0x041, 0x0F0, 0x0F9, 0x10B, 0x114, 0x11D, 0x126,
+                       0x130, 0x13A, 0x15C, 0x16E, 0x177, 0x18C, 0x1A3, 0x1B1,
+                       0x1C3, 0x1CC, 0x1D6, 0x1EB, 0x202, 0x210, 0x222, 0x22D,
+                       0x23E, 0x249)),
+        (0x6C8, 4, (0x02B, 0x051, 0x062, 0x079, 0x082, 0x08C, 0x095, 0x09E,
+                       0x0A7, 0x0B1, 0x0BB, 0x0DE, 0x180, 0x194)),
+        (0x6CC, 4, (0x1DF, 0x1F3)),
+        (0x68EDC, 4, (0x0C9, 0x148)),
+        (0xE250C, 2, (0x06A, 0x0D9)),
+        (0xE256C, 2, (0x157,)),
+    )
+    targets = {offset: (2, map_version - distance, width)
+               for distance, width, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1305,7 +1347,10 @@ def verify(reference, nasm):
             serial_init = verify_serial_and_ipx_shutdown(
                 blob, data_at, pages, nasm, work, version, name)
             serial_shutdown = verify_serial_shutdown(blob, data_at, pages, nasm, work, version, name)
-            matched = (serial_shutdown + serial_init + ipx_init + screen_text + planar_text + automap + vga_modes + vga_line
+            communications_send = verify_communications_send(
+                blob, data_at, pages, nasm, work, version, name)
+            matched = (communications_send + serial_shutdown + serial_init + ipx_init + screen_text + planar_text
+                       + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_lists

@@ -292,3 +292,9 @@ Serial shutdown drains pending UART output, masks the serial IRQ,
 and restores the saved real-mode and protected-mode interrupt vectors.
 The shutdown routine, port read, and vector restoration helper match
 401 code bytes and 23 LE relocation sites per executable.
+
+The IPX send routine fills a two-fragment descriptor for a broadcast
+or addressed packet and submits it to the DOS driver. The serial
+sender escapes reserved bytes before adding them to the 4 KiB output
+ring. These routines match 758 code bytes and 66 LE relocation sites
+per executable.
