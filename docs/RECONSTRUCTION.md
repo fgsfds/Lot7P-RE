@@ -201,8 +201,10 @@ relative to the local player. These routines match 789 code bytes and
 The prologue input routine seeds the movement axes from shared state.
 The mouse path scales the reported deltas and clamps the results to
 signed bytes. The controller path copies a 28-byte sample and selects
-which axes to apply. The device-handling block matches 530 code bytes
-and 34 LE relocation sites in each release.
+which axes to apply. The routine then combines device buttons and
+keyboard state, handles the two resource selectors, and cycles the view
+mode. The complete input routine matches 1,159 code bytes and 98 LE
+relocation sites in each release.
 
 ## Launcher
 

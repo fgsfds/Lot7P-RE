@@ -1082,11 +1082,15 @@ def verify_prologue_input(blob, data_at, pages, nasm, work, version, name):
     map_version, sector_count = layout[6], layout[8]
     start = 0x6B96 if patched else 0x6BA6
     sample = 0xB4E4 if patched else 0x92BE
+    sprites = layout[-1]
     calls = {
         "READ_MOUSE": 0xE8BC if patched else 0xE8E6,
         "READ_CONTROLLER": 0x141E6 if patched else 0x14210,
         "COPY_BYTES": 0x16FE4 if patched else 0x17009,
         "ABS_VALUE": 0x16F9C if patched else 0x16FC1,
+        "APPLY_PANEL_RESOURCE": 0x159C3 if patched else 0x15A03,
+        "APPLY_SELECTOR_RESOURCE": 0x1611B if patched else 0x1615B,
+        "INPUT_EPILOGUE": -0x319,
     }
     fields = (
         ("BASE_FORWARD", map_version + 0x3C, 4, (0x0F,)),
@@ -1098,12 +1102,32 @@ def verify_prologue_input(blob, data_at, pages, nasm, work, version, name):
         ("INPUT_DEVICE", sector_count - 4, 4, (0x31,)),
         ("DEVICE_SAMPLE", sample, 2, (0xD7, 0xEA, 0xFB)),
         ("PREVIOUS_SAMPLE", sample - 28, 2, (0xEF, 0xF6)),
+        ("INPUT_FLAGS", 0xB316 if patched else 0x90FE, 2, (0x219, 0x23D, 0x273)),
+        ("PREVIOUS_BUTTONS", 0x33F8 if patched else 0x17AA, 2, (0x22E, 0x268, 0x293)),
+        ("PLAYER_CONTROL_STATE", 0xAFA8 if patched else 0x8DB4, 2, (0x284,)),
+        ("GAME_CLOCK", 0xB0B8 if patched else 0x8EA0, 2, (0x29F, 0x43B)),
+        ("ANIMATION_CLOCK", 0xAF94 if patched else 0x8D9C, 2, (0x2A5,)),
+        ("TICK_STEP", sample - 30, 2, (0x2B8,)),
+        ("PANEL_RESOURCE_INDEX", 0x14FE if patched else 0x15F2, 2,
+         (0x2C8, 0x2CF, 0x2D9, 0x2E7, 0x2FD, 0x320, 0x327, 0x331, 0x33F, 0x355, 0x426)),
+        ("PANEL_WALL", 0xAF64 if patched else 0x8D68, 2, (0x2EC, 0x344)),
+        ("WALL_PIC", layout[-2] + 0x8010, 4, (0x2F6, 0x34E, 0x3A6, 0x3FE)),
+        ("PANEL_RESOURCES", 0x14D0 if patched else 0x15C4, 2, (0x304, 0x35C, 0x3B4, 0x40C)),
+        ("SELECTOR_RESOURCE_INDEX", 0x14FC if patched else 0x15F0, 2,
+         (0x378, 0x37F, 0x389, 0x397, 0x3AD, 0x3D0, 0x3D7, 0x3E1, 0x3EF, 0x405, 0x41D)),
+        ("SELECTOR_WALL", 0xAF60 if patched else 0x8D64, 2, (0x39C, 0x3F4)),
+        ("PACKED_RESOURCE_INDICES", 0x15E9 if patched else 0x16DB, 2, (0x42D,)),
+        ("SAVED_CLOCK", 0xB07C if patched else 0x8E58, 2, (0x440,)),
+        ("INTERFACE_STATE", 0x15ED if patched else 0x16DF, 2, (0x447,)),
+        ("VIEW_CYCLE", sector_count + 30, 4, (0x46A, 0x470, 0x47D)),
     )
+    key_state = sprites - 0x100
     code = assemble(nasm, work, "game/prologue_input",
+                    f"-DKEY_STATE={key_state}",
                     *(f"-D{symbol}={address - 0x315}" for symbol, address in calls.items()),
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
-    label = f"{version}/{name} prologue input device handling"
-    if len(code) != 0x212:
+    label = f"{version}/{name} prologue input and resource controls"
+    if len(code) != 0x487:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
@@ -1112,6 +1136,12 @@ def verify_prologue_input(blob, data_at, pages, nasm, work, version, name):
                     for delta, offsets in (
                         (4, (0xE2,)), (8, (0x10B,)), (10, (0x168, 0x1C3, 0x203)),
                         (14, (0x13F, 0x1AA, 0x1F1)), (16, (0x116,)), (18, (0x12F, 0x191, 0x1DC)),
+                    ) for offset in offsets})
+    targets.update({offset: (2, key_state + key, 4)
+                    for key, offsets in (
+                        (0x39, (0x24E,)), (0x1A, (0x2BE, 0x30F)), (0x1B, (0x316, 0x367)),
+                        (0x33, (0x36E, 0x3BF)), (0x34, (0x3C6, 0x417)),
+                        (1, (0x433, 0x44F)), (0x19, (0x456, 0x463)),
                     ) for offset in offsets})
     compare_fixups(pages, start, len(code), targets, label)
     return len(code)

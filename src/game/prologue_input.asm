@@ -155,3 +155,142 @@ read_prologue_input:
     neg eax
     mov [ecx + STRAFE_INPUT], al
 .after_device_input:
+
+; Combine device buttons and keyboard state into player input flags.
+    movsx eax, si
+    mov word [nosplit eax * 2 + INPUT_FLAGS], 0x0
+    mov edx, [esp + 0x8]
+    xor dh, dh
+    and dl, 0x6
+    movsx ebx, dx
+    mov dx, [PREVIOUS_BUTTONS]
+    xor dh, dh
+    and dl, 0x6
+    movsx edx, dx
+    lea ecx, [nosplit eax * 2 + INPUT_FLAGS]
+    cmp ebx, edx
+    setg al
+    movzx ax, al
+    mov edx, eax
+    cmp byte [KEY_STATE + 0x39], 0x1
+    setz al
+    movzx ax, al
+    or eax, edx
+    shl eax, byte 0xa
+    add [ecx], ax
+    mov eax, [esp + 0x8]
+    mov [PREVIOUS_BUTTONS], ax
+    movsx edx, si
+    mov ax, [nosplit edx * 2 + INPUT_FLAGS]
+    xor al, al
+    and ah, 0x8
+    test ax, ax
+    jng short .check_player
+    cmp dword [edx * 4 + PLAYER_CONTROL_STATE], 0x1
+    jnz short .check_player
+    mov eax, [esp + 0x8]
+    and al, 0xfe
+    mov [PREVIOUS_BUTTONS], ax
+.check_player:
+    cmp si, 0x2
+    jnl short .check_panel_previous
+    mov ecx, [GAME_CLOCK]
+    sub ecx, [ANIMATION_CLOCK]
+    cmp ecx, 0xff
+    jng short .save_tick_step
+    mov ecx, 0xff
+.save_tick_step:
+    mov [TICK_STEP], cl
+
+; Adjust the two resource selectors and update their wall tiles.
+.check_panel_previous:
+    cmp byte [KEY_STATE + 0x1a], 0x0
+    jna short .check_panel_next
+    dec word [PANEL_RESOURCE_INDEX]
+    cmp word [PANEL_RESOURCE_INDEX], 0x0
+    jnl short .apply_panel_previous
+    mov word [PANEL_RESOURCE_INDEX], 0x0
+.apply_panel_previous:
+    mov edx, 0x32a
+    add dx, [PANEL_RESOURCE_INDEX]
+    mov eax, [PANEL_WALL]
+    shl eax, byte 0x5
+    mov [eax + WALL_PIC], dx
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call APPLY_PANEL_RESOURCE
+    mov byte [KEY_STATE + 0x1a], 0x0
+.check_panel_next:
+    cmp byte [KEY_STATE + 0x1b], 0x0
+    jna short .check_selector_previous
+    inc word [PANEL_RESOURCE_INDEX]
+    cmp word [PANEL_RESOURCE_INDEX], 0x9
+    jng short .apply_panel_next
+    mov word [PANEL_RESOURCE_INDEX], 0x9
+.apply_panel_next:
+    mov edx, 0x32a
+    add dx, [PANEL_RESOURCE_INDEX]
+    mov eax, [PANEL_WALL]
+    shl eax, byte 0x5
+    mov [eax + WALL_PIC], dx
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call APPLY_PANEL_RESOURCE
+    mov byte [KEY_STATE + 0x1b], 0x0
+.check_selector_previous:
+    cmp byte [KEY_STATE + 0x33], 0x0
+    jna short .check_selector_next
+    dec word [SELECTOR_RESOURCE_INDEX]
+    cmp word [SELECTOR_RESOURCE_INDEX], 0x0
+    jnl short .apply_selector_previous
+    mov word [SELECTOR_RESOURCE_INDEX], 0x0
+.apply_selector_previous:
+    mov edx, 0x334
+    add dx, [SELECTOR_RESOURCE_INDEX]
+    mov eax, [SELECTOR_WALL]
+    shl eax, byte 0x5
+    mov [eax + WALL_PIC], dx
+    movsx eax, word [SELECTOR_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call APPLY_SELECTOR_RESOURCE
+    mov byte [KEY_STATE + 0x33], 0x0
+.check_selector_next:
+    cmp byte [KEY_STATE + 0x34], 0x0
+    jna short .pack_resource_indices
+    inc word [SELECTOR_RESOURCE_INDEX]
+    cmp word [SELECTOR_RESOURCE_INDEX], 0x9
+    jng short .apply_selector_next
+    mov word [SELECTOR_RESOURCE_INDEX], 0x9
+.apply_selector_next:
+    mov edx, 0x334
+    add dx, [SELECTOR_RESOURCE_INDEX]
+    mov eax, [SELECTOR_WALL]
+    shl eax, byte 0x5
+    mov [eax + WALL_PIC], dx
+    movsx eax, word [SELECTOR_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call APPLY_SELECTOR_RESOURCE
+    mov byte [KEY_STATE + 0x34], 0x0
+
+; Store the resource indices and handle menu and view-cycle keys.
+.pack_resource_indices:
+    mov al, [SELECTOR_RESOURCE_INDEX]
+    shl al, byte 0x4
+    mov ah, [PANEL_RESOURCE_INDEX]
+    add al, ah
+    mov [PACKED_RESOURCE_INDICES], al
+    cmp byte [KEY_STATE + 0x1], 0x0
+    jna short .check_view_key
+    mov eax, [GAME_CLOCK]
+    mov [SAVED_CLOCK], eax
+    mov word [INTERFACE_STATE], 0x1
+    mov byte [KEY_STATE + 0x1], 0x0
+.check_view_key:
+    cmp byte [KEY_STATE + 0x19], 0x0
+    jna near INPUT_EPILOGUE
+    mov byte [KEY_STATE + 0x19], 0x0
+    inc byte [VIEW_CYCLE]
+    cmp byte [VIEW_CYCLE], 0x2
+    jna near INPUT_EPILOGUE
+    mov byte [VIEW_CYCLE], 0x0
+    jmp near INPUT_EPILOGUE
