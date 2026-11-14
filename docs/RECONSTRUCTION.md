@@ -421,6 +421,12 @@ reject disjoint screen ranges and use cross products to order the
 overlapping groups. The shared routines match 1,481 bytes and 94 LE
 fixups in each game executable.
 
+The wall-group renderer interpolates per-column depth and texture
+coordinates, projects ceiling and floor bounds, and resolves the surface
+under a screen-space pick point. It dispatches flat or parallax drawing
+based on the sector flags. The routine matches 3,664 bytes and 290 LE
+fixups in each game executable.
+
 The planar display setup uses BIOS modes 10h and 12h. The mode 12h
 path programs the VGA line compare and display start for the split
 layout. The map grid renderer projects fixed-point coordinates,

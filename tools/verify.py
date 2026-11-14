@@ -1730,6 +1730,110 @@ def verify_wall_visibility(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+
+def verify_draw_wall_group(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    map_version, _, _, sectors, sprites = MAP_LOAD_LAYOUT[edition][6:]
+    walls = sectors + 0x8000
+    start = ANIMATION_ADVANCE_OFFSETS[edition] + 0x67F
+    fields = (
+        ("GROUP_FIRST_SCAN", map_version - 0x9F3DC, (0xF, 0x88, 0x625, 0x752, 0xA4F, 0xB7B)),
+        ("SCAN_SECTOR", map_version - 0x933DC, (0x1C,)),
+        ("SECTOR_CEILING_Z", sectors + 8, (0x2A, 0x17E, 0x4C2)),
+        ("SECTOR_FLOOR_Z", sectors + 20, (0x34, 0x18A, 0x520)),
+        ("SECTOR_CEILING_FLAGS", sectors + 4, (0x3E, 0x787)),
+        ("SECTOR_FLOOR_FLAGS", sectors + 16, (0x48, 0xBB0)),
+        ("SCAN_WALL", map_version - 0x853DC, (0x63, 0x763, 0xB8C)),
+        ("WALL_NEXT_SECTOR", walls + 20, (0x74, 0x772, 0xB9B)),
+        ("SCAN_LEFT_DEPTH", map_version - 0xA7BDC, (0x9F,)),
+        ("SCAN_RIGHT_DEPTH", map_version - 0xA3BDC, (0xC1,)),
+        ("SCAN_RIGHT", map_version - 0xAFBDC,
+         (0xCE, 0x169, 0x2A5, 0x2DB, 0x315, 0x37F, 0x3C3, 0x421, 0x61D, 0x866, 0x8D6, 0x996, 0xA07,
+          0xA47, 0xC8F, 0xCFF, 0xDC2, 0xE33)),
+        ("SCAN_LEFT", map_version - 0xB3BDC,
+         (0xD5, 0x141, 0x1FA, 0x24F, 0x26A, 0x2B0, 0x2E3, 0x35E, 0x3C9, 0x415, 0x62C, 0x7AB, 0x7DB,
+          0x87D, 0x8E9, 0x9B3, 0xA56, 0xBD4, 0xC04, 0xCA6, 0xD12, 0xDDF)),
+        ("VIEW_WIDTH", map_version - 0x528,
+         (0xF3, 0x1D2, 0x1F1, 0x227, 0x246, 0x7E8, 0x82D, 0x83F, 0x94A, 0xC11, 0xC56, 0xC68, 0xD70)),
+        ("HORIZON_SCALE", map_version - 0x510, (0xFF, 0x115, 0x820, 0x8A7, 0x956, 0xC49, 0xCC9, 0xD7C)),
+        ("COLUMN_DEPTH", map_version - 0xB9ADC, (0x151, 0x3D5, 0x4D4, 0x53A)),
+        ("WALL_FLAGS", walls + 10, (0x19E, 0x340, 0x570, 0x5A7, 0x790, 0xBB9)),
+        ("WALL_X_REPEAT", walls + 12, (0x1B7, 0x305, 0x34E)),
+        ("SCAN_LEFT_VIEW_DEPTH", map_version - 0x913DC, (0x1C3, 0x1EC, 0x21B)),
+        ("SCAN_LEFT_VIEW_X", map_version - 0x9B3DC, (0x1D9, 0x22E)),
+        ("SCAN_RIGHT_VIEW_DEPTH", map_version - 0x8D3DC, (0x214,)),
+        ("SCAN_RIGHT_VIEW_X", map_version - 0x973DC, (0x235,)),
+        ("WALL_TEXTURE_U", map_version - 0x504,
+         (0x28C, 0x2CA, 0x2EC, 0x2F7, 0x329, 0x332, 0x36E, 0x377)),
+        ("WALL_TEXTURE_U_PREVIOUS", map_version - 0x508, (0x2BA,)),
+        ("WALL_TEXTURE_U_NEXT", map_version - 0x500, (0x2C1,)),
+        ("VIEW_Z", map_version - 0x558, (0x38B, 0x3AA, 0x4CE, 0x52E)),
+        ("SCAN_CEILING_Y", map_version - 0xB9FDC, (0x395, 0x436, 0x813, 0x89B, 0x905)),
+        ("SCAN_FLOOR_Y", map_version - 0xBA4DC, (0x3AF, 0x46A, 0xC2E, 0xCAF, 0xD22)),
+        ("PICK_STATE", map_version + 0x10B8, (0x403, 0x45F, 0x510, 0x596, 0x5D1)),
+        ("PICK_X", map_version - 0x5BC, (0x40F, 0x533)),
+        ("PICK_Y", map_version - 0x5B8, (0x430, 0x4EA, 0x550)),
+        ("PICKED_SECTOR", map_version + 0x10C0, (0x442, 0x476, 0x4A2, 0x4F6, 0x55C, 0x5B7)),
+        ("PICKED_WALL", map_version + 0x10C6, (0x44C, 0x480, 0x4AC, 0x500, 0x566, 0x584, 0x5C1)),
+        ("PICKED_SURFACE", map_version + 0x10BE, (0x458, 0x487, 0x4B4, 0x509, 0x58D, 0x5C8)),
+        ("VIEW_HORIZON", map_version - 0x530, (0x4E4, 0x54A)),
+        ("WALL_NEXT_WALL", walls + 22, (0x57E,)),
+        ("NEXT_SCAN", map_version - 0x9D3DC, (0x5E0, 0x9D7, 0xE03)),
+        ("GROUP_LAST_SCAN", map_version - 0xA9BDC, (0x616, 0xA00, 0xA40, 0xE2C)),
+        ("TEXTURE_V_STEP", map_version + 0x1112, (0x648, 0xA72)),
+        ("TEXTURE_MODE", map_version + 0x1111, (0x651, 0xA7B)),
+        ("SECTOR_CEILING_TILE", sectors + 12, (0x660,)),
+        ("TEXTURE_TILE", map_version + 0x10DE,
+         (0x666, 0x676, 0x6AF, 0x6C5, 0x6CC, 0x716, 0xA90, 0xAA1, 0xADA, 0xAF0, 0xAF7, 0xB41)),
+        ("SECTOR_CEILING_PALETTE", sectors + 7, (0x684,)),
+        ("TEXTURE_PALETTE", map_version + 0x1110, (0x68A, 0xAB5)),
+        ("SECTOR_CEILING_SHADE", sectors + 5, (0x692,)),
+        ("TEXTURE_SHADE", map_version - 0x53C, (0x698, 0xAC3)),
+        ("SECTOR_CEILING_X_PAN", sectors + 6, (0x69E,)),
+        ("TEXTURE_X_PAN", map_version - 0x540, (0x6A8, 0x736, 0xAD3, 0xB60)),
+        ("TILE_ANIMATION", map_version - 0x689D4, (0x6B6, 0xAE1)),
+        ("TILE_SIZE_BITS", map_version - 0x7C15C, (0x6D4, 0xAFF)),
+        ("TEXTURE_V_SHIFT", map_version + 0x10DC,
+         (0x6DE, 0x6FB, 0x707, 0x70F, 0x72F, 0xB09, 0xB26, 0xB32, 0xB3A, 0xB58)),
+        ("TILE_HEIGHTS", sprites - 0xE300, (0x6E6, 0x71E, 0xB11, 0xB49)),
+        ("SKY_Y_OFFSET", map_version + 0x28, (0x726, 0xB51)),
+        ("SKY_TEXTURE_ORIGIN", map_version - 0x56C, (0x741, 0xB6A)),
+        ("SKY_PROJECTION", map_version + 0x1114, (0x7B0, 0xBD9)),
+        ("SKY_ANGLE_SCALE", map_version - 0x514, (0x7F4, 0xC1D)),
+        ("CLIP_RIGHT_EDGE", map_version - 0xC33DC, (0x805, 0x88D, 0x8F9)),
+        ("SKY_COLUMN_STEP", map_version - 0xB90DC,
+         (0x80C, 0x894, 0x8FF, 0x9BB, 0xA0E, 0xC35, 0xCB6, 0xD28, 0xDE7, 0xE3A)),
+        ("SKY_COLUMN_U", map_version - 0xB95DC,
+         (0x81A, 0x8A2, 0x90B, 0x9C0, 0xA13, 0xC43, 0xCC4, 0xD34, 0xDEC, 0xE3F)),
+        ("SKY_BOTTOM_Y", map_version - 0xBA9DC,
+         (0x827, 0x8AE, 0x944, 0x966, 0x9AC, 0x9F3, 0xC50, 0xCD0, 0xD6A, 0xD82, 0xD92, 0xDD8, 0xE1F)),
+        ("VIEW_ANGLE", map_version + 0x10DA, (0x846, 0x884, 0x975, 0xC6F, 0xCDF, 0xDA1)),
+        ("SKY_TOP_Y", map_version - 0xBAEDC,
+         (0x859, 0x8C9, 0x989, 0x9A7, 0x9EE, 0xC82, 0xCF2, 0xDB5, 0xDD3, 0xE1A)),
+        ("SKY_ANGLE_TABLE", map_version - 0x7315C, (0x8B6, 0x913, 0x96E, 0xCD8, 0xD3C, 0xD9A)),
+        ("SINE_TABLE", sprites - 0x1100, (0x928, 0xD4E)),
+        ("SECTOR_FLOOR_TILE", sectors + 24, (0xA8A,)),
+        ("SECTOR_FLOOR_PALETTE", sectors + 19, (0xAAF,)),
+        ("SECTOR_FLOOR_SHADE", sectors + 17, (0xABD,)),
+        ("SECTOR_FLOOR_X_PAN", sectors + 18, (0xAC9,)),
+        ("CLIP_LEFT_EDGE", map_version - 0xC38DC, (0xC3C, 0xCBD, 0xD2E)),
+    )
+    code = assemble(nasm, work, "game/draw_wall_group",
+                    "-DPROJECT_SLOPED_FLOOR_COLUMN=0x8609", "-DPROJECT_WALL_Z=0xFF85",
+                    "-DDRAW_FLAT_CEILING=0x1F0E", "-DTILE_ANIMATION_OFFSET=0x98CD",
+                    "-DDRAW_SKY_STRIP=0x2772", "-DDRAW_FLAT_FLOOR=0x233B",
+                    "-DDRAW_GROUP_RETURN=0x5B7A",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} wall group preparation and plane rendering"
+    if len(code) != 0xE50:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_animations(blob, data_at, pages, nasm, work, version, name):
     edition = version, name
     layout = MAP_LOAD_LAYOUT[edition]
@@ -3338,6 +3442,7 @@ def verify(reference, nasm):
             neighbor = verify_neighbor_height(blob, data_at, pages, nasm, work, version, name)
             draw_rooms = verify_draw_rooms(blob, data_at, pages, nasm, work, version, name)
             wall_visibility = verify_wall_visibility(blob, data_at, pages, nasm, work, version, name)
+            draw_wall_group = verify_draw_wall_group(blob, data_at, pages, nasm, work, version, name)
             animations = verify_animations(blob, data_at, pages, nasm, work, version, name)
             visibility = verify_visibility(blob, data_at, pages, nasm, work, version, name)
             vertices = verify_wall_vertices(blob, data_at, pages, nasm, work, version, name)
@@ -3408,7 +3513,7 @@ def verify(reference, nasm):
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_movement + sprite_lists
-                       + draw_rooms + wall_visibility + animations + neighbor + len(engine_data)
+                       + draw_rooms + wall_visibility + draw_wall_group + animations + neighbor + len(engine_data)
                        + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)
