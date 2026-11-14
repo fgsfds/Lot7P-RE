@@ -340,3 +340,8 @@ The serial buffer initializer allocates conventional memory for two
 4 KiB rings and copies the 384-byte real-mode handler template into
 the same block. The initializer and the runtime byte-copy routine
 match 214 code bytes and 17 LE relocation sites per executable.
+
+Multiplayer control messages announce joins and departures, and the
+IPX join path returns the current peer list to the joining node.
+The handler and broadcast wrappers match 373 code bytes and 16 LE
+relocation sites per executable.

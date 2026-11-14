@@ -1333,6 +1333,31 @@ def verify_serial_buffers(blob, data_at, pages, nasm, work, version, name):
     return len(code) + len(copy)
 
 
+def verify_control_packets(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] + 0x5D8A
+    map_version = layout[6]
+    code = assemble(nasm, work, "game/control_packets", f"-DMAP_VERSION={map_version}")
+    label = f"{version}/{name} multiplayer control packets"
+    if len(code) != 0x175:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (0x1092, (0x5DBA, 0x5E75)),
+        (0x10E6, (0x5DE3, 0x5E8D)),
+        (0x10E8, (0x5DF1,)),
+        (0x10EA, (0x5E26,)),
+        (0x10EC, (0x5DDC, 0x5E14, 0x5E41, 0x5E86)),
+        (0x10EE, (0x5DEA, 0x5E05, 0x5E96)),
+        (-0x689F4, (0x5E3A, 0x5E52)),
+        (-0x68E14, (0x5E5D,)),
+    )
+    targets = {offset - 0x5D8A: (2, map_version + delta, 4)
+               for delta, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1621,7 +1646,8 @@ def verify(reference, nasm):
             communications_setup = verify_communications_setup(
                 blob, data_at, pages, nasm, work, version, name)
             serial_buffers = verify_serial_buffers(blob, data_at, pages, nasm, work, version, name)
-            matched = (serial_buffers + communications_setup + game_packet_receive + game_packet_send
+            control_packets = verify_control_packets(blob, data_at, pages, nasm, work, version, name)
+            matched = (control_packets + serial_buffers + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
                        + serial_init + ipx_init + screen_text + planar_text
