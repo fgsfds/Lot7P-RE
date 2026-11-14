@@ -345,3 +345,9 @@ Multiplayer control messages announce joins and departures, and the
 IPX join path returns the current peer list to the joining node.
 The handler and broadcast wrappers match 373 code bytes and 16 LE
 relocation sites per executable.
+
+The vertical collision query starts with the current sector's ceiling
+and floor. It visits nearby sectors through passable walls and tightens
+those bounds using the vertical extents of blocking sprites. The shared
+routine matches 1,225 code bytes and 51 LE relocation sites per
+executable.

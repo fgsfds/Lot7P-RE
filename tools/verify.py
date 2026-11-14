@@ -1358,6 +1358,53 @@ def verify_control_packets(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_vertical_bounds(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x5EFF
+    map_version, _, count, sectors, sprites = layout[6:]
+    queue = map_version - 0xD4D4C
+    override = CLIP_HEIGHT_OVERRIDE[edition]
+    code = assemble(nasm, work, "game/vertical_bounds",
+                    f"-DMAP_VERSION={map_version}", f"-DSECTORS={sectors}", f"-DSPRITES={sprites}",
+                    f"-DSECTOR_QUEUE={queue}", f"-DSECTOR_COUNT={count}",
+                    f"-DHEIGHT_OVERRIDE={override}")
+    label = f"{version}/{name} vertical collision bounds"
+    if len(code) != 0x4C9:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (-0xD4D4C, (0x064, 0x087, 0x346, 0x377, 0x3C9)),
+        (-0x649D4, (0x4A8,)),
+        (-0x5E9D4, (0x460,)),
+        (-0x506D4, (0x403, 0x417)),
+        (-0x506D0, (0x42B, 0x43F)),
+        (-0x506CC, (0x447, 0x47A)),
+        (-0x506C8, (0x3EA,)),
+        (-0x506C5, (0x46C,)),
+        (-0x506C4, (0x458,)),
+        (-0x286D4, (0x091,)),
+        (-0x286D2, (0x098,)),
+        (-0x286D0, (0x2B3,)),
+        (-0x286CC, (0x046, 0x2BC, 0x38E)),
+        (-0x286C4, (0x2E0,)),
+        (-0x286C0, (0x04E, 0x2E9, 0x31D, 0x39D)),
+        (-0x206D4, (0x0C0, 0x0D6)),
+        (-0x206D0, (0x0C6, 0x0E0)),
+        (-0x206CC, (0x0CD,)),
+        (-0x206CA, (0x268, 0x285)),
+        (-0x206C0, (0x0B3, 0x246, 0x2AA, 0x2D7, 0x30B, 0x33E, 0x361)),
+        (0x2C, (0x317,)),
+        (0x8A, (0x3D1,)),
+        (0x10CA, (0x05D, 0x06B, 0x078, 0x335, 0x368, 0x388, 0x4B5)),
+    )
+    targets = {offset: (2, map_version + delta, 4)
+               for delta, offsets in operands for offset in offsets}
+    targets.update({offset: (2, override, 2) for offset in (0x297,)})
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1647,7 +1694,8 @@ def verify(reference, nasm):
                 blob, data_at, pages, nasm, work, version, name)
             serial_buffers = verify_serial_buffers(blob, data_at, pages, nasm, work, version, name)
             control_packets = verify_control_packets(blob, data_at, pages, nasm, work, version, name)
-            matched = (control_packets + serial_buffers + communications_setup + game_packet_receive + game_packet_send
+            vertical_bounds = verify_vertical_bounds(blob, data_at, pages, nasm, work, version, name)
+            matched = (vertical_bounds + control_packets + serial_buffers + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
                        + serial_init + ipx_init + screen_text + planar_text
