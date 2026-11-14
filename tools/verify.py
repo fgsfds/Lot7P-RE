@@ -846,6 +846,21 @@ def verify_automap(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_planar_text(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] + 0x3F99
+    sprites = layout[-1]
+    narrow_font = sprites - 0x4F508
+    code = assemble(nasm, work, "game/draw_planar_text", f"-DSPRITES={sprites}")
+    label = f"{version}/{name} planar text and status message"
+    if len(code) != 0x327:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    compare_fixups(pages, start, len(code),
+                   {0x42: (2, narrow_font, 4), 0x54: (2, narrow_font + 0x400, 4)}, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1113,7 +1128,8 @@ def verify(reference, nasm):
             vga_line = verify_vga_line(blob, data_at, pages, nasm, work, version, name)
             vga_modes = verify_vga_modes_and_grid(blob, data_at, pages, nasm, work, version, name)
             automap = verify_automap(blob, data_at, pages, nasm, work, version, name)
-            matched = (automap + vga_modes + vga_line + sector_and_input + clip_build + clip_move
+            planar_text = verify_planar_text(blob, data_at, pages, nasm, work, version, name)
+            matched = (planar_text + automap + vga_modes + vga_line + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_lists
                        + animations + neighbor + len(engine_data)

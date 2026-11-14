@@ -262,3 +262,9 @@ the viewing direction, and uses wall and sector visibility bitsets.
 It calls the planar clear, map grid, and line routines reconstructed
 above. The renderer matches 3,112 code bytes and 52 LE fixups per
 executable.
+
+Planar text drawing selects a narrow or wide eight-row font and writes
+glyph masks in VGA write mode 2. Byte-aligned glyphs use one framebuffer
+byte per row. Unaligned rows split across two bytes. The status-message
+wrapper pads text to 56 characters. Together the routines match 807
+code bytes and two LE fixups per executable.
