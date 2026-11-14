@@ -394,3 +394,9 @@ The profiling report prints each engine category's share of work and
 elapsed time, followed by the overall frame rate. The report and
 its format strings match 574 bytes and 16 LE relocation sites per
 executable.
+
+The timing reset clears profiling counters, frame and animation ticks,
+and shared serial timestamps. The segment-box test rejects endpoints
+outside the same boundary, then checks crossings of the diagonals.
+Together the routines match 365 code bytes and six LE relocation sites
+per executable.

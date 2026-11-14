@@ -1695,6 +1695,22 @@ def verify_profile_report(blob, data_at, code_pages, pages, nasm, work, version,
     return len(code) + len(formats)
 
 
+def verify_timing_and_box_test(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + 0x4DB
+    map_version = layout[6]
+    code = assemble(nasm, work, "game/timing_and_box_test", f"-DMAP_VERSION={map_version}")
+    label = f"{version}/{name} timing reset and segment-box test"
+    if len(code) != 0x16D:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    fields = {0x08: -0xD7174, 0x14: 0x40, 0x1A: 0x44,
+              0x20: -0x610, 0x25: 0x18, 0x2C: 0x14}
+    targets = {offset: (2, map_version + delta, 4) for offset, delta in fields.items()}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1994,7 +2010,8 @@ def verify(reference, nasm):
             art_init = verify_art_initialization(blob, data_at, pages, nasm, work, version, name)
             profile_report = verify_profile_report(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
-            matched = (profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            timing_and_box = verify_timing_and_box_test(blob, data_at, pages, nasm, work, version, name)
+            matched = (timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
