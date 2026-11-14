@@ -372,3 +372,9 @@ The sprite texture-column routine ends the code object in all four
 executables. It patches six immediate operands before drawing a column
 and skips pixels whose palette index is 255. The original instruction
 bytes and all ten relocation sites match across the four builds.
+
+Tile animation uses the tile flags and the animation tick to select
+an oscillating, forward, or backward frame offset. The tile loader
+opens the numbered archive as needed, allocates cache space, and
+reads the tile from its recorded file offset. The two helpers match
+424 code bytes and 23 LE relocation sites per executable.

@@ -1528,6 +1528,51 @@ def verify_sprite_rendering(blob, data_at, code_size, pages, nasm, work, version
     return len(code) + len(column)
 
 
+TILE_OPEN_OFFSETS = {
+    (RETAIL, "LAART000.DAT"): 0xF48B,
+    (RETAIL, "LTART000.DAT"): 0xF462,
+    (PATCH, "LAART000.DAT"): 0xF494,
+    (PATCH, "LTART000.DAT"): 0xF468,
+}
+
+
+def verify_tile_helpers(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    base = layout[0] + layout[3]
+    map_version = layout[6]
+    animation = assemble(nasm, work, "game/tile_animation_offset",
+                         f"-DMAP_VERSION={map_version}")
+    label = f"{version}/{name} tile animation offset"
+    if len(animation) != 0x90:
+        raise ValueError(f"{label}: wrong routine length")
+    start = base - 0x90
+    compare(blob, data_at + start, animation, label)
+    targets = {offset: (2, map_version - 0x689D4, 4) for offset in (0x0F, 0x23, 0x30)}
+    targets[0x1B] = (2, map_version - 0x610, 4)
+    compare_fixups(pages, start, len(animation), targets, label)
+
+    open_file = TILE_OPEN_OFFSETS[edition]
+    code = assemble(nasm, work, "game/load_tile",
+                    f"-DMAP_VERSION={map_version}", f"-DOPEN_FILE={open_file}")
+    label = f"{version}/{name} tile archive loading"
+    if len(code) != 0x118:
+        raise ValueError(f"{label}: wrong routine length")
+    start = base - 0x41DC
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (0x8015C, (0x11, 0xFF)), (0x6CEDC, (0x1E, 0xF8)),
+        (0x5C4, (0x2B, 0x31, 0x10F)), (0x6DEDC, (0x3B,)),
+        (0x5C0, (0x47, 0x65)), (0x614, (0x53, 0xD4, 0xEA, 0x104)),
+        (0x5D1, (0x7C,)), (0x5D2, (0x95,)), (0x5D3, (0xB8,)),
+        (0x5D8, (0xC7,)), (0x7715C, (0xE5,)),
+    )
+    targets = {offset: (2, map_version - delta, 4)
+               for delta, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(animation) + len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1822,7 +1867,8 @@ def verify(reference, nasm):
             wall_projection = verify_wall_projection(blob, data_at, pages, nasm, work, version, name)
             sprite_rendering = verify_sprite_rendering(
                 blob, data_at, layout.code_size, pages, nasm, work, version, name)
-            matched = (sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            tile_helpers = verify_tile_helpers(blob, data_at, pages, nasm, work, version, name)
+            matched = (tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
