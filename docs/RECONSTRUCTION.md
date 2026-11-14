@@ -171,9 +171,11 @@ filenames and padding and 449 LE relocation sites per release.
 Each simulation tick saves player position, angle, pitch, and map zoom
 before updating players and sector effects. The view interpolates
 those values with a fraction clamped to 0�256 and takes the shortest
-arc for angles. The nearby sound helper scales volume by squared
-distance from the local player. These routines match 535 code bytes
-and 44 LE relocation sites in each prologue.
+arc for angles. It then draws the 3D or map view, handles the timed
+overlay and interface state, and presents the frame. The nearby sound
+helper scales volume by squared distance from the local player. These
+routines match 1,058 code bytes and 78 LE relocation sites in each
+prologue.
 
 ## Launcher
 

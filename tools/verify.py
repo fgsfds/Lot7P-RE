@@ -835,16 +835,30 @@ def verify_prologue_view_and_tick(blob, data_at, pages, nasm, work, version, nam
         return 0
 
     map_version, _, sector_count = MAP_LOAD_LAYOUT[version, name][6:9]
-    start = 0x5B87 if version == RETAIL else 0x5B77
+    sectors = MAP_LOAD_LAYOUT[version, name][-2]
+    patched = version == PATCH
+    start = 0x5B77 if patched else 0x5B87
+    renderer_shift = 0x2A if patched else 0
+    render_calls = {
+        "DRAW_ROOMS": 0x559D - renderer_shift,
+        "DRAW_MASKS": 0xCB50 - renderer_shift,
+        "DRAW_SCALED_OVERLAY": 0x166AE - renderer_shift,
+        "DRAW_MAP_VIEW": 0x12C95 - renderer_shift,
+        "DRAW_INTERFACE_ONE": 0x2FBC,
+        "DRAW_INTERFACE_FOUR": 0x3499,
+        "DRAW_INTERFACE_MENU": 0x32AB,
+        "SHOW_PROLOGUE_SCREENS": 0x373F,
+        "PRESENT_FRAME": 0xB205 - renderer_shift,
+    }
     fields = (
         ("FIRST_PLAYER", sector_count - 12, sector_count - 12, 4, (0x23,)),
         ("PLAYER_X", 0x4F9C, 0x71B0, 2, (0x33,)),
         ("OLD_PLAYER_X", 0x4F94, 0x7180, 2, (0x3A, 0x47)),
         ("PLAYER_Y", 0x4FAC, 0x71B8, 2, (0x51,)),
         ("OLD_PLAYER_Y", 0x4FA4, 0x7188, 2, (0x58, 0x65)),
-        ("PLAYER_Z", 0x4FBC, 0x71C0, 2, (0x70,)),
+        ("PLAYER_Z", 0x4FBC, 0x71C0, 2, (0x70, 0x19B, 0x1A3)),
         ("OLD_PLAYER_Z", 0x4FB4, 0x7190, 2, (0x77, 0x84)),
-        ("VIEW_PITCH", 0x4FDC, 0x71D8, 2, (0x8F,)),
+        ("VIEW_PITCH", 0x4FDC, 0x71D8, 2, (0x8F, 0x169, 0x175, 0x1B1)),
         ("OLD_VIEW_PITCH", 0x4F8C, 0x71A8, 2, (0x96, 0xA3)),
         ("PLAYER_ANGLE", 0x8DA0, 0xAFB4, 2, (0xB1,)),
         ("OLD_PLAYER_ANGLE", 0x8D94, 0xAF9C, 2, (0xB9,)),
@@ -854,14 +868,31 @@ def verify_prologue_view_and_tick(blob, data_at, pages, nasm, work, version, nam
     )
     definitions = [(symbol, retail if version == RETAIL else patch, width, offsets)
                    for symbol, retail, patch, width, offsets in fields]
+    view_definitions = definitions + [
+        ("VIEW_MODE", 0xB332 if patched else 0x911A, 2, (0x117, 0x270)),
+        ("PLAYER_SECTOR", 0xAFDC if patched else 0x8DC4, 2, (0x125, 0x181)),
+        ("LOCAL_PLAYER", 0x33F6 if patched else 0x17A8, 2, (0x154,)),
+        ("OVERLAY_GATE", 0xB090 if patched else 0x8E74, 2, (0x15C,)),
+        ("FLOOR_Z", sectors + 20, 4, (0x18A,)),
+        ("OVERLAY_STARTED", 0x16A6 if patched else 0x1798, 2, (0x1BE, 0x1D2)),
+        ("GAME_CLOCK", 0xB0B8 if patched else 0x8EA0, 2, (0x1C6, 0x1F5)),
+        ("OVERLAY_START", 0xB058 if patched else 0x8E50, 2, (0x1CB, 0x1FB)),
+        ("OVERLAY_ELAPSED", 0xB03C if patched else 0x8E38, 2,
+         (0x1DA, 0x1E6, 0x200, 0x206, 0x20F, 0x220, 0x23A, 0x268)),
+        ("INTERFACE_STATE", 0x15ED if patched else 0x16DF, 2, (0x291, 0x2FB)),
+        ("INTERFACE_MODE", 0x15EF if patched else 0x16E1, 2, (0x2BC, 0x2F2)),
+        ("TAG_81_COUNT", 0x3412 if patched else 0x17C4, 2, (0x2D0, 0x2DA)),
+        ("TAG_82_COUNT", 0x3414 if patched else 0x17C6, 2, (0x2E8, 0x304)),
+    ]
     code = assemble(nasm, work, "game/prologue_view",
-                    *(f"-D{symbol}={address}" for symbol, address, _, _ in definitions))
-    label = f"{version}/{name} prologue view interpolation"
-    if len(code) != 0x10A:
+                    *(f"-D{symbol}={address - 0x2BBF}" for symbol, address in render_calls.items()),
+                    *(f"-D{symbol}={address}" for symbol, address, _, _ in view_definitions))
+    label = f"{version}/{name} prologue view rendering"
+    if len(code) != 0x315:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
-               for _, address, width, offsets in definitions for offset in offsets}
+               for _, address, width, offsets in view_definitions for offset in offsets}
     compare_fixups(pages, start, len(code), targets, label)
 
     tick_fields = {
