@@ -3,8 +3,8 @@ bits 32
 %define GRAPHICS_INDEX 0x3ce
 %define GRAPHICS_DATA 0x3cf
 %define FRAMEBUFFER 0xa0000
-%define NARROW_FONT (SPRITES - 0x4f508)
-%define WIDE_FONT (NARROW_FONT + 0x400)
+%include "planar_fonts.inc"
+
 %define RETURN_POP_8 (-0xa699)
 
 ; Draw an eight-row glyph string in planar VGA write mode 2.

@@ -1,0 +1,2 @@
+%define NARROW_FONT (SPRITES - 0x4f508)
+%define WIDE_FONT (NARROW_FONT + 0x400)

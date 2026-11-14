@@ -861,6 +861,33 @@ def verify_planar_text(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_screen_text(blob, data_at, pages, nasm, work, version, name, string_code):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] + 0x42C0
+    string_length = string_code + 0x7C - start
+    map_version, count, sprites = layout[6], layout[8], layout[-1]
+    narrow_font = sprites - 0x4F508
+    code = assemble(nasm, work, "game/screen_text_and_projection",
+                    f"-DSPRITES={sprites}", f"-DMAP_VERSION={map_version}",
+                    f"-DSECTOR_COUNT={count}", f"-DSTRING_LENGTH={string_length}")
+    label = f"{version}/{name} sprite projection, screen text, and random state"
+    if len(code) != 0x217:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = {
+        0x42CE: narrow_font - 0x1F300, 0x42ED: narrow_font - 0x23300,
+        0x42FD: sprites - 0x6B00, 0x430B: sprites + 8,
+        0x4311: map_version - 0x558, 0x431D: sprites - 0x6B00,
+        0x432C: sprites + 15, 0x4334: sprites - 0x3B00, 0x433C: sprites - 0xE300,
+        0x435C: map_version - 0x530, 0x4381: narrow_font, 0x4393: narrow_font + 0x400,
+        0x4418: count - 0x68, 0x4451: map_version - 0x57C, 0x4473: map_version - 0x5A8,
+        0x44BA: map_version + 0x30, 0x44D1: map_version + 0x30,
+    }
+    targets = {offset - 0x42C0: (2, value, 4) for offset, value in operands.items()}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1129,7 +1156,10 @@ def verify(reference, nasm):
             vga_modes = verify_vga_modes_and_grid(blob, data_at, pages, nasm, work, version, name)
             automap = verify_automap(blob, data_at, pages, nasm, work, version, name)
             planar_text = verify_planar_text(blob, data_at, pages, nasm, work, version, name)
-            matched = (planar_text + automap + vga_modes + vga_line + sector_and_input + clip_build + clip_move
+            screen_text = verify_screen_text(blob, data_at, pages, nasm, work, version, name,
+                                             string_code)
+            matched = (screen_text + planar_text + automap + vga_modes + vga_line
+                       + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_lists
                        + animations + neighbor + len(engine_data)

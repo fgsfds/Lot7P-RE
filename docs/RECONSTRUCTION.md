@@ -268,3 +268,10 @@ glyph masks in VGA write mode 2. Byte-aligned glyphs use one framebuffer
 byte per row. Unaligned rows split across two bytes. The status-message
 wrapper pads text to 56 characters. Together the routines match 807
 code bytes and two LE fixups per executable.
+
+The sprite projection helper computes a screen anchor from projected X,
+depth, and the sprite's height and tile dimensions. A separate text
+routine draws glyph pixels through either the VGA sequencer or the
+linear framebuffer. The adjacent random-state routine computes
+`(21 * seed + 1) & 0xffff`. These routines match 535 code bytes and
+17 LE fixups per executable.
