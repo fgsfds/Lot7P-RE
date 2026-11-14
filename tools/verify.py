@@ -48,6 +48,64 @@ MAIN_WRAPPER_LAYOUTS = {
 }
 
 
+# File operands and calls in the opening block of main. Calls are main-relative.
+RESOURCE_SYMBOLS = ("READ_BINARY", "VOICE_HANDLE", "VOICE_TABLE", "MUSIC_TABLE",
+                    "OPEN_FILE", "RESOURCE_ERROR", "READ_ITEMS", "READ_CONFIG_BYTES",
+                    "FORMAT_NUMBER", "UPPERCASE", "SOUND_PATH", "MAP_PATH")
+MAIN_RESOURCES = {
+    (RETAIL, "LAART000.DAT"): (
+        0x251, 0x8A5C, 0x883C, 0x8664, 0x24777, 0x2E10, 0x22F37, 0x247C9,
+        0x24872, 0x2488D, 0x48E4, 0x69EC),
+    (RETAIL, "LTART000.DAT"): (
+        0x284, 0x90F4, 0x8ED4, 0x8CBC, 0x1C9DB, 0x14D1, 0x1B15A, 0x1CA2C,
+        0x1CAD5, 0x1CAF0, 0x4F3C, 0x7044),
+    (PATCH, "LAART000.DAT"): (
+        0x179, 0xB164, 0xAF44, 0xAD54, 0x246F4, 0x2E74, 0x22EB4, 0x24746,
+        0x247EF, 0x2480A, 0x6D94, 0x90E4),
+    (PATCH, "LTART000.DAT"): (
+        0x1AC, 0xB30C, 0xB0EC, 0xAEB8, 0x1CA3C, 0x1529, 0x1B1BB, 0x1CA8D,
+        0x1CB36, 0x1CB51, 0x7130, 0x9248),
+}
+
+
+def verify_main_resources(blob, data_at, layout, pages, nasm, work, version, name):
+    symbols = dict(zip(RESOURCE_SYMBOLS, MAIN_RESOURCES[version, name], strict=True))
+    read_binary = symbols["READ_BINARY"]
+    voice_handle = symbols["VOICE_HANDLE"]
+    prologue = name == "LTART000.DAT"
+    patched_campaign = version == PATCH and not prologue
+    symbols.update(VOICE_FILE=read_binary + 3, MUSIC_FILE=read_binary + 16,
+                   PATCHED_PROLOGUE=int(prologue and version == PATCH), PATCHED_CAMPAIGN=int(patched_campaign),
+                   VOICE_COUNT=voice_handle + 0x46)
+    code = assemble(nasm, work, "game/main_resources",
+                    *(f"-D{symbol}={value}" for symbol, value in symbols.items()))
+    main = layout.entry + STARTUP_CALLS[version, name][1] + MAIN_WRAPPER_LAYOUTS[version, name][1]
+    label = f"{version}/{name} resource initialization"
+    compare(blob, data_at + main, code, label)
+    targets = {
+        0x14: read_binary + 3, 0x19: read_binary, 0x25: voice_handle,
+        0x33: 0xBC, 0x3F: symbols["VOICE_TABLE"], 0x53: read_binary + 16,
+        0x58: read_binary, 0x64: voice_handle - 4, 0x72: 0xBC, 0x7E: symbols["MUSIC_TABLE"],
+    }
+    path_shift = 13 if patched_campaign else 0
+    if patched_campaign:
+        targets[0xB3] = symbols["VOICE_COUNT"]
+    targets.update({
+        0xD3 + path_shift: symbols["SOUND_PATH"], 0xD8 + path_shift: read_binary + 29,
+        0xE1 + path_shift: symbols["MAP_PATH"], 0xE6 + path_shift: read_binary + 42,
+    })
+    compare_fixups(pages, main, len(code),
+                   {offset: (2, target, 2) for offset, target in targets.items()}, label)
+
+    filenames = (b"rb\0LVART000.DAT\0LMART000.DAT\0"
+                 + (b"LOSP0000.DAT\0L0ART000.DAT\0" if prologue
+                    else b"LOSP0001.DAT\0L1ART000.DAT\0"))
+    start = layout.code_pages * PAGE_SIZE + read_binary
+    compare(blob, data_at + start, filenames, label)
+    compare_fixups(pages, start, len(filenames), {}, label)
+    return len(code) + len(filenames)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -216,7 +274,8 @@ def verify(reference, nasm):
             expected_size = data_at + (len(pages) - 1) * PAGE_SIZE + layout.final_page_size
             if len(blob) != expected_size:
                 raise ValueError(f"{label}: trailing page size differs")
-            matched = len(runtime) + len(wrapper) + len(callbacks) + table_bytes + len(selector) + len(thunks) + padding
+            resources = verify_main_resources(blob, data_at, layout, pages, nasm, work, version, name)
+            matched = len(runtime) + len(wrapper) + len(callbacks) + table_bytes + len(selector) + len(thunks) + padding + resources
             print(f"{label}: {matched}/{len(blob)} restored bytes ({matched / len(blob):.2%}), "
                   f"{len(loader)} loader bytes checked separately")
 

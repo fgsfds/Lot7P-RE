@@ -40,6 +40,13 @@ startup and exit code cover far-context restoration and interrupt-vector
 handling. Together these additions account for seven relocations per
 game executable.
 
+One assembly source reproduces the opening block of all four game main
+routines, including voice and music resource loading, configuration
+byte conversion, and initial sound and map filenames. Each build
+supplies its own addresses. Conditional assembly preserves the patched
+campaign's extra voice-count calculation and the patched prologue's
+register ordering.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
