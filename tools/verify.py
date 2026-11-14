@@ -650,6 +650,8 @@ def verify_prologue_player(blob, data_at, pages, nasm, work, version, name):
         start = 0x4440
         clip_move, load_height_tile = 0x1105C - 0x1478, 0xB748 - 0x1478
         vertical_smoothing = 0x16DC
+        view_mode, view_width, local_player = 0x911A, 0x8DA4, 0x17A8
+        set_viewport, draw_view_border = 0x15DAB - 0x1478, 0xE117 - 0x1478
         input_flags, tick_step = 0x90FE, 0x92A0
         forced_forward, forward_input, strafe_input, turn_input = 0x9128, 0x913D, 0x9137, 0x9131
         player_angle, player_sector = 0x8DA0, 0x8DC4
@@ -658,6 +660,8 @@ def verify_prologue_player(blob, data_at, pages, nasm, work, version, name):
         start = 0x4430
         clip_move, load_height_tile = 0x11032 - 0x1478, 0xB71E - 0x1478
         vertical_smoothing = 0x15EA
+        view_mode, view_width, local_player = 0xB332, 0xAFA0, 0x33F6
+        set_viewport, draw_view_border = 0x15D81 - 0x1478, 0xE0ED - 0x1478
         input_flags, tick_step = 0xB316, 0xB4C6
         forced_forward, forward_input, strafe_input, turn_input = 0xB348, 0xB363, 0xB35D, 0xB357
         player_angle, player_sector = 0xAFB4, 0xAFDC
@@ -670,7 +674,9 @@ def verify_prologue_player(blob, data_at, pages, nasm, work, version, name):
         ("SINE_TABLE", sprites - 0x1100, 4, (0x43, 0x6F, 0xFE, 0x121, 0x153, 0x17B)),
         ("FORWARD_INPUT", forward_input, 2, (0x81, 0xA0, 0xDF, 0x105)),
         ("STRAFE_INPUT", strafe_input, 2, (0xA7, 0x130, 0x15A)),
-        ("INPUT_FLAGS", input_flags, 2, (0xB6, 0x209, 0x257, 0x260, 0x290, 0x2BB, 0x381, 0x392, 0x3B4, 0x3C5)),
+        ("INPUT_FLAGS", input_flags, 2,
+         (0xB6, 0x209, 0x257, 0x260, 0x290, 0x2BB, 0x381, 0x392, 0x3B4, 0x3C5,
+          0x52C, 0x55C, 0x599, 0x6DE)),
         ("PLAYER_SECTOR", player_sector, 2, (0x1A2, 0x1CA, 0x2F3, 0x344, 0x3E6, 0x419)),
         ("PLAYER_Z", player_z, 2, (0x1AA, 0x31E, 0x34B, 0x460, 0x479, 0x497, 0x49F, 0x4C4, 0x4D4, 0x4DC, 0x4FC, 0x504, 0x516)),
         ("PLAYER_Y", player_y, 2, (0x1B1, 0x352, 0x445)),
@@ -681,12 +687,17 @@ def verify_prologue_player(blob, data_at, pages, nasm, work, version, name):
         ("HEIGHT_TILE_CACHE", sprites - 0x1C808, 4, (0x404, 0x43C)),
         ("VERTICAL_SMOOTHING", vertical_smoothing, 2, (0x46C,)),
         ("PLAYER_Z_VELOCITY", player_z + 8, 2, (0x48B, 0x4B2, 0x4BE, 0x4E2, 0x50A)),
+        ("VIEW_MODE", view_mode, 2, (0x522,)),
+        ("MAP_ZOOM", player_z + 16, 2, (0x53F, 0x548, 0x551, 0x574, 0x584, 0x58D)),
+        ("VIEW_WIDTH", view_width, 2, (0x5AD, 0x5BB, 0x5D0, 0x624, 0x6F3, 0x702, 0x717, 0x73A)),
+        ("LOCAL_PLAYER", local_player, 2, (0x5C3, 0x70A)),
     )
     code = assemble(nasm, work, "game/prologue_player", f"-DCLIP_MOVE={clip_move}",
                     f"-DLOAD_HEIGHT_TILE={load_height_tile}",
+                    f"-DSET_VIEWPORT={set_viewport}", f"-DDRAW_VIEW_BORDER={draw_view_border}",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
-    label = f"{version}/{name} prologue player movement"
-    if len(code) != 0x51A:
+    label = f"{version}/{name} prologue player movement and view size"
+    if len(code) != 0x78D:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)

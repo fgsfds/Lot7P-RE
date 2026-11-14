@@ -149,8 +149,10 @@ handling, and updates heading and view pitch. The pitch moves toward
 100 when neither look input is held. Vertical movement accounts for
 sector heights and player input, with an optional 64-by-64 height tile.
 The smoothed path updates vertical velocity and clamps the result to
-the floor and ceiling. The matched block covers 1,306 code bytes and
-87 LE relocation sites in each release.
+the floor and ceiling. The view-size inputs adjust map zoom in map
+mode and resize the local 3D viewport otherwise. Shrinking the 3D view
+redraws the exposed border. The matched block covers 1,933 code bytes
+and 108 LE relocation sites in each release.
 
 ## Launcher
 

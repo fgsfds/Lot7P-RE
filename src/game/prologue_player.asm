@@ -352,4 +352,190 @@ update_prologue_player:
     jmp short .after_vertical_movement
 .set_direct_height:
     mov [eax + PLAYER_Z], edi
+
+; Resize the map view or the local 3D viewport according to the view mode.
 .after_vertical_movement:
+    movsx eax, si
+    lea edi, [eax + eax]
+    cmp byte [eax + VIEW_MODE], 0x2
+    jnz short .check_shrink_view
+    mov dx, [edi + INPUT_FLAGS]
+    xor dh, dh
+    and dl, 0x20
+    test dx, dx
+    jng short .check_map_zoom_in
+    shl eax, byte 0x2
+    cmp dword [eax + MAP_ZOOM], 0x30
+    jng short .check_map_zoom_in
+    mov edx, [eax + MAP_ZOOM]
+    sar edx, byte 0x4
+    sub [eax + MAP_ZOOM], edx
+.check_map_zoom_in:
+    movsx edx, si
+    mov ax, [nosplit edx * 2 + INPUT_FLAGS]
+    xor ah, ah
+    and al, 0x10
+    test ax, ax
+    jng near .after_view_size
+    mov eax, edx
+    shl eax, byte 0x2
+    cmp dword [eax + MAP_ZOOM], 0x1000
+    jnl near .after_view_size
+    mov edx, [eax + MAP_ZOOM]
+    sar edx, byte 0x4
+    add [eax + MAP_ZOOM], edx
+    jmp near .after_view_size
+.check_shrink_view:
+    mov ax, [edi + INPUT_FLAGS]
+    xor ah, ah
+    and al, 0x20
+    test ax, ax
+    jng near .check_grow_view
+    cmp word [edi + VIEW_WIDTH], 0x40
+    jng near .check_grow_view
+    sub word [edi + VIEW_WIDTH], 0x8
+    cmp si, [LOCAL_PLAYER]
+    jnz near .check_grow_view
+    movsx edx, word [edi + VIEW_WIDTH]
+    mov ebp, edx
+    sar ebp, 1
+    mov eax, 0xa0
+    sub eax, ebp
+    mov ebp, eax
+    add eax, edx
+    dec eax
+    mov [esp + 0x18], eax
+    imul edx, edx, 0xc8
+    mov ebx, 0x140
+    mov eax, edx
+    sar edx, byte 0x1f
+    idiv ebx
+    mov edx, eax
+    sar edx, 1
+    mov ebx, 0x64
+    sub ebx, edx
+    mov [esp + 0x1c], ebx
+    add eax, ebx
+    dec eax
+    mov [esp + 0x10], eax
+    mov eax, ebp
+    mov edx, ebx
+    mov ebx, [esp + 0x18]
+    mov ecx, [esp + 0x10]
+    call SET_VIEWPORT
+
+; Redraw the four strips exposed when the viewport shrinks.
+    movsx edx, word [edi + VIEW_WIDTH]
+    add edx, 0x8
+    mov eax, edx
+    sar eax, 1
+    mov ecx, 0xa0
+    sub ecx, eax
+    lea eax, [edx + ebp - 0x1]
+    mov [esp], eax
+    imul edx, edx, 0xc8
+    mov ebx, 0x140
+    mov eax, edx
+    sar edx, byte 0x1f
+    idiv ebx
+    mov edi, eax
+    sar edi, 1
+    mov edx, 0x64
+    sub edx, edi
+    mov edi, edx
+    add eax, [esp + 0x1c]
+    dec eax
+    mov [esp + 0x8], eax
+    push eax
+    lea eax, [ebp - 0x1]
+    push eax
+    push edx
+    push ecx
+    xor eax, eax
+    xor edx, edx
+    mov ebx, 0x263
+    xor ecx, ecx
+    call DRAW_VIEW_BORDER
+    push dword [esp + 0x8]
+    push dword [esp + 0x4]
+    push edi
+    mov eax, [esp + 0x24]
+    inc eax
+    push eax
+    xor eax, eax
+    xor edx, edx
+    mov ebx, 0x263
+    xor ecx, ecx
+    call DRAW_VIEW_BORDER
+    mov eax, [esp + 0x1c]
+    dec eax
+    push eax
+    push dword [esp + 0x1c]
+    push edi
+    push ebp
+    xor eax, eax
+    xor edx, edx
+    mov ebx, 0x263
+    xor ecx, ecx
+    call DRAW_VIEW_BORDER
+    push dword [esp + 0x8]
+    push dword [esp + 0x1c]
+    mov eax, [esp + 0x18]
+    inc eax
+    push eax
+    push ebp
+    xor eax, eax
+    xor edx, edx
+    mov ebx, 0x263
+    xor ecx, ecx
+    call DRAW_VIEW_BORDER
+.check_grow_view:
+    movsx eax, si
+    add eax, eax
+    mov dx, [eax + INPUT_FLAGS]
+    xor dh, dh
+    and dl, 0x10
+    test dx, dx
+    jng near .after_view_size
+    cmp word [eax + VIEW_WIDTH], 0x140
+    jg near .after_view_size
+    add word [eax + VIEW_WIDTH], 0x8
+    cmp si, [LOCAL_PLAYER]
+    jnz near .after_view_size
+    cmp word [eax + VIEW_WIDTH], 0x140
+    jng short .measure_grown_view
+    xor ebp, ebp
+    mov [esp + 0x1c], ebp
+    mov dword [esp + 0x18], 0x13f
+    mov dword [esp + 0x10], 0xc7
+    jmp short .set_grown_view
+.measure_grown_view:
+    movsx edx, word [eax + VIEW_WIDTH]
+    mov ebp, edx
+    sar ebp, 1
+    mov eax, 0xa0
+    sub eax, ebp
+    mov ebp, eax
+    add eax, edx
+    dec eax
+    mov [esp + 0x18], eax
+    imul edx, edx, 0xc8
+    mov ebx, 0x140
+    mov eax, edx
+    sar edx, byte 0x1f
+    idiv ebx
+    mov edx, eax
+    sar edx, 1
+    mov ebx, 0x64
+    sub ebx, edx
+    mov [esp + 0x1c], ebx
+    add eax, ebx
+    dec eax
+    mov [esp + 0x10], eax
+.set_grown_view:
+    mov eax, ebp
+    mov edx, [esp + 0x1c]
+    mov ebx, [esp + 0x18]
+    mov ecx, [esp + 0x10]
+    call SET_VIEWPORT
+.after_view_size:
