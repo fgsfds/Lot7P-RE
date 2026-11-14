@@ -1015,7 +1015,7 @@ def verify_prologue_spawn(blob, data_at, pages, nasm, work, version, name):
         return 0
 
     patched = version == PATCH
-    map_version, _, sector_count, _, sprites = MAP_LOAD_LAYOUT[version, name][6:]
+    map_version, _, sector_count, sectors, sprites = MAP_LOAD_LAYOUT[version, name][6:]
     start = 0x6881 if patched else 0x6891
     call_shift = 0x2A if patched else 0
     calls = {
@@ -1024,18 +1024,26 @@ def verify_prologue_spawn(blob, data_at, pages, nasm, work, version, name):
         "SET_VIEWPORT": 0x124E2 - call_shift,
         "DRAW_VIEW_BORDER": 0xA84E - call_shift,
         "RESTORE_REGISTERS": -0x314,
+        "RANDOM_NUMBER": 0x16FB0 if patched else 0x16FD5,
+        "POINT_IN_SECTOR": 0x8AD0 - call_shift,
+        "VECTOR_ANGLE": 0x8BB0 - call_shift,
+        "PLAY_SPATIAL_SOUND": -0x62FF if patched else -0x630F,
     }
     fields = (
         ("FIRST_PLAYER", sector_count - 12, 4, (0x07,)),
         ("PLAYER_SECTOR", 0xAFDC if patched else 0x8DC4, 2, (0x1D,)),
         ("PLAYER_SPRITE", 0xAFD4 if patched else 0x8DB0, 2, (0x2C,)),
-        ("PLAYER_X", 0x71B0 if patched else 0x4F9C, 2, (0x3D,)),
-        ("PLAYER_Y", 0x71B8 if patched else 0x4FAC, 2, (0x4B,)),
+        ("PLAYER_X", 0x71B0 if patched else 0x4F9C, 2, (0x3D, 0x2A4, 0x2CA)),
+        ("PLAYER_Y", 0x71B8 if patched else 0x4FAC, 2, (0x4B, 0x296, 0x2DB)),
         ("PLAYER_Z", 0x71C0 if patched else 0x4FBC, 2, (0x59,)),
-        ("PLAYER_ANGLE", 0xAFB4 if patched else 0x8DA0, 2, (0x98,)),
+        ("PLAYER_ANGLE", 0xAFB4 if patched else 0x8DA0, 2, (0x98, 0x27C)),
         ("NEXT_PLAYER", map_version - 0x68E14, 4, (0xDF,)),
-        ("LOCAL_PLAYER", 0x33F6 if patched else 0x17A8, 2, (0xF4, 0x15D)),
+        ("LOCAL_PLAYER", 0x33F6 if patched else 0x17A8, 2, (0xF4, 0x15D, 0x274, 0x2C3)),
         ("VIEW_WIDTH", 0xAFA0 if patched else 0x8DA4, 2, (0xFD, 0x118, 0x165)),
+        ("SECTOR_COUNT", sector_count, 4, (0x1B4,)),
+        ("SECTORS", sectors, 4, (0x1D5,)),
+        ("WALLS", sectors + 0x8000, 4, (0x1FA,)),
+        ("SPATIAL_SOUND_ENABLED", 0x14F8 if patched else 0x15EC, 2, (0x266,)),
     )
     sprite_fields = (
         ("X", 0, 0x44), ("Y", 4, 0x52), ("Z", 8, 0x66),
@@ -1049,12 +1057,18 @@ def verify_prologue_spawn(blob, data_at, pages, nasm, work, version, name):
     code = assemble(nasm, work, "game/prologue_spawn",
                     *(f"-D{symbol}={address}" for symbol, address in calls.items()),
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
-    label = f"{version}/{name} prologue player sprites and viewport initialization"
-    if len(code) != 0x190:
+    label = f"{version}/{name} prologue spawn and sprite sound"
+    if len(code) != 0x315:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
                for _, address, width, offsets in fields for offset in offsets}
+    targets.update({
+        0x1C6: (2, sectors + 8, 4), 0x1CC: (2, sectors + 20, 4),
+        0x1E2: (2, sectors + 2, 4), 0x200: (2, sectors + 0x8004, 4),
+        0x28F: (2, sprites + 4, 4), 0x29D: (2, sprites, 4),
+        0x2D1: (2, sprites, 4), 0x2E2: (2, sprites + 4, 4),
+    })
     compare_fixups(pages, start, len(code), targets, label)
     return len(code)
 

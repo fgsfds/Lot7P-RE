@@ -192,8 +192,11 @@ per release.
 Prologue initialization creates one sprite per connected player and
 copies its position and heading from player state. The viewport
 initializer centers the view and draws a border when the configured
-width is below 320 pixels. Both routines match 400 code bytes and 27
-LE relocation sites per release.
+width is below 320 pixels. The random placement helper averages a
+sector's wall vertices and checks that the resulting point lies inside
+the sector. The sprite sound helper calculates direction and attenuation
+relative to the local player. These routines match 789 code bytes and
+46 LE relocation sites per release.
 
 ## Launcher
 
