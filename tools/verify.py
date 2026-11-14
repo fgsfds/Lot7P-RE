@@ -1113,6 +1113,41 @@ def verify_communications_interrupts(blob, data_at, pages, nasm, work, version, 
     return len(code)
 
 
+def verify_ipx_nodes(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    start = layout[0] + layout[3] + 0x5143
+    map_version = layout[6]
+    copy_bytes = COMMUNICATIONS_COPY_OFFSETS[edition] - (0x5143 - 0x4BF1)
+    code = assemble(nasm, work, "game/ipx_nodes",
+                    f"-DMAP_VERSION={map_version}", f"-DCOPY_BYTES={copy_bytes}")
+    label = f"{version}/{name} IPX node registration and removal"
+    if len(code) != 0x2D3:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (-0xE288C, 2, (0x14B,)),
+        (-0xE256C, 2, (0x229,)),
+        (-0xE250C, 2, (0x1C6,)),
+        (-0xE2502, 2, (0x1DC,)),
+        (-0xE2501, 2, (0x1E2,)),
+        (-0x68EDC, 4, (0x056, 0x08C, 0x0A5, 0x0C2, 0x24A, 0x25F)),
+        (-0x68E14, 4, (0x02E, 0x0AD, 0x0CA, 0x288, 0x29F, 0x2AF, 0x2B6, 0x2C7)),
+        (-0x689F4, 4, (0x01B, 0x03A, 0x063, 0x0DB, 0x26D)),
+        (-0x6B4, 4, (0x10B, 0x113, 0x11D, 0x140, 0x17F, 0x187, 0x191, 0x1B4, 0x1F9,
+                         0x21B)),
+        (-0x6B0, 4, (0x0E6, 0x0EE, 0x0F7, 0x100, 0x124, 0x15A, 0x162, 0x16B, 0x174,
+                         0x198, 0x1E7, 0x1FF)),
+        (0x10E8, 4, (0x073, 0x07A, 0x27C)),
+        (0x10EA, 4, (0x00A, 0x09C, 0x0D3, 0x275, 0x28E)),
+        (0x10EE, 4, (0x0E1,)),
+    )
+    targets = {offset: (2, map_version + displacement, width)
+               for displacement, width, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1391,7 +1426,8 @@ def verify(reference, nasm):
                 blob, data_at, pages, nasm, work, version, name)
             communications_interrupts = verify_communications_interrupts(
                 blob, data_at, pages, nasm, work, version, name)
-            matched = (communications_interrupts + communications_send + serial_shutdown
+            ipx_nodes = verify_ipx_nodes(blob, data_at, pages, nasm, work, version, name)
+            matched = (ipx_nodes + communications_interrupts + communications_send + serial_shutdown
                        + serial_init + ipx_init + screen_text + planar_text
                        + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move

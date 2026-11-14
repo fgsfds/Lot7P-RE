@@ -305,3 +305,9 @@ transmit and receive queues and updates the receive timestamp when it
 sees the packet delimiter. The two handlers share their interrupt
 return sequence and match 604 code bytes and 47 LE relocation sites
 per executable.
+
+IPX node registration assigns a free slot, rebuilds the active
+node list, and queries the DOS driver for address information.
+Removal clears the slot and unlinks it from that list. The two
+routines match 723 code bytes and 55 LE relocation sites per
+executable.
