@@ -287,3 +287,8 @@ area, programs the baud divisor and UART framing, probes FIFO support,
 and enables the serial IRQ. IPX shutdown closes the socket and restores
 the saved timer vector. Together the routines match 579 code bytes and
 35 LE relocation sites per executable.
+
+Serial shutdown drains pending UART output, masks the serial IRQ,
+and restores the saved real-mode and protected-mode interrupt vectors.
+The shutdown routine, port read, and vector restoration helper match
+401 code bytes and 23 LE relocation sites per executable.

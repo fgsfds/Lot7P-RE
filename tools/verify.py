@@ -981,6 +981,56 @@ def verify_serial_and_ipx_shutdown(blob, data_at, pages, nasm, work, version, na
     return len(code)
 
 
+def verify_serial_shutdown(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    base = layout[0] + layout[3]
+    map_version = layout[6]
+    _, print_error, get_vector, set_vector, _ = IPX_INIT_LAYOUT[edition]
+    read_port = print_error - 0x979
+    code = assemble(nasm, work, "game/serial_shutdown",
+                    f"-DMAP_VERSION={map_version}", f"-DSET_INTERRUPT_VECTOR={set_vector - 0x60B}",
+                    f"-DREAD_PORT={read_port}")
+    label = f"{version}/{name} serial shutdown"
+    if len(code) != 0x10F:
+        raise ValueError(f"{label}: wrong routine length")
+    start = base + 0x4AE2
+    compare(blob, data_at + start, code, label)
+    operands = (
+        (0x680, (0x05, 0x90, 0xB1)),
+        (0x660, (0x0A,)),
+        (0x507B8, (0x1C,)),
+        (0x650, (0x28, 0x4E, 0x70, 0xA3, 0xE8, 0xF4)),
+        (0x690, (0x3F, 0x5F, 0x80)),
+        (0x688, (0x69,)),
+        (0x678, (0x98,)),
+        (0x69C, (0xCB,)),
+    )
+    targets = {offset: (2, map_version - distance, 4)
+               for distance, offsets in operands for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+
+    port_io = assemble(nasm, work, "game/read_port")
+    compare(blob, data_at + start + read_port, port_io, label)
+    compare_fixups(pages, start + read_port, len(port_io), {}, label)
+
+    start = base + 0x5C5F
+    simulate = get_vector - (0x5C5F - 0x44D7) + 0x14B
+    vectors = assemble(nasm, work, "game/restore_serial_vectors",
+                       f"-DMAP_VERSION={map_version}", f"-DSIMULATE_INTERRUPT={simulate}",
+                       f"-DINTERRUPT_REGISTERS={simulate - 0x1E}")
+    label = f"{version}/{name} restore serial vectors"
+    if len(vectors) != 0x7A:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, vectors, label)
+    operands = {0x0D: 0x69C, 0x17: 0x6A4, 0x21: 0x66C,
+                0x4B: 0x69C, 0x54: 0x670, 0x5D: 0x6A0}
+    compare_fixups(pages, start, len(vectors),
+                   {offset: (2, map_version - distance, 4)
+                    for offset, distance in operands.items()}, label)
+    return len(code) + len(port_io) + len(vectors)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1254,7 +1304,8 @@ def verify(reference, nasm):
             ipx_init = verify_ipx_init(blob, data_at, pages, nasm, work, version, name)
             serial_init = verify_serial_and_ipx_shutdown(
                 blob, data_at, pages, nasm, work, version, name)
-            matched = (serial_init + ipx_init + screen_text + planar_text + automap + vga_modes + vga_line
+            serial_shutdown = verify_serial_shutdown(blob, data_at, pages, nasm, work, version, name)
+            matched = (serial_shutdown + serial_init + ipx_init + screen_text + planar_text + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move
                        + clip_trace + visibility + vertices
                        + divide_error + map_loader + sprite_lists
