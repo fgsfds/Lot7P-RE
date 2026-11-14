@@ -117,6 +117,10 @@ The initialized data also reproduces the DOS-to-C error table, formatter
 character classes, and three startup callback records through the end of
 the file.
 
+The launcher formatter matches its conversion dispatch table, argument
+parsing, sign and field padding, and buffered output callback. The
+floating-point case matches through its call to the conversion helper.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 
