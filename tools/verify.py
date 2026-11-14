@@ -677,6 +677,7 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
     play_effect = (-0x2A36 if patched else -0x2A46) - 0x1478
     operate_sector = (-0x1D3D if patched else -0x1CF4) - 0x1478
     player_dispatch = 0x4370 if patched else 0x4380
+    select_panel_resource = (0x1928C if patched else 0x192CC) - 0x1478
     fields = (
         ("FORCED_FORWARD", forced_forward, 2, (0x19, 0x4E, 0x7B)),
         ("TICK_STEP", tick_step, 2, (0x23, 0xCB, 0x202, 0x338, 0x482, 0x4A6, 0x96A)),
@@ -709,12 +710,17 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
         ("NEAR_TAG_SPRITE", view_mode - 6, 2, (0x857,)),
         ("NEAR_TAG_WALL", view_mode - 2, 2,
          (0x85C, 0x893, 0x8AA, 0x8E3, 0x8F8, 0x931, 0x947, 0x9C6,
-          0xA2D, 0xA93, 0xAA4, 0xB49, 0xBE1, 0xBEF)),
+          0xA2D, 0xA93, 0xAA4, 0xB49, 0xBE1, 0xBEF,
+          0xC2E, 0xC5A, 0xCA5, 0xCF0, 0xD3B, 0xD86, 0xDD1, 0xE1C, 0xE67, 0xEAF,
+          0xF0E, 0xF44, 0xF86, 0xFB5, 0xFE4, 0x1013, 0x1042, 0x1071, 0x10A0, 0x10CF)),
         ("NEAR_TAG_SECTOR", view_mode - 4, 2, (0x861, 0xBAF, 0xBB9)),
-        ("WALL_TAGS", sectors + 0x801C, 4, (0x89C, 0x9B8, 0xBF8)),
+        ("WALL_TAGS", sectors + 0x801C, 4, (0x89C, 0x9B8, 0xBF8, 0xC13)),
         ("WALL_OVERPIC", sectors + 0x8012, 4, (0x8B4, 0x8ED)),
         ("WATER_SOUND", ouch_sound + 9, 2, (0x8D7, 0x925, 0x9AB)),
-        ("WALL_PIC", sectors + 0x8010, 4, (0x902, 0x93B, 0x9D0, 0xA26, 0xA46, 0xA5C, 0xB53)),
+        ("WALL_PIC", sectors + 0x8010, 4,
+         (0x902, 0x93B, 0x9D0, 0xA26, 0xA46, 0xA5C, 0xB53,
+          0xC38, 0xC64, 0xCAF, 0xCFA, 0xD45, 0xD90, 0xDDB, 0xE26, 0xE71, 0xEB9,
+          0xF18, 0xF4E, 0xF90, 0xFBF, 0xFEE, 0x101D, 0x104C, 0x107B, 0x10AA, 0x10D9)),
         ("PLAYER_WATER_WALL", 0xAF7C if patched else 0x8D74, 2, (0x94F, 0x95B)),
         ("WATER_SOUND_TIMER", 0xAF74 if patched else 0x8D54, 2, (0x971, 0x97E, 0x99A)),
         ("ACTIVE_CONTROL_WALL", 0x3422 if patched else 0x17D4, 2, (0x9FE, 0xA06, 0xA15, 0xA3F)),
@@ -732,6 +738,16 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
         ("CONTROL_COMMAND", 0x340C if patched else 0x17BE, 2, (0xB76, 0xB85, 0xB94)),
         ("USE_LATCH", view_mode + 6, 2, (0xBA1, 0xBD9)),
         ("SECTOR_HIGH_TAG", sectors + 30, 4, (0xBC5,)),
+        ("PANEL_ACTIVE", 0x33FC if patched else 0x17AE, 2, (0xC20, 0xEFE, 0xF39)),
+        ("PANEL_RESOURCE_ENABLED", 0x14F8 if patched else 0x15EC, 2,
+         (0xC6D, 0xCB8, 0xD03, 0xD4E, 0xD99, 0xDE4, 0xE2F, 0xE7A, 0xEC2,
+          0xF57, 0xF99, 0xFC8, 0xFF7, 0x1026, 0x1055, 0x1084, 0x10B3, 0x10E2)),
+        ("PANEL_RESOURCE_INDEX", 0x14FE if patched else 0x15F2, 2,
+         (0xC7B, 0xC84, 0xCC6, 0xCCF, 0xD11, 0xD1A, 0xD5C, 0xD65, 0xDA7, 0xDB0, 0xDF2, 0xDFB,
+          0xE3D, 0xE46, 0xE88, 0xE91, 0xED0, 0xED9, 0xF65, 0xFA7, 0xFD6, 0x1005,
+          0x1034, 0x1063, 0x1092, 0x10C1, 0x10F0)),
+        ("PANEL_RESOURCES", 0x14D0 if patched else 0x15C4, 2,
+         (0xC8B, 0xCD6, 0xD21, 0xD6C, 0xDB7, 0xE02, 0xE4D, 0xE98, 0xEE0, 0xF6C)),
     )
     code = assemble(nasm, work, "game/prologue_player", f"-DCLIP_MOVE={clip_move}",
                     f"-DLOAD_HEIGHT_TILE={load_height_tile}",
@@ -740,10 +756,11 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
                     f"-DPLAY_NAMED_SOUND={play_named_sound}",
                     f"-DFIND_NEAR_TAG={find_near_tag}", f"-DPLAY_EFFECT={play_effect}",
                     f"-DOPERATE_SECTOR={operate_sector}", f"-DPLAYER_DISPATCH={player_dispatch}",
+                    f"-DSELECT_PANEL_RESOURCE={select_panel_resource}",
                     "-DRELEASE_USE=0x158C", "-DAFTER_USE=0x1592", "-DOPERATE_TAGGED_WALL=0x14E4",
                     *(f"-D{symbol}={address}" for symbol, address, _, _ in fields))
     label = f"{version}/{name} prologue player update"
-    if len(code) != 0xC11:
+    if len(code) != 0x10FB:
         raise ValueError(f"{label}: wrong routine length")
     compare(blob, data_at + start, code, label)
     targets = {offset: (2, address, width)
@@ -757,6 +774,8 @@ def verify_prologue_player(blob, data_at, code_pages, pages, nasm, work, version
         0x3FD: (2, sectors + 26, 4),
         0x423: (2, sectors + 26, 4),
         0xAE4: (1, player_dispatch, 2),
+        0xC53: (1, player_dispatch + 0x20, 2),
+        0xF33: (1, player_dispatch + 0x48, 2),
     })
     compare_fixups(pages, start, len(code), targets, label)
     sound_names = assemble(nasm, work, "game/prologue_sound_names")

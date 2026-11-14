@@ -157,8 +157,11 @@ or the vertical clearance is below 2,048 Build Z units. The use action
 searches for nearby tagged geometry in the direction the player faces.
 Wall tag 7 changes water tiles and repeats `water.wav` on a timer.
 Wall tag 101 updates control tiles and dispatches commands based on
-their tile numbers. The verifier checks 3,089 code bytes, 21 bytes of
-sound filenames and padding, and 209 LE relocation sites per release.
+their tile numbers. Wall tag 102 uses two dispatch tables for tiles
+810 through 819. Selecting an entry can change the wall tile, select an
+associated resource, and play a sound. The verifier checks 4,347 code
+bytes, 21 bytes of sound filenames and padding, and 310 LE relocation
+sites per release.
 
 ## Launcher
 

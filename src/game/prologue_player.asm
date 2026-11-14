@@ -794,4 +794,228 @@ update_prologue_player:
     jnz near AFTER_USE
     xor edx, edx
     jmp near OPERATE_TAGGED_WALL
+
+; Tag 102 steps through the control tiles and selects the associated resource.
 .check_other_wall_tags:
+    cmp dword [eax + WALL_TAGS], 0x66
+    jnz near .check_next_wall_tag
+    cmp dword [PANEL_ACTIVE], 0x0
+    jz near .dispatch_inactive_panel
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov ax, [eax + WALL_PIC]
+    db 0x81, 0xe8
+    dd 0x32a  ; sub eax, 0x32a
+    cmp ax, strict word 0x9
+    ja near .operate_nearby_geometry
+    movzx eax, ax
+    jmp dword near [cs:eax * 4 + PLAYER_DISPATCH + 0x20]
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32b
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x1
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call SELECT_PANEL_RESOURCE
+    xor ebx, ebx
+    xor edx, edx
+    mov eax, 0x5e
+    jmp near .play_panel_sound
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32c
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x2
+.select_resource_2:
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call SELECT_PANEL_RESOURCE
+    xor ebx, ebx
+    xor edx, edx
+    mov eax, 0x5f
+    jmp near .play_panel_sound
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32d
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x3
+.select_resource_3:
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call SELECT_PANEL_RESOURCE
+    xor ebx, ebx
+    xor edx, edx
+    mov eax, 0x60
+    jmp near .play_panel_sound
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32e
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x4
+.select_resource_4:
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call SELECT_PANEL_RESOURCE
+    xor ebx, ebx
+    xor edx, edx
+    mov eax, 0x61
+    jmp near .play_panel_sound
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32f
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x5
+.select_resource_5:
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call SELECT_PANEL_RESOURCE
+    xor ebx, ebx
+    xor edx, edx
+    mov eax, 0x62
+    jmp near .play_panel_sound
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x330
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x6
+.select_resource_6:
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call SELECT_PANEL_RESOURCE
+    xor ebx, ebx
+    xor edx, edx
+    mov eax, 0x63
+    jmp near .play_panel_sound
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x331
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x7
+.select_resource_7:
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call SELECT_PANEL_RESOURCE
+    xor ebx, ebx
+    xor edx, edx
+    mov eax, 0x16
+    jmp near .play_panel_sound
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x332
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x8
+.select_resource_8:
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call SELECT_PANEL_RESOURCE
+    xor ebx, ebx
+    xor edx, edx
+    mov eax, 0x15
+    jmp short .play_panel_sound
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x333
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x9
+.select_resource_9:
+    movsx eax, word [PANEL_RESOURCE_INDEX]
+    mov eax, [eax * 4 + PANEL_RESOURCES]
+    call SELECT_PANEL_RESOURCE
+    xor ebx, ebx
+    xor edx, edx
+    mov eax, 0x25
+.play_panel_sound:
+    call PLAY_EFFECT
+    jmp near .operate_nearby_geometry
+    mov dword [PANEL_ACTIVE], 0x0
+    jmp near .operate_nearby_geometry
+.dispatch_inactive_panel:
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov ax, [eax + WALL_PIC]
+    db 0x81, 0xe8
+    dd 0x32a  ; sub eax, 0x32a
+    cmp ax, strict word 0x9
+    ja near .operate_nearby_geometry
+    movzx eax, ax
+    jmp dword near [cs:eax * 4 + PLAYER_DISPATCH + 0x48]
+    mov dword [PANEL_ACTIVE], 0x1
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32a
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x0
+    mov eax, [PANEL_RESOURCES]
+    call SELECT_PANEL_RESOURCE
+    mov eax, 0x5e
+    xor edx, edx
+    xor ebx, ebx
+    jmp near .play_panel_sound
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32b
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x1
+    jmp near .select_resource_2
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32c
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x2
+    jmp near .select_resource_3
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32d
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x3
+    jmp near .select_resource_4
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32e
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x4
+    jmp near .select_resource_5
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x32f
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x5
+    jmp near .select_resource_6
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x330
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x6
+    jmp near .select_resource_7
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x331
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x7
+    jmp near .select_resource_8
+    movsx eax, word [NEAR_TAG_WALL]
+    shl eax, byte 0x5
+    mov word [eax + WALL_PIC], 0x332
+    cmp word [PANEL_RESOURCE_ENABLED], 0x0
+    jz near .operate_nearby_geometry
+    mov word [PANEL_RESOURCE_INDEX], 0x8
+    jmp near .select_resource_9
+.check_next_wall_tag:
