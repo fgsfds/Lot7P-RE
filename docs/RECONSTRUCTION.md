@@ -111,6 +111,12 @@ directories through DOS, and walk semicolon-delimited search lists. They
 also match the original `.COM` and `.EXE` fallback order and wrappers for
 environment and explicit directory lists.
 
+The launcher stream initializer prepares the five built-in stream entries
+and configures stdin and stdout buffering based on the DOS device check.
+The initialized data also reproduces the DOS-to-C error table, formatter
+character classes, and three startup callback records through the end of
+the file.
+
 The remaining launcher runtime and game payloads still need independent
 source reconstruction. The archived binaries serve as comparison inputs.
 
