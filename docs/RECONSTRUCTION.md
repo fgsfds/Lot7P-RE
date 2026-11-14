@@ -193,3 +193,8 @@ routines. Each list initializes a free chain of 4,096 sprite slots.
 Insertion takes the first free slot, removal returns it to the chain,
 and a list change removes and reinserts the slot. The verifier checks
 1,183 code bytes and 72 LE fixups per executable.
+
+The neighboring-sector search scans the walls of the current sector
+for an adjacent sector with the nearest floor or ceiling Z coordinate
+in the specified direction. The verifier checks 195 code bytes and
+eight LE fixups per executable.

@@ -419,6 +419,26 @@ def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_neighbor_height(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] + 0x538
+    sectors = layout[-2]
+    walls = sectors + 0x8000
+    code = assemble(nasm, work, "game/neighbor_height", f"-DSECTORS={sectors}")
+    label = f"{version}/{name} neighboring sector height search"
+    if len(code) != 0xC3:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {
+        0x2C: sectors, 0x33: sectors + 2, 0x4B: walls + 20,
+        0x61: walls + 20, 0x6A: sectors + 20, 0x8D: walls + 20,
+        0x96: sectors + 8, 0xAF: walls + 20,
+    }
+    compare_fixups(pages, start, len(code),
+                   {offset: (2, value, 4) for offset, value in targets.items()}, label)
+    return len(code)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -672,7 +692,9 @@ def verify(reference, nasm):
                 compare_fixups(pages, start, len(payload), {}, label)
             map_loader = verify_map_loader(blob, data_at, pages, nasm, work, version, name)
             sprite_lists = verify_sprite_lists(blob, data_at, pages, nasm, work, version, name)
-            matched = (map_loader + sprite_lists + len(engine_data) + len(music_defaults) + len(sound_data)
+            neighbor = verify_neighbor_height(blob, data_at, pages, nasm, work, version, name)
+            matched = (map_loader + sprite_lists + neighbor + len(engine_data)
+                       + len(music_defaults) + len(sound_data)
                        + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
                        + len(callbacks) + table_bytes + len(selector) + len(thunks)
                        + padding + resources)
