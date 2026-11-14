@@ -329,3 +329,9 @@ It decodes escaped serial bytes, checks the serial checksum and
 sequence, and processes the sender and sequence prefix on IPX packets.
 The routine matches 1,032 code bytes and 63 LE relocation sites per
 executable.
+
+The checksum initializer builds a 256-entry table with polynomial
+0x1021. Serial vector setup saves both interrupt vectors before
+installing the real-mode and protected-mode handlers. Together the
+routines match 342 code bytes and 10 LE relocation sites per
+executable.

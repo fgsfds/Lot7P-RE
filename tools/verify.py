@@ -1265,6 +1265,39 @@ def verify_game_packet_receive(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_communications_setup(blob, data_at, pages, nasm, work, version, name):
+    edition = version, name
+    layout = MAP_LOAD_LAYOUT[edition]
+    base = layout[0] + layout[3]
+    map_version = layout[6]
+    checksum = assemble(nasm, work, "game/init_packet_checksum", f"-DMAP_VERSION={map_version}")
+    label = f"{version}/{name} checksum table initialization"
+    if len(checksum) != 0x57:
+        raise ValueError(f"{label}: wrong routine length")
+    start = base + 0x5AC5
+    compare(blob, data_at + start, checksum, label)
+    compare_fixups(pages, start, len(checksum), {0x45: (2, map_version - 0xE234C, 2)}, label)
+
+    start = base + 0x5B60
+    get_vector = IPX_INIT_LAYOUT[edition][2]
+    registers = get_vector + 0x12D - (0x5B60 - 0x44D7)
+    handler = base + 0x4FC8
+    vectors = assemble(nasm, work, "game/install_serial_vectors", f"-DMAP_VERSION={map_version}",
+                       f"-DDPMI_REGISTERS={registers}", f"-DSERIAL_HANDLER={handler}")
+    label = f"{version}/{name} serial vector installation"
+    if len(vectors) != 0xFF:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, vectors, label)
+    operands = {
+        0x0F: 0x69C, 0x3E: 0x66C, 0x47: 0x6A4, 0x53: 0x69C,
+        0x71: 0x670, 0x7D: 0x6A0, 0x8F: 0x69C, 0xCB: 0x69C,
+    }
+    targets = {offset: (2, map_version - distance, 4) for offset, distance in operands.items()}
+    targets[0x99] = (1, handler, 4)
+    compare_fixups(pages, start, len(vectors), targets, label)
+    return len(checksum) + len(vectors)
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -1550,7 +1583,11 @@ def verify(reference, nasm):
                 blob, data_at, pages, nasm, work, version, name)
             game_packet_receive = verify_game_packet_receive(
                 blob, data_at, pages, nasm, work, version, name)
-            matched = (game_packet_receive + game_packet_send + dos_memory + ipx_nodes + communications_interrupts + communications_send + serial_shutdown
+            communications_setup = verify_communications_setup(
+                blob, data_at, pages, nasm, work, version, name)
+            matched = (communications_setup + game_packet_receive + game_packet_send
+                       + dos_memory + ipx_nodes + communications_interrupts
+                       + communications_send + serial_shutdown
                        + serial_init + ipx_init + screen_text + planar_text
                        + automap + vga_modes + vga_line
                        + sector_and_input + clip_build + clip_move
