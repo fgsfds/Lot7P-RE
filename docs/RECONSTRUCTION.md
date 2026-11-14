@@ -103,6 +103,18 @@ executables. It seeks to the selected map, reads the header and
 geometry, and links the sprites. The verifier checks all 490 code bytes
 and 28 associated LE fixups per executable.
 
+## Prologue sector tags
+
+LSPGDX's sector handler provides names for gameplay checks in the prologue.
+The original `LTART000.DAT` reads the low tag from offset `0x1c` of each
+32-byte sector record. The first map in both releases contains one sector
+for each of tags 77, 78, 81, and 82. In both executables, tag 77 clears a
+wall status byte and sets two train state flags. Tag 78 writes `0x11` to
+a wall status byte and clears both flags and three other state values.
+Tags 81 and 82 increment separate word counters. This dispatch starts at
+code-object offset `0x2fc8` in retail and `0x2fb6` in the November patch.
+[LSPGDX sector handler](https://gitlab.com/m210/LSPGDX/-/blob/b77dd5ef07713e6dd6e83cb49eccb234dcb88fc1/core/src/ru/m210projects/LSP/Sectors.java)
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
@@ -406,3 +418,8 @@ writes a PCX header, and encodes runs of up to 63 pixels. The routine
 uses the filename template `capturxx.pcx`. The capture routine, planar
 pixel reader, and filename match 1,278 bytes and 55 LE relocation sites
 per executable.
+
+The vector angle helper uses axis and diagonal shortcuts and a signed
+lookup for other vectors. One square-root helper rescales a table lookup.
+The other uses integer Newton iteration. These three routines match 352
+code bytes and four LE relocation sites per executable.
