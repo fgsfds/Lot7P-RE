@@ -39,6 +39,15 @@ STARTUP_CALLS = {
 }
 
 
+# Wrapper-relative call targets and the data-object address of argv.
+MAIN_WRAPPER_LAYOUTS = {
+    (RETAIL, "LAART000.DAT"): (0xF5D98, -0x2DDBC, -0xAD04),
+    (RETAIL, "LTART000.DAT"): (0xF6428, -0x25FBF, -0xACE4),
+    (PATCH, "LAART000.DAT"): (0xF84A8, -0x2DD7A, -0xAD45),
+    (PATCH, "LTART000.DAT"): (0xF8654, -0x26051, -0xAD15),
+}
+
+
 # Callback order in the data object. For corresponding Watcom routine
 # targets, most patched offsets move by the same amount within each program.
 RETAIL_CALLBACKS = {
@@ -159,6 +168,7 @@ def verify(reference, nasm):
                 0x1DE: stack_base + 32, 0x1E4: stack_base + 4,
                 0x1EA: stack_base - 16, 0x1F4: bss_start,
                 0x217: stack_base - 8, 0x21D: stack_base - 4,
+                0x288: stack_base + 34, 0x291: stack_base + 34,
             }
             expected = {offset: (2, target, 2) for offset, target in expected_fixups.items()}
             expected[0x70] = (1, 3, 2)
@@ -168,6 +178,23 @@ def verify(reference, nasm):
             for offset in (0x172, 0x1EF, 0x20B):
                 expected[offset] = (2, bss_end, 4)
             compare_fixups(pages, layout.entry, len(runtime), expected, label)
+
+            arguments, game_main, runtime_exit = MAIN_WRAPPER_LAYOUTS[(version, name)]
+            retail = version == RETAIL
+            wrapper = assemble(nasm, work, "game/main_wrapper",
+                               f"-DSTACK_BASE={stack_base}", f"-DARGUMENTS={arguments}",
+                               f"-DSTACK_AVAILABLE={0x35A + retail}",
+                               f"-DPREPARE_ARGS={0x6345 + retail}", f"-DGAME_MAIN={game_main}",
+                               f"-DRUNTIME_EXIT={runtime_exit}", f"-DRETAIL_BUILD={int(retail)}")
+            if len(wrapper) != init - main_wrapper:
+                raise ValueError(f"{label}: wrapper does not end at initializer")
+            wrapper_start = layout.entry + main_wrapper
+            compare(blob, data_at + wrapper_start, wrapper, f"{label} main wrapper")
+            compare_fixups(pages, wrapper_start, len(wrapper), {
+                0x06: (2, stack_base + 12, 2), 0x25: (2, stack_base + 12, 2),
+                0x2C: (2, stack_base + 16, 2), 0x37: (2, arguments, 4),
+                0x3C: (2, arguments + 4, 4),
+            }, label)
 
             callbacks = assemble(nasm, work, "game/runtime_callbacks", f"-DBSS_START={bss_start}")
             callback_start = layout.entry + init
@@ -189,7 +216,7 @@ def verify(reference, nasm):
             expected_size = data_at + (len(pages) - 1) * PAGE_SIZE + layout.final_page_size
             if len(blob) != expected_size:
                 raise ValueError(f"{label}: trailing page size differs")
-            matched = len(runtime) + len(callbacks) + table_bytes + len(selector) + len(thunks) + padding
+            matched = len(runtime) + len(wrapper) + len(callbacks) + table_bytes + len(selector) + len(thunks) + padding
             print(f"{label}: {matched}/{len(blob)} restored bytes ({matched / len(blob):.2%}), "
                   f"{len(loader)} loader bytes checked separately")
 

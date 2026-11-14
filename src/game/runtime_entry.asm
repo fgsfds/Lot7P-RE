@@ -202,3 +202,64 @@ startup:
 
     mov ds, [cs:ENTRY_OFFSET + 0x74]
     ret
+
+.restore_far_context:
+    db 0x8b, 0xc8, 0x8b, 0xc2, 0x8b, 0xe5 ; mov ecx, eax / mov eax, edx / mov esp, ebp
+    xchg [ebp + 0x28], ecx
+    xchg [ebp + 0x2c], eax
+    pop gs
+    pop fs
+    pop es
+    pop ds
+    pop edi
+    pop esi
+    pop ebp
+    pop ebx
+    pop ebx
+    pop edx
+    retf
+
+    cli
+    ret
+
+.set_interrupt_vector:
+    push edx
+    mov edx, ebx
+    cmp byte [STACK_BASE + 34], 2
+    jb short .normal_vector
+    cmp byte [STACK_BASE + 34], 8
+    ja short .normal_vector
+    push ds
+    mov ds, ecx
+    mov cl, al
+    mov al, 4
+    mov ah, 0x25
+    int 0x21
+    pop ds
+    jmp short .vector_done
+.normal_vector:
+    push ds
+    mov ds, ecx
+    mov ah, 0x25
+    int 0x21
+    pop ds
+.vector_done:
+    pop edx
+    ret
+
+    sti
+    ret
+
+    push ebp
+    mov ebp, esp
+    lea eax, [ebp + 0x10]
+    add eax, byte 4
+    mov eax, [eax - 4]
+    push eax
+    push byte 0
+    push dword [ebp + 0xc]
+    push dword [ebp + 8]
+    call 0x2d1
+    add esp, byte 16
+    pop ebp
+    ret

@@ -32,6 +32,14 @@ The patched campaign and prologue shift 15 corresponding callback
 targets by `-0x130` and `-0x20`, respectively. The stack-selector callback
 has a different displacement in each patch.
 
+The shared main wrapper prepares the arguments, calls the game entry
+point, and passes its return value to the runtime exit routine. The
+retail wrapper has an extra trailing `RET` byte. Its length is 75 bytes
+in retail and 74 bytes in the patch. An additional 105 bytes after the
+startup and exit code cover far-context restoration and interrupt-vector
+handling. Together these additions account for seven relocations per
+game executable.
+
 ## Launcher
 
 Both editions use the same 23,272-byte MZ launcher. Its 1 KiB header
