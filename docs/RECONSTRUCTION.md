@@ -779,3 +779,19 @@ bytes and nine LE relocation sites per executable across both releases.
 This adds 1,128 unique restored bytes to each game image; the complete
 standalone game-image assembly stage remains incomplete and C conversion
 has not started.
+
+Driver initialization scans all interrupt vectors for the SpaceWare signature,
+allocates its packet, and invokes function zero; paired wrappers invoke
+functions 20h and 1Fh. The mouse-extension initialization resets interrupt 33h,
+allocates a conventional-memory packet, and probes function 53C1h. It saves the
+first returned packet byte and frees the allocation on an unsuccessful probe.
+The callback entry restores DS, forwards register fields and an optional
+packet pointer to a near callback, and returns far. Packet wrappers retain
+the original ten- and fourteen-byte MOVS copies and direction-flag dependence.
+Other helpers encode the fields for function 5330h, query function 53C2h,
+simulate interrupt 33h, and allocate/free DOS memory through DPMI. These fifteen
+routines match 1,820 code bytes and 89 LE relocation sites per executable
+across both releases, adding 1,820 unique bytes to each game's coverage.
+The allocation code retains the original packed-selector dword loads,
+arithmetic shifts, and partially defined selector return registers. This
+checkpoint does not complete standalone game images or start C conversion.
