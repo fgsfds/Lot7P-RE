@@ -3429,6 +3429,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/mouse_driver_layouts.json").read_text())
     + json.loads((ROOT / "tools/fli_memory_layouts.json").read_text())
     + json.loads((ROOT / "tools/audio_backend_layouts.json").read_text())
+    + json.loads((ROOT / "tools/runtime_frontend_layouts.json").read_text())
 )
 
 

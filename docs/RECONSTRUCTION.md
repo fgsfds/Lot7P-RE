@@ -836,3 +836,26 @@ routines, so their bytes count once and the unique increase remains 2,059
 per image. The original reset-response overwrite, segment/direction-flag
 assumptions, and shutdown behavior are retained. These span checks do not
 prove source-only whole-game SHA matches; C conversion remains unstarted.
+
+The remaining engine table initializer builds 2,048 integer square-root
+entries, loads the original table/setup file blocks, and initializes the
+view table once. The heap wrappers retain selector extraction, allocation
+retries, expansion paths, and activity-byte writes. Buffered seek preserves
+pending output and reuses input-buffer ranges where possible. Item reading
+retains binary and text paths, short-read accounting, and the original
+32-bit size multiplication. Text input consumes the byte following CR and
+recognizes control-Z. Formatting and exit helpers preserve argument-list
+indirection and callback ordering. The pattern-fill helpers retain byte
+probes, rotating patterns, alignment stores, and their interior entry.
+
+The FX/music front ends now express twenty complete dispatch tables with
+156 entries, including targets outside their own source spans. Device
+selection, configuration records, error-message selection, and per-device
+register/stack/error behavior are retained. Numbered operation names and
+byte-valued music-control names intentionally leave unresolved backend
+semantics open. The source includes explicit callable-entry aliases after
+the tables and preserves alignment instructions and reserved zero bytes.
+Together these 39 source blocks reproduce 4,676 unique bytes and 287 LE
+relocation sites in each game executable. Current/parent verification
+confirms the increase with comparison ranges counted once. Standalone
+whole-game assembly remains incomplete and C conversion has not started.
