@@ -632,3 +632,12 @@ It interleaves sprites with masked walls using sprite/wall ordering tests
 and overlapping screen ranges, compacts the remaining sprite lists, and
 drains both lists. The shared routine matches 847 code bytes and 75 LE
 relocation sites in each executable across both releases.
+
+The masked-wall renderer limits the opening to the adjoining sectors'
+shared ceiling and floor bounds. It projects every other texture column,
+interpolates the columns between them, and handles horizontal flipping.
+It resolves animated overlay tiles, palette and panning, then intersects
+the opening with saved wall clipping. The routine updates a screen-space
+pick result and selects masked or translucent column drawing. The shared
+assembly matches 1,708 code bytes and 139 LE relocation sites per
+executable across both releases.

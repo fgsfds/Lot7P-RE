@@ -3409,6 +3409,82 @@ def verify_number_rendering(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+def verify_masked_wall(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + 0x163F
+    map_version = layout[6]
+    fields = (
+        ("CLIP_LOWER_Y", map_version - 0XC38DC, (0X499, 0X564, 0X5CA, 0X5D2, 0X622)),
+        ("CLIP_UPPER_Y", map_version - 0XC33DC, (0X48B, 0X55B, 0X592, 0X59A, 0X61A)),
+        ("COLUMN_DEPTH", map_version - 0XB9ADC, (0X329, 0X672)),
+        ("SCAN_FLOOR_Y", map_version - 0XB95DC, (0X308, 0X632, 0X688)),
+        ("SCAN_CEILING_Y", map_version - 0XB90DC, (0X2F2, 0X62A, 0X683)),
+        ("SAVED_CLIP_BYTES", map_version - 0XB8BDC, (0X587, 0X5B9)),
+        ("SCAN_LEFT_X", map_version - 0XB3BDC, (0XDB, 0X139, 0X154, 0X19D, 0X1CD, 0X247, 0X2A1, 0X31D, 0X47B, 0X4C1, 0X4DA, 0X4FD, 0X57C, 0X5AE, 0X601, 0X67E, 0X69B)),
+        ("SCAN_RIGHT_X", map_version - 0XAFBDC, (0X192, 0X1C5, 0X1F8, 0X265, 0X29A, 0X316, 0X4A1, 0X4C8, 0X4CE, 0X50E, 0X609, 0X678, 0X695)),
+        ("SAVED_CLIP_OFFSET", map_version - 0XABBDC, (0X576, 0X5A8)),
+        ("SCAN_LEFT_DEPTH", map_version - 0XA7BDC, (0X278,)),
+        ("SCAN_RIGHT_DEPTH", map_version - 0XA3BDC, (0X28D,)),
+        ("SCAN_LEFT_CAMERA_Y", map_version - 0X9B3DC, (0XB9, 0X118)),
+        ("SCAN_RIGHT_CAMERA_Y", map_version - 0X973DC, (0X11F,)),
+        ("SCAN_SECTOR", map_version - 0X933DC, (0X24,)),
+        ("SCAN_LEFT_CAMERA_X", map_version - 0X913DC, (0XA3, 0XCD, 0X105)),
+        ("SCAN_RIGHT_CAMERA_X", map_version - 0X8D3DC, (0XFE,)),
+        ("MASKED_WALL_SCANS", map_version - 0X893DC, (0X10,)),
+        ("SAVED_CLIP_SCANS", map_version - 0X873DC, (0X4B2, 0X51F)),
+        ("SCAN_WALL", map_version - 0X853DC, (0X18,)),
+        ("TILE_SIZE_BITS", map_version - 0X7C15C, (0X3EA,)),
+        ("TILE_ANIMATION", map_version - 0X689D4, (0X3BA,)),
+        ("TILE_HEIGHTS", map_version - 0X5E9D4, (0X3FC,)),
+        ("VIEW_LOWER_CLIP", map_version - 0X521D4, (0X492,)),
+        ("VIEW_UPPER_CLIP", map_version - 0X51CD4, (0X484,)),
+        ("SECTOR_CEILING_Z", map_version - 0X286CC, (0X3F, 0X50)),
+        ("SECTOR_FLOOR_Z", map_version - 0X286C0, (0X65, 0X76)),
+        ("WALL_FLAGS", map_version - 0X206CA, (0X226, 0X363)),
+        ("WALL_PALETTE", map_version - 0X206C9, (0X3D6,)),
+        ("WALL_X_REPEAT", map_version - 0X206C8, (0X9C, 0X1EE, 0X201, 0X233)),
+        ("WALL_Y_REPEAT", map_version - 0X206C7, (0X357,)),
+        ("WALL_X_PAN", map_version - 0X206C6, (0X396,)),
+        ("WALL_Y_PAN", map_version - 0X206C5, (0X3A2,)),
+        ("WALL_OVERLAY_TILE", map_version - 0X206C2, (0X370,)),
+        ("WALL_NEXT_SECTOR", map_version - 0X206C0, (0X34,)),
+        ("PICK_X", map_version - 0X5BC, (0X5FB,)),
+        ("PICK_Y", map_version - 0X5B8, (0X614,)),
+        ("TEXTURE_Z_OFFSET", map_version - 0X56C, (0X466, 0X474)),
+        ("VIEW_Z", map_version - 0X558, (0X2ED, 0X303, 0X433, 0X447)),
+        ("TEXTURE_Y_PAN", map_version - 0X540, (0X3AC, 0X46B)),
+        ("TEXTURE_X_PAN", map_version - 0X53C, (0X39C,)),
+        ("VIEW_WIDTH", map_version - 0X528, (0XB2, 0XD2, 0X111, 0X130, 0X2B5)),
+        ("VIEW_SCALE", map_version - 0X510, (0X2C1, 0X2D5)),
+        ("TEXTURE_COLUMN_PREVIOUS", map_version - 0X508, (0X1A7,)),
+        ("TEXTURE_COLUMN", map_version - 0X504, (0X178, 0X1B7, 0X1D6, 0X1E1, 0X210, 0X219, 0X254, 0X25D, 0X66D)),
+        ("TEXTURE_COLUMN_NEXT", map_version - 0X500, (0X1AE,)),
+        ("PICK_ACTIVE", map_version + 0X10B8, (0X5F3, 0X658)),
+        ("PICK_TYPE", map_version + 0X10BE, (0X64F,)),
+        ("PICK_SECTOR", map_version + 0X10C0, (0X63E,)),
+        ("PICK_WALL", map_version + 0X10C6, (0X648,)),
+        ("TEXTURE_V_SHIFT", map_version + 0X10DC, (0X3F4, 0X411, 0X41D, 0X425, 0X45C)),
+        ("TEXTURE_TILE", map_version + 0X10DE, (0X376, 0X387, 0X3B3, 0X3C9, 0X3E2)),
+        ("SAVED_CLIP_COUNT", map_version + 0X10E2, (0X5DF,)),
+        ("TEXTURE_PALETTE", map_version + 0X1110, (0X3DB,)),
+        ("TEXTURE_FLAGS", map_version + 0X1111, (0X369, 0X42B, 0X665)),
+        ("TEXTURE_V_STEP", map_version + 0X1112, (0X35D, 0X43F, 0X452)),
+    )
+    code = assemble(nasm, work, "game/draw_masked_wall",
+                    "-DPROJECT_WALL_ROWS=0x90AD", "-DTILE_ANIMATION_OFFSET=0x29F5",
+                    "-DWALL_FRONT=-0x7236", "-DDRAW_MASKED_COLUMNS=-0x3C75",
+                    "-DDRAW_TRANSLUCENT_COLUMNS=-0x323E", "-DRESTORE_REGISTERS=-0x135E",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} masked wall rendering"
+    if len(code) != 0x6AC:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_masked_pass(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 + 0x12F0
@@ -3812,6 +3888,7 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            masked_wall = verify_masked_wall(blob, data_at, pages, nasm, work, version, name)
             masked_pass = verify_masked_pass(blob, data_at, pages, nasm, work, version, name)
             atlas_text = verify_atlas_text(blob, data_at, pages, nasm, work, version, name)
             tile_copy = verify_tile_copy(blob, data_at, pages, nasm, work, version, name)
@@ -3830,7 +3907,7 @@ def verify(reference, nasm):
             music_event = verify_music_event(blob, data_at, pages, nasm, work, version, name)
             interrupts = verify_interrupts(blob, data_at, pages, nasm, work, version, name)
             music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
-            matched = (number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            matched = (masked_wall + number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
