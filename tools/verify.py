@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import subprocess
 from struct import pack
@@ -3418,6 +3419,123 @@ WORLD_SPRITE_LAYOUT = {
 }
 
 
+DISPLAY_LAYOUTS = {
+    (entry["version"], entry["name"]): entry
+    for entry in json.loads((ROOT / "tools/display_layouts.json").read_text())
+}
+
+
+def verify_display_init(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 - 0xCD6
+    map_version = layout[6]
+    edition = DISPLAY_LAYOUTS[version, name]
+    fields = (
+        ("VIEW_LEFT", map_version - 0X520, 2, 4, (0X41,)),
+        ("VIEW_TOP", map_version - 0X50C, 2, 4, (0X47,)),
+        ("VIEW_RIGHT", map_version - 0X51C, 2, 4, (0X4D,)),
+        ("VIEW_BOTTOM", map_version - 0X508, 2, 4, (0X57,)),
+        ("VIEW_WIDTH", map_version - 0X528, 2, 4, (0X61,)),
+        ("VIEW_SCALE", map_version - 0X510, 2, 4, (0X70,)),
+        ("VIEW_HEIGHT", map_version - 0X514, 2, 4, (0X76,)),
+        ("VIEW_SCALE_REMAINDER", map_version - 0X524, 2, 4, (0X7C,)),
+        ("FRAMEBUFFER_X_OFFSET", map_version - 0X518, 2, 4, (0X82,)),
+        ("STATE_EC5E4", map_version + 0X1114, 2, 4, (0X88,)),
+        ("STATE_EB4F8", map_version + 0X28, 2, 4, (0X91,)),
+        ("STATE_EC5DC", map_version + 0X110C, 2, 4, (0X99,)),
+        ("PICK_X", map_version - 0X5BC, 2, 4, (0X9F,)),
+        ("PICK_Y", map_version - 0X5B8, 2, 4, (0XA9,)),
+        ("PICK_ACTIVE", map_version + 0X10B8, 2, 4, (0XB6,)),
+        ("PICK_TYPE", map_version + 0X10BE, 2, 4, (0XBD,)),
+        ("ANIMATION_COUNT", map_version + 0X20, 2, 4, (0XC7,)),
+        ("CACHE_SIZE", map_version + 0X2C, 2, 4, (0XCD,)),
+        ("PALETTE_TABLES", map_version - 0XD4324, 2, 4, (0XDF,)),
+        ("TILE_CACHE", map_version - 0X6CEDC, 2, 4, (0XEA,)),
+        ("SPRITE_VISIBILITY", map_version - 0X68DF4, 2, 4, (0XFB,)),
+        ("WALL_VISIBILITY", map_version - 0X68BF4, 2, 4, (0X109,)),
+        ("MARK_SPRITES", map_version + 0X1113, 2, 4, (0X11A,)),
+        ("STATE_19D4", edition["values"]["STATE_19D4"], 2, 2, (0X121, 0X294)),
+        ("STATE_EC562", map_version + 0X1092, 2, 4, (0X12A, 0X133, 0X2F0, 0X341, 0X446)),
+        ("INPUT_DEVICE", map_version + 0X1091, 2, 4, (0X139, 0X142, 0X169)),
+        ("STATE_EC5A2", map_version + 0X10D2, 2, 4, (0X14F,)),
+        ("STATE_EC5A0", map_version + 0X10D0, 2, 4, (0X156,)),
+        ("STATE_EC59E", map_version + 0X10CE, 2, 4, (0X15E,)),
+        ("INPUT_DEVICE_READY", map_version + 0X10F2, 2, 4, (0X164, 0X18F, 0X1A8)),
+        ("VIEW_UPPER_CLIP", map_version - 0X51CD4, 2, 4, (0X1BA,)),
+        ("VIEW_LOWER_CLIP", map_version - 0X521D4, 2, 4, (0X1C1,)),
+        ("SPAN_START_X", map_version - 0XD494C, 2, 4, (0X1D8,)),
+        ("STATE_EB522", map_version + 0X52, 2, 4, (0X1EF,)),
+        ("STATE_EB51E", map_version + 0X4E, 2, 4, (0X1F4,)),
+        ("CODE_1ABE6", start + 0X5395, 1, 4, (0X202,)),
+        ("STATE_EB528", map_version + 0X58, 2, 4, (0X21D,)),
+        ("STATE_EB524", map_version + 0X54, 2, 4, (0X222,)),
+        ("CODE_101B0", start - 0X56A1, 1, 4, (0X233,)),
+        ("STATE_EAE94", map_version - 0X63C, 2, 4, (0X245,)),
+        ("STATE_EB52E", map_version + 0X5E, 2, 4, (0X256,)),
+        ("STATE_EB52A", map_version + 0X5A, 2, 4, (0X25B,)),
+        ("CODE_F460", start - 0X63F1, 1, 2, (0X267,)),
+        ("STATE_EC5B8", map_version + 0X10E8, 2, 4, (0X2A4, 0X3F5)),
+        ("STATE_EAE48", map_version - 0X688, 2, 4, (0X2AE,)),
+        ("STATE_EAE84", map_version - 0X64C, 2, 4, (0X2B7,)),
+        ("STATE_EC5BA", map_version + 0X10EA, 2, 4, (0X2BE, 0X315, 0X3C4)),
+        ("STATE_82ADC", map_version - 0X689F4, 2, 4, (0X2CF, 0X31C, 0X3CB)),
+        ("STATE_825F4", map_version - 0X68EDC, 2, 4, (0X2E4, 0X30E, 0X3B1)),
+        ("STATE_EC5BC", map_version + 0X10EC, 2, 4, (0X2FD,)),
+        ("STATE_EC5B6", map_version + 0X10E6, 2, 4, (0X305,)),
+        ("STATE_826BC", map_version - 0X68E14, 2, 4, (0X323, 0X3D2)),
+        ("STATE_EAE7C", map_version - 0X654, 2, 4, (0X346,)),
+        ("STATE_EC563", map_version + 0X1093, 2, 4, (0X34C,)),
+        ("MODE_SETUP_TABLE", start + 0X3, 1, 4, (0X35D,)),
+        ("STATE_EAE3C", map_version - 0X694, 2, 4, (0X363, 0X36F, 0X37B, 0X387, 0X393, 0X39F)),
+        ("STATE_825F6", map_version - 0X68EDA, 2, 4, (0X3BD,)),
+        ("STATE_82ADE", map_version - 0X689F2, 2, 4, (0X3D9,)),
+        ("STATE_826BE", map_version - 0X68E12, 2, 4, (0X3E0,)),
+        ("STATE_EAE78", map_version - 0X658, 2, 4, (0X3E9,)),
+        ("STATE_EAE90", map_version - 0X640, 2, 4, (0X3EE,)),
+        ("SHADE_SHIFT", map_version + 0X1115, 2, 4, (0X400,)),
+        ("STATE_EC598", map_version + 0X10C8, 2, 4, (0X40A,)),
+        ("STATE_9ACFC", map_version - 0X507D4, 2, 4, (0X40F,)),
+        ("DISPLAY_BANK", map_version - 0X57C, 2, 4, (0X420, 0X496, 0X4C6, 0X4E5, 0X4F5, 0X50F, 0X51F)),
+        ("DRAW_MODE", map_version + 0X108E, 2, 4, (0X42B, 0X537, 0X542)),
+        ("MODE_RESET_TABLE", start + 0X1B, 1, 4, (0X440,)),
+        ("STATE_631", edition["values"]["STATE_631"], 2, 2, (0X460,)),
+        ("STATE_647", edition["values"]["STATE_647"], 2, 2, (0X472,)),
+        ("FRAMEBUFFER", map_version - 0X5A8, 2, 4, (0X487, 0X4A6, 0X4BC, 0X4D9, 0X505, 0X52C)),
+        ("STATE_177F4", map_version - 0XD3CDC, 2, 4, (0X4A0, 0X530)),
+        ("STATE_EAF3C", map_version - 0X594, 2, 4, (0X53C,)),
+        ("STATE_1916", edition["values"]["STATE_1916"], 2, 2, (0X549,)),
+        ("STATE_EAF38", map_version - 0X598, 2, 4, (0X553,)),
+        ("STATE_EAF34", map_version - 0X59C, 2, 4, (0X55D,)),
+        ("TABLE_TARGET_0", start + 0X361, 1, 4, (0X03,)),
+        ("TABLE_TARGET_1", start + 0X36D, 1, 4, (0X07,)),
+        ("TABLE_TARGET_2", start + 0X379, 1, 4, (0X0B,)),
+        ("TABLE_TARGET_3", start + 0X385, 1, 4, (0X0F,)),
+        ("TABLE_TARGET_4", start + 0X391, 1, 4, (0X13,)),
+        ("TABLE_TARGET_5", start + 0X39D, 1, 4, (0X17,)),
+        ("TABLE_TARGET_6", start + 0X485, 1, 4, (0X1B,)),
+        ("TABLE_TARGET_7", start + 0X49F, 1, 4, (0X1F,)),
+        ("TABLE_TARGET_8", start + 0X4BA, 1, 4, (0X23,)),
+        ("TABLE_TARGET_9", start + 0X4D7, 1, 4, (0X27,)),
+        ("TABLE_TARGET_10", start + 0X503, 1, 4, (0X2B,)),
+        ("TABLE_TARGET_11", start + 0X52A, 1, 4, (0X2F,)),
+        ("TABLE_TARGET_12", start + 0X52A, 1, 4, (0X33,)),
+    )
+    symbols = {symbol: address for symbol, address, _, _, _ in fields}
+    symbols.update(edition["calls"], CODE_BASE=start)
+    code = assemble(nasm, work, "game/engine_display_init",
+                    *(f"-D{symbol}={value}" for symbol, value in symbols.items()))
+    label = f"{version}/{name} engine and display initialization"
+    if len(code) != 0x56A:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {}
+    for symbol, address, target, width, offsets in fields:
+        target, width = edition["types"].get(symbol, (target, width))
+        targets.update({offset: (target, address, width) for offset in offsets})
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_translucent_pass(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 - 0X1BFF
@@ -4267,6 +4385,7 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            verify_display_init(blob, data_at, pages, nasm, work, version, name)
             verify_translucent_pass(blob, data_at, pages, nasm, work, version, name)
             verify_translucent_column(blob, data_at, pages, nasm, work, version, name)
             masked_columns = verify_masked_columns(blob, data_at, pages, nasm, work, version, name)

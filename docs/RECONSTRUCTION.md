@@ -708,3 +708,13 @@ selects the planar or linear destination. The configuration byte selects
 translucent drawing or its masked fallback. Together the routines match
 804 code bytes and 44 LE relocation sites per executable across both
 releases. Their shared return helpers count once in restoration coverage.
+
+Engine initialization resets viewport and picking defaults, clears palette
+pointers and tile-cache entries, and initializes visibility and input state.
+It saves and installs interrupt vectors, programs the timer, and dispatches
+mode-specific display setup through two code-pointer tables. The adjacent
+mode handlers update framebuffer, bank, and display state. The shared block,
+including its tables and alignment instruction, matches 1,386 code bytes
+and 124 LE relocation sites per executable across both releases. Build
+metadata preserves the original relocation-record widths and the differing
+runtime call targets and configuration addresses.

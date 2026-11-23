@@ -1,0 +1,248 @@
+[
+  {
+    "version": "retail-1.00",
+    "name": "LAART000.DAT",
+    "values": {
+      "STATE_19D4": 6612,
+      "STATE_631": 1585,
+      "STATE_647": 1607,
+      "STATE_1916": 6422
+    },
+    "types": {},
+    "calls": {
+      "FUNCTION_14D6A": -2791,
+      "FUNCTION_22973": 53538,
+      "FUNCTION_22A35": 53732,
+      "GET_INTERRUPT_VECTOR": 67013,
+      "DISABLE_INTERRUPTS": 65560,
+      "SET_INTERRUPT_VECTOR": 65562,
+      "ENABLE_INTERRUPTS": 65607,
+      "FUNCTION_200B0": 43103,
+      "FUNCTION_1EE8A": 38457,
+      "FUNCTION_16A02": 4529,
+      "FUNCTION_14E68": -2537,
+      "FUNCTION_1EAC2": 37489,
+      "FUNCTION_239BE": 57709,
+      "FUNCTION_239E3": 57746,
+      "FUNCTION_3BF63": 157458,
+      "RESTORE_REGISTERS": 4023
+    }
+  },
+  {
+    "version": "retail-1.00",
+    "name": "LTART000.DAT",
+    "values": {
+      "STATE_19D4": 6512,
+      "STATE_631": 1441,
+      "STATE_647": 1463,
+      "STATE_1916": 6322
+    },
+    "types": {
+      "CODE_101B0": [
+        1,
+        2
+      ],
+      "MODE_SETUP_TABLE": [
+        1,
+        2
+      ],
+      "MODE_RESET_TABLE": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_0": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_1": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_2": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_3": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_4": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_5": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_6": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_7": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_8": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_9": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_10": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_11": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_12": [
+        1,
+        2
+      ]
+    },
+    "calls": {
+      "FUNCTION_14D6A": -2791,
+      "FUNCTION_22973": 53538,
+      "FUNCTION_22A35": 53732,
+      "GET_INTERRUPT_VECTOR": 66972,
+      "DISABLE_INTERRUPTS": 65519,
+      "SET_INTERRUPT_VECTOR": 65521,
+      "ENABLE_INTERRUPTS": 65566,
+      "FUNCTION_200B0": 43103,
+      "FUNCTION_1EE8A": 38457,
+      "FUNCTION_16A02": 4529,
+      "FUNCTION_14E68": -2537,
+      "FUNCTION_1EAC2": 37489,
+      "FUNCTION_239BE": 57708,
+      "FUNCTION_239E3": 57745,
+      "FUNCTION_3BF63": 157425,
+      "RESTORE_REGISTERS": 4023
+    }
+  },
+  {
+    "version": "patched-1994-11-04",
+    "name": "LAART000.DAT",
+    "values": {
+      "STATE_19D4": 14980,
+      "STATE_631": 1009,
+      "STATE_647": 1031,
+      "STATE_1916": 14790
+    },
+    "types": {},
+    "calls": {
+      "FUNCTION_14D6A": -2791,
+      "FUNCTION_22973": 53538,
+      "FUNCTION_22A35": 53732,
+      "GET_INTERRUPT_VECTOR": 67022,
+      "DISABLE_INTERRUPTS": 65569,
+      "SET_INTERRUPT_VECTOR": 65571,
+      "ENABLE_INTERRUPTS": 65616,
+      "FUNCTION_200B0": 43103,
+      "FUNCTION_1EE8A": 38457,
+      "FUNCTION_16A02": 4529,
+      "FUNCTION_14E68": -2537,
+      "FUNCTION_1EAC2": 37489,
+      "FUNCTION_239BE": 57690,
+      "FUNCTION_239E3": 57727,
+      "FUNCTION_3BF63": 157503,
+      "RESTORE_REGISTERS": 4023
+    }
+  },
+  {
+    "version": "patched-1994-11-04",
+    "name": "LTART000.DAT",
+    "values": {
+      "STATE_19D4": 15212,
+      "STATE_631": 1197,
+      "STATE_647": 1219,
+      "STATE_1916": 15022
+    },
+    "types": {
+      "CODE_101B0": [
+        1,
+        2
+      ],
+      "MODE_SETUP_TABLE": [
+        1,
+        2
+      ],
+      "MODE_RESET_TABLE": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_0": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_1": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_2": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_3": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_4": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_5": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_6": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_7": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_8": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_9": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_10": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_11": [
+        1,
+        2
+      ],
+      "TABLE_TARGET_12": [
+        1,
+        2
+      ]
+    },
+    "calls": {
+      "FUNCTION_14D6A": -2791,
+      "FUNCTION_22973": 53538,
+      "FUNCTION_22A35": 53732,
+      "GET_INTERRUPT_VECTOR": 66978,
+      "DISABLE_INTERRUPTS": 65525,
+      "SET_INTERRUPT_VECTOR": 65527,
+      "ENABLE_INTERRUPTS": 65572,
+      "FUNCTION_200B0": 43103,
+      "FUNCTION_1EE8A": 38457,
+      "FUNCTION_16A02": 4529,
+      "FUNCTION_14E68": -2537,
+      "FUNCTION_1EAC2": 37489,
+      "FUNCTION_239BE": 57686,
+      "FUNCTION_239E3": 57723,
+      "FUNCTION_3BF63": 157451,
+      "RESTORE_REGISTERS": 4023
+    }
+  }
+]
