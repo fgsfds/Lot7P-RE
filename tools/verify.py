@@ -3418,6 +3418,49 @@ WORLD_SPRITE_LAYOUT = {
 }
 
 
+def verify_height_column(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + 0x2D70
+    map_version = layout[6]
+    fields = (
+        ("PALETTE_TABLES", map_version - 0XD4324, (0X62D, 0X764)),
+        ("CLIP_LOWER_Y", map_version - 0XC38DC, (0X31, 0XD0, 0X117, 0X50E, 0X7DD)),
+        ("CLIP_UPPER_Y", map_version - 0XC33DC, (0X2A, 0X4FB)),
+        ("TILE_CACHE", map_version - 0X6CEDC, (0X540, 0X55E, 0X57C, 0X58E)),
+        ("SECTOR_FLOOR_SHADE", map_version - 0X286C1, (0X48D,)),
+        ("SECTOR_FLOOR_Z", map_version - 0X286C0, (0X598,)),
+        ("SECTOR_FLOOR_TILE", map_version - 0X286BC, (0X539, 0X575)),
+        ("SECTOR_HEIGHT_TILE", map_version - 0X286BA, (0X557, 0X587)),
+        ("FRAMEBUFFER", map_version - 0X5A8, (0X128,)),
+        ("DISPLAY_BANK", map_version - 0X57C, (0XDF,)),
+        ("VIEW_SINE", map_version - 0X564, (0X17B, 0X1AA, 0X1E5, 0X20B)),
+        ("VIEW_COSINE", map_version - 0X560, (0X16E, 0X1A3, 0X1D8, 0X204)),
+        ("VIEW_Y", map_version - 0X55C, (0X1B5, 0X3AE, 0X3CC, 0X41D)),
+        ("VIEW_Z", map_version - 0X558, (0X59E,)),
+        ("TILE_PALETTE", map_version - 0X538, (0X61E, 0X755)),
+        ("VIEW_PITCH", map_version - 0X530, (0X501, 0X514, 0X7D2)),
+        ("VIEW_X", map_version - 0X52C, (0X18F, 0X306, 0X324, 0X377)),
+        ("VIEW_WIDTH", map_version - 0X528, (0X5D, 0X144, 0X159, 0X356, 0X3FE, 0X4D4)),
+        ("VIEW_LEFT", map_version - 0X518, (0XC7, 0XF3, 0X12E)),
+        ("VIEW_HEIGHT", map_version - 0X514, (0X362, 0X40A, 0X4E0)),
+        ("VIEW_SCALE", map_version - 0X510, (0X69, 0X7F)),
+        ("DRAW_MODE", map_version + 0X108E, (0XBA,)),
+        ("SHADE_COUNT", map_version + 0X10F0, (0X4BA, 0X4C1)),
+        ("SHADE_SHIFT", map_version + 0X1115, (0X495,)),
+    )
+    code = assemble(nasm, work, "game/draw_height_column",
+                    "-DLOAD_TILE=-0x2E88",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} height-mapped floor column rendering"
+    if len(code) != 0x7E8:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_clipped_tile(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 + 0x28B7
@@ -4040,6 +4083,7 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            height_column = verify_height_column(blob, data_at, pages, nasm, work, version, name)
             clipped_tile = verify_clipped_tile(blob, data_at, pages, nasm, work, version, name)
             screen_tile = verify_screen_tile(blob, data_at, pages, nasm, work, version, name)
             world_sprite = verify_world_sprite(blob, data_at, pages, nasm, work, version, name)
@@ -4062,7 +4106,7 @@ def verify(reference, nasm):
             music_event = verify_music_event(blob, data_at, pages, nasm, work, version, name)
             interrupts = verify_interrupts(blob, data_at, pages, nasm, work, version, name)
             music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
-            matched = (clipped_tile + screen_tile + world_sprite + masked_wall + number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            matched = (height_column + clipped_tile + screen_tile + world_sprite + masked_wall + number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

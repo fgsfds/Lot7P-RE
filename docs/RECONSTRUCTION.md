@@ -669,3 +669,12 @@ Both paths finish any remaining columns, and the banked modes restore
 the display bank. The full routine, including its out-of-line banked
 path, matches 1,209 code bytes and 22 LE relocation sites per executable
 across both releases.
+
+The height-mapped floor column renderer transforms a column ray using
+the view position and sine/cosine values. It traverses a 64-by-64 height
+tile paired with a color tile referenced by the sector, projects sampled
+heights, and fills exposed vertical pixel runs through the palette's
+shade table. It supports planar VGA and linear framebuffer destinations
+and stores the remaining lower clip bound after drawing. The shared
+routine matches 2,024 code bytes and 61 LE relocation sites per executable
+across both releases.
