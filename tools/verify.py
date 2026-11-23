@@ -3422,6 +3422,7 @@ WORLD_SPRITE_LAYOUT = {
 ENGINE_HELPER_LAYOUTS = (
     json.loads((ROOT / "tools/lifecycle_layouts.json").read_text())
     + json.loads((ROOT / "tools/map_file_layouts.json").read_text())
+    + json.loads((ROOT / "tools/palette_layouts.json").read_text())
 )
 
 

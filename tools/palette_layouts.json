@@ -1,0 +1,672 @@
+[
+  {
+    "source": "load_palette",
+    "offset": -5823,
+    "size": 467,
+    "fields": [
+      {
+        "symbol": "PALETTE_LOADED",
+        "target": 2,
+        "width": 4,
+        "delta": 4364,
+        "sites": [
+          7,
+          457
+        ]
+      },
+      {
+        "symbol": "PALETTE_FILENAME",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          29
+        ]
+      },
+      {
+        "symbol": "SHADE_COUNT",
+        "target": 2,
+        "width": 4,
+        "delta": 4336,
+        "sites": [
+          67,
+          87,
+          100,
+          200,
+          224,
+          253,
+          306
+        ]
+      },
+      {
+        "symbol": "TRANSLUCENCY_ENABLED",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          106,
+          141,
+          334
+        ]
+      },
+      {
+        "symbol": "TRANSLUCENCY_TABLE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          126,
+          191,
+          359,
+          387,
+          432
+        ]
+      },
+      {
+        "symbol": "CACHE_AVAILABLE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          150,
+          167,
+          179,
+          262,
+          270
+        ]
+      },
+      {
+        "symbol": "CACHE_MEMORY",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          184,
+          275
+        ]
+      },
+      {
+        "symbol": "RGB_PALETTE",
+        "target": 2,
+        "width": 4,
+        "delta": -869924,
+        "sites": [
+          207
+        ]
+      },
+      {
+        "symbol": "SHADE_TABLES",
+        "target": 2,
+        "width": 4,
+        "delta": -869156,
+        "sites": [
+          237,
+          282,
+          294,
+          321
+        ]
+      },
+      {
+        "symbol": "CURRENT_PALETTE",
+        "target": 2,
+        "width": 4,
+        "delta": -1336,
+        "sites": [
+          289,
+          314
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "PALETTE_FILENAME": 1573,
+          "TRANSLUCENCY_ENABLED": 6435,
+          "TRANSLUCENCY_TABLE": 6431,
+          "CACHE_AVAILABLE": 6412,
+          "CACHE_MEMORY": 6408
+        },
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 68146,
+          "FILE_LENGTH": 69489,
+          "ALLOCATE_MEMORY": 59376,
+          "SET_TRANSLUCENCY_TABLE": 160408,
+          "RESET_TILE_CACHE": 4858,
+          "READ_FILE": 68763,
+          "SET_SHADE_TABLE": 159051,
+          "CLOSE_HANDLE": 68971,
+          "RESTORE_REGISTERS": 46044
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "PALETTE_FILENAME": 1429,
+          "TRANSLUCENCY_ENABLED": 6335,
+          "TRANSLUCENCY_TABLE": 6331,
+          "CACHE_AVAILABLE": 6312,
+          "CACHE_MEMORY": 6308
+        },
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 68105,
+          "FILE_LENGTH": 69448,
+          "ALLOCATE_MEMORY": 59375,
+          "SET_TRANSLUCENCY_TABLE": 160375,
+          "RESET_TILE_CACHE": 4858,
+          "READ_FILE": 68722,
+          "SET_SHADE_TABLE": 159018,
+          "CLOSE_HANDLE": 68930,
+          "RESTORE_REGISTERS": 46044
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "PALETTE_FILENAME": 997,
+          "TRANSLUCENCY_ENABLED": 14803,
+          "TRANSLUCENCY_TABLE": 14799,
+          "CACHE_AVAILABLE": 14780,
+          "CACHE_MEMORY": 14776
+        },
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 68155,
+          "FILE_LENGTH": 69498,
+          "ALLOCATE_MEMORY": 59357,
+          "SET_TRANSLUCENCY_TABLE": 160453,
+          "RESET_TILE_CACHE": 4858,
+          "READ_FILE": 68772,
+          "SET_SHADE_TABLE": 159096,
+          "CLOSE_HANDLE": 68980,
+          "RESTORE_REGISTERS": 46044
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "PALETTE_FILENAME": 1185,
+          "TRANSLUCENCY_ENABLED": 15035,
+          "TRANSLUCENCY_TABLE": 15031,
+          "CACHE_AVAILABLE": 15012,
+          "CACHE_MEMORY": 15008
+        },
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 68111,
+          "FILE_LENGTH": 69454,
+          "ALLOCATE_MEMORY": 59353,
+          "SET_TRANSLUCENCY_TABLE": 160401,
+          "RESET_TILE_CACHE": 4858,
+          "READ_FILE": 68728,
+          "SET_SHADE_TABLE": 159044,
+          "CLOSE_HANDLE": 68936,
+          "RESTORE_REGISTERS": 46044
+        }
+      }
+    ]
+  },
+  {
+    "source": "setup_display",
+    "offset": -5356,
+    "size": 676,
+    "fields": [
+      {
+        "symbol": "DISPLAY_HEIGHT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          7,
+          663
+        ]
+      },
+      {
+        "symbol": "REQUESTED_DISPLAY_MODE",
+        "target": 2,
+        "width": 4,
+        "delta": -1428,
+        "sites": [
+          30,
+          159
+        ]
+      },
+      {
+        "symbol": "DISPLAY_COPY_MODE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          92,
+          108,
+          124
+        ]
+      },
+      {
+        "symbol": "COPY_FLAGS",
+        "target": 2,
+        "width": 4,
+        "delta": -1408,
+        "sites": [
+          141
+        ]
+      },
+      {
+        "symbol": "COPY_PHASE",
+        "target": 2,
+        "width": 4,
+        "delta": -1412,
+        "sites": [
+          147
+        ]
+      },
+      {
+        "symbol": "COPY_PAGE",
+        "target": 2,
+        "width": 4,
+        "delta": -1416,
+        "sites": [
+          153
+        ]
+      },
+      {
+        "symbol": "RGB_PALETTE",
+        "target": 2,
+        "width": 4,
+        "delta": -869924,
+        "sites": [
+          188,
+          637
+        ]
+      },
+      {
+        "symbol": "DRAW_MODE",
+        "target": 2,
+        "width": 4,
+        "delta": 4238,
+        "sites": [
+          219,
+          327,
+          366,
+          508
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "DISPLAY_HEIGHT": 6427,
+          "DISPLAY_COPY_MODE": 6422
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_21AAF": 51828,
+          "FUNCTION_21C7C": 52289,
+          "FUNCTION_21D00": 52421,
+          "RESTORE_REGISTERS": 45577
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "DISPLAY_HEIGHT": 6327,
+          "DISPLAY_COPY_MODE": 6322
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_21AAF": 51828,
+          "FUNCTION_21C7C": 52289,
+          "FUNCTION_21D00": 52421,
+          "RESTORE_REGISTERS": 45577
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "DISPLAY_HEIGHT": 14795,
+          "DISPLAY_COPY_MODE": 14790
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_21AAF": 51828,
+          "FUNCTION_21C7C": 52289,
+          "FUNCTION_21D00": 52421,
+          "RESTORE_REGISTERS": 45577
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "DISPLAY_HEIGHT": 15027,
+          "DISPLAY_COPY_MODE": 15022
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_21AAF": 51828,
+          "FUNCTION_21C7C": 52289,
+          "FUNCTION_21D00": 52421,
+          "RESTORE_REGISTERS": 45577
+        }
+      }
+    ]
+  },
+  {
+    "source": "draw_plane_span",
+    "offset": -4680,
+    "size": 844,
+    "fields": [
+      {
+        "symbol": "VIEW_PITCH",
+        "target": 2,
+        "width": 4,
+        "delta": -1328,
+        "sites": [
+          18,
+          547
+        ]
+      },
+      {
+        "symbol": "PLANE_Z_DELTA",
+        "target": 2,
+        "width": 4,
+        "delta": -1388,
+        "sites": [
+          28,
+          58
+        ]
+      },
+      {
+        "symbol": "STATE_EAF6C",
+        "target": 2,
+        "width": 4,
+        "delta": -1380,
+        "sites": [
+          85
+        ]
+      },
+      {
+        "symbol": "STATE_EAF70",
+        "target": 2,
+        "width": 4,
+        "delta": -1376,
+        "sites": [
+          111
+        ]
+      },
+      {
+        "symbol": "VIEW_WIDTH",
+        "target": 2,
+        "width": 4,
+        "delta": -1320,
+        "sites": [
+          137
+        ]
+      },
+      {
+        "symbol": "STATE_EAFA4",
+        "target": 2,
+        "width": 4,
+        "delta": -1324,
+        "sites": [
+          157
+        ]
+      },
+      {
+        "symbol": "STATE_EAF74",
+        "target": 2,
+        "width": 4,
+        "delta": -1372,
+        "sites": [
+          196
+        ]
+      },
+      {
+        "symbol": "TEXTURE_FLAGS",
+        "target": 2,
+        "width": 4,
+        "delta": 4369,
+        "sites": [
+          213,
+          230,
+          484,
+          511,
+          528
+        ]
+      },
+      {
+        "symbol": "STATE_EAF40",
+        "target": 2,
+        "width": 4,
+        "delta": -1424,
+        "sites": [
+          265
+        ]
+      },
+      {
+        "symbol": "STATE_EAF58",
+        "target": 2,
+        "width": 4,
+        "delta": -1400,
+        "sites": [
+          295
+        ]
+      },
+      {
+        "symbol": "STATE_EAF44",
+        "target": 2,
+        "width": 4,
+        "delta": -1420,
+        "sites": [
+          304,
+          345,
+          386,
+          437
+        ]
+      },
+      {
+        "symbol": "STATE_EAF5C",
+        "target": 2,
+        "width": 4,
+        "delta": -1396,
+        "sites": [
+          326,
+          365,
+          408,
+          461
+        ]
+      },
+      {
+        "symbol": "TEXTURE_U_SHIFT",
+        "target": 2,
+        "width": 4,
+        "delta": 4367,
+        "sites": [
+          559
+        ]
+      },
+      {
+        "symbol": "TEXTURE_V_SHIFT",
+        "target": 2,
+        "width": 4,
+        "delta": 4366,
+        "sites": [
+          571
+        ]
+      },
+      {
+        "symbol": "STATE_EAF94",
+        "target": 2,
+        "width": 4,
+        "delta": -1340,
+        "sites": [
+          581
+        ]
+      },
+      {
+        "symbol": "STATE_EAF90",
+        "target": 2,
+        "width": 4,
+        "delta": -1344,
+        "sites": [
+          587
+        ]
+      },
+      {
+        "symbol": "SHADE_SHIFT",
+        "target": 2,
+        "width": 4,
+        "delta": 4373,
+        "sites": [
+          603
+        ]
+      },
+      {
+        "symbol": "STATE_EC5E0",
+        "target": 2,
+        "width": 4,
+        "delta": 4368,
+        "sites": [
+          614
+        ]
+      },
+      {
+        "symbol": "SHADE_COUNT",
+        "target": 2,
+        "width": 4,
+        "delta": 4336,
+        "sites": [
+          630
+        ]
+      },
+      {
+        "symbol": "STATE_EAF7C",
+        "target": 2,
+        "width": 4,
+        "delta": -1364,
+        "sites": [
+          647
+        ]
+      },
+      {
+        "symbol": "STATE_EAF80",
+        "target": 2,
+        "width": 4,
+        "delta": -1360,
+        "sites": [
+          653
+        ]
+      },
+      {
+        "symbol": "PROFILE_INDEX",
+        "target": 2,
+        "width": 4,
+        "delta": -1476,
+        "sites": [
+          659,
+          829
+        ]
+      },
+      {
+        "symbol": "DRAW_MODE",
+        "target": 2,
+        "width": 4,
+        "delta": 4238,
+        "sites": [
+          679
+        ]
+      },
+      {
+        "symbol": "STATE_EAFB8",
+        "target": 2,
+        "width": 4,
+        "delta": -1304,
+        "sites": [
+          687,
+          753,
+          796
+        ]
+      },
+      {
+        "symbol": "DISPLAY_BANK",
+        "target": 2,
+        "width": 4,
+        "delta": -1404,
+        "sites": [
+          710
+        ]
+      },
+      {
+        "symbol": "STATE_EAF84",
+        "target": 2,
+        "width": 4,
+        "delta": -1356,
+        "sites": [
+          726,
+          805
+        ]
+      },
+      {
+        "symbol": "FRAMEBUFFER",
+        "target": 2,
+        "width": 4,
+        "delta": -1448,
+        "sites": [
+          790
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3BD6C": 158349,
+          "FUNCTION_3BBFA": 157979
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3BD6C": 158316,
+          "FUNCTION_3BBFA": 157946
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3BD6C": 158394,
+          "FUNCTION_3BBFA": 158024
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3BD6C": 158342,
+          "FUNCTION_3BBFA": 157972
+        }
+      }
+    ]
+  }
+]

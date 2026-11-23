@@ -735,3 +735,14 @@ writes the map header, 32-byte sectors and walls, then active sprites in
 status-list order. The routines preserve the originals' file-open and
 version-error paths. Together they match 836 code bytes and 26 LE
 relocation sites per executable across both releases.
+
+Palette loading reads RGB and shade data and expands the optional
+triangular translucency data into a symmetric table with an identity
+diagonal. If allocation fails, it can reserve space from the tile cache.
+Display setup programs BIOS mode 13h and the selected VGA plane or bank
+registers, clears framebuffer memory, and uploads RGB palette entries.
+The neighboring horizontal plane-span helper projects texture coordinates,
+applies axis swap and flip flags, clamps shade, and selects planar or
+linear span drawing. Palette loading, display setup, and plane spans match
+1,987 code bytes and 91 LE relocation sites per executable across both
+releases.
