@@ -3418,6 +3418,37 @@ WORLD_SPRITE_LAYOUT = {
 }
 
 
+def verify_clipped_tile(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + 0x28B7
+    map_version = layout[6]
+    draw_column = WORLD_SPRITE_LAYOUT[version, name][1] - 0xBCC
+    fields = (
+        ("PALETTE_TABLES", map_version - 0XD4324, (0X54,)),
+        ("TILE_CACHE", map_version - 0X6CEDC, (0X64, 0X76)),
+        ("TILE_WIDTHS", map_version - 0X609D4, (0X12, 0X84)),
+        ("TILE_HEIGHTS", map_version - 0X5E9D4, (0X20, 0X8C)),
+        ("FRAMEBUFFER", map_version - 0X5A8, (0X3FD,)),
+        ("DISPLAY_BANK", map_version - 0X57C, (0X31B, 0X324, 0X343, 0X365)),
+        ("TILE_PALETTE", map_version - 0X538, (0X47,)),
+        ("DRAW_MODE", map_version + 0X108E, (0X19D, 0X1B9, 0X313, 0X330, 0X352, 0X38B, 0X3AC)),
+        ("SHADE_COUNT", map_version + 0X10F0, (0X38, 0X40)),
+    )
+    code = assemble(nasm, work, "game/draw_clipped_tile",
+                    "-DLOAD_TILE=-0x29CF", "-DRESTORE_REGISTERS=-0x1A06",
+                    f"-DDRAW_SPRITE_COLUMN={draw_column}",
+                    f"-DDRAW_FOUR_COLUMNS={draw_column + 0x195}",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} clipped tile rendering"
+    if len(code) != 0x4B9:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_screen_tile(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 + 0x24D3
@@ -4009,6 +4040,7 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            clipped_tile = verify_clipped_tile(blob, data_at, pages, nasm, work, version, name)
             screen_tile = verify_screen_tile(blob, data_at, pages, nasm, work, version, name)
             world_sprite = verify_world_sprite(blob, data_at, pages, nasm, work, version, name)
             masked_wall = verify_masked_wall(blob, data_at, pages, nasm, work, version, name)
@@ -4030,7 +4062,7 @@ def verify(reference, nasm):
             music_event = verify_music_event(blob, data_at, pages, nasm, work, version, name)
             interrupts = verify_interrupts(blob, data_at, pages, nasm, work, version, name)
             music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
-            matched = (screen_tile + world_sprite + masked_wall + number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            matched = (clipped_tile + screen_tile + world_sprite + masked_wall + number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

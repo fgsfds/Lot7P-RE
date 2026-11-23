@@ -659,3 +659,13 @@ clipping or full-screen bounds. It supports planar VGA and linear
 framebuffer destinations and ordinary or translucent texture columns.
 The shared routine matches 996 code bytes and 38 LE relocation sites
 per executable across both releases.
+
+The clipped-tile blitter intersects the tile rectangle with the screen
+and a caller-supplied inclusive clipping rectangle. It clamps shade,
+loads the tile on a cache miss, and prepares four source and palette
+pointers for batch drawing. The planar path draws four columns on each
+VGA plane; the linear and banked path draws four adjacent columns.
+Both paths finish any remaining columns, and the banked modes restore
+the display bank. The full routine, including its out-of-line banked
+path, matches 1,209 code bytes and 22 LE relocation sites per executable
+across both releases.
