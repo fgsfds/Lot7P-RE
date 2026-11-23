@@ -766,3 +766,16 @@ its framebuffer helper switches banks and packs even and odd pixels into VGA
 planes. The timing helper measures retrace intervals with the PIT and VGA
 status port. These five routines match 1,040 code bytes and 27 LE relocation
 sites per executable across both releases.
+
+The real-mode driver helpers obtain interrupt vectors through DPMI 0200h
+and recognize the `SpaceWare (R)` signature after the vector's three-byte
+jump. They allocate a 256-byte conventional-memory packet with DPMI 0100h,
+copy packet bytes in either direction, and write its two-byte sentinel.
+The call wrapper invokes the configured interrupt through DPMI 0300h,
+returns the low word of the real-mode EAX, and optionally retrieves 28
+packet bytes. The function-24h query copies selected returned register
+fields through optional pointers. The eight routines match 1,128 code
+bytes and nine LE relocation sites per executable across both releases.
+This adds 1,128 unique restored bytes to each game image; the complete
+standalone game-image assembly stage remains incomplete and C conversion
+has not started.

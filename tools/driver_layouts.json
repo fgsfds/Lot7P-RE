@@ -1,0 +1,514 @@
+[
+  {
+    "source": "get_real_mode_vector",
+    "offset": 49124,
+    "size": 107,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14984,
+          "INT386": 14904
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14943,
+          "INT386": 14863
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14993,
+          "INT386": 14913
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14949,
+          "INT386": 14869
+        }
+      }
+    ]
+  },
+  {
+    "source": "detect_spaceware",
+    "offset": 49231,
+    "size": 179,
+    "fields": [
+      {
+        "symbol": "SPACEWARE_SIGNATURE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          30
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "SPACEWARE_SIGNATURE": 1880
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14877,
+          "GET_REAL_MODE_VECTOR": -107
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "SPACEWARE_SIGNATURE": 1736
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14836,
+          "GET_REAL_MODE_VECTOR": -107
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "SPACEWARE_SIGNATURE": 1304
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14886,
+          "GET_REAL_MODE_VECTOR": -107
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "SPACEWARE_SIGNATURE": 1492
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14842,
+          "GET_REAL_MODE_VECTOR": -107
+        }
+      }
+    ]
+  },
+  {
+    "source": "allocate_driver_buffer",
+    "offset": 49410,
+    "size": 117,
+    "fields": [
+      {
+        "symbol": "DRIVER_BUFFER_SEGMENT",
+        "target": 2,
+        "width": 4,
+        "delta": 4476,
+        "sites": [
+          65
+        ]
+      },
+      {
+        "symbol": "REAL_MEMORY_ERROR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          76
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "REAL_MEMORY_ERROR": 1894
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14698,
+          "INT386": 14618,
+          "PRINT_ERROR": 5013
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "REAL_MEMORY_ERROR": 1750
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14657,
+          "INT386": 14577,
+          "PRINT_ERROR": 5012
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "REAL_MEMORY_ERROR": 1318
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14707,
+          "INT386": 14627,
+          "PRINT_ERROR": 4994
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "REAL_MEMORY_ERROR": 1506
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14663,
+          "INT386": 14583,
+          "PRINT_ERROR": 4990
+        }
+      }
+    ]
+  },
+  {
+    "source": "copy_to_driver",
+    "offset": 49527,
+    "size": 91,
+    "fields": [
+      {
+        "symbol": "DRIVER_BUFFER_SEGMENT",
+        "target": 2,
+        "width": 4,
+        "delta": 4476,
+        "sites": [
+          33
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14581
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14540
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14590
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14546
+        }
+      }
+    ]
+  },
+  {
+    "source": "copy_from_driver",
+    "offset": 49618,
+    "size": 91,
+    "fields": [
+      {
+        "symbol": "DRIVER_BUFFER_SEGMENT",
+        "target": 2,
+        "width": 4,
+        "delta": 4476,
+        "sites": [
+          33
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14490
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14449
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14499
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14455
+        }
+      }
+    ]
+  },
+  {
+    "source": "mark_driver_buffer",
+    "offset": 49709,
+    "size": 76,
+    "fields": [
+      {
+        "symbol": "DRIVER_BUFFER_SEGMENT",
+        "target": 2,
+        "width": 4,
+        "delta": 4476,
+        "sites": [
+          28
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14399
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14358
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14408
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14364
+        }
+      }
+    ]
+  },
+  {
+    "source": "call_real_mode_driver",
+    "offset": 49785,
+    "size": 222,
+    "fields": [
+      {
+        "symbol": "DRIVER_BUFFER_SEGMENT",
+        "target": 2,
+        "width": 4,
+        "delta": 4476,
+        "sites": [
+          81
+        ]
+      },
+      {
+        "symbol": "DRIVER_INTERRUPT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          116
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "DRIVER_INTERRUPT": 7156
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14323,
+          "FILL_BYTES": 3875,
+          "MARK_DRIVER_BUFFER": -76,
+          "INT386X": 14273,
+          "COPY_FROM_DRIVER": -167
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "DRIVER_INTERRUPT": 7056
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14282,
+          "FILL_BYTES": 3874,
+          "MARK_DRIVER_BUFFER": -76,
+          "INT386X": 14232,
+          "COPY_FROM_DRIVER": -167
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "DRIVER_INTERRUPT": 15524
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14332,
+          "FILL_BYTES": 3856,
+          "MARK_DRIVER_BUFFER": -76,
+          "INT386X": 14282,
+          "COPY_FROM_DRIVER": -167
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "DRIVER_INTERRUPT": 15756
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14288,
+          "FILL_BYTES": 3852,
+          "MARK_DRIVER_BUFFER": -76,
+          "INT386X": 14238,
+          "COPY_FROM_DRIVER": -167
+        }
+      }
+    ]
+  },
+  {
+    "source": "query_driver_fields",
+    "offset": 50007,
+    "size": 245,
+    "fields": [
+      {
+        "symbol": "DRIVER_INTERRUPT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          92
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "DRIVER_INTERRUPT": 7156
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14101,
+          "FILL_BYTES": 3653,
+          "INT386X": 14051
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "DRIVER_INTERRUPT": 7056
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14060,
+          "FILL_BYTES": 3652,
+          "INT386X": 14010
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "DRIVER_INTERRUPT": 15524
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14110,
+          "FILL_BYTES": 3634,
+          "INT386X": 14060
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "DRIVER_INTERRUPT": 15756
+        },
+        "types": {},
+        "calls": {
+          "CHECK_STACK": 14066,
+          "FILL_BYTES": 3630,
+          "INT386X": 14016
+        }
+      }
+    ]
+  }
+]

@@ -3425,6 +3425,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/palette_layouts.json").read_text())
     + json.loads((ROOT / "tools/hit_query_layouts.json").read_text())
     + json.loads((ROOT / "tools/video_backend_layouts.json").read_text())
+    + json.loads((ROOT / "tools/driver_layouts.json").read_text())
 )
 
 
