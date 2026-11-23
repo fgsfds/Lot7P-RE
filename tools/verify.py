@@ -3418,6 +3418,47 @@ WORLD_SPRITE_LAYOUT = {
 }
 
 
+def verify_screen_tile(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + 0x24D3
+    map_version = layout[6]
+    draw_column = WORLD_SPRITE_LAYOUT[version, name][1] - 0x7E8
+    fields = (
+        ("PALETTE_TABLES", map_version - 0XD4324, (0X54,)),
+        ("TILE_CACHE", map_version - 0X6CEDC, (0X64, 0X7A)),
+        ("TILE_ANIMATION", map_version - 0X689D4, (0XAF, 0XCB)),
+        ("TILE_WIDTHS", map_version - 0X609D4, (0X12, 0X86)),
+        ("TILE_HEIGHTS", map_version - 0X5E9D4, (0X20, 0X92)),
+        ("VIEW_LOWER_CLIP", map_version - 0X521D4, (0X304,)),
+        ("VIEW_UPPER_CLIP", map_version - 0X51CD4, (0X2EB,)),
+        ("FRAMEBUFFER", map_version - 0X5A8, (0X380,)),
+        ("DISPLAY_BANK", map_version - 0X57C, (0X34A,)),
+        ("TILE_PALETTE", map_version - 0X538, (0X47,)),
+        ("VIEW_WIDTH", map_version - 0X528, (0XF8, 0X17F, 0X2A4)),
+        ("VIEW_LEFT", map_version - 0X520, (0X104, 0X1EB, 0X2E4, 0X2FD)),
+        ("VIEW_RIGHT", map_version - 0X51C, (0X10A, 0X1FB)),
+        ("VIEW_HEIGHT", map_version - 0X514, (0X265, 0X2B4)),
+        ("VIEW_SCALE", map_version - 0X510, (0X113, 0X141, 0X18B, 0X1A5)),
+        ("VIEW_TOP", map_version - 0X50C, (0X132, 0X15F, 0X242)),
+        ("VIEW_BOTTOM", map_version - 0X508, (0X138, 0X165, 0X248)),
+        ("DRAW_MODE", map_version + 0X108E, (0X332,)),
+        ("SHADE_COUNT", map_version + 0X10F0, (0X38, 0X40)),
+    )
+    code = assemble(nasm, work, "game/draw_screen_tile",
+                    "-DLOAD_TILE=-0x25EB", "-DRESTORE_REGISTERS=-0x1E91",
+                    f"-DDRAW_SPRITE_COLUMN={draw_column}",
+                    f"-DDRAW_TRANSLUCENT_SPRITE_COLUMN={draw_column + 0x37}",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} screen tile rendering"
+    if len(code) != 0x3E4:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_world_sprite(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 + 0x1CEB
@@ -3968,6 +4009,7 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            screen_tile = verify_screen_tile(blob, data_at, pages, nasm, work, version, name)
             world_sprite = verify_world_sprite(blob, data_at, pages, nasm, work, version, name)
             masked_wall = verify_masked_wall(blob, data_at, pages, nasm, work, version, name)
             masked_pass = verify_masked_pass(blob, data_at, pages, nasm, work, version, name)
@@ -3988,7 +4030,7 @@ def verify(reference, nasm):
             music_event = verify_music_event(blob, data_at, pages, nasm, work, version, name)
             interrupts = verify_interrupts(blob, data_at, pages, nasm, work, version, name)
             music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
-            matched = (world_sprite + masked_wall + number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            matched = (screen_tile + world_sprite + masked_wall + number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

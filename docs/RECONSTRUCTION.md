@@ -651,3 +651,11 @@ select ordinary or translucent texture-column drawing. Successfully
 drawn sprites can also be marked in the visibility bitset. The shared
 routine matches 2,024 code bytes and 89 LE relocation sites per
 executable across both releases.
+
+The screen-tile renderer selects a palette and clamped shade, loads the
+tile when needed, and optionally centers it using the tile's offsets.
+Its flags select viewport-relative coordinate scaling and either view
+clipping or full-screen bounds. It supports planar VGA and linear
+framebuffer destinations and ordinary or translucent texture columns.
+The shared routine matches 996 code bytes and 38 LE relocation sites
+per executable across both releases.
