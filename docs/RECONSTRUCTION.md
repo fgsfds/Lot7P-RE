@@ -727,3 +727,11 @@ switches framebuffer pages, and updates the display start for 200-, 350-,
 and 480-line modes. The higher-resolution paths synchronize to vertical
 retrace. Together shutdown and presentation match 935 code bytes and 62
 LE relocation sites per executable across both releases.
+
+The standalone map-file loader reads the version-4 header and geometry,
+clears the sprite and wall visibility bitsets, and rebuilds sprite sector
+and status lists as it reads the 40-byte sprite records. Its paired saver
+writes the map header, 32-byte sectors and walls, then active sprites in
+status-list order. The routines preserve the originals' file-open and
+version-error paths. Together they match 836 code bytes and 26 LE
+relocation sites per executable across both releases.

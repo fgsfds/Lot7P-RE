@@ -3419,13 +3419,16 @@ WORLD_SPRITE_LAYOUT = {
 }
 
 
-LIFECYCLE_LAYOUTS = json.loads((ROOT / "tools/lifecycle_layouts.json").read_text())
+ENGINE_HELPER_LAYOUTS = (
+    json.loads((ROOT / "tools/lifecycle_layouts.json").read_text())
+    + json.loads((ROOT / "tools/map_file_layouts.json").read_text())
+)
 
 
-def verify_engine_lifecycle(blob, data_at, pages, nasm, work, version, name):
+def verify_engine_helpers(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     total = 0
-    for block in LIFECYCLE_LAYOUTS:
+    for block in ENGINE_HELPER_LAYOUTS:
         start = layout[0] + layout[3] - 0x40C4 + block["offset"]
         edition = next(item for item in block["editions"]
                        if (item["version"], item["name"]) == (version, name))
@@ -4417,7 +4420,7 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
-            verify_engine_lifecycle(blob, data_at, pages, nasm, work, version, name)
+            verify_engine_helpers(blob, data_at, pages, nasm, work, version, name)
             verify_display_init(blob, data_at, pages, nasm, work, version, name)
             verify_translucent_pass(blob, data_at, pages, nasm, work, version, name)
             verify_translucent_column(blob, data_at, pages, nasm, work, version, name)

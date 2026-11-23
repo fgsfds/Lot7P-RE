@@ -1,0 +1,294 @@
+[
+  {
+    "source": "load_map_file",
+    "offset": -6913,
+    "size": 428,
+    "fields": [
+      {
+        "symbol": "MAP_VERSION",
+        "target": 2,
+        "width": 4,
+        "delta": 0,
+        "sites": [
+          48,
+          66,
+          82
+        ]
+      },
+      {
+        "symbol": "SPRITE_VISIBILITY",
+        "target": 2,
+        "width": 4,
+        "delta": -429556,
+        "sites": [
+          105
+        ]
+      },
+      {
+        "symbol": "WALL_VISIBILITY",
+        "target": 2,
+        "width": 4,
+        "delta": -429044,
+        "sites": [
+          119
+        ]
+      },
+      {
+        "symbol": "SECTOR_COUNT",
+        "target": 2,
+        "width": 4,
+        "delta": 4342,
+        "sites": [
+          212,
+          295
+        ]
+      },
+      {
+        "symbol": "WALL_COUNT",
+        "target": 2,
+        "width": 4,
+        "delta": 4340,
+        "sites": [
+          229,
+          336
+        ]
+      },
+      {
+        "symbol": "SECTORS",
+        "target": 2,
+        "width": 4,
+        "delta": -165588,
+        "sites": [
+          270
+        ]
+      },
+      {
+        "symbol": "WALLS",
+        "target": 2,
+        "width": 4,
+        "delta": -132820,
+        "sites": [
+          313
+        ]
+      },
+      {
+        "symbol": "SPRITES",
+        "target": 2,
+        "width": 4,
+        "delta": -329428,
+        "sites": [
+          360
+        ]
+      },
+      {
+        "symbol": "SPRITE_STATUS",
+        "target": 2,
+        "width": 4,
+        "delta": -329398,
+        "sites": [
+          384
+        ]
+      },
+      {
+        "symbol": "SPRITE_SECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": -329400,
+        "sites": [
+          391
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 69236,
+          "READ_FILE": 69853,
+          "INITIALIZE_SPRITE_LISTS": 23493,
+          "INSERT_SPRITE": 23709,
+          "CLOSE_HANDLE": 70061,
+          "RESTORE_MAP_REGISTERS": -2875
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 69195,
+          "READ_FILE": 69812,
+          "INITIALIZE_SPRITE_LISTS": 23493,
+          "INSERT_SPRITE": 23709,
+          "CLOSE_HANDLE": 70020,
+          "RESTORE_MAP_REGISTERS": -2875
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 69245,
+          "READ_FILE": 69862,
+          "INITIALIZE_SPRITE_LISTS": 23493,
+          "INSERT_SPRITE": 23709,
+          "CLOSE_HANDLE": 70070,
+          "RESTORE_MAP_REGISTERS": -2875
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 69201,
+          "READ_FILE": 69818,
+          "INITIALIZE_SPRITE_LISTS": 23493,
+          "INSERT_SPRITE": 23709,
+          "CLOSE_HANDLE": 70026,
+          "RESTORE_MAP_REGISTERS": -2875
+        }
+      }
+    ]
+  },
+  {
+    "source": "save_map_file",
+    "offset": -6485,
+    "size": 408,
+    "fields": [
+      {
+        "symbol": "MAP_VERSION",
+        "target": 2,
+        "width": 4,
+        "delta": 0,
+        "sites": [
+          52
+        ]
+      },
+      {
+        "symbol": "SECTOR_COUNT",
+        "target": 2,
+        "width": 4,
+        "delta": 4342,
+        "sites": [
+          144,
+          275
+        ]
+      },
+      {
+        "symbol": "WALL_COUNT",
+        "target": 2,
+        "width": 4,
+        "delta": 4340,
+        "sites": [
+          161,
+          315
+        ]
+      },
+      {
+        "symbol": "STATUS_SPRITE_HEADS",
+        "target": 2,
+        "width": 4,
+        "delta": 2188,
+        "sites": [
+          190,
+          330
+        ]
+      },
+      {
+        "symbol": "NEXT_STATUS_SPRITE",
+        "target": 2,
+        "width": 4,
+        "delta": -373204,
+        "sites": [
+          206,
+          376
+        ]
+      },
+      {
+        "symbol": "SECTORS",
+        "target": 2,
+        "width": 4,
+        "delta": -165588,
+        "sites": [
+          252
+        ]
+      },
+      {
+        "symbol": "WALLS",
+        "target": 2,
+        "width": 4,
+        "delta": -132820,
+        "sites": [
+          292
+        ]
+      },
+      {
+        "symbol": "SPRITES",
+        "target": 2,
+        "width": 4,
+        "delta": -329428,
+        "sites": [
+          353
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 68808,
+          "WRITE_FILE": 69684,
+          "CLOSE_HANDLE": 69633,
+          "RESTORE_MAP_REGISTERS": -3303
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 68767,
+          "WRITE_FILE": 69643,
+          "CLOSE_HANDLE": 69592,
+          "RESTORE_MAP_REGISTERS": -3303
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 68817,
+          "WRITE_FILE": 69693,
+          "CLOSE_HANDLE": 69642,
+          "RESTORE_MAP_REGISTERS": -3303
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_FILE": 68773,
+          "WRITE_FILE": 69649,
+          "CLOSE_HANDLE": 69598,
+          "RESTORE_MAP_REGISTERS": -3303
+        }
+      }
+    ]
+  }
+]
