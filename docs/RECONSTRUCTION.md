@@ -606,3 +606,10 @@ The vector angle helper uses axis and diagonal shortcuts and a signed
 lookup for other vectors. One square-root helper rescales a table lookup.
 The other uses integer Newton iteration. These three routines match 352
 code bytes and four LE relocation sites per executable.
+
+The tile-copy routine copies a rectangle between cached tiles in
+column-major order. It loads either tile on a cache miss, rejects tiles
+with nonpositive dimensions, wraps source coordinates, and clips writes
+to the destination bounds. Source pixels with palette index 255 leave
+the destination unchanged. The shared assembly matches 318 code bytes
+and eight LE relocation sites per executable across both releases.

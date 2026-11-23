@@ -3396,6 +3396,27 @@ def verify_screen_capture(blob, data_at, code_pages, pages, nasm, work, version,
     return len(code) + len(template)
 
 
+def verify_tile_copy(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + 0xD79
+    map_version = layout[6]
+    fields = (
+        ("TILE_WIDTHS", map_version - 0x609D4, (0x0D, 0x29)),
+        ("TILE_HEIGHTS", map_version - 0x5E9D4, (0x19, 0x35)),
+        ("TILE_CACHE_OFFSETS", map_version - 0x6CEDC, (0x6D, 0x85, 0xDF, 0xEF)),
+    )
+    code = assemble(nasm, work, "game/tile_copy", "-DLOAD_TILE=-0xE91",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} clipped tile copy"
+    if len(code) != 0x13E:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_angle_and_sqrt(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 + 0xC19
@@ -3720,6 +3741,7 @@ def verify(reference, nasm):
             timing_and_box = verify_timing_and_box_test(blob, data_at, pages, nasm, work, version, name)
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
+            tile_copy = verify_tile_copy(blob, data_at, pages, nasm, work, version, name)
             angle_and_sqrt = verify_angle_and_sqrt(blob, data_at, pages, nasm, work, version, name)
             prologue_tags = verify_prologue_sector_tags(blob, data_at, pages, nasm, work, version, name)
             prologue_sequence = verify_prologue_sequence(blob, data_at, pages, nasm, work, version, name)
@@ -3735,7 +3757,7 @@ def verify(reference, nasm):
             music_event = verify_music_event(blob, data_at, pages, nasm, work, version, name)
             interrupts = verify_interrupts(blob, data_at, pages, nasm, work, version, name)
             music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
-            matched = (music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            matched = (tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown
