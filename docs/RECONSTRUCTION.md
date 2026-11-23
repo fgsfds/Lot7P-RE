@@ -795,3 +795,23 @@ across both releases, adding 1,820 unique bytes to each game's coverage.
 The allocation code retains the original packed-selector dword loads,
 arithmetic shifts, and partially defined selector return registers. This
 checkpoint does not complete standalone game images or start C conversion.
+
+FLI playback reads the AF11h file header and F1FAh frame headers, dispatches
+chunks through a six-entry relocated table, decodes byte runs and line deltas,
+and uploads VGA palette triples. The patched player adds input-status checks
+and early exits; its decoder routines omit the retail stack probes. The delta
+decoder preserves partial-register writes and jumps to the frame reader's
+five-pop/RET tail. Pointer-slot allocation/release, DPMI block and DOS-selector
+helpers, and byte-port I/O are also reconstructed. The code-object storage
+aligns the memory-information buffer to sixteen and emits its zero-filled
+reserved bytes; the amount of leading padding differs in all four images.
+
+The sixteen routines plus storage match 1,481 / 1,480 bytes in retail campaign
+and prologue, and 1,462 / 1,458 bytes in their patched counterparts, with twelve
+LE relocation sites per executable. The eight-byte port-input helper already
+belongs to the serial-shutdown comparison range. Counting that overlap once,
+this checkpoint adds 1,473 / 1,472 / 1,454 / 1,450 unique bytes respectively.
+The helper verifier now accepts explicit per-edition offsets, lengths, fields,
+and assembly defines; it still compares complete spans and complete LE sites,
+objects, targets, and record widths. No source-only whole-game SHA is proven
+by these checks, and C conversion remains unstarted.

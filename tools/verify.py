@@ -3427,6 +3427,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/video_backend_layouts.json").read_text())
     + json.loads((ROOT / "tools/driver_layouts.json").read_text())
     + json.loads((ROOT / "tools/mouse_driver_layouts.json").read_text())
+    + json.loads((ROOT / "tools/fli_memory_layouts.json").read_text())
 )
 
 
@@ -3434,12 +3435,14 @@ def verify_engine_helpers(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     total = 0
     for block in ENGINE_HELPER_LAYOUTS:
-        start = layout[0] + layout[3] - 0x40C4 + block["offset"]
         edition = next(item for item in block["editions"]
                        if (item["version"], item["name"]) == (version, name))
+        start = (layout[0] + layout[3] - 0x40C4 + block["offset"]
+                 + edition.get("offset_delta", 0))
         symbols = dict(edition["calls"], CODE_BASE=start)
+        symbols.update(edition.get("defines", {}))
         targets = {}
-        for field in block["fields"]:
+        for field in edition.get("fields", block["fields"]):
             symbol, target, width = field["symbol"], field["target"], field["width"]
             if field["delta"] is None:
                 address = edition["values"][symbol]
@@ -3451,7 +3454,7 @@ def verify_engine_helpers(blob, data_at, pages, nasm, work, version, name):
         code = assemble(nasm, work, "game/" + block["source"],
                         *(f"-D{symbol}={value}" for symbol, value in symbols.items()))
         label = f"{version}/{name} {block['source'].replace('_', ' ')}"
-        if len(code) != block["size"]:
+        if len(code) != edition.get("size", block["size"]):
             raise ValueError(f"{label}: wrong routine length")
         compare(blob, data_at + start, code, label)
         compare_fixups(pages, start, len(code), targets, label)

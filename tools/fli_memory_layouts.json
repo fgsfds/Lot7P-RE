@@ -1,0 +1,1324 @@
+[
+  {
+    "source": "allocate_pointer",
+    "offset": 52072,
+    "size": 37,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 12036,
+          "ALLOCATE_MEMORY": 1481
+        },
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 11995,
+          "ALLOCATE_MEMORY": 1480
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 12045,
+          "ALLOCATE_MEMORY": 1462
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 12001,
+          "ALLOCATE_MEMORY": 1458
+        },
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "release_pointer",
+    "offset": 52109,
+    "size": 46,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 11999,
+          "FREE_MEMORY": 2388
+        },
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 11958,
+          "FREE_MEMORY": 2387
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 12008,
+          "FREE_MEMORY": 2369
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 11964,
+          "FREE_MEMORY": 2365
+        },
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "play_fli",
+    "offset": 52155,
+    "size": 247,
+    "fields": [
+      {
+        "symbol": "READ_BINARY",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          30
+        ]
+      },
+      {
+        "symbol": "FLI_FRAMEBUFFER",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          121,
+          208
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {
+          "READ_BINARY": 1992,
+          "FLI_FRAMEBUFFER": 7164
+        },
+        "calls": {
+          "CHECK_STACK": 11953,
+          "OPEN_FILE": 8128,
+          "READ_ITEMS": 1920,
+          "CLOSE_FILE": 8610,
+          "READ_FLI_FRAME": 247,
+          "SEEK_FILE": 1535,
+          "TELL_FILE": 12056,
+          "FUNCTION_DELAY": 12100
+        },
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {
+          "READ_BINARY": 1848,
+          "FLI_FRAMEBUFFER": 7064
+        },
+        "calls": {
+          "CHECK_STACK": 11912,
+          "OPEN_FILE": 8192,
+          "READ_ITEMS": 1919,
+          "CLOSE_FILE": 8673,
+          "READ_FLI_FRAME": 247,
+          "SEEK_FILE": 1534,
+          "TELL_FILE": 12015,
+          "FUNCTION_DELAY": 12059
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 285,
+        "defines": {
+          "PATCHED": 1
+        },
+        "fields": [
+          {
+            "symbol": "READ_BINARY",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              20
+            ]
+          },
+          {
+            "symbol": "FLI_FRAMEBUFFER",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              111,
+              221
+            ]
+          }
+        ],
+        "values": {
+          "READ_BINARY": 1416,
+          "FLI_FRAMEBUFFER": 15532
+        },
+        "calls": {
+          "OPEN_FILE": 8109,
+          "READ_ITEMS": 1901,
+          "CLOSE_FILE": 8591,
+          "READ_FLI_FRAME": 285,
+          "SEEK_FILE": 1516,
+          "TELL_FILE": 12065,
+          "FUNCTION_INPUT_STATUS": 12109,
+          "FUNCTION_DELAY": 12133
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 285,
+        "defines": {
+          "PATCHED": 1
+        },
+        "fields": [
+          {
+            "symbol": "READ_BINARY",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              20
+            ]
+          },
+          {
+            "symbol": "FLI_FRAMEBUFFER",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              111,
+              221
+            ]
+          }
+        ],
+        "values": {
+          "READ_BINARY": 1604,
+          "FLI_FRAMEBUFFER": 15764
+        },
+        "calls": {
+          "OPEN_FILE": 8170,
+          "READ_ITEMS": 1897,
+          "CLOSE_FILE": 8651,
+          "READ_FLI_FRAME": 285,
+          "SEEK_FILE": 1512,
+          "TELL_FILE": 12021,
+          "FUNCTION_INPUT_STATUS": 12065,
+          "FUNCTION_DELAY": 12089
+        },
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "read_fli_frame",
+    "offset": 52402,
+    "size": 149,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 11706,
+          "READ_ITEMS": 1673,
+          "ALLOCATE_MEMORY": 1151,
+          "DISPATCH_FLI_CHUNKS": 173,
+          "FREE_MEMORY": 2095,
+          "TERMINATE_WITH_ERROR": 2058
+        },
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 11665,
+          "READ_ITEMS": 1672,
+          "ALLOCATE_MEMORY": 1150,
+          "DISPATCH_FLI_CHUNKS": 173,
+          "FREE_MEMORY": 2094,
+          "TERMINATE_WITH_ERROR": 2057
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 139,
+        "offset_delta": 38,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {
+          "READ_ITEMS": 1616,
+          "ALLOCATE_MEMORY": 1094,
+          "DISPATCH_FLI_CHUNKS": 163,
+          "FREE_MEMORY": 2038,
+          "TERMINATE_WITH_ERROR": 2001
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 139,
+        "offset_delta": 38,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {
+          "READ_ITEMS": 1612,
+          "ALLOCATE_MEMORY": 1090,
+          "DISPATCH_FLI_CHUNKS": 163,
+          "FREE_MEMORY": 2034,
+          "TERMINATE_WITH_ERROR": 1997
+        },
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "dispatch_fli_chunks",
+    "offset": 52551,
+    "size": 152,
+    "fields": [
+      {
+        "symbol": "TABLE_TARGET_0",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          0
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_1",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          4
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_2",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          8
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_3",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          12
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_4",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          16
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_5",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          20
+        ]
+      },
+      {
+        "symbol": "FLI_CHUNK_TABLE",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          80
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {
+          "TABLE_TARGET_0": 144066,
+          "TABLE_TARGET_1": 144081,
+          "TABLE_TARGET_2": 144120,
+          "TABLE_TARGET_3": 144120,
+          "TABLE_TARGET_4": 144092,
+          "TABLE_TARGET_5": 144108,
+          "FLI_CHUNK_TABLE": 143982
+        },
+        "calls": {
+          "CHECK_STACK": 11557,
+          "UPLOAD_FLI_PALETTE": 642,
+          "DECODE_FLI_DELTA": 352,
+          "DECODE_FLI_BYTE_RUNS": 152,
+          "COPY_BYTES": 9043
+        },
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {
+          "TABLE_TARGET_0": 112067,
+          "TABLE_TARGET_1": 112082,
+          "TABLE_TARGET_2": 112121,
+          "TABLE_TARGET_3": 112121,
+          "TABLE_TARGET_4": 112093,
+          "TABLE_TARGET_5": 112109,
+          "FLI_CHUNK_TABLE": 111983
+        },
+        "calls": {
+          "CHECK_STACK": 11516,
+          "UPLOAD_FLI_PALETTE": 642,
+          "DECODE_FLI_DELTA": 352,
+          "DECODE_FLI_BYTE_RUNS": 152,
+          "COPY_BYTES": 9003
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 142,
+        "offset_delta": 28,
+        "defines": {
+          "PATCHED": 1
+        },
+        "fields": [
+          {
+            "symbol": "TABLE_TARGET_0",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "TABLE_TARGET_1",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              4
+            ]
+          },
+          {
+            "symbol": "TABLE_TARGET_2",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              8
+            ]
+          },
+          {
+            "symbol": "TABLE_TARGET_3",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              12
+            ]
+          },
+          {
+            "symbol": "TABLE_TARGET_4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              16
+            ]
+          },
+          {
+            "symbol": "TABLE_TARGET_5",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              20
+            ]
+          },
+          {
+            "symbol": "FLI_CHUNK_TABLE",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              70
+            ]
+          }
+        ],
+        "values": {
+          "TABLE_TARGET_0": 143735,
+          "TABLE_TARGET_1": 143750,
+          "TABLE_TARGET_2": 143789,
+          "TABLE_TARGET_3": 143789,
+          "TABLE_TARGET_4": 143761,
+          "TABLE_TARGET_5": 143777,
+          "FLI_CHUNK_TABLE": 143661
+        },
+        "calls": {
+          "UPLOAD_FLI_PALETTE": 612,
+          "DECODE_FLI_DELTA": 332,
+          "DECODE_FLI_BYTE_RUNS": 142,
+          "COPY_BYTES": 9023
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 142,
+        "offset_delta": 28,
+        "defines": {
+          "PATCHED": 1
+        },
+        "fields": [
+          {
+            "symbol": "TABLE_TARGET_0",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "TABLE_TARGET_1",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              4
+            ]
+          },
+          {
+            "symbol": "TABLE_TARGET_2",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              8
+            ]
+          },
+          {
+            "symbol": "TABLE_TARGET_3",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              12
+            ]
+          },
+          {
+            "symbol": "TABLE_TARGET_4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              16
+            ]
+          },
+          {
+            "symbol": "TABLE_TARGET_5",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              20
+            ]
+          },
+          {
+            "symbol": "FLI_CHUNK_TABLE",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              70
+            ]
+          }
+        ],
+        "values": {
+          "TABLE_TARGET_0": 112027,
+          "TABLE_TARGET_1": 112042,
+          "TABLE_TARGET_2": 112081,
+          "TABLE_TARGET_3": 112081,
+          "TABLE_TARGET_4": 112053,
+          "TABLE_TARGET_5": 112069,
+          "FLI_CHUNK_TABLE": 111953
+        },
+        "calls": {
+          "UPLOAD_FLI_PALETTE": 612,
+          "DECODE_FLI_DELTA": 332,
+          "DECODE_FLI_BYTE_RUNS": 142,
+          "COPY_BYTES": 8980
+        },
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "decode_fli_byte_runs",
+    "offset": 52703,
+    "size": 200,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 11405
+        },
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 11364
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 190,
+        "offset_delta": 18,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 190,
+        "offset_delta": 18,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "decode_fli_delta",
+    "offset": 52903,
+    "size": 290,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 11205,
+          "FRAME_RETURN": -358
+        },
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 11164,
+          "FRAME_RETURN": -358
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 280,
+        "offset_delta": 8,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {
+          "FRAME_RETURN": -338
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 280,
+        "offset_delta": 8,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {
+          "FRAME_RETURN": -338
+        },
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "upload_fli_palette",
+    "offset": 53193,
+    "size": 148,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 10915,
+          "WRITE_PORT_BYTE": 338,
+          "READ_PORT_BYTE": 352
+        },
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {
+          "CHECK_STACK": 10874,
+          "WRITE_PORT_BYTE": 337,
+          "READ_PORT_BYTE": 351
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 138,
+        "offset_delta": -2,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {
+          "WRITE_PORT_BYTE": 321,
+          "READ_PORT_BYTE": 335
+        },
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 138,
+        "offset_delta": -2,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {
+          "WRITE_PORT_BYTE": 317,
+          "READ_PORT_BYTE": 331
+        },
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "dpmi_info_storage",
+    "offset": 53341,
+    "size": 62,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "size": 61,
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 55,
+        "offset_delta": -12,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 51,
+        "offset_delta": -12,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "query_dpmi_memory_info",
+    "offset": 53403,
+    "size": 25,
+    "fields": [
+      {
+        "symbol": "DPMI_MEMORY_INFO",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          11,
+          18
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {
+          "DPMI_MEMORY_INFO": 144784
+        },
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "offset_delta": -1,
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {
+          "DPMI_MEMORY_INFO": 112784
+        },
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "offset_delta": -19,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {
+          "DPMI_MEMORY_INFO": 144416
+        },
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "offset_delta": -23,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {
+          "DPMI_MEMORY_INFO": 112704
+        },
+        "calls": {},
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "probe_dos_paragraphs",
+    "offset": 53428,
+    "size": 21,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "offset_delta": -1,
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "offset_delta": -19,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "offset_delta": -23,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "allocate_dpmi_block",
+    "offset": 53449,
+    "size": 28,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "offset_delta": -1,
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "offset_delta": -19,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "offset_delta": -23,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "free_dpmi_block",
+    "offset": 53477,
+    "size": 18,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "offset_delta": -1,
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "offset_delta": -19,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "offset_delta": -23,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "allocate_dos_selector",
+    "offset": 53495,
+    "size": 26,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "offset_delta": -1,
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "offset_delta": -19,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "offset_delta": -23,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "free_dos_selector",
+    "offset": 53521,
+    "size": 10,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "offset_delta": -1,
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "offset_delta": -19,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "offset_delta": -23,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "write_port_byte",
+    "offset": 53531,
+    "size": 14,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "offset_delta": -1,
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "offset_delta": -19,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "offset_delta": -23,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      }
+    ]
+  },
+  {
+    "source": "read_port_byte",
+    "offset": 53545,
+    "size": 8,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "offset_delta": -1,
+        "defines": {
+          "PATCHED": 0
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "offset_delta": -19,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "offset_delta": -23,
+        "defines": {
+          "PATCHED": 1
+        },
+        "values": {},
+        "calls": {},
+        "types": {}
+      }
+    ]
+  }
+]
