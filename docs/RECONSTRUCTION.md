@@ -757,3 +757,12 @@ releases. The intersection helper is checked by `verify_visibility`. The hit-sca
 return lands on the final six bytes of the 2,408-byte `music_playback` span,
 checked by `verify_music_playback` in all four builds. Those shared bytes count
 once in restoration coverage.
+
+Palette remapping builds an indexed shade table from the base table and a
+color-remapping vector, allocating or reserving tile-cache memory as needed.
+The VESA helper obtains mode information through DPMI, derives the bank shift,
+and selects the BIOS mode. Copy-display setup programs VGA timing registers;
+its framebuffer helper switches banks and packs even and odd pixels into VGA
+planes. The timing helper measures retrace intervals with the PIT and VGA
+status port. These five routines match 1,040 code bytes and 27 LE relocation
+sites per executable across both releases.

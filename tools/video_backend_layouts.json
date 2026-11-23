@@ -1,0 +1,409 @@
+[
+  {
+    "source": "remap_palette",
+    "offset": 46025,
+    "size": 175,
+    "fields": [
+      {
+        "symbol": "PALETTE_LOADED",
+        "target": 2,
+        "width": 4,
+        "delta": 4364,
+        "sites": [
+          11
+        ]
+      },
+      {
+        "symbol": "SHADE_TABLES",
+        "target": 2,
+        "width": 4,
+        "delta": -869156,
+        "sites": [
+          29,
+          53,
+          99,
+          117,
+          124
+        ]
+      },
+      {
+        "symbol": "SHADE_COUNT",
+        "target": 2,
+        "width": 4,
+        "delta": 4336,
+        "sites": [
+          39,
+          69,
+          153
+        ]
+      },
+      {
+        "symbol": "CACHE_AVAILABLE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          78,
+          86
+        ]
+      },
+      {
+        "symbol": "CACHE_MEMORY",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          91
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "CACHE_AVAILABLE": 6412,
+          "CACHE_MEMORY": 6408
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": 7528,
+          "RESET_TILE_CACHE": -46990,
+          "RETURN_FIVE_REGISTERS": -69056
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "CACHE_AVAILABLE": 6312,
+          "CACHE_MEMORY": 6308
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": 7527,
+          "RESET_TILE_CACHE": -46990,
+          "RETURN_FIVE_REGISTERS": -69056
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "CACHE_AVAILABLE": 14780,
+          "CACHE_MEMORY": 14776
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": 7509,
+          "RESET_TILE_CACHE": -46990,
+          "RETURN_FIVE_REGISTERS": -69056
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "CACHE_AVAILABLE": 15012,
+          "CACHE_MEMORY": 15008
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": 7505,
+          "RESET_TILE_CACHE": -46990,
+          "RETURN_FIVE_REGISTERS": -69056
+        }
+      }
+    ]
+  },
+  {
+    "source": "set_vesa_mode",
+    "offset": 46200,
+    "size": 272,
+    "fields": [
+      {
+        "symbol": "REAL_MODE_REGISTERS",
+        "target": 2,
+        "width": 4,
+        "delta": 4424,
+        "sites": [
+          61,
+          106,
+          137,
+          150
+        ]
+      },
+      {
+        "symbol": "REAL_MODE_EAX",
+        "target": 2,
+        "width": 4,
+        "delta": 4452,
+        "sites": [
+          79,
+          173
+        ]
+      },
+      {
+        "symbol": "REAL_MODE_ECX",
+        "target": 2,
+        "width": 4,
+        "delta": 4448,
+        "sites": [
+          91
+        ]
+      },
+      {
+        "symbol": "REAL_MODE_ES",
+        "target": 2,
+        "width": 4,
+        "delta": 4458,
+        "sites": [
+          98
+        ]
+      },
+      {
+        "symbol": "VESA_BANK_SHIFT",
+        "target": 2,
+        "width": 4,
+        "delta": 4365,
+        "sites": [
+          225,
+          240
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FILL_BYTES": 7460,
+          "INT386X": 17858,
+          "RETURN_FIVE_REGISTERS_WITH_LOCALS": -5982
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FILL_BYTES": 7459,
+          "INT386X": 17817,
+          "RETURN_FIVE_REGISTERS_WITH_LOCALS": -5982
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FILL_BYTES": 7441,
+          "INT386X": 17867,
+          "RETURN_FIVE_REGISTERS_WITH_LOCALS": -5982
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FILL_BYTES": 7437,
+          "INT386X": 17823,
+          "RETURN_FIVE_REGISTERS_WITH_LOCALS": -5982
+        }
+      }
+    ]
+  },
+  {
+    "source": "setup_copy_display",
+    "offset": 46472,
+    "size": 300,
+    "fields": [
+      {
+        "symbol": "VIDEO_MODE_ERROR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          24
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "VIDEO_MODE_ERROR": 1863
+        },
+        "types": {},
+        "calls": {
+          "SET_VESA_MODE": -272,
+          "REPORT_MODE_ERROR": -48616
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "VIDEO_MODE_ERROR": 1719
+        },
+        "types": {},
+        "calls": {
+          "SET_VESA_MODE": -272,
+          "REPORT_MODE_ERROR": -48616
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "VIDEO_MODE_ERROR": 1287
+        },
+        "types": {},
+        "calls": {
+          "SET_VESA_MODE": -272,
+          "REPORT_MODE_ERROR": -48616
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "VIDEO_MODE_ERROR": 1475
+        },
+        "types": {},
+        "calls": {
+          "SET_VESA_MODE": -272,
+          "REPORT_MODE_ERROR": -48616
+        }
+      }
+    ]
+  },
+  {
+    "source": "copy_display_buffer",
+    "offset": 46772,
+    "size": 161,
+    "fields": [
+      {
+        "symbol": "COPY_PHASE",
+        "target": 2,
+        "width": 4,
+        "delta": -1412,
+        "sites": [
+          9
+        ]
+      },
+      {
+        "symbol": "VESA_BANK_SHIFT",
+        "target": 2,
+        "width": 4,
+        "delta": 4365,
+        "sites": [
+          21
+        ]
+      },
+      {
+        "symbol": "CURRENT_VESA_BANK",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          30,
+          38
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "CURRENT_VESA_BANK": 6420
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_WORD": 17315,
+          "RETURN_FIVE_REGISTERS": -69803
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "CURRENT_VESA_BANK": 6320
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_WORD": 17274,
+          "RETURN_FIVE_REGISTERS": -69803
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "CURRENT_VESA_BANK": 14788
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_WORD": 17324,
+          "RETURN_FIVE_REGISTERS": -69803
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "CURRENT_VESA_BANK": 15020
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_WORD": 17280,
+          "RETURN_FIVE_REGISTERS": -69803
+        }
+      }
+    ]
+  },
+  {
+    "source": "measure_retrace",
+    "offset": 46933,
+    "size": 132,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      }
+    ]
+  }
+]
