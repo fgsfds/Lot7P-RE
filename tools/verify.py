@@ -3418,6 +3418,50 @@ WORLD_SPRITE_LAYOUT = {
 }
 
 
+def verify_masked_columns(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + -0x2636
+    map_version = layout[6]
+    draw_column = WORLD_SPRITE_LAYOUT[version, name][1] + 0x4321
+    fields = (
+        ("PALETTE_TABLES", map_version - 0XD4324, (0X2EA, 0X96A)),
+        ("CLIP_LOWER_Y", map_version - 0XC38DC, (0X1BD, 0X246, 0X8FA)),
+        ("CLIP_UPPER_Y", map_version - 0XC33DC, (0X1B6, 0X21E, 0X8E4)),
+        ("TILE_SIZE_BITS", map_version - 0X7C15C, (0X144, 0X176, 0X389, 0X7F9)),
+        ("TILE_CACHE", map_version - 0X6CEDC, (0X79, 0X39C, 0X80C)),
+        ("TILE_WIDTHS", map_version - 0X609D4, (0X19, 0X156, 0X341, 0X359, 0X7C9, 0X9BF)),
+        ("TILE_HEIGHTS", map_version - 0X5E9D4, (0X23, 0X188, 0X375, 0X7E5)),
+        ("FRAMEBUFFER", map_version - 0X5A8, (0X52E, 0X60B, 0X6D1, 0X870)),
+        ("DISPLAY_BANK", map_version - 0X57C, (0X505, 0X5DA, 0X6AB, 0X851)),
+        ("TEXTURE_Z_OFFSET", map_version - 0X56C, (0X3BF, 0X822)),
+        ("TEXTURE_X_PAN", map_version - 0X53C, (0X328, 0X9A2)),
+        ("TEXTURE_Y_PAN", map_version - 0X538, (0X2E0, 0X960)),
+        ("VIEW_PITCH", map_version - 0X530, (0X3B3, 0X816)),
+        ("VIEW_WIDTH", map_version - 0X528, (0X98,)),
+        ("VIEW_LEFT", map_version - 0X518, (0XCA, 0X4EA, 0X534, 0X5BE, 0X611, 0X69A, 0X6D7, 0X838, 0X876)),
+        ("DRAW_MODE", map_version + 0X108E, (0XA9, 0X4DA, 0X5AE, 0X68A, 0X828, 0X9D1)),
+        ("TEXTURE_V_SHIFT", map_version + 0X10DC, (0X308, 0X55E, 0X63E, 0X6F8, 0X779, 0X88B, 0X981)),
+        ("TEXTURE_TILE", map_version + 0X10DE, (0X10, 0X72, 0X13E, 0X16E, 0X339, 0X351, 0X36D, 0X381, 0X395, 0X7C1, 0X7DD, 0X7F1, 0X805, 0X9B7)),
+        ("SHADE_COUNT", map_version + 0X10F0, (0X2D3, 0X953)),
+        ("TEXTURE_PALETTE", map_version + 0X1110, (0X2C4, 0X944)),
+        ("TEXTURE_V_STEP", map_version + 0X1112, (0X2FC, 0X977)),
+        ("SHADE_SHIFT", map_version + 0X1115, (0X2B6, 0X938)),
+    )
+    code = assemble(nasm, work, "game/draw_masked_columns",
+                    "-DLOAD_TILE=0x251E", "-DSHARED_RETURN=-0xC",
+                    f"-DDRAW_SPRITE_COLUMN={draw_column}",
+                    f"-DDRAW_FOUR_COLUMNS={draw_column + 0x195}",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} masked texture column drawing"
+    if len(code) != 0xA37:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_wall_columns(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 + -0x3127
@@ -4150,6 +4194,7 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            masked_columns = verify_masked_columns(blob, data_at, pages, nasm, work, version, name)
             wall_columns = verify_wall_columns(blob, data_at, pages, nasm, work, version, name)
             height_column = verify_height_column(blob, data_at, pages, nasm, work, version, name)
             clipped_tile = verify_clipped_tile(blob, data_at, pages, nasm, work, version, name)

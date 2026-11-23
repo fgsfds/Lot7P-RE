@@ -691,3 +691,11 @@ Shared helper tails and strings checked by multiple routines contribute
 once. This corrects 102 bytes of duplicate counts per game executable in
 the earlier arithmetic totals. LE loader checks remain separate because
 their fixup records still come from the originals.
+
+The masked texture-column drawer shares the solid-wall drawer's texture
+wrapping, clip intersection, and palette/shade setup, while preserving
+pixels whose texture index is 255. It draws compatible columns in batches
+of four and finishes the remaining columns individually in planar VGA or
+linear framebuffer modes. All exits share the solid-wall epilogue, which
+counts once in restoration coverage. The masked drawer adds 2,615 code
+bytes and 86 LE relocation sites per executable across both releases.
