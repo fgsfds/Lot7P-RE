@@ -3409,6 +3409,86 @@ def verify_number_rendering(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
+# Translucency option byte and the low-level column drawer, relative to this routine.
+WORLD_SPRITE_LAYOUT = {
+    (RETAIL, "LAART000.DAT"): (0X1923, 0X23EBD),
+    (RETAIL, "LTART000.DAT"): (0X18BF, 0X23E9C),
+    (PATCH, "LAART000.DAT"): (0X39D3, 0X23EEA),
+    (PATCH, "LTART000.DAT"): (0X3ABB, 0X23EB6),
+}
+
+
+def verify_world_sprite(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + 0x1CEB
+    map_version = layout[6]
+    translucency_enabled, draw_column = WORLD_SPRITE_LAYOUT[version, name]
+    fields = (
+        ("TRANSLUCENCY_ENABLED", translucency_enabled, 2, 2, (0X86,)),
+        ("PALETTE_TABLES", map_version - 0XD4324, 2, 4, (0X334,)),
+        ("SCAN_FLOOR_Y", map_version - 0XB95DC, 2, 4, (0X4A3, 0X4AD, 0X5A3, 0X608, 0X610, 0X657, 0X695)),
+        ("SCAN_CEILING_Y", map_version - 0XB90DC, 2, 4, (0X488, 0X492, 0X5D0, 0X5D8, 0X64F, 0X68E)),
+        ("SAVED_CLIP_BYTES", map_version - 0XB8BDC, 2, 4, (0X5C5, 0X5F7)),
+        ("SCAN_LEFT_X", map_version - 0XB3BDC, 2, 4, (0X4D4, 0X5BA, 0X5EC)),
+        ("SCAN_RIGHT_X", map_version - 0XAFBDC, 2, 4, (0X4DA,)),
+        ("SAVED_CLIP_OFFSET", map_version - 0XABBDC, 2, 4, (0X5B4, 0X5E6)),
+        ("SCAN_LEFT_DEPTH", map_version - 0XA7BDC, 2, 4, (0X4F4, 0X530)),
+        ("SCAN_RIGHT_DEPTH", map_version - 0XA3BDC, 2, 4, (0X505, 0X545)),
+        ("SAVED_CLIP_SCANS", map_version - 0X873DC, 2, 4, (0X4C3, 0X56E)),
+        ("SCAN_WALL", map_version - 0X853DC, 2, 4, (0X518,)),
+        ("TILE_CACHE", map_version - 0X6CEDC, 2, 4, (0X346, 0X35A)),
+        ("SPRITE_VISIBILITY", map_version - 0X68DF4, 2, 4, (0X7DC,)),
+        ("TILE_ANIMATION", map_version - 0X689D4, 2, 4, (0X10, 0X17A, 0X1A6, 0X233)),
+        ("TILE_WIDTHS", map_version - 0X609D4, 2, 4, (0X2A, 0XDD, 0X149)),
+        ("TILE_HEIGHTS", map_version - 0X5E9D4, 2, 4, (0X38, 0XE9, 0X12C)),
+        ("VIEW_LOWER_CLIP", map_version - 0X521D4, 2, 4, (0X49D,)),
+        ("VIEW_UPPER_CLIP", map_version - 0X51CD4, 2, 4, (0X482,)),
+        ("SPRITE_Z", map_version - 0X506CC, 2, 4, (0X1F5,)),
+        ("SPRITE_FLAGS", map_version - 0X506C8, 2, 4, (0X76,)),
+        ("SPRITE_PALETTE", map_version - 0X506C7, 2, 4, (0X2C7,)),
+        ("SPRITE_X_REPEAT", map_version - 0X506C6, 2, 4, (0X103, 0X18D, 0X1B9)),
+        ("SPRITE_Y_REPEAT", map_version - 0X506C5, 2, 4, (0X124, 0X1E8, 0X246)),
+        ("SPRITE_SECTOR", map_version - 0X506B8, 2, 4, (0X6B, 0X2E5)),
+        ("SECTOR_WALL_START", map_version - 0X286D0, 2, 4, (0X2EE, 0X38B)),
+        ("SECTOR_CEILING_SHADE", map_version - 0X286CD, 2, 4, (0X2FD,)),
+        ("SECTOR_CEILING_Z", map_version - 0X286CC, 2, 4, (0X394,)),
+        ("SECTOR_FLOOR_SHADE", map_version - 0X286C1, 2, 4, (0X307,)),
+        ("SECTOR_FLOOR_Z", map_version - 0X286C0, 2, 4, (0X3C0,)),
+        ("PICK_X", map_version - 0X5BC, 2, 4, (0X634,)),
+        ("PICK_Y", map_version - 0X5B8, 2, 4, (0X649,)),
+        ("FRAMEBUFFER", map_version - 0X5A8, 2, 4, (0X752,)),
+        ("DISPLAY_BANK", map_version - 0X57C, 2, 4, (0X6FF,)),
+        ("VIEW_Z", map_version - 0X558, 2, 4, (0X1FB, 0X39A, 0X3C6)),
+        ("VIEW_PITCH", map_version - 0X530, 2, 4, (0X206, 0X3AC, 0X3D8)),
+        ("VIEW_WIDTH", map_version - 0X528, 2, 4, (0XB2, 0X2A9)),
+        ("VIEW_LEFT", map_version - 0X518, 2, 4, (0X6EA, 0X713, 0X72E, 0X758)),
+        ("VIEW_SCALE", map_version - 0X510, 2, 4, (0XBE,)),
+        ("DRAW_MODE", map_version + 0X108E, 2, 4, (0X6E1,)),
+        ("PICK_ACTIVE", map_version + 0X10B8, 2, 4, (0X62C, 0X67C)),
+        ("PICK_TYPE", map_version + 0X10BE, 2, 4, (0X673,)),
+        ("PICK_SECTOR", map_version + 0X10C0, 2, 4, (0X663,)),
+        ("PICK_SPRITE", map_version + 0X10C6, 2, 4, (0X66C,)),
+        ("SAVED_CLIP_COUNT", map_version + 0X10E2, 2, 4, (0X61D,)),
+        ("SHADE_COUNT", map_version + 0X10F0, 2, 4, (0X316,)),
+        ("MARK_SPRITES", map_version + 0X1113, 2, 4, (0X7BA,)),
+        ("SPRITE_PALETTE_OVERRIDE", map_version + 0X1115, 2, 4, (0X2CF,)),
+    )
+    code = assemble(nasm, work, "game/draw_world_sprite",
+                    "-DTILE_ANIMATION_OFFSET=0x2349", "-DLOAD_TILE=-0x1E03",
+                    "-DSPRITE_WALL_FRONT=-0x76DC", "-DRESTORE_REGISTERS=-0x16A9",
+                    f"-DDRAW_SPRITE_COLUMN={draw_column}",
+                    f"-DDRAW_TRANSLUCENT_SPRITE_COLUMN={draw_column + 0x37}",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _, _ in fields))
+    label = f"{version}/{name} camera-facing world sprite rendering"
+    if len(code) != 0x7E8:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (target, address, width)
+               for _, address, target, width, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_masked_wall(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 + 0x163F
@@ -3888,6 +3968,7 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            world_sprite = verify_world_sprite(blob, data_at, pages, nasm, work, version, name)
             masked_wall = verify_masked_wall(blob, data_at, pages, nasm, work, version, name)
             masked_pass = verify_masked_pass(blob, data_at, pages, nasm, work, version, name)
             atlas_text = verify_atlas_text(blob, data_at, pages, nasm, work, version, name)
@@ -3907,7 +3988,7 @@ def verify(reference, nasm):
             music_event = verify_music_event(blob, data_at, pages, nasm, work, version, name)
             interrupts = verify_interrupts(blob, data_at, pages, nasm, work, version, name)
             music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
-            matched = (masked_wall + number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            matched = (world_sprite + masked_wall + number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

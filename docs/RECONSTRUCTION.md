@@ -641,3 +641,13 @@ the opening with saved wall clipping. The routine updates a screen-space
 pick result and selects masked or translucent column drawing. The shared
 assembly matches 1,708 code bytes and 139 LE relocation sites per
 executable across both releases.
+
+The camera-facing world-sprite renderer resolves animated tiles and
+scales the sprite using its repeat dimensions and projected depth.
+It applies tile offsets and flip flags, selects palette and shade,
+clips against sector heights and saved wall occlusion, and updates
+the screen-space pick result. Planar VGA and linear framebuffer paths
+select ordinary or translucent texture-column drawing. Successfully
+drawn sprites can also be marked in the visibility bitset. The shared
+routine matches 2,024 code bytes and 89 LE relocation sites per
+executable across both releases.
