@@ -3418,6 +3418,53 @@ WORLD_SPRITE_LAYOUT = {
 }
 
 
+def verify_wall_columns(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + -0x3127
+    map_version = layout[6]
+    draw_column = WORLD_SPRITE_LAYOUT[version, name][1] + 0x4E12
+    fields = (
+        ("PALETTE_TABLES", map_version - 0XD4324, (0X31A, 0XA14)),
+        ("CLIP_LOWER_Y", map_version - 0XC38DC, (0X1F3, 0X27A, 0X9A2)),
+        ("CLIP_UPPER_Y", map_version - 0XC33DC, (0X1EC, 0X252, 0X98C)),
+        ("TILE_SIZE_BITS", map_version - 0X7C15C, (0X17A, 0X1AC, 0X3BB, 0X87F)),
+        ("TILE_CACHE", map_version - 0X6CEDC, (0X89, 0X3CE, 0X892)),
+        ("TILE_WIDTHS", map_version - 0X609D4, (0X19, 0X18C, 0X373, 0X38B, 0X84F, 0XA6D)),
+        ("TILE_HEIGHTS", map_version - 0X5E9D4, (0X27, 0X1BE, 0X3A7, 0X86B)),
+        ("DEBUG_STEP_KEY", map_version - 0X507C6, (0XAA, 0XB5)),
+        ("DEBUG_DRAW_MODE", map_version - 0X507AB, (0XA1,)),
+        ("PROFILE_INDEX", map_version - 0X5C4, (0X97, 0X57F, 0X5C4, 0X670, 0X6BD, 0X74A, 0X796, 0X7D0, 0X812, 0X915, 0X945, 0XADD)),
+        ("FRAMEBUFFER", map_version - 0X5A8, (0X56A, 0X65B, 0X735, 0X900)),
+        ("DISPLAY_BANK", map_version - 0X57C, (0X539, 0X62A, 0X70F, 0X8D8)),
+        ("TEXTURE_Z_OFFSET", map_version - 0X56C, (0X3F2, 0X8AB)),
+        ("TEXTURE_X_PAN", map_version - 0X53C, (0X35A, 0XA50)),
+        ("TEXTURE_Y_PAN", map_version - 0X538, (0X310, 0XA0A)),
+        ("VIEW_PITCH", map_version - 0X530, (0X3E3, 0X8A0)),
+        ("VIEW_WIDTH", map_version - 0X528, (0XCC,)),
+        ("VIEW_LEFT", map_version - 0X518, (0XFE, 0X51D, 0X570, 0X60E, 0X661, 0X6FE, 0X73B, 0X8C3, 0X906)),
+        ("DRAW_MODE", map_version + 0X108E, (0XDD, 0X50D, 0X5FE, 0X6EE, 0X8B3, 0XA7F)),
+        ("TEXTURE_V_SHIFT", map_version + 0X10DC, (0X32C, 0X5A4, 0X698, 0X766, 0X7F6, 0X927, 0XA21)),
+        ("TEXTURE_TILE", map_version + 0X10DE, (0X10, 0X82, 0X174, 0X1A4, 0X36B, 0X383, 0X39F, 0X3B3, 0X3C7, 0X847, 0X863, 0X877, 0X88B, 0XA65)),
+        ("SHADE_COUNT", map_version + 0X10F0, (0X303, 0X9FD)),
+        ("TEXTURE_PALETTE", map_version + 0X1110, (0X2F4, 0X9EE)),
+        ("TEXTURE_V_STEP", map_version + 0X1112, (0X334, 0XA29)),
+        ("SHADE_SHIFT", map_version + 0X1115, (0X2E8, 0X9E2)),
+    )
+    code = assemble(nasm, work, "game/draw_wall_columns",
+                    "-DLOAD_TILE=0x300F",
+                    f"-DDRAW_WALL_COLUMN={draw_column - 0x3C}",
+                    f"-DDRAW_FOUR_WALL_COLUMNS={draw_column + 0x72}",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} solid wall column drawing"
+    if len(code) != 0xAF1:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_height_column(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 + 0x2D70
@@ -3849,12 +3896,30 @@ LAUNCHER_SPANS = {
 }
 
 
+class VerifiedImage(bytes):
+    """Original bytes with the independently reproduced file ranges checked so far."""
+
+    def __new__(cls, blob):
+        image = super().__new__(cls, blob)
+        image.restored_spans = []
+        return image
+
+    def restored_bytes(self):
+        end = total = 0
+        for start, stop in sorted(self.restored_spans):
+            total += max(0, stop - max(start, end))
+            end = max(end, stop)
+        return total
+
+
 def compare(blob, offset, expected, label):
     actual = blob[offset:offset + len(expected)]
     if actual != expected:
         first = next((i for i, (a, b) in enumerate(zip(actual, expected)) if a != b),
                      len(actual))
         raise ValueError(f"{label}: first mismatch at file offset {offset + first:#x}")
+    if isinstance(blob, VerifiedImage):
+        blob.restored_spans.append((offset, offset + len(expected)))
 
 
 def assemble(nasm, directory, name, *defines):
@@ -3939,6 +4004,8 @@ def verify(reference, nasm):
             if len(loader) != data_at - LE_OFFSET:
                 raise ValueError(f"{label}: loader size differs")
             compare(blob, LE_OFFSET, loader, f"{label} LE loader")
+            # Loader records still depend on the originals and stay outside restoration.
+            blob = VerifiedImage(blob)
             stack_base, env_block, bss_start, bss_end = RUNTIME_GLOBALS[(version, name)]
             init, main_wrapper = STARTUP_CALLS[(version, name)]
             runtime = assemble(nasm, work, "game/runtime_entry",
@@ -4083,6 +4150,7 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            wall_columns = verify_wall_columns(blob, data_at, pages, nasm, work, version, name)
             height_column = verify_height_column(blob, data_at, pages, nasm, work, version, name)
             clipped_tile = verify_clipped_tile(blob, data_at, pages, nasm, work, version, name)
             screen_tile = verify_screen_tile(blob, data_at, pages, nasm, work, version, name)
@@ -4106,20 +4174,7 @@ def verify(reference, nasm):
             music_event = verify_music_event(blob, data_at, pages, nasm, work, version, name)
             interrupts = verify_interrupts(blob, data_at, pages, nasm, work, version, name)
             music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
-            matched = (height_column + clipped_tile + screen_tile + world_sprite + masked_wall + number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
-                       + communications_setup + game_packet_receive + game_packet_send
-                       + dos_memory + ipx_nodes + communications_interrupts
-                       + communications_send + serial_shutdown
-                       + serial_init + ipx_init + screen_text + planar_text
-                       + automap + vga_modes + vga_line
-                       + sector_and_input + clip_build + clip_move
-                       + clip_trace + visibility + vertices
-                       + divide_error + map_loader + sprite_movement + sprite_lists
-                       + draw_rooms + wall_visibility + draw_wall_group + draw_portal_walls + wall_span + flat_planes + animations + neighbor + len(engine_data)
-                       + len(music_defaults) + len(sound_data)
-                       + len(shared_data) + len(strings) + len(runtime) + len(wrapper)
-                       + len(callbacks) + table_bytes + len(selector) + len(thunks)
-                       + padding + resources)
+            matched = blob.restored_bytes()
             print(f"{label}: {matched}/{len(blob)} restored bytes ({matched / len(blob):.2%}), "
                   f"{len(loader)} loader bytes checked separately")
 

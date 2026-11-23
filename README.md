@@ -4,14 +4,15 @@ Matching reconstruction of Legend of the Seven Paladins 3D for DOS.
 
 | Release | Program | Restoration |
 | --- | --- | ---: |
-| Retail 1.00 | `LAART000.DAT` | 19.77% |
-| Retail 1.00 | `LTART000.DAT` | 27.99% |
-| 1994-11-04 patch | `LAART000.DAT` | 19.44% |
-| 1994-11-04 patch | `LTART000.DAT` | 27.30% |
+| Retail 1.00 | `LAART000.DAT` | 20.49% |
+| Retail 1.00 | `LTART000.DAT` | 28.82% |
+| 1994-11-04 patch | `LAART000.DAT` | 20.15% |
+| 1994-11-04 patch | `LTART000.DAT` | 28.11% |
 | Both releases | `75.EXE` | 100.00% |
 
 Restoration is the fraction of each original file independently reproduced
-and checked byte for byte, including reproducible padding. The verifier
+and checked byte for byte, including reproducible padding. Shared ranges
+checked by multiple routines count once. The verifier
 reports LE loader bytes separately because it still reads their relocation
 records from the originals.
 
@@ -41,3 +42,9 @@ remain in progress. Their LE loaders are re-encoded from metadata and
 fixups read from the originals.
 
 [Executable layout and launcher findings](docs/RECONSTRUCTION.md)
+
+Coverage accounting tests:
+
+```text
+python -m unittest discover -s tests
+```

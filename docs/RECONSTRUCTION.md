@@ -678,3 +678,16 @@ shade table. It supports planar VGA and linear framebuffer destinations
 and stores the remaining lower clip bound after drawing. The shared
 routine matches 2,024 code bytes and 61 LE relocation sites per executable
 across both releases.
+
+The solid-wall column drawer intersects textured columns with the current
+clip bounds, selects palette and distance-based shade, and handles texture
+wrapping. It supports planar VGA and linear framebuffer destinations,
+batches compatible columns in groups of four, and draws remaining columns
+individually. The shared routine matches 2,801 code bytes and 101 LE
+relocation sites per executable across both releases.
+
+Restoration totals count the union of successfully compared file ranges.
+Shared helper tails and strings checked by multiple routines contribute
+once. This corrects 102 bytes of duplicate counts per game executable in
+the earlier arithmetic totals. LE loader checks remain separate because
+their fixup records still come from the originals.
