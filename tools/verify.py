@@ -3396,6 +3396,52 @@ def verify_screen_capture(blob, data_at, code_pages, pages, nasm, work, version,
     return len(code) + len(template)
 
 
+def verify_number_rendering(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + 0x1119
+    code = assemble(nasm, work, "game/draw_number",
+                    "-DDRAW_ATLAS_TEXT=-0x262", "-DRESTORE_REGISTERS=-0xAD7")
+    label = f"{version}/{name} decimal number rendering"
+    if len(code) != 0x1D7:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    compare_fixups(pages, start, len(code), {}, label)
+    return len(code)
+
+
+def verify_masked_pass(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 + 0x12F0
+    map_version = layout[6]
+    fields = (
+        ("VISIBLE_SPRITE_COUNT", map_version + 0X24, (0X0B, 0XE3, 0X10B, 0X13A, 0X151, 0X158, 0X197, 0X1E9, 0X2B0, 0X2BE, 0X2E0, 0X2ED)),
+        ("SPRITE_PROJECTED_X", map_version - 0XC2EDC, (0X45, 0X4B, 0X51, 0X57, 0X181, 0X1AE, 0X213, 0X265, 0X26C, 0X314)),
+        ("SPRITE_DEPTH", map_version - 0XBEEDC, (0X2B, 0X31, 0X5D, 0X63, 0X69, 0X6F, 0X17A, 0X20D, 0X273, 0X27A, 0X30D)),
+        ("SPRITE_DRAW_PARAMETER", map_version - 0X541D4, (0X77, 0X83, 0X8B, 0X93, 0X173, 0X207, 0X281, 0X289, 0X306)),
+        ("SPRITE_DRAW_FLAGS", map_version - 0X551D4, (0X99, 0X9F, 0XA5, 0XAB, 0X162, 0X1EF, 0X293, 0X299, 0X2F5)),
+        ("SPRITE_INDEX_PREVIOUS", map_version - 0X571D6, (0X142,)),
+        ("SPRITE_INDEX", map_version - 0X571D4, (0XB3, 0XBF, 0XC7, 0XD3, 0X16B, 0X1DB, 0X1FC, 0X223, 0X251, 0X2A1, 0X2FE)),
+        ("PROFILE_INDEX", map_version - 0X5C4, (0X101, 0X343)),
+        ("MASKED_WALL_COUNT", map_version + 0X10E0, (0X119, 0X2C5, 0X2CD, 0X322, 0X331)),
+        ("MASKED_WALL_SCAN_PREVIOUS", map_version - 0X893DE, (0X12D,)),
+        ("SCAN_WALL", map_version - 0X853DC, (0X135, 0X1CE)),
+        ("SCAN_LEFT_X", map_version - 0XB3BDC, (0X1BC,)),
+        ("SCAN_RIGHT_X", map_version - 0XAFBDC, (0X1C4,)),
+    )
+    code = assemble(nasm, work, "game/draw_masked_pass",
+                    "-DSPRITE_WALL_FRONT=-0x6CE1", "-DDRAW_WORLD_SPRITE=0x9FB",
+                    "-DDRAW_MASKED_WALL=0x34F", "-DRESTORE_REGISTERS=-0x100F",
+                    *(f"-D{symbol}={address}" for symbol, address, _ in fields))
+    label = f"{version}/{name} sprite and masked-wall ordering"
+    if len(code) != 0x34F:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (2, address, 4)
+               for _, address, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_atlas_text(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 + 0xEB7
@@ -3765,6 +3811,8 @@ def verify(reference, nasm):
             timing_and_box = verify_timing_and_box_test(blob, data_at, pages, nasm, work, version, name)
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
+            number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            masked_pass = verify_masked_pass(blob, data_at, pages, nasm, work, version, name)
             atlas_text = verify_atlas_text(blob, data_at, pages, nasm, work, version, name)
             tile_copy = verify_tile_copy(blob, data_at, pages, nasm, work, version, name)
             angle_and_sqrt = verify_angle_and_sqrt(blob, data_at, pages, nasm, work, version, name)
@@ -3782,7 +3830,7 @@ def verify(reference, nasm):
             music_event = verify_music_event(blob, data_at, pages, nasm, work, version, name)
             interrupts = verify_interrupts(blob, data_at, pages, nasm, work, version, name)
             music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
-            matched = (atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
+            matched = (number_rendering + masked_pass + atlas_text + tile_copy + music_playback + music_event + interrupts + keyboard_axes + timer + prologue_intro + prologue_input + prologue_spawn + prologue_interface + prologue_view + prologue_player + prologue_sequence + prologue_tags + angle_and_sqrt + screen_capture + timing_and_box + profile_report + art_init + tile_cache + tile_helpers + sprite_rendering + wall_projection + view_window + vertical_bounds + control_packets + serial_buffers
                        + communications_setup + game_packet_receive + game_packet_send
                        + dos_memory + ipx_nodes + communications_interrupts
                        + communications_send + serial_shutdown

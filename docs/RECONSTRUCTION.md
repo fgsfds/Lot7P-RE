@@ -621,3 +621,14 @@ Palette index 255 leaves the framebuffer unchanged when the background
 argument is also 255; otherwise it writes the supplied background color.
 The shared routine matches 610 code bytes and 17 LE relocation sites per
 executable across both releases.
+
+The decimal-number wrapper builds a signed text buffer, removes leading
+zeroes, and calls the tile-atlas text renderer. The reconstruction preserves
+the original signed divisions and zero/sign handling. It matches 471 code
+bytes with no LE relocation sites in each executable.
+
+The masked drawing pass Shell-sorts the projected sprite lists by depth.
+It interleaves sprites with masked walls using sprite/wall ordering tests
+and overlapping screen ranges, compacts the remaining sprite lists, and
+drains both lists. The shared routine matches 847 code bytes and 75 LE
+relocation sites in each executable across both releases.
