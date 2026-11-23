@@ -3418,6 +3418,79 @@ WORLD_SPRITE_LAYOUT = {
 }
 
 
+def verify_translucent_pass(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 - 0X1BFF
+    map_version = layout[6]
+    fields = (
+        ("CLIP_LOWER_Y", map_version - 0XC38DC, 2, 4, (0X9F, 0XE3)),
+        ("CLIP_UPPER_Y", map_version - 0XC33DC, 2, 4, (0X98, 0XDC)),
+        ("TILE_WIDTHS", map_version - 0X609D4, 2, 4, (0X14,)),
+        ("TILE_HEIGHTS", map_version - 0X5E9D4, 2, 4, (0X22,)),
+        ("VIEW_LEFT", map_version - 0X518, 2, 4, (0X3C, 0X5B)),
+        ("DRAW_MODE", map_version + 0X108E, 2, 4, (0X2F,)),
+        ("TEXTURE_TILE", map_version + 0X10DE, 2, 4, (0X0B,)),
+    )
+    code = assemble(nasm, work, "game/draw_translucent_pass",
+                    "-DDRAW_TRANSLUCENT_COLUMN=0xD03",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _, _ in fields))
+    label = f"{version}/{name} translucent pass"
+    if len(code) != 0XFE:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (target, address, width)
+               for _, address, target, width, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
+def verify_translucent_column(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3] - 0x40C4 - 0XEFC
+    map_version = layout[6]
+    draw_column = WORLD_SPRITE_LAYOUT[version, name][1] + 0x2BE7
+    translucency_enabled = WORLD_SPRITE_LAYOUT[version, name][0]
+    fields = (
+        ("TRANSLUCENCY_ENABLED", translucency_enabled, 2, 2, (0X1C3,)),
+        ("PALETTE_TABLES", map_version - 0XD4324, 2, 4, (0XE6,)),
+        ("CLIP_LOWER_Y", map_version - 0XC38DC, 2, 4, (0X6A, 0X73)),
+        ("CLIP_UPPER_Y", map_version - 0XC33DC, 2, 4, (0X4D, 0X56)),
+        ("COLUMN_DEPTH", map_version - 0XB9ADC, 2, 4, (0X24, 0X8E)),
+        ("SCAN_FLOOR_Y", map_version - 0XB95DC, 2, 4, (0X3D,)),
+        ("SCAN_CEILING_Y", map_version - 0XB90DC, 2, 4, (0X32,)),
+        ("TILE_CACHE", map_version - 0X6CEDC, 2, 4, (0X155, 0X16D)),
+        ("TILE_WIDTHS", map_version - 0X609D4, 2, 4, (0X138,)),
+        ("TILE_HEIGHTS", map_version - 0X5E9D4, 2, 4, (0X14B,)),
+        ("FRAMEBUFFER", map_version - 0X5A8, 2, 4, (0X1B5,)),
+        ("DISPLAY_BANK", map_version - 0X57C, 2, 4, (0X198,)),
+        ("TEXTURE_Z_OFFSET", map_version - 0X56C, 2, 4, (0X117,)),
+        ("TEXTURE_X_PAN", map_version - 0X53C, 2, 4, (0X129,)),
+        ("TEXTURE_Y_PAN", map_version - 0X538, 2, 4, (0XD9,)),
+        ("VIEW_PITCH", map_version - 0X530, 2, 4, (0X10D,)),
+        ("VIEW_WIDTH", map_version - 0X528, 2, 4, (0X15,)),
+        ("VIEW_LEFT", map_version - 0X518, 2, 4, (0X182, 0X1BB)),
+        ("TEXTURE_COLUMN", map_version - 0X504, 2, 4, (0X120,)),
+        ("DRAW_MODE", map_version + 0X108E, 2, 4, (0X179,)),
+        ("TEXTURE_V_SHIFT", map_version + 0X10DC, 2, 4, (0XFD, 0X1DC, 0X20A)),
+        ("TEXTURE_TILE", map_version + 0X10DE, 2, 4, (0X130, 0X166)),
+        ("SHADE_COUNT", map_version + 0X10F0, 2, 4, (0XCC,)),
+        ("TEXTURE_PALETTE", map_version + 0X1110, 2, 4, (0XBC,)),
+        ("TEXTURE_V_STEP", map_version + 0X1112, 2, 4, (0XF3,)),
+        ("SHADE_SHIFT", map_version + 0X1115, 2, 4, (0XB0,)),
+    )
+    code = assemble(nasm, work, "game/draw_translucent_column",
+                    "-DLOAD_TILE=0xDE4", "-DSHARED_RETURN=-0x2E9B", f"-DDRAW_MASKED_COLUMN={draw_column}", f"-DDRAW_TRANSLUCENT_TEXTURE_COLUMN={draw_column + 0x37}",
+                    *(f"-D{symbol}={address}" for symbol, address, _, _, _ in fields))
+    label = f"{version}/{name} translucent column"
+    if len(code) != 0X226:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+    targets = {offset: (target, address, width)
+               for _, address, target, width, offsets in fields for offset in offsets}
+    compare_fixups(pages, start, len(code), targets, label)
+    return len(code)
+
+
 def verify_masked_columns(blob, data_at, pages, nasm, work, version, name):
     layout = MAP_LOAD_LAYOUT[version, name]
     start = layout[0] + layout[3] - 0x40C4 + -0x2636
@@ -4194,6 +4267,8 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            verify_translucent_pass(blob, data_at, pages, nasm, work, version, name)
+            verify_translucent_column(blob, data_at, pages, nasm, work, version, name)
             masked_columns = verify_masked_columns(blob, data_at, pages, nasm, work, version, name)
             wall_columns = verify_wall_columns(blob, data_at, pages, nasm, work, version, name)
             height_column = verify_height_column(blob, data_at, pages, nasm, work, version, name)

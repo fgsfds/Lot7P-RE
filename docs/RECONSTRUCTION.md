@@ -699,3 +699,12 @@ of four and finishes the remaining columns individually in planar VGA or
 linear framebuffer modes. All exits share the solid-wall epilogue, which
 counts once in restoration coverage. The masked drawer adds 2,615 code
 bytes and 86 LE relocation sites per executable across both releases.
+
+The translucent span pass selects VGA write planes when needed, skips
+closed columns, and dispatches its column helper across the screen span.
+The helper clips against the projected wall opening and current clip
+bounds, computes palette shade and wrapped texture coordinates, and
+selects the planar or linear destination. The configuration byte selects
+translucent drawing or its masked fallback. Together the routines match
+804 code bytes and 44 LE relocation sites per executable across both
+releases. Their shared return helpers count once in restoration coverage.
