@@ -1,0 +1,500 @@
+[
+  {
+    "source": "hit_scan",
+    "offset": 18560,
+    "size": 1632,
+    "fields": [
+      {
+        "symbol": "SECTOR_QUEUE",
+        "target": 2,
+        "width": 4,
+        "delta": -871756,
+        "sites": [
+          87,
+          125,
+          992,
+          1015
+        ]
+      },
+      {
+        "symbol": "SECTOR_WALL_START",
+        "target": 2,
+        "width": 4,
+        "delta": -165588,
+        "sites": [
+          140
+        ]
+      },
+      {
+        "symbol": "SECTOR_WALL_COUNT",
+        "target": 2,
+        "width": 4,
+        "delta": -165586,
+        "sites": [
+          147
+        ]
+      },
+      {
+        "symbol": "WALL_X",
+        "target": 2,
+        "width": 4,
+        "delta": -132820,
+        "sites": [
+          177,
+          199
+        ]
+      },
+      {
+        "symbol": "WALL_Y",
+        "target": 2,
+        "width": 4,
+        "delta": -132816,
+        "sites": [
+          183,
+          209
+        ]
+      },
+      {
+        "symbol": "WALL_POINT2",
+        "target": 2,
+        "width": 4,
+        "delta": -132812,
+        "sites": [
+          190
+        ]
+      },
+      {
+        "symbol": "WALL_NEXT_SECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": -132800,
+        "sites": [
+          363
+        ]
+      },
+      {
+        "symbol": "SECTOR_CEILING_Z",
+        "target": 2,
+        "width": 4,
+        "delta": -165580,
+        "sites": [
+          398,
+          565,
+          872
+        ]
+      },
+      {
+        "symbol": "SECTOR_FLOOR_Z",
+        "target": 2,
+        "width": 4,
+        "delta": -165568,
+        "sites": [
+          406,
+          549,
+          880
+        ]
+      },
+      {
+        "symbol": "WALL_FLAGS",
+        "target": 2,
+        "width": 4,
+        "delta": -132810,
+        "sites": [
+          693
+        ]
+      },
+      {
+        "symbol": "SECTOR_SPRITE_HEADS",
+        "target": 2,
+        "width": 4,
+        "delta": 138,
+        "sites": [
+          1053
+        ]
+      },
+      {
+        "symbol": "SPRITE_FLAGS",
+        "target": 2,
+        "width": 4,
+        "delta": -329416,
+        "sites": [
+          1086
+        ]
+      },
+      {
+        "symbol": "SPRITE_X",
+        "target": 2,
+        "width": 4,
+        "delta": -329428,
+        "sites": [
+          1102
+        ]
+      },
+      {
+        "symbol": "SPRITE_Y",
+        "target": 2,
+        "width": 4,
+        "delta": -329424,
+        "sites": [
+          1108
+        ]
+      },
+      {
+        "symbol": "SPRITE_Z",
+        "target": 2,
+        "width": 4,
+        "delta": -329420,
+        "sites": [
+          1114
+        ]
+      },
+      {
+        "symbol": "SPRITE_TILE",
+        "target": 2,
+        "width": 4,
+        "delta": -329412,
+        "sites": [
+          1226,
+          1358
+        ]
+      },
+      {
+        "symbol": "TILE_HEIGHTS",
+        "target": 2,
+        "width": 4,
+        "delta": -387540,
+        "sites": [
+          1234
+        ]
+      },
+      {
+        "symbol": "SPRITE_Y_REPEAT",
+        "target": 2,
+        "width": 4,
+        "delta": -329413,
+        "sites": [
+          1242
+        ]
+      },
+      {
+        "symbol": "TILE_WIDTHS",
+        "target": 2,
+        "width": 4,
+        "delta": -395732,
+        "sites": [
+          1366
+        ]
+      },
+      {
+        "symbol": "SPRITE_X_REPEAT",
+        "target": 2,
+        "width": 4,
+        "delta": -329414,
+        "sites": [
+          1374
+        ]
+      },
+      {
+        "symbol": "NEXT_SECTOR_SPRITE",
+        "target": 2,
+        "width": 4,
+        "delta": -412116,
+        "sites": [
+          1602
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "INTERSECT_SEGMENTS": 3167,
+          "RESTORE_HIT_REGISTERS": -2502
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "INTERSECT_SEGMENTS": 3167,
+          "RESTORE_HIT_REGISTERS": -2502
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "INTERSECT_SEGMENTS": 3167,
+          "RESTORE_HIT_REGISTERS": -2502
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "INTERSECT_SEGMENTS": 3167,
+          "RESTORE_HIT_REGISTERS": -2502
+        }
+      }
+    ]
+  },
+  {
+    "source": "near_tag",
+    "offset": 20192,
+    "size": 1535,
+    "fields": [
+      {
+        "symbol": "SINE_TABLE",
+        "target": 2,
+        "width": 4,
+        "delta": -333780,
+        "sites": [
+          95,
+          133,
+          597,
+          639,
+          746,
+          788,
+          1402,
+          1442
+        ]
+      },
+      {
+        "symbol": "SECTOR_QUEUE",
+        "target": 2,
+        "width": 4,
+        "delta": -871756,
+        "sites": [
+          195,
+          233,
+          882,
+          902
+        ]
+      },
+      {
+        "symbol": "SECTOR_WALL_START",
+        "target": 2,
+        "width": 4,
+        "delta": -165588,
+        "sites": [
+          248
+        ]
+      },
+      {
+        "symbol": "SECTOR_WALL_COUNT",
+        "target": 2,
+        "width": 4,
+        "delta": -165586,
+        "sites": [
+          255
+        ]
+      },
+      {
+        "symbol": "WALL_NEXT_SECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": -132800,
+        "sites": [
+          289,
+          355,
+          566,
+          856
+        ]
+      },
+      {
+        "symbol": "SECTOR_LOW_TAG",
+        "target": 2,
+        "width": 4,
+        "delta": -165560,
+        "sites": [
+          306
+        ]
+      },
+      {
+        "symbol": "WALL_LOW_TAG",
+        "target": 2,
+        "width": 4,
+        "delta": -132792,
+        "sites": [
+          327
+        ]
+      },
+      {
+        "symbol": "WALL_X",
+        "target": 2,
+        "width": 4,
+        "delta": -132820,
+        "sites": [
+          373,
+          395
+        ]
+      },
+      {
+        "symbol": "WALL_Y",
+        "target": 2,
+        "width": 4,
+        "delta": -132816,
+        "sites": [
+          379,
+          401
+        ]
+      },
+      {
+        "symbol": "WALL_POINT2",
+        "target": 2,
+        "width": 4,
+        "delta": -132812,
+        "sites": [
+          386
+        ]
+      },
+      {
+        "symbol": "SECTOR_SPRITE_HEADS",
+        "target": 2,
+        "width": 4,
+        "delta": 138,
+        "sites": [
+          933
+        ]
+      },
+      {
+        "symbol": "SPRITE_LOW_TAG",
+        "target": 2,
+        "width": 4,
+        "delta": -329396,
+        "sites": [
+          958
+        ]
+      },
+      {
+        "symbol": "SPRITE_X",
+        "target": 2,
+        "width": 4,
+        "delta": -329428,
+        "sites": [
+          971
+        ]
+      },
+      {
+        "symbol": "SPRITE_Y",
+        "target": 2,
+        "width": 4,
+        "delta": -329424,
+        "sites": [
+          977
+        ]
+      },
+      {
+        "symbol": "SPRITE_Z",
+        "target": 2,
+        "width": 4,
+        "delta": -329420,
+        "sites": [
+          983
+        ]
+      },
+      {
+        "symbol": "SPRITE_TILE",
+        "target": 2,
+        "width": 4,
+        "delta": -329412,
+        "sites": [
+          1086,
+          1214
+        ]
+      },
+      {
+        "symbol": "TILE_HEIGHTS",
+        "target": 2,
+        "width": 4,
+        "delta": -387540,
+        "sites": [
+          1094
+        ]
+      },
+      {
+        "symbol": "SPRITE_Y_REPEAT",
+        "target": 2,
+        "width": 4,
+        "delta": -329413,
+        "sites": [
+          1102
+        ]
+      },
+      {
+        "symbol": "TILE_WIDTHS",
+        "target": 2,
+        "width": 4,
+        "delta": -395732,
+        "sites": [
+          1222
+        ]
+      },
+      {
+        "symbol": "SPRITE_X_REPEAT",
+        "target": 2,
+        "width": 4,
+        "delta": -329414,
+        "sites": [
+          1230
+        ]
+      },
+      {
+        "symbol": "NEXT_SECTOR_SPRITE",
+        "target": 2,
+        "width": 4,
+        "delta": -412116,
+        "sites": [
+          1506
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "INTERSECT_SEGMENTS": 1535
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "INTERSECT_SEGMENTS": 1535
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "INTERSECT_SEGMENTS": 1535
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "INTERSECT_SEGMENTS": 1535
+        }
+      }
+    ]
+  }
+]

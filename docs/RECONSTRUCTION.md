@@ -746,3 +746,14 @@ applies axis swap and flip flags, clamps shade, and selects planar or
 linear span drawing. Palette loading, display setup, and plane spans match
 1,987 code bytes and 91 LE relocation sites per executable across both
 releases.
+
+Hit scanning traces a segment through queued sectors, tests wall intersections
+and sector plane crossings, and checks sprites using tile dimensions and
+repeat values. It retains the closest hit and its coordinates. The nearby-tag
+query follows the viewing direction, checks sector, wall, and sprite low/high
+tag pairs, and returns the nearest tagged candidates. The two shared routines
+match 3,167 code bytes and 68 LE relocation sites per executable across both
+releases. The intersection helper is checked by `verify_visibility`. The hit-scan
+return lands on the final six bytes of the 2,408-byte `music_playback` span,
+checked by `verify_music_playback` in all four builds. Those shared bytes count
+once in restoration coverage.
