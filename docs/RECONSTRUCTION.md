@@ -613,3 +613,11 @@ with nonpositive dimensions, wraps source coordinates, and clips writes
 to the destination bounds. Source pixels with palette index 255 leave
 the destination unchanged. The shared assembly matches 318 code bytes
 and eight LE relocation sites per executable across both releases.
+
+The tile-atlas text renderer uses an 8-by-8 glyph atlas from a cached tile.
+It selects the VGA write plane in planar mode and programs bank registers
+in the supported banked modes, restoring the display bank afterward.
+Palette index 255 leaves the framebuffer unchanged when the background
+argument is also 255; otherwise it writes the supplied background color.
+The shared routine matches 610 code bytes and 17 LE relocation sites per
+executable across both releases.
