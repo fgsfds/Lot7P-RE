@@ -3419,6 +3419,38 @@ WORLD_SPRITE_LAYOUT = {
 }
 
 
+LIFECYCLE_LAYOUTS = json.loads((ROOT / "tools/lifecycle_layouts.json").read_text())
+
+
+def verify_engine_lifecycle(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    total = 0
+    for block in LIFECYCLE_LAYOUTS:
+        start = layout[0] + layout[3] - 0x40C4 + block["offset"]
+        edition = next(item for item in block["editions"]
+                       if (item["version"], item["name"]) == (version, name))
+        symbols = dict(edition["calls"], CODE_BASE=start)
+        targets = {}
+        for field in block["fields"]:
+            symbol, target, width = field["symbol"], field["target"], field["width"]
+            if field["delta"] is None:
+                address = edition["values"][symbol]
+            else:
+                address = (start if target == 1 else layout[6]) + field["delta"]
+            symbols[symbol] = address
+            target, width = edition["types"].get(symbol, (target, width))
+            targets.update({offset: (target, address, width) for offset in field["sites"]})
+        code = assemble(nasm, work, "game/" + block["source"],
+                        *(f"-D{symbol}={value}" for symbol, value in symbols.items()))
+        label = f"{version}/{name} {block['source'].replace('_', ' ')}"
+        if len(code) != block["size"]:
+            raise ValueError(f"{label}: wrong routine length")
+        compare(blob, data_at + start, code, label)
+        compare_fixups(pages, start, len(code), targets, label)
+        total += len(code)
+    return total
+
+
 DISPLAY_LAYOUTS = {
     (entry["version"], entry["name"]): entry
     for entry in json.loads((ROOT / "tools/display_layouts.json").read_text())
@@ -4385,6 +4417,7 @@ def verify(reference, nasm):
             screen_capture = verify_screen_capture(
                 blob, data_at, layout.code_pages, pages, nasm, work, version, name)
             number_rendering = verify_number_rendering(blob, data_at, pages, nasm, work, version, name)
+            verify_engine_lifecycle(blob, data_at, pages, nasm, work, version, name)
             verify_display_init(blob, data_at, pages, nasm, work, version, name)
             verify_translucent_pass(blob, data_at, pages, nasm, work, version, name)
             verify_translucent_column(blob, data_at, pages, nasm, work, version, name)

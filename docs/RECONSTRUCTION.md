@@ -718,3 +718,12 @@ including its tables and alignment instruction, matches 1,386 code bytes
 and 124 LE relocation sites per executable across both releases. Build
 metadata preserves the original relocation-record widths and the differing
 runtime call targets and configuration addresses.
+
+Engine shutdown stops the active video and controller paths, restores the
+saved timer, keyboard, and divide-error vectors, resets the PIT divisor,
+closes the resource handle, and frees palette/framebuffer allocations.
+Frame presentation dispatches through a five-entry mode table, copies or
+switches framebuffer pages, and updates the display start for 200-, 350-,
+and 480-line modes. The higher-resolution paths synchronize to vertical
+retrace. Together shutdown and presentation match 935 code bytes and 62
+LE relocation sites per executable across both releases.

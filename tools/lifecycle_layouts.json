@@ -1,0 +1,540 @@
+[
+  {
+    "source": "engine_shutdown",
+    "offset": -1900,
+    "size": 253,
+    "fields": [
+      {
+        "symbol": "VIDEO_READY",
+        "target": 2,
+        "width": 4,
+        "delta": 4328,
+        "sites": [
+          6
+        ]
+      },
+      {
+        "symbol": "VIDEO_DRIVER",
+        "target": 2,
+        "width": 4,
+        "delta": 4242,
+        "sites": [
+          15,
+          36
+        ]
+      },
+      {
+        "symbol": "INPUT_DEVICE",
+        "target": 2,
+        "width": 4,
+        "delta": 4241,
+        "sites": [
+          50
+        ]
+      },
+      {
+        "symbol": "INPUT_DEVICE_READY",
+        "target": 2,
+        "width": 4,
+        "delta": 4338,
+        "sites": [
+          60
+        ]
+      },
+      {
+        "symbol": "SAVED_TIMER_SELECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": 94,
+        "sites": [
+          75
+        ]
+      },
+      {
+        "symbol": "SAVED_TIMER_OFFSET",
+        "target": 2,
+        "width": 4,
+        "delta": 90,
+        "sites": [
+          81
+        ]
+      },
+      {
+        "symbol": "SAVED_KEYBOARD_SELECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": 88,
+        "sites": [
+          98
+        ]
+      },
+      {
+        "symbol": "SAVED_KEYBOARD_OFFSET",
+        "target": 2,
+        "width": 4,
+        "delta": 84,
+        "sites": [
+          104
+        ]
+      },
+      {
+        "symbol": "SAVED_DIVIDE_SELECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": 82,
+        "sites": [
+          142
+        ]
+      },
+      {
+        "symbol": "SAVED_DIVIDE_OFFSET",
+        "target": 2,
+        "width": 4,
+        "delta": 78,
+        "sites": [
+          148
+        ]
+      },
+      {
+        "symbol": "RESOURCE_HANDLE",
+        "target": 2,
+        "width": 4,
+        "delta": -1556,
+        "sites": [
+          199
+        ]
+      },
+      {
+        "symbol": "PALETTE_ALLOCATION",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          217
+        ]
+      },
+      {
+        "symbol": "FRAMEBUFFER_ALLOCATION",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          234
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "PALETTE_ALLOCATION": 6431,
+          "FRAMEBUFFER_ALLOCATION": 6408
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_1F0CD": 37650,
+          "FUNCTION_1F095": 37594,
+          "FUNCTION_22A60": 52389,
+          "SET_INTERRUPT_VECTOR": 64176,
+          "DISABLE_INTERRUPTS": 64174,
+          "ENABLE_INTERRUPTS": 64221,
+          "CLOSE_HANDLE": 65048,
+          "FREE_MEMORY": 56397
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "PALETTE_ALLOCATION": 6331,
+          "FRAMEBUFFER_ALLOCATION": 6308
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_1F0CD": 37650,
+          "FUNCTION_1F095": 37594,
+          "FUNCTION_22A60": 52389,
+          "SET_INTERRUPT_VECTOR": 64135,
+          "DISABLE_INTERRUPTS": 64133,
+          "ENABLE_INTERRUPTS": 64180,
+          "CLOSE_HANDLE": 65007,
+          "FREE_MEMORY": 56396
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "PALETTE_ALLOCATION": 14799,
+          "FRAMEBUFFER_ALLOCATION": 14776
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_1F0CD": 37650,
+          "FUNCTION_1F095": 37594,
+          "FUNCTION_22A60": 52389,
+          "SET_INTERRUPT_VECTOR": 64185,
+          "DISABLE_INTERRUPTS": 64183,
+          "ENABLE_INTERRUPTS": 64230,
+          "CLOSE_HANDLE": 65057,
+          "FREE_MEMORY": 56378
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "PALETTE_ALLOCATION": 15031,
+          "FRAMEBUFFER_ALLOCATION": 15008
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_1F0CD": 37650,
+          "FUNCTION_1F095": 37594,
+          "FUNCTION_22A60": 52389,
+          "SET_INTERRUPT_VECTOR": 64141,
+          "DISABLE_INTERRUPTS": 64139,
+          "ENABLE_INTERRUPTS": 64186,
+          "CLOSE_HANDLE": 65013,
+          "FREE_MEMORY": 56374
+        }
+      }
+    ]
+  },
+  {
+    "source": "present_frame",
+    "offset": -1647,
+    "size": 682,
+    "fields": [
+      {
+        "symbol": "DISPLAY_HEIGHT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          26
+        ]
+      },
+      {
+        "symbol": "DISPLAY_COPY_MODE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          72
+        ]
+      },
+      {
+        "symbol": "COPY_PAGE",
+        "target": 2,
+        "width": 4,
+        "delta": -1416,
+        "sites": [
+          81,
+          97,
+          158
+        ]
+      },
+      {
+        "symbol": "FRAMEBUFFER_COPY_STATE",
+        "target": 2,
+        "width": 4,
+        "delta": -867548,
+        "sites": [
+          86
+        ]
+      },
+      {
+        "symbol": "COPY_FLAGS",
+        "target": 2,
+        "width": 4,
+        "delta": -1408,
+        "sites": [
+          113,
+          131
+        ]
+      },
+      {
+        "symbol": "COPY_PHASE",
+        "target": 2,
+        "width": 4,
+        "delta": -1412,
+        "sites": [
+          120,
+          141,
+          152
+        ]
+      },
+      {
+        "symbol": "DRAW_MODE",
+        "target": 2,
+        "width": 4,
+        "delta": 4238,
+        "sites": [
+          170,
+          184
+        ]
+      },
+      {
+        "symbol": "FRAME_DISPATCH_TABLE",
+        "target": 1,
+        "width": 4,
+        "delta": 0,
+        "sites": [
+          192
+        ]
+      },
+      {
+        "symbol": "DISPLAY_BANK",
+        "target": 2,
+        "width": 4,
+        "delta": -1404,
+        "sites": [
+          208,
+          222,
+          231,
+          293,
+          307,
+          316,
+          325,
+          352,
+          366,
+          375,
+          391,
+          417,
+          431,
+          440,
+          456,
+          488
+        ]
+      },
+      {
+        "symbol": "PROFILE_INDEX",
+        "target": 2,
+        "width": 4,
+        "delta": -1476,
+        "sites": [
+          242,
+          272
+        ]
+      },
+      {
+        "symbol": "FRAMEBUFFER",
+        "target": 2,
+        "width": 4,
+        "delta": -1448,
+        "sites": [
+          252
+        ]
+      },
+      {
+        "symbol": "STATE_9AD25",
+        "target": 2,
+        "width": 4,
+        "delta": -329643,
+        "sites": [
+          468,
+          481
+        ]
+      },
+      {
+        "symbol": "STATE_992FC",
+        "target": 2,
+        "width": 4,
+        "delta": -336340,
+        "sites": [
+          531
+        ]
+      },
+      {
+        "symbol": "STATE_997FC",
+        "target": 2,
+        "width": 4,
+        "delta": -335060,
+        "sites": [
+          537
+        ]
+      },
+      {
+        "symbol": "DISPLAY_START",
+        "target": 2,
+        "width": 4,
+        "delta": -1440,
+        "sites": [
+          572,
+          606,
+          626,
+          660,
+          667
+        ]
+      },
+      {
+        "symbol": "FRAME_COUNT",
+        "target": 2,
+        "width": 4,
+        "delta": 64,
+        "sites": [
+          673
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_0",
+        "target": 1,
+        "width": 4,
+        "delta": 196,
+        "sites": [
+          0
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_1",
+        "target": 1,
+        "width": 4,
+        "delta": 240,
+        "sites": [
+          4
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_2",
+        "target": 1,
+        "width": 4,
+        "delta": 281,
+        "sites": [
+          8
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_3",
+        "target": 1,
+        "width": 4,
+        "delta": 340,
+        "sites": [
+          12
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_4",
+        "target": 1,
+        "width": 4,
+        "delta": 405,
+        "sites": [
+          16
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "DISPLAY_HEIGHT": 6427,
+          "DISPLAY_COPY_MODE": 6422
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_21BDB": 48419,
+          "DISABLE_INTERRUPTS": 63921,
+          "ENABLE_INTERRUPTS": 63968,
+          "RESTORE_REGISTERS": 41868
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "DISPLAY_HEIGHT": 6327,
+          "DISPLAY_COPY_MODE": 6322
+        },
+        "types": {
+          "FRAME_DISPATCH_TABLE": [
+            1,
+            2
+          ],
+          "TABLE_TARGET_0": [
+            1,
+            2
+          ],
+          "TABLE_TARGET_1": [
+            1,
+            2
+          ],
+          "TABLE_TARGET_2": [
+            1,
+            2
+          ],
+          "TABLE_TARGET_3": [
+            1,
+            2
+          ],
+          "TABLE_TARGET_4": [
+            1,
+            2
+          ]
+        },
+        "calls": {
+          "FUNCTION_21BDB": 48419,
+          "DISABLE_INTERRUPTS": 63880,
+          "ENABLE_INTERRUPTS": 63927,
+          "RESTORE_REGISTERS": 41868
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "DISPLAY_HEIGHT": 14795,
+          "DISPLAY_COPY_MODE": 14790
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_21BDB": 48419,
+          "DISABLE_INTERRUPTS": 63930,
+          "ENABLE_INTERRUPTS": 63977,
+          "RESTORE_REGISTERS": 41868
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "DISPLAY_HEIGHT": 15027,
+          "DISPLAY_COPY_MODE": 15022
+        },
+        "types": {
+          "FRAME_DISPATCH_TABLE": [
+            1,
+            2
+          ],
+          "TABLE_TARGET_0": [
+            1,
+            2
+          ],
+          "TABLE_TARGET_1": [
+            1,
+            2
+          ],
+          "TABLE_TARGET_2": [
+            1,
+            2
+          ],
+          "TABLE_TARGET_3": [
+            1,
+            2
+          ],
+          "TABLE_TARGET_4": [
+            1,
+            2
+          ]
+        },
+        "calls": {
+          "FUNCTION_21BDB": 48419,
+          "DISABLE_INTERRUPTS": 63886,
+          "ENABLE_INTERRUPTS": 63933,
+          "RESTORE_REGISTERS": 41868
+        }
+      }
+    ]
+  }
+]
