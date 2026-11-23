@@ -1,0 +1,1042 @@
+[
+  {
+    "source": "setup_effect_palette",
+    "offset": 47065,
+    "size": 308,
+    "fields": [
+      {
+        "symbol": "EFFECT_REMAP",
+        "target": 2,
+        "width": 4,
+        "delta": -454364,
+        "sites": [
+          82,
+          97
+        ]
+      },
+      {
+        "symbol": "BASE_PALETTE_GREEN",
+        "target": 2,
+        "width": 4,
+        "delta": -869923,
+        "sites": [
+          121,
+          218
+        ]
+      },
+      {
+        "symbol": "BASE_PALETTE",
+        "target": 2,
+        "width": 4,
+        "delta": -869924,
+        "sites": [
+          129,
+          226
+        ]
+      },
+      {
+        "symbol": "BASE_PALETTE_BLUE",
+        "target": 2,
+        "width": 4,
+        "delta": -869922,
+        "sites": [
+          139,
+          236
+        ]
+      },
+      {
+        "symbol": "RED_SHADE_TABLE",
+        "target": 2,
+        "width": 4,
+        "delta": -869100,
+        "sites": [
+          149
+        ]
+      },
+      {
+        "symbol": "BLUE_SHADE_TABLE",
+        "target": 2,
+        "width": 4,
+        "delta": -869096,
+        "sites": [
+          246
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "REMAP_PALETTE": -1040
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "REMAP_PALETTE": -1040
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "REMAP_PALETTE": -1040
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "REMAP_PALETTE": -1040
+        }
+      }
+    ]
+  },
+  {
+    "source": "initialize_audio",
+    "offset": 47373,
+    "size": 478,
+    "fields": [
+      {
+        "symbol": "AUDIO_DEVICE",
+        "target": 2,
+        "width": 4,
+        "delta": 4239,
+        "sites": [
+          6,
+          122
+        ]
+      },
+      {
+        "symbol": "AUDIO_DOS_SEGMENT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          20,
+          53
+        ]
+      },
+      {
+        "symbol": "AUDIO_DOS_SELECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": 4274,
+        "sites": [
+          47
+        ]
+      },
+      {
+        "symbol": "AUDIO_DMA_BASE",
+        "target": 2,
+        "width": 4,
+        "delta": -1592,
+        "sites": [
+          82,
+          383
+        ]
+      },
+      {
+        "symbol": "AUDIO_SAMPLE_CACHE",
+        "target": 2,
+        "width": 4,
+        "delta": -1560,
+        "sites": [
+          99
+        ]
+      },
+      {
+        "symbol": "DSP_BASE_PORT",
+        "target": 2,
+        "width": 4,
+        "delta": 4276,
+        "sites": [
+          140,
+          149,
+          202,
+          228,
+          254
+        ]
+      },
+      {
+        "symbol": "SAVED_PIC_MASK",
+        "target": 2,
+        "width": 4,
+        "delta": 4270,
+        "sites": [
+          278
+        ]
+      },
+      {
+        "symbol": "SAVED_AUDIO_VECTOR_SELECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": 76,
+        "sites": [
+          310
+        ]
+      },
+      {
+        "symbol": "SAVED_AUDIO_VECTOR_OFFSET",
+        "target": 2,
+        "width": 4,
+        "delta": 72,
+        "sites": [
+          315
+        ]
+      },
+      {
+        "symbol": "AUDIO_INTERRUPT_ENTRY",
+        "target": 1,
+        "width": 4,
+        "delta": 1439,
+        "sites": [
+          332
+        ]
+      },
+      {
+        "symbol": "CHANNEL_POSITIONS",
+        "target": 2,
+        "width": 4,
+        "delta": -882068,
+        "sites": [
+          356
+        ]
+      },
+      {
+        "symbol": "CHANNEL_STEPS",
+        "target": 2,
+        "width": 4,
+        "delta": -887204,
+        "sites": [
+          365
+        ]
+      },
+      {
+        "symbol": "CHANNEL_ENDS",
+        "target": 2,
+        "width": 4,
+        "delta": -887220,
+        "sites": [
+          372
+        ]
+      },
+      {
+        "symbol": "AUDIO_CURRENT_BUFFER",
+        "target": 2,
+        "width": 4,
+        "delta": -1584,
+        "sites": [
+          388,
+          393,
+          404,
+          416,
+          431,
+          452,
+          457
+        ]
+      },
+      {
+        "symbol": "AUDIO_BUFFER_XOR",
+        "target": 2,
+        "width": 4,
+        "delta": -1580,
+        "sites": [
+          411,
+          446
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "AUDIO_DOS_SEGMENT": 6614
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": 6180,
+          "GET_INTERRUPT_VECTOR": 16354,
+          "DISABLE_INTERRUPTS": 14901,
+          "SET_INTERRUPT_VECTOR": 14903,
+          "ENABLE_INTERRUPTS": 14948,
+          "MIX_AUDIO_SAMPLES": 1604,
+          "BEGIN_AUDIO_DMA": 1158
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "AUDIO_DOS_SEGMENT": 6514
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": 6179,
+          "GET_INTERRUPT_VECTOR": 16313,
+          "DISABLE_INTERRUPTS": 14860,
+          "SET_INTERRUPT_VECTOR": 14862,
+          "ENABLE_INTERRUPTS": 14907,
+          "MIX_AUDIO_SAMPLES": 1604,
+          "BEGIN_AUDIO_DMA": 1158
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "AUDIO_DOS_SEGMENT": 14982
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": 6161,
+          "GET_INTERRUPT_VECTOR": 16363,
+          "DISABLE_INTERRUPTS": 14910,
+          "SET_INTERRUPT_VECTOR": 14912,
+          "ENABLE_INTERRUPTS": 14957,
+          "MIX_AUDIO_SAMPLES": 1604,
+          "BEGIN_AUDIO_DMA": 1158
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "AUDIO_DOS_SEGMENT": 15214
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": 6157,
+          "GET_INTERRUPT_VECTOR": 16319,
+          "DISABLE_INTERRUPTS": 14866,
+          "SET_INTERRUPT_VECTOR": 14868,
+          "ENABLE_INTERRUPTS": 14913,
+          "MIX_AUDIO_SAMPLES": 1604,
+          "BEGIN_AUDIO_DMA": 1158
+        }
+      }
+    ]
+  },
+  {
+    "source": "shutdown_audio",
+    "offset": 47851,
+    "size": 128,
+    "fields": [
+      {
+        "symbol": "AUDIO_DEVICE",
+        "target": 2,
+        "width": 4,
+        "delta": 4239,
+        "sites": [
+          5
+        ]
+      },
+      {
+        "symbol": "DSP_BASE_PORT",
+        "target": 2,
+        "width": 4,
+        "delta": 4276,
+        "sites": [
+          22
+        ]
+      },
+      {
+        "symbol": "AUDIO_DOS_SEGMENT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          41,
+          67
+        ]
+      },
+      {
+        "symbol": "AUDIO_DOS_SELECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": 4274,
+        "sites": [
+          58
+        ]
+      },
+      {
+        "symbol": "SAVED_PIC_MASK",
+        "target": 2,
+        "width": 4,
+        "delta": 4270,
+        "sites": [
+          76
+        ]
+      },
+      {
+        "symbol": "SAVED_AUDIO_VECTOR_SELECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": 76,
+        "sites": [
+          99
+        ]
+      },
+      {
+        "symbol": "SAVED_AUDIO_VECTOR_OFFSET",
+        "target": 2,
+        "width": 4,
+        "delta": 72,
+        "sites": [
+          105
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "AUDIO_DOS_SEGMENT": 6614
+        },
+        "types": {},
+        "calls": {
+          "DISABLE_INTERRUPTS": 14423,
+          "SET_INTERRUPT_VECTOR": 14425,
+          "ENABLE_INTERRUPTS": 14470
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "AUDIO_DOS_SEGMENT": 6514
+        },
+        "types": {},
+        "calls": {
+          "DISABLE_INTERRUPTS": 14382,
+          "SET_INTERRUPT_VECTOR": 14384,
+          "ENABLE_INTERRUPTS": 14429
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "AUDIO_DOS_SEGMENT": 14982
+        },
+        "types": {},
+        "calls": {
+          "DISABLE_INTERRUPTS": 14432,
+          "SET_INTERRUPT_VECTOR": 14434,
+          "ENABLE_INTERRUPTS": 14479
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "AUDIO_DOS_SEGMENT": 15214
+        },
+        "types": {},
+        "calls": {
+          "DISABLE_INTERRUPTS": 14388,
+          "SET_INTERRUPT_VECTOR": 14390,
+          "ENABLE_INTERRUPTS": 14435
+        }
+      }
+    ]
+  },
+  {
+    "source": "start_sample_channel",
+    "offset": 47979,
+    "size": 479,
+    "fields": [
+      {
+        "symbol": "AUDIO_DEVICE",
+        "target": 2,
+        "width": 4,
+        "delta": 4239,
+        "sites": [
+          18
+        ]
+      },
+      {
+        "symbol": "CHANNEL_POSITIONS",
+        "target": 2,
+        "width": 4,
+        "delta": -882068,
+        "sites": [
+          61,
+          139,
+          146,
+          331,
+          470
+        ]
+      },
+      {
+        "symbol": "CHANNEL_NAMES",
+        "target": 2,
+        "width": 4,
+        "delta": -1548,
+        "sites": [
+          80,
+          188,
+          315
+        ]
+      },
+      {
+        "symbol": "AUDIO_SAMPLE_CACHE",
+        "target": 2,
+        "width": 4,
+        "delta": -1560,
+        "sites": [
+          216
+        ]
+      },
+      {
+        "symbol": "CHANNEL_LENGTHS",
+        "target": 2,
+        "width": 4,
+        "delta": -881028,
+        "sites": [
+          243,
+          250,
+          290,
+          447
+        ]
+      },
+      {
+        "symbol": "CHANNEL_VOLUME_TABLES",
+        "target": 2,
+        "width": 4,
+        "delta": -887188,
+        "sites": [
+          370,
+          412
+        ]
+      },
+      {
+        "symbol": "CHANNEL_STEPS",
+        "target": 2,
+        "width": 4,
+        "delta": -887204,
+        "sites": [
+          435
+        ]
+      },
+      {
+        "symbol": "CHANNEL_ENDS",
+        "target": 2,
+        "width": 4,
+        "delta": -887220,
+        "sites": [
+          457
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHANNEL_RETURN": -61649,
+          "STRING_LENGTH": 12706,
+          "LOAD_SAMPLE_FILE": 479
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHANNEL_RETURN": -61649,
+          "STRING_LENGTH": 12769,
+          "LOAD_SAMPLE_FILE": 479
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHANNEL_RETURN": -61649,
+          "STRING_LENGTH": 12687,
+          "LOAD_SAMPLE_FILE": 479
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "CHANNEL_RETURN": -61649,
+          "STRING_LENGTH": 12747,
+          "LOAD_SAMPLE_FILE": 479
+        }
+      }
+    ]
+  },
+  {
+    "source": "load_sample_file",
+    "offset": 48458,
+    "size": 73,
+    "fields": [
+      {
+        "symbol": "AUDIO_SAMPLE_CACHE",
+        "target": 2,
+        "width": 4,
+        "delta": -1560,
+        "sites": [
+          40
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_HANDLE": 13865,
+          "SEEK_HANDLE": 15324,
+          "READ_HANDLE": 14482,
+          "CLOSE_HANDLE": 14690
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_HANDLE": 13824,
+          "SEEK_HANDLE": 15283,
+          "READ_HANDLE": 14441,
+          "CLOSE_HANDLE": 14649
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_HANDLE": 13874,
+          "SEEK_HANDLE": 15333,
+          "READ_HANDLE": 14491,
+          "CLOSE_HANDLE": 14699
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_HANDLE": 13830,
+          "SEEK_HANDLE": 15289,
+          "READ_HANDLE": 14447,
+          "CLOSE_HANDLE": 14655
+        }
+      }
+    ]
+  },
+  {
+    "source": "begin_audio_dma",
+    "offset": 48531,
+    "size": 78,
+    "fields": [
+      {
+        "symbol": "AUDIO_DMA_CURSOR",
+        "target": 2,
+        "width": 4,
+        "delta": -1588,
+        "sites": [
+          1,
+          6,
+          20,
+          46,
+          54,
+          74
+        ]
+      },
+      {
+        "symbol": "AUDIO_DMA_END",
+        "target": 2,
+        "width": 4,
+        "delta": -1572,
+        "sites": [
+          14,
+          28,
+          40
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      }
+    ]
+  },
+  {
+    "source": "program_audio_dma",
+    "offset": 48609,
+    "size": 203,
+    "fields": [
+      {
+        "symbol": "DSP_BASE_PORT",
+        "target": 2,
+        "width": 4,
+        "delta": 4276,
+        "sites": [
+          137,
+          160,
+          183
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      }
+    ]
+  },
+  {
+    "source": "audio_interrupt",
+    "offset": 48812,
+    "size": 165,
+    "fields": [
+      {
+        "symbol": "AUDIO_DMA_CURSOR",
+        "target": 2,
+        "width": 4,
+        "delta": -1588,
+        "sites": [
+          16,
+          29,
+          34,
+          48,
+          75,
+          80,
+          92
+        ]
+      },
+      {
+        "symbol": "AUDIO_DMA_END",
+        "target": 2,
+        "width": 4,
+        "delta": -1572,
+        "sites": [
+          40,
+          56,
+          69
+        ]
+      },
+      {
+        "symbol": "AUDIO_CURRENT_BUFFER",
+        "target": 2,
+        "width": 4,
+        "delta": -1584,
+        "sites": [
+          104,
+          125,
+          130
+        ]
+      },
+      {
+        "symbol": "AUDIO_BUFFER_XOR",
+        "target": 2,
+        "width": 4,
+        "delta": -1580,
+        "sites": [
+          119
+        ]
+      },
+      {
+        "symbol": "DSP_BASE_PORT",
+        "target": 2,
+        "width": 4,
+        "delta": 4276,
+        "sites": [
+          148
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "LOAD_DATA_SELECTOR": 13429,
+          "PROGRAM_AUDIO_DMA": -203,
+          "BEGIN_AUDIO_DMA": -281,
+          "MIX_AUDIO_SAMPLES": 165,
+          "READ_PORT_BYTE": 4733,
+          "ACKNOWLEDGE_AUDIO_INTERRUPT": -11445
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "LOAD_DATA_SELECTOR": 13388,
+          "PROGRAM_AUDIO_DMA": -203,
+          "BEGIN_AUDIO_DMA": -281,
+          "MIX_AUDIO_SAMPLES": 165,
+          "READ_PORT_BYTE": 4732,
+          "ACKNOWLEDGE_AUDIO_INTERRUPT": -11445
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "LOAD_DATA_SELECTOR": 13438,
+          "PROGRAM_AUDIO_DMA": -203,
+          "BEGIN_AUDIO_DMA": -281,
+          "MIX_AUDIO_SAMPLES": 165,
+          "READ_PORT_BYTE": 4714,
+          "ACKNOWLEDGE_AUDIO_INTERRUPT": -11445
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "LOAD_DATA_SELECTOR": 13394,
+          "PROGRAM_AUDIO_DMA": -203,
+          "BEGIN_AUDIO_DMA": -281,
+          "MIX_AUDIO_SAMPLES": 165,
+          "READ_PORT_BYTE": 4710,
+          "ACKNOWLEDGE_AUDIO_INTERRUPT": -11445
+        }
+      }
+    ]
+  },
+  {
+    "source": "mix_audio_samples",
+    "offset": 48977,
+    "size": 147,
+    "fields": [
+      {
+        "symbol": "CHANNEL_POSITIONS",
+        "target": 2,
+        "width": 4,
+        "delta": -882068,
+        "sites": [
+          35,
+          92
+        ]
+      },
+      {
+        "symbol": "CHANNEL_ENDS",
+        "target": 2,
+        "width": 4,
+        "delta": -887220,
+        "sites": [
+          50
+        ]
+      },
+      {
+        "symbol": "AUDIO_SAMPLE_CACHE",
+        "target": 2,
+        "width": 4,
+        "delta": -1560,
+        "sites": [
+          58
+        ]
+      },
+      {
+        "symbol": "CHANNEL_VOLUME_TABLES",
+        "target": 2,
+        "width": 4,
+        "delta": -887188,
+        "sites": [
+          80
+        ]
+      },
+      {
+        "symbol": "CHANNEL_STEPS",
+        "target": 2,
+        "width": 4,
+        "delta": -887204,
+        "sites": [
+          86
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      }
+    ]
+  },
+  {
+    "source": "acknowledge_audio_interrupt",
+    "offset": 37367,
+    "size": 16,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      }
+    ]
+  },
+  {
+    "source": "sample_channel_return",
+    "offset": -13670,
+    "size": 8,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      }
+    ]
+  }
+]

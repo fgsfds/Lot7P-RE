@@ -815,3 +815,24 @@ The helper verifier now accepts explicit per-edition offsets, lengths, fields,
 and assembly defines; it still compares complete spans and complete LE sites,
 objects, targets, and record widths. No source-only whole-game SHA is proven
 by these checks, and C conversion remains unstarted.
+
+Palette-effect setup programs red and blue VGA ramps, allocates shade tables
+14 and 15, and maps base-palette intensities into those ramps. The audio
+backend allocates a DOS DMA buffer and four sample-cache slots, issues DSP
+reset and playback commands, installs interrupt 0Fh, and configures DMA
+channel one. Sample loading skips a 44-byte file header and reads at most
+32 KiB. Channel setup retains the original prefix-name comparisons and cache
+replacement flow, and constructs signed volume tables. The mixer consumes
+four fixed-point sample positions, sums their table entries, and clamps each
+unsigned output byte. The interrupt handler splits transfers at 64-KiB
+boundaries and alternates two 256-byte output buffers before acknowledging
+the DSP and master PIC.
+
+These nine routines match 2,059 code bytes and 99 LE relocation sites per
+executable across both releases. Two explicit shared tails add another 24
+checked bytes: the sixteen-byte PIC/register/IRETD tail and the eight-byte
+channel-setup return. Both tails were already covered by other restored
+routines, so their bytes count once and the unique increase remains 2,059
+per image. The original reset-response overwrite, segment/direction-flag
+assumptions, and shutdown behavior are retained. These span checks do not
+prove source-only whole-game SHA matches; C conversion remains unstarted.
