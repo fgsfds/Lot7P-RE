@@ -3441,6 +3441,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/math_music_layouts.json").read_text())
     + json.loads((ROOT / "tools/music_engine_layouts.json").read_text())
     + json.loads((ROOT / "tools/music_driver_tail_layouts.json").read_text())
+    + json.loads((ROOT / "tools/voice_support_layouts.json").read_text())
 )
 
 

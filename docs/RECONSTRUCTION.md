@@ -1080,3 +1080,20 @@ contributions are
 36.39%, 47.07%, 35.73%, 45.91% of original file sizes. Complete standalone
 game builds and their pinned whole-file SHA-256 matches remain incomplete;
 C conversion has not started.
+
+Voice-support routines now extend through retail campaign offset 366EEh. They
+preserve callback-slot wrappers, port rebasing, voice register writes, word-port
+reads, critical nesting, pending-flag service, and memory-record allocation and
+release paths. The I/O polling helper retains LOOPNE and its incoming-flags
+contract. The critical-state initialization, enter/try-enter/leave, and empty
+callback entries are explicit bounded routines. Alignment bytes between those
+helpers are declared as zeros rather than decoded across routine boundaries.
+Operations with unclassified contracts retain their original-address names.
+
+These 44 source blocks add 4,370 unique bytes and 193 LE relocation sites per
+edition. All bytes and LE source/object/target/record-width tuples match in the
+full verifier. Source coverage is 66.78%, 77.24%, 65.35%, and 75.18%; payload-only
+contributions are
+37.56%, 48.41%, 36.87%, 47.22% of original file sizes. Complete standalone
+game builds and their pinned whole-file SHA-256 matches remain incomplete;
+C conversion has not started.
