@@ -3437,6 +3437,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/handle_io_layouts.json").read_text())
     + json.loads((ROOT / "tools/heap_stream_layouts.json").read_text())
     + json.loads((ROOT / "tools/dos_runtime_layouts.json").read_text())
+    + json.loads((ROOT / "tools/dma_voice_layouts.json").read_text())
 )
 
 

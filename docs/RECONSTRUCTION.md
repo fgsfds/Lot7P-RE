@@ -995,3 +995,28 @@ code byte and fixup site/object/target/record width matches. Coverage is now
 29.45%, 39.10%, 28.93%, 38.14% of original file sizes. Standalone
 whole-game images and their pinned SHA-256 matches remain incomplete, and
 C conversion has not started.
+
+The DMA/audio-support block is now reconstructed through retail campaign code
+offset 30E00h. Its eight 32-byte DMA records explicitly declare availability,
+byte/word channel mode, and mask/mode/flip-flop/page/address/count ports. The
+helpers retain channel validation, transfer programming, address readback,
+remaining count, and relocated error-message dispatch. The adjacent utilities
+cover environment lookup, ASCII uppercase, string-scanner callbacks, formatted
+string scanning, and slash/dash command-line option lookup.
+
+Pitch-table construction and signed-cent pitch scaling retain x87 operations,
+fixed-point conversion, and octave shifts. Voice support preserves 221-byte
+record strides, callbacks, nested critical-section calls, direct port I/O,
+16-bit PUSHF/POPF encodings, shared returns, and stack argument cleanup. Helpers
+whose full contracts remain unclassified keep address-based names. The floating
+integer helper restores the original x87 control word after truncating ST0.
+All instruction encodings, padding, code pointers, and data references are
+explicit assembly source; the typed DMA table has no reference-file input.
+
+These 51 source blocks add 7,520 unique bytes and 136 LE relocation sites per
+edition. Complete byte comparisons and relocation source/object/target/width
+checks pass in all four images. Source coverage is 60.68%, 70.24%, 59.38%, and
+68.36%; payload-only contributions are
+31.47%, 41.41%, 30.90%, 40.40% of original file sizes. Complete
+standalone game images and pinned whole-file SHA-256 matches remain incomplete;
+C conversion has not started.
