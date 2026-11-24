@@ -1315,11 +1315,24 @@ about the original compiler or other routines.
 
 The production builder optionally substitutes the extracted C object code for
 that assembly manifest entry. All four complete game SHA-256 values and the
-shared launcher hash remain exact. C attribution is three bytes per game,
-12 bytes across all five complete images: 0.000836% of combined file sizes.
+shared launcher hash remain exact. C attribution is now 17 bytes per game,
+68 bytes across all five complete images: 0.004735% of combined file sizes.
 No inline assembly is present in the C source. Remaining instructions and all
 image/data declarations retain their accepted assembly sources. The isolated
 complete-build tests exercise both the assembly baseline and C mode without
 originals, the LE parser, or the reference verifier. The object binder currently
 supports only complete relocation-free leaves; larger C replacements will need
 separately qualified binding for their actual object records and LE tuples.
+
+The two 32-bit absolute-value entries now also use defined C. A signed `long`
+argument arrives in EAX; negative values are converted to unsigned and subtracted
+from unsigned zero. This preserves `LONG_MIN` as the original `0x80000000`
+machine result without signed overflow. The compiler emits exactly
+`85 C0 7D 02 F7 D8 C3`: test, conditional branch, negation, return.
+The common C body is compiled separately for the historical integer and long
+entries and placed at their distinct original addresses. The campaign code calls
+both entries through EAX and consumes the original result bits. All eight complete
+seven-byte spans match their pinned references and have no intersecting LE fixups.
+Qualification now uses the existing unified helper-layout catalog, covering both
+the final runtime helpers and these earlier suffix helpers. All 13 tests pass,
+including isolated assembly and mixed C/assembly whole-image builds.

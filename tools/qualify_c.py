@@ -10,7 +10,7 @@ from pathlib import Path
 
 from build_c import ROOT, compile_replacements
 from le import parse
-from verify import MAP_LOAD_LAYOUT, TARGETS, compare_fixups
+from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups
 
 
 def require_no_intersecting_fixups(pages, start, size):
@@ -24,10 +24,12 @@ def require_no_intersecting_fixups(pages, start, size):
 
 
 def qualify(reference, replacements):
-    layouts = json.loads((ROOT / "tools/runtime_final_layouts.json").read_text(encoding="utf-8"))
     results = []
     for assembly, code in replacements.items():
-        row = next(item for item in layouts if item["source"] == Path(assembly).stem)
+        matches = [item for item in ENGINE_HELPER_LAYOUTS if item["source"] == Path(assembly).stem]
+        if len(matches) != 1:
+            raise ValueError(f"Expected one qualified helper layout for {assembly}")
+        row = matches[0]
         if row["fields"] or row["size"] != len(code):
             raise ValueError("C leaf must cover a complete routine without relocations")
         for edition in row["editions"]:

@@ -33,6 +33,9 @@ pinned references for qualification; the production builder never calls it.
 
 ## Stage two
 
+Develop and push C-conversion checkpoints on the separate `c-restoration` branch.
+The accepted complete assembly baseline remains commit `95d1638e7067c37d363ccc94b3bad8846a7a3617`.
+
 After stage one, establish and pin compiler/tool identities, flags, ABI and object-binding rules. Convert complete routines to C with defined semantics, retaining assembly until each replacement qualifies. Link replacements into the same production build and require fresh complete SHA matches. Distinguish assembly-free C, mixed C/inline assembly, remaining assembly, and unknown bytes through measured attribution. Consult the compiler-research skill only for a concrete question.
 
 The optional C production path uses `build_game.py --wcc386 <watcom/binw/wcc386.exe>

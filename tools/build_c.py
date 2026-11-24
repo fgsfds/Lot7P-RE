@@ -21,6 +21,18 @@ REPLACEMENTS = {
         "size": 3,
         "sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
     },
+    "src/game/absolute_integer.asm": {
+        "source": "src/c/absolute.c",
+        "symbol": "lot7p_absolute_",
+        "size": 7,
+        "sha256": "64ff6e3457e66ec82aabbfe015aa2e6166907a0acd3c382470201d975765e1eb",
+    },
+    "src/game/absolute_long.asm": {
+        "source": "src/c/absolute.c",
+        "symbol": "lot7p_absolute_",
+        "size": 7,
+        "sha256": "64ff6e3457e66ec82aabbfe015aa2e6166907a0acd3c382470201d975765e1eb",
+    },
 }
 
 
