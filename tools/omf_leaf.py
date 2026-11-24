@@ -80,13 +80,14 @@ def extract_leaf(blob, symbol):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
-    if len(bindings) != 1 or bindings[0].offset not in (1, 4):
-        raise ValueError("Only one observed tail-jump or seed-call operand is qualified")
+    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4):
+        raise ValueError("Only one observed tail-jump or random-state call operand is qualified")
     data = _read_leaf(blob, symbol, bindings)
     shapes = {1: b"\xe9"+bytes(4),
+              2: bytes.fromhex("52e80000000085c0741869106d4ec64181c239300000891089d0c1e81025ff7f00005ac3"),
               4: bytes.fromhex("5289c2e80000000085c0740289105ac3")}
     if data != shapes[bindings[0].offset]:
-        raise ValueError("Only observed zero-addend tail-jump and seed-call leaves are qualified")
+        raise ValueError("Only observed zero-addend tail-jump and random-state call leaves are qualified")
     return Rel32Fragment(data, bindings)
 
 
@@ -166,7 +167,9 @@ def _read_leaf(blob, symbol, bindings):
                     if at+4 > len(data):
                         raise ValueError("Truncated public offset")
                     offset = int.from_bytes(data[at:at+4], "little")
-                    _, at = index(data, at+4)
+                    type_index, at = index(data, at+4)
+                    if bindings is not None and type_index != 0:
+                        raise ValueError("Unsupported qualified public type index")
                     publics.append((value, segment, offset))
                     public_groups.append(group)
                 if bindings is not None and len(publics) != 1:

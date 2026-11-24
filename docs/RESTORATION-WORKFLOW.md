@@ -68,7 +68,8 @@ match. A fresh scratch directory is required; lease, budget, reference qualifica
 and complete-build requirements still apply.
 
 The opt-in relative binder qualifies the five-byte external tail jump and the
-16-byte random-seed leaf with one external call operand at byte four. Each form
+16-byte random-seed leaf with one external call operand at byte four, plus the
+36-byte random-next leaf with its call operand at byte two. Each form
 has an exact zero-addend instruction template; other call shapes remain rejected.
 An explicit `--rel32 <json-file>` probe argument uses the same declaration list as
 the production entry, for example:
@@ -83,7 +84,9 @@ and reference qualification checks the named destination in every edition. The
 default extractor still rejects all external/fixup records. For the seed entry,
 use offset 4, symbol `lot7p_random_state_address_`, definition
 `RANDOM_STATE_ADDRESS=-42`, and target source `src/game/random_state_address.asm`.
-Other relocation
+For random-next use offset 2 and `RANDOM_STATE_ADDRESS=-6` with the same
+getter symbol/source. Qualified PUBDEF32 records must also have a zero type index;
+undeclared type references are rejected. Other relocation
 shapes require their own compiler evidence, tests, and whole-image acceptance.
 
 ## Checkpoints and evidence

@@ -98,6 +98,14 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/random_next.asm": {
+        "source": "src/c/random_next.c",
+        "symbol": "lot7p_random_next_",
+        "size": 36,
+        "sha256": "a917c77d7f8d823be8463265ee3a373bef4f38d32990107f2e89e36b6e130141",
+        "rel32": [{"offset": 2, "symbol": "lot7p_random_state_address_",
+                   "define": "RANDOM_STATE_ADDRESS", "target_source": "src/game/random_state_address.asm"}],
+    },
 }
 
 

@@ -1,4 +1,4 @@
-"""Qualified external tail jumps must bind exactly or remain rejected."""
+"""Qualified external relative leaves must bind exactly or remain rejected."""
 
 from pathlib import Path
 import sys
@@ -12,10 +12,10 @@ BINDING = [dict(offset=1, symbol="target_", define="TARGET", target_source="src/
 
 
 def forward(fixup=bytes.fromhex("a401160201"), code=b"\xe9\0\0\0\0",
-            between=b"", extra=b"", frame_members=b"", external="target_"):
+            between=b"", extra=b"", frame_members=b"", external="target_", public_type=b"\0"):
     names = b"\0\x04CODE\x04DATA\x03BSS\x04FLAT\x06DGROUP\x05_TEXT"
     segment = b"\x29"+len(code).to_bytes(4, "little")+b"\x07\x02\x01"
-    public = b"\x02\x01\x08forward_\0\0\0\0\0"
+    public = b"\x02\x01\x08forward_\0\0\0\0"+public_type
     ext = bytes([len(external)])+external.encode("ascii")+b"\0"
     return (record(0x80, b"\x06LEAF.C") + record(0x96, names) + record(0x99, segment) +
             record(0x9a, b"\x06") + record(0x9a, b"\x05"+frame_members) +
@@ -50,6 +50,33 @@ class RelativeTailJumpTests(unittest.TestCase):
                                          "forward_", binding)
         with self.assertRaises(ValueError):
             extract_relocatable_leaf(blob, "forward_", BINDING)
+
+    def test_qualified_generator_and_rejected_variants(self):
+        code = bytes.fromhex("52e80000000085c0741869106d4ec64181c239300000891089d0c1e81025ff7f00005ac3")
+        binding = [dict(BINDING[0], offset=2)]
+        blob = forward(code=code, fixup=bytes.fromhex("a402160201"))
+        fragment = extract_relocatable_leaf(blob, "forward_", binding)
+        self.assertEqual(fragment.bind({"TARGET": -6}),
+                         code[:2]+bytes.fromhex("f4ffffff")+code[6:])
+        self.assertEqual(fragment.data, code)
+        with self.assertRaises(ValueError):
+            extract_leaf(blob, "forward_")
+        for fixup in ("a401160201", "e402160201", "a402160101", "a402160201a402160201"):
+            with self.subTest(fixup=fixup), self.assertRaises(ValueError):
+                extract_relocatable_leaf(forward(code=code, fixup=bytes.fromhex(fixup)),
+                                         "forward_", binding)
+        for changed in (code[:2]+b"\x01"+code[3:], code[:1]+b"\xe9"+code[2:],
+                        code[:12]+b"\x00"+code[13:], code[:-1], code+b"\x90"):
+            with self.subTest(code=changed), self.assertRaises(ValueError):
+                extract_relocatable_leaf(forward(code=changed, fixup=bytes.fromhex("a402160201")),
+                                         "forward_", binding)
+        with self.assertRaises(ValueError):
+            extract_relocatable_leaf(blob, "forward_", [dict(binding[0], offset=3)])
+
+    def test_reject_undeclared_public_types_in_qualified_modules(self):
+        for public_type in (b"\x01", b"\x80\x81", b"\x80", b""):
+            with self.subTest(type=public_type), self.assertRaises(ValueError):
+                extract_relocatable_leaf(forward(public_type=public_type), "forward_", BINDING)
 
     def test_default_leaf_still_rejects_external_fixups(self):
         with self.assertRaises(ValueError):
