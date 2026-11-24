@@ -1020,3 +1020,25 @@ checks pass in all four images. Source coverage is 60.68%, 70.24%, 59.38%, and
 31.47%, 41.41%, 30.90%, 40.40% of original file sizes. Complete
 standalone game images and pinned whole-file SHA-256 matches remain incomplete;
 C conversion has not started.
+
+The math/music block now restores the x87 power routine, unsigned-AX repeated-
+squaring helper, and two-double stack wrapper. Integer-exponent fast paths,
+negative-base handling, floating status transfers, runtime error branches,
+WAIT instructions, x87 stack operations, and RET 10h cleanup retain their exact
+encodings. Music runtime error strings use an explicit nineteen-entry relocated
+code table, followed by device-name lookup and bounded stream line input.
+
+Patch-file routines recognize the GF1PATCH110 signature and version text, retain
+header/sample parsing, and preserve file-close and error paths. The adjacent
+music operations retain channel records, critical-section nesting, callbacks,
+shared epilogues, and their four-entry relocated dispatch table. Unclassified
+operations and helper contracts retain address-based names.
+
+These 23 source blocks add 5,132 unique bytes and 118 LE relocation sites per
+edition. The preceding sixteen bytes were already restored and are not counted
+again. All new code bytes and fixup source sites, objects, targets, and record
+widths match in the full verifier. Source coverage is 62.06%, 71.82%, 60.73%, and
+69.90%; payload-only contributions are
+32.84%, 42.99%, 32.25%, 41.94% of original file sizes. Complete
+standalone game images and their pinned whole-file SHA-256 matches remain
+incomplete; C conversion has not started.

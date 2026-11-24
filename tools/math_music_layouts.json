@@ -1,0 +1,2414 @@
+[
+  {
+    "source": "floating_power",
+    "offset": 108777,
+    "size": 293,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "MATH_POWER_ERROR": 23692,
+          "FLOATING_INTEGER_POWER": 293,
+          "MATH_EXPONENTIAL_HELPER": 23518
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "MATH_POWER_ERROR": 23692,
+          "FLOATING_INTEGER_POWER": 293,
+          "MATH_EXPONENTIAL_HELPER": 23518
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "MATH_POWER_ERROR": 23692,
+          "FLOATING_INTEGER_POWER": 293,
+          "MATH_EXPONENTIAL_HELPER": 23518
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "MATH_POWER_ERROR": 23692,
+          "FLOATING_INTEGER_POWER": 293,
+          "MATH_EXPONENTIAL_HELPER": 23518
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "floating_integer_power",
+    "offset": 109070,
+    "size": 35,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "floating_power_stack",
+    "offset": 109105,
+    "size": 16,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FLOATING_POWER": -328
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FLOATING_POWER": -328
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FLOATING_POWER": -328
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FLOATING_POWER": -328
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "runtime_padding_17",
+    "offset": 109121,
+    "size": 8,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_runtime_error_message",
+    "offset": 109129,
+    "size": 277,
+    "fields": [
+      {
+        "symbol": "MUSIC_ERROR_DISPATCH",
+        "target": 1,
+        "width": 4,
+        "delta": 0,
+        "sites": [
+          93
+        ]
+      },
+      {
+        "symbol": "STATE_FFC",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          98
+        ]
+      },
+      {
+        "symbol": "STATE_1000",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          107
+        ]
+      },
+      {
+        "symbol": "STATE_101C",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          116
+        ]
+      },
+      {
+        "symbol": "STATE_1030",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          125
+        ]
+      },
+      {
+        "symbol": "STATE_104C",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          134
+        ]
+      },
+      {
+        "symbol": "STATE_1068",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          143
+        ]
+      },
+      {
+        "symbol": "STATE_107C",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          152
+        ]
+      },
+      {
+        "symbol": "STATE_109C",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          161
+        ]
+      },
+      {
+        "symbol": "STATE_10C8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          170
+        ]
+      },
+      {
+        "symbol": "STATE_10E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          179
+        ]
+      },
+      {
+        "symbol": "STATE_1104",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          188
+        ]
+      },
+      {
+        "symbol": "STATE_1124",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          197
+        ]
+      },
+      {
+        "symbol": "STATE_1140",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          206
+        ]
+      },
+      {
+        "symbol": "STATE_1170",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          215
+        ]
+      },
+      {
+        "symbol": "STATE_1194",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          224
+        ]
+      },
+      {
+        "symbol": "STATE_11B0",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          233
+        ]
+      },
+      {
+        "symbol": "STATE_11CC",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          242
+        ]
+      },
+      {
+        "symbol": "STATE_11EC",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          251
+        ]
+      },
+      {
+        "symbol": "STATE_11F8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          260
+        ]
+      },
+      {
+        "symbol": "STATE_1208",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          269
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_0",
+        "target": 1,
+        "width": 4,
+        "delta": 106,
+        "sites": [
+          0
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_1",
+        "target": 1,
+        "width": 4,
+        "delta": 97,
+        "sites": [
+          4
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_2",
+        "target": 1,
+        "width": 4,
+        "delta": 115,
+        "sites": [
+          8
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_3",
+        "target": 1,
+        "width": 4,
+        "delta": 124,
+        "sites": [
+          12
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_4",
+        "target": 1,
+        "width": 4,
+        "delta": 133,
+        "sites": [
+          16
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_5",
+        "target": 1,
+        "width": 4,
+        "delta": 142,
+        "sites": [
+          20
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_6",
+        "target": 1,
+        "width": 4,
+        "delta": 151,
+        "sites": [
+          24
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_7",
+        "target": 1,
+        "width": 4,
+        "delta": 160,
+        "sites": [
+          28
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_8",
+        "target": 1,
+        "width": 4,
+        "delta": 169,
+        "sites": [
+          32
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_9",
+        "target": 1,
+        "width": 4,
+        "delta": 178,
+        "sites": [
+          36
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_10",
+        "target": 1,
+        "width": 4,
+        "delta": 187,
+        "sites": [
+          40
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_11",
+        "target": 1,
+        "width": 4,
+        "delta": 196,
+        "sites": [
+          44
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_12",
+        "target": 1,
+        "width": 4,
+        "delta": 205,
+        "sites": [
+          48
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_13",
+        "target": 1,
+        "width": 4,
+        "delta": 214,
+        "sites": [
+          52
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_14",
+        "target": 1,
+        "width": 4,
+        "delta": 223,
+        "sites": [
+          56
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_15",
+        "target": 1,
+        "width": 4,
+        "delta": 232,
+        "sites": [
+          60
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_16",
+        "target": 1,
+        "width": 4,
+        "delta": 241,
+        "sites": [
+          64
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_17",
+        "target": 1,
+        "width": 4,
+        "delta": 250,
+        "sites": [
+          68
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_18",
+        "target": 1,
+        "width": 4,
+        "delta": 259,
+        "sites": [
+          72
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_FFC": 4092,
+          "STATE_1000": 4096,
+          "STATE_101C": 4124,
+          "STATE_1030": 4144,
+          "STATE_104C": 4172,
+          "STATE_1068": 4200,
+          "STATE_107C": 4220,
+          "STATE_109C": 4252,
+          "STATE_10C8": 4296,
+          "STATE_10E8": 4328,
+          "STATE_1104": 4356,
+          "STATE_1124": 4388,
+          "STATE_1140": 4416,
+          "STATE_1170": 4464,
+          "STATE_1194": 4500,
+          "STATE_11B0": 4528,
+          "STATE_11CC": 4556,
+          "STATE_11EC": 4588,
+          "STATE_11F8": 4600,
+          "STATE_1208": 4616
+        },
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_FFC": 3948,
+          "STATE_1000": 3952,
+          "STATE_101C": 3980,
+          "STATE_1030": 4000,
+          "STATE_104C": 4028,
+          "STATE_1068": 4056,
+          "STATE_107C": 4076,
+          "STATE_109C": 4108,
+          "STATE_10C8": 4152,
+          "STATE_10E8": 4184,
+          "STATE_1104": 4212,
+          "STATE_1124": 4244,
+          "STATE_1140": 4272,
+          "STATE_1170": 4320,
+          "STATE_1194": 4356,
+          "STATE_11B0": 4384,
+          "STATE_11CC": 4412,
+          "STATE_11EC": 4444,
+          "STATE_11F8": 4456,
+          "STATE_1208": 4472
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_FFC": 3516,
+          "STATE_1000": 3520,
+          "STATE_101C": 3548,
+          "STATE_1030": 3568,
+          "STATE_104C": 3596,
+          "STATE_1068": 3624,
+          "STATE_107C": 3644,
+          "STATE_109C": 3676,
+          "STATE_10C8": 3720,
+          "STATE_10E8": 3752,
+          "STATE_1104": 3780,
+          "STATE_1124": 3812,
+          "STATE_1140": 3840,
+          "STATE_1170": 3888,
+          "STATE_1194": 3924,
+          "STATE_11B0": 3952,
+          "STATE_11CC": 3980,
+          "STATE_11EC": 4012,
+          "STATE_11F8": 4024,
+          "STATE_1208": 4040
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_FFC": 3704,
+          "STATE_1000": 3708,
+          "STATE_101C": 3736,
+          "STATE_1030": 3756,
+          "STATE_104C": 3784,
+          "STATE_1068": 3812,
+          "STATE_107C": 3832,
+          "STATE_109C": 3864,
+          "STATE_10C8": 3908,
+          "STATE_10E8": 3940,
+          "STATE_1104": 3968,
+          "STATE_1124": 4000,
+          "STATE_1140": 4028,
+          "STATE_1170": 4076,
+          "STATE_1194": 4112,
+          "STATE_11B0": 4140,
+          "STATE_11CC": 4168,
+          "STATE_11EC": 4200,
+          "STATE_11F8": 4212,
+          "STATE_1208": 4228
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_device_name",
+    "offset": 109406,
+    "size": 23,
+    "fields": [
+      {
+        "symbol": "UNKNOWN_MUSIC_DEVICE_NAME",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          10
+        ]
+      },
+      {
+        "symbol": "MUSIC_DEVICE_NAMES",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          18
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "UNKNOWN_MUSIC_DEVICE_NAME": 4935,
+          "MUSIC_DEVICE_NAMES": 12400
+        },
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "UNKNOWN_MUSIC_DEVICE_NAME": 4791,
+          "MUSIC_DEVICE_NAMES": 12300
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "UNKNOWN_MUSIC_DEVICE_NAME": 4359,
+          "MUSIC_DEVICE_NAMES": 20768
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "UNKNOWN_MUSIC_DEVICE_NAME": 4547,
+          "MUSIC_DEVICE_NAMES": 21000
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "read_stream_line",
+    "offset": 109429,
+    "size": 96,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "READ_STREAM_BYTE": -43743
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "READ_STREAM_BYTE": -43751
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "READ_STREAM_BYTE": -43755
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "READ_STREAM_BYTE": -43747
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "runtime_padding_18",
+    "offset": 109525,
+    "size": 4,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "validate_patch_file",
+    "offset": 109529,
+    "size": 232,
+    "fields": [
+      {
+        "symbol": "PATCH_FILE_ERROR",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          23
+        ]
+      },
+      {
+        "symbol": "PATCH_FILE_SIGNATURE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          97
+        ]
+      },
+      {
+        "symbol": "PATCH_FILE_VERSION",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          133
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "PATCH_FILE_ERROR": 1007014,
+          "PATCH_FILE_SIGNATURE": 4952,
+          "PATCH_FILE_VERSION": 4964
+        },
+        "types": {},
+        "calls": {
+          "PATCH_FILE_OPEN": 23752,
+          "PATCH_FILE_READ": 23648,
+          "PATCH_FILE_CLOSE": 23696,
+          "COMPARE_PATCH_VERSION": 24160,
+          "COMPARE_STRING_LIMIT": -48937
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "PATCH_FILE_ERROR": 1008694,
+          "PATCH_FILE_SIGNATURE": 4808,
+          "PATCH_FILE_VERSION": 4820
+        },
+        "types": {},
+        "calls": {
+          "PATCH_FILE_OPEN": 23752,
+          "PATCH_FILE_READ": 23648,
+          "PATCH_FILE_CLOSE": 23696,
+          "COMPARE_PATCH_VERSION": 24160,
+          "COMPARE_STRING_LIMIT": -48841
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "PATCH_FILE_ERROR": 1017014,
+          "PATCH_FILE_SIGNATURE": 4376,
+          "PATCH_FILE_VERSION": 4388
+        },
+        "types": {},
+        "calls": {
+          "PATCH_FILE_OPEN": 23752,
+          "PATCH_FILE_READ": 23648,
+          "PATCH_FILE_CLOSE": 23696,
+          "COMPARE_PATCH_VERSION": 24160,
+          "COMPARE_STRING_LIMIT": -49001
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "PATCH_FILE_ERROR": 1017442,
+          "PATCH_FILE_SIGNATURE": 4564,
+          "PATCH_FILE_VERSION": 4576
+        },
+        "types": {},
+        "calls": {
+          "PATCH_FILE_OPEN": 23752,
+          "PATCH_FILE_READ": 23648,
+          "PATCH_FILE_CLOSE": 23696,
+          "COMPARE_PATCH_VERSION": 24160,
+          "COMPARE_STRING_LIMIT": -48889
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "load_patch_file",
+    "offset": 109761,
+    "size": 1132,
+    "fields": [
+      {
+        "symbol": "PATCH_FILE_ERROR",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          140
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "PATCH_FILE_ERROR": 1007014
+        },
+        "types": {},
+        "calls": {
+          "PATCH_FILE_OPEN": 23520,
+          "FUNCTION_36DAC": 23492,
+          "PATCH_FILE_CLOSE": 23464,
+          "PATCH_FILE_READ": 23416,
+          "MUSIC_OPERATION_31654": 1132,
+          "FUNCTION_30B10": -1752,
+          "FUNCTION_36010": 20008,
+          "FUNCTION_35DCC": 19428,
+          "FUNCTION_37010": 24104
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "PATCH_FILE_ERROR": 1008694
+        },
+        "types": {},
+        "calls": {
+          "PATCH_FILE_OPEN": 23520,
+          "FUNCTION_36DAC": 23492,
+          "PATCH_FILE_CLOSE": 23464,
+          "PATCH_FILE_READ": 23416,
+          "MUSIC_OPERATION_31654": 1132,
+          "FUNCTION_30B10": -1752,
+          "FUNCTION_36010": 20008,
+          "FUNCTION_35DCC": 19428,
+          "FUNCTION_37010": 24104
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "PATCH_FILE_ERROR": 1017014
+        },
+        "types": {},
+        "calls": {
+          "PATCH_FILE_OPEN": 23520,
+          "FUNCTION_36DAC": 23492,
+          "PATCH_FILE_CLOSE": 23464,
+          "PATCH_FILE_READ": 23416,
+          "MUSIC_OPERATION_31654": 1132,
+          "FUNCTION_30B10": -1752,
+          "FUNCTION_36010": 20008,
+          "FUNCTION_35DCC": 19428,
+          "FUNCTION_37010": 24104
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "PATCH_FILE_ERROR": 1017442
+        },
+        "types": {},
+        "calls": {
+          "PATCH_FILE_OPEN": 23520,
+          "FUNCTION_36DAC": 23492,
+          "PATCH_FILE_CLOSE": 23464,
+          "PATCH_FILE_READ": 23416,
+          "MUSIC_OPERATION_31654": 1132,
+          "FUNCTION_30B10": -1752,
+          "FUNCTION_36010": 20008,
+          "FUNCTION_35DCC": 19428,
+          "FUNCTION_37010": 24104
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_31654",
+    "offset": 110893,
+    "size": 112,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 17831,
+          "FUNCTION_33810": 8636,
+          "FUNCTION_30C44": -2576,
+          "FUNCTION_33908": 8884,
+          "VOICE_LEAVE_CRITICAL": 17870
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 17831,
+          "FUNCTION_33810": 8636,
+          "FUNCTION_30C44": -2576,
+          "FUNCTION_33908": 8884,
+          "VOICE_LEAVE_CRITICAL": 17870
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 17831,
+          "FUNCTION_33810": 8636,
+          "FUNCTION_30C44": -2576,
+          "FUNCTION_33908": 8884,
+          "VOICE_LEAVE_CRITICAL": 17870
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 17831,
+          "FUNCTION_33810": 8636,
+          "FUNCTION_30C44": -2576,
+          "FUNCTION_33908": 8884,
+          "VOICE_LEAVE_CRITICAL": 17870
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_316c4",
+    "offset": 111005,
+    "size": 11,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "runtime_padding_19",
+    "offset": 111016,
+    "size": 1,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_316d0",
+    "offset": 111017,
+    "size": 216,
+    "fields": [
+      {
+        "symbol": "MUSIC_RUNTIME_ACTIVE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          12
+        ]
+      },
+      {
+        "symbol": "MUSIC_RUNTIME_FLAG",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          18
+        ]
+      },
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          23
+        ]
+      },
+      {
+        "symbol": "STATE_F5B3C",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          69
+        ]
+      },
+      {
+        "symbol": "STATE_F5D7C",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          151
+        ]
+      },
+      {
+        "symbol": "STATE_F5D80",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          158
+        ]
+      },
+      {
+        "symbol": "CODE_33424",
+        "target": 1,
+        "width": 4,
+        "delta": 7508,
+        "sites": [
+          173
+        ]
+      },
+      {
+        "symbol": "CODE_3338C",
+        "target": 1,
+        "width": 4,
+        "delta": 7356,
+        "sites": [
+          187
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_RUNTIME_ACTIVE": 13412,
+          "MUSIC_RUNTIME_FLAG": 12512,
+          "MUSIC_CHANNELS": 1004956,
+          "STATE_F5B3C": 1006396,
+          "STATE_F5D7C": 1006972,
+          "STATE_F5D80": 1006976
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_23A30": -56480,
+          "FUNCTION_3564C": 16252,
+          "FUNCTION_35614": 16196
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_RUNTIME_ACTIVE": 13300,
+          "MUSIC_RUNTIME_FLAG": 12412,
+          "MUSIC_CHANNELS": 1006636,
+          "STATE_F5B3C": 1008076,
+          "STATE_F5D7C": 1008652,
+          "STATE_F5D80": 1008656
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_23A30": -56448,
+          "FUNCTION_3564C": 16252,
+          "FUNCTION_35614": 16196
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_RUNTIME_ACTIVE": 21780,
+          "MUSIC_RUNTIME_FLAG": 20880,
+          "MUSIC_CHANNELS": 1014956,
+          "STATE_F5B3C": 1016396,
+          "STATE_F5D7C": 1016972,
+          "STATE_F5D80": 1016976
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_23A30": -56544,
+          "FUNCTION_3564C": 16252,
+          "FUNCTION_35614": 16196
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_RUNTIME_ACTIVE": 22000,
+          "MUSIC_RUNTIME_FLAG": 21112,
+          "MUSIC_CHANNELS": 1015384,
+          "STATE_F5B3C": 1016824,
+          "STATE_F5D7C": 1017400,
+          "STATE_F5D80": 1017404
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_23A30": -56496,
+          "FUNCTION_3564C": 16252,
+          "FUNCTION_35614": 16196
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_317a8",
+    "offset": 111233,
+    "size": 1080,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          30
+        ]
+      },
+      {
+        "symbol": "STATE_F5B3C",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          50
+        ]
+      },
+      {
+        "symbol": "MUSIC_RUNTIME_FLAG",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          67
+        ]
+      },
+      {
+        "symbol": "STATE_3468",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          81,
+          117
+        ]
+      },
+      {
+        "symbol": "STATE_F5D7A",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          102,
+          138
+        ]
+      },
+      {
+        "symbol": "STATE_32E4",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          221
+        ]
+      },
+      {
+        "symbol": "STATE_32E6",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          245,
+          307,
+          790,
+          826,
+          869,
+          905,
+          955,
+          1011
+        ]
+      },
+      {
+        "symbol": "STATE_32EA",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          266,
+          289,
+          808,
+          887,
+          923,
+          976,
+          1026,
+          1049
+        ]
+      },
+      {
+        "symbol": "STATE_32E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          320
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "STATE_F5B3C": 1006396,
+          "MUSIC_RUNTIME_FLAG": 12512,
+          "STATE_3468": 13416,
+          "STATE_F5D7A": 1006970,
+          "STATE_32E4": 13028,
+          "STATE_32E6": 13030,
+          "STATE_32EA": 13034,
+          "STATE_32E8": 13032
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 17491,
+          "FUNCTION_3221C": 2676,
+          "FUNCTION_23642": -57702,
+          "FUNCTION_35B89": 17377,
+          "FUNCTION_35C58": 17584,
+          "VOICE_LEAVE_CRITICAL": 17530
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "STATE_F5B3C": 1008076,
+          "MUSIC_RUNTIME_FLAG": 12412,
+          "STATE_3468": 13304,
+          "STATE_F5D7A": 1008650,
+          "STATE_32E4": 12928,
+          "STATE_32E6": 12930,
+          "STATE_32EA": 12934,
+          "STATE_32E8": 12932
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 17491,
+          "FUNCTION_3221C": 2676,
+          "FUNCTION_23642": -57670,
+          "FUNCTION_35B89": 17377,
+          "FUNCTION_35C58": 17584,
+          "VOICE_LEAVE_CRITICAL": 17530
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "STATE_F5B3C": 1016396,
+          "MUSIC_RUNTIME_FLAG": 20880,
+          "STATE_3468": 21784,
+          "STATE_F5D7A": 1016970,
+          "STATE_32E4": 21396,
+          "STATE_32E6": 21398,
+          "STATE_32EA": 21402,
+          "STATE_32E8": 21400
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 17491,
+          "FUNCTION_3221C": 2676,
+          "FUNCTION_23642": -57766,
+          "FUNCTION_35B89": 17377,
+          "FUNCTION_35C58": 17584,
+          "VOICE_LEAVE_CRITICAL": 17530
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "STATE_F5B3C": 1016824,
+          "MUSIC_RUNTIME_FLAG": 21112,
+          "STATE_3468": 22004,
+          "STATE_F5D7A": 1017398,
+          "STATE_32E4": 21628,
+          "STATE_32E6": 21630,
+          "STATE_32EA": 21634,
+          "STATE_32E8": 21632
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 17491,
+          "FUNCTION_3221C": 2676,
+          "FUNCTION_23642": -57718,
+          "FUNCTION_35B89": 17377,
+          "FUNCTION_35C58": 17584,
+          "VOICE_LEAVE_CRITICAL": 17530
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_31be0",
+    "offset": 112313,
+    "size": 128,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          57
+        ]
+      },
+      {
+        "symbol": "STATE_F5B3D",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          66
+        ]
+      },
+      {
+        "symbol": "STATE_F5DA0",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          103
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "STATE_F5B3D": 1006397,
+          "STATE_F5DA0": 1007008
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16411,
+          "MUSIC_OPERATION_317A8": -1080,
+          "VOICE_LEAVE_CRITICAL": 16450
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "STATE_F5B3D": 1008077,
+          "STATE_F5DA0": 1008688
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16411,
+          "MUSIC_OPERATION_317A8": -1080,
+          "VOICE_LEAVE_CRITICAL": 16450
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "STATE_F5B3D": 1016397,
+          "STATE_F5DA0": 1017008
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16411,
+          "MUSIC_OPERATION_317A8": -1080,
+          "VOICE_LEAVE_CRITICAL": 16450
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "STATE_F5B3D": 1016825,
+          "STATE_F5DA0": 1017436
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16411,
+          "MUSIC_OPERATION_317A8": -1080,
+          "VOICE_LEAVE_CRITICAL": 16450
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_31c60",
+    "offset": 112441,
+    "size": 212,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          24
+        ]
+      },
+      {
+        "symbol": "STATE_F5B47",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          75
+        ]
+      },
+      {
+        "symbol": "STATE_32E4",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          103
+        ]
+      },
+      {
+        "symbol": "STATE_32E6",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          121
+        ]
+      },
+      {
+        "symbol": "STATE_32E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          140
+        ]
+      },
+      {
+        "symbol": "STATE_F5DA0",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          160
+        ]
+      },
+      {
+        "symbol": "STATE_F5B3E",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          189
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "STATE_F5B47": 1006407,
+          "STATE_32E4": 13028,
+          "STATE_32E6": 13030,
+          "STATE_32E8": 13032,
+          "STATE_F5DA0": 1007008,
+          "STATE_F5B3E": 1006398
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16283,
+          "MUSIC_OPERATION_320B4": 1108,
+          "FUNCTION_23642": -58910,
+          "FUNCTION_25F7E": -48354,
+          "VOICE_LEAVE_CRITICAL": 16322
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "STATE_F5B47": 1008087,
+          "STATE_32E4": 12928,
+          "STATE_32E6": 12930,
+          "STATE_32E8": 12932,
+          "STATE_F5DA0": 1008688,
+          "STATE_F5B3E": 1008078
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16283,
+          "MUSIC_OPERATION_320B4": 1108,
+          "FUNCTION_23642": -58878,
+          "FUNCTION_25F7E": -48362,
+          "VOICE_LEAVE_CRITICAL": 16322
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "STATE_F5B47": 1016407,
+          "STATE_32E4": 21396,
+          "STATE_32E6": 21398,
+          "STATE_32E8": 21400,
+          "STATE_F5DA0": 1017008,
+          "STATE_F5B3E": 1016398
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16283,
+          "MUSIC_OPERATION_320B4": 1108,
+          "FUNCTION_23642": -58974,
+          "FUNCTION_25F7E": -48390,
+          "VOICE_LEAVE_CRITICAL": 16322
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "STATE_F5B47": 1016835,
+          "STATE_32E4": 21628,
+          "STATE_32E6": 21630,
+          "STATE_32E8": 21632,
+          "STATE_F5DA0": 1017436,
+          "STATE_F5B3E": 1016826
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16283,
+          "MUSIC_OPERATION_320B4": 1108,
+          "FUNCTION_23642": -58926,
+          "FUNCTION_25F7E": -48382,
+          "VOICE_LEAVE_CRITICAL": 16322
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_31d34",
+    "offset": 112653,
+    "size": 168,
+    "fields": [
+      {
+        "symbol": "MUSIC_RUNTIME_FLAG",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          28
+        ]
+      },
+      {
+        "symbol": "STATE_3468",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          37
+        ]
+      },
+      {
+        "symbol": "STATE_F5D7C",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          65
+        ]
+      },
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          78
+        ]
+      },
+      {
+        "symbol": "STATE_F5B3C",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          110
+        ]
+      },
+      {
+        "symbol": "STATE_F5DA0",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          144
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_RUNTIME_FLAG": 12512,
+          "STATE_3468": 13416,
+          "STATE_F5D7C": 1006972,
+          "MUSIC_CHANNELS": 1004956,
+          "STATE_F5B3C": 1006396,
+          "STATE_F5DA0": 1007008
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16071,
+          "MUSIC_OPERATION_317A8": -1420,
+          "VOICE_LEAVE_CRITICAL": 16110
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_RUNTIME_FLAG": 12412,
+          "STATE_3468": 13304,
+          "STATE_F5D7C": 1008652,
+          "MUSIC_CHANNELS": 1006636,
+          "STATE_F5B3C": 1008076,
+          "STATE_F5DA0": 1008688
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16071,
+          "MUSIC_OPERATION_317A8": -1420,
+          "VOICE_LEAVE_CRITICAL": 16110
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_RUNTIME_FLAG": 20880,
+          "STATE_3468": 21784,
+          "STATE_F5D7C": 1016972,
+          "MUSIC_CHANNELS": 1014956,
+          "STATE_F5B3C": 1016396,
+          "STATE_F5DA0": 1017008
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16071,
+          "MUSIC_OPERATION_317A8": -1420,
+          "VOICE_LEAVE_CRITICAL": 16110
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_RUNTIME_FLAG": 21112,
+          "STATE_3468": 22004,
+          "STATE_F5D7C": 1017400,
+          "MUSIC_CHANNELS": 1015384,
+          "STATE_F5B3C": 1016824,
+          "STATE_F5DA0": 1017436
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 16071,
+          "MUSIC_OPERATION_317A8": -1420,
+          "VOICE_LEAVE_CRITICAL": 16110
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_31ddc",
+    "offset": 112821,
+    "size": 352,
+    "fields": [
+      {
+        "symbol": "STATE_F5B3C",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          78
+        ]
+      },
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          107
+        ]
+      },
+      {
+        "symbol": "STATE_F5D80",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          226,
+          234,
+          257,
+          265
+        ]
+      },
+      {
+        "symbol": "STATE_F5DA0",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          324
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_F5B3C": 1006396,
+          "MUSIC_CHANNELS": 1004956,
+          "STATE_F5D80": 1006976,
+          "STATE_F5DA0": 1007008
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 15903,
+          "MUSIC_OPERATION_3208C": 688,
+          "MUSIC_OPERATION_320A8": 716,
+          "MUSIC_OPERATION_320B4": 728,
+          "VOICE_LEAVE_CRITICAL": 15942
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_F5B3C": 1008076,
+          "MUSIC_CHANNELS": 1006636,
+          "STATE_F5D80": 1008656,
+          "STATE_F5DA0": 1008688
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 15903,
+          "MUSIC_OPERATION_3208C": 688,
+          "MUSIC_OPERATION_320A8": 716,
+          "MUSIC_OPERATION_320B4": 728,
+          "VOICE_LEAVE_CRITICAL": 15942
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_F5B3C": 1016396,
+          "MUSIC_CHANNELS": 1014956,
+          "STATE_F5D80": 1016976,
+          "STATE_F5DA0": 1017008
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 15903,
+          "MUSIC_OPERATION_3208C": 688,
+          "MUSIC_OPERATION_320A8": 716,
+          "MUSIC_OPERATION_320B4": 728,
+          "VOICE_LEAVE_CRITICAL": 15942
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_F5B3C": 1016824,
+          "MUSIC_CHANNELS": 1015384,
+          "STATE_F5D80": 1017404,
+          "STATE_F5DA0": 1017436
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 15903,
+          "MUSIC_OPERATION_3208C": 688,
+          "MUSIC_OPERATION_320A8": 716,
+          "MUSIC_OPERATION_320B4": 728,
+          "VOICE_LEAVE_CRITICAL": 15942
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_31f4c",
+    "offset": 113173,
+    "size": 336,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          25
+        ]
+      },
+      {
+        "symbol": "STATE_F5B47",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          71
+        ]
+      },
+      {
+        "symbol": "CODE_31F3C",
+        "target": 1,
+        "width": 4,
+        "delta": 0,
+        "sites": [
+          123
+        ]
+      },
+      {
+        "symbol": "STATE_32E4",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          211
+        ]
+      },
+      {
+        "symbol": "STATE_32E6",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          229
+        ]
+      },
+      {
+        "symbol": "STATE_32E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          250
+        ]
+      },
+      {
+        "symbol": "STATE_F5DA0",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          309
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_0",
+        "target": 1,
+        "width": 4,
+        "delta": 154,
+        "sites": [
+          0
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_1",
+        "target": 1,
+        "width": 4,
+        "delta": 127,
+        "sites": [
+          4
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_2",
+        "target": 1,
+        "width": 4,
+        "delta": 139,
+        "sites": [
+          8
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_3",
+        "target": 1,
+        "width": 4,
+        "delta": 143,
+        "sites": [
+          12
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "STATE_F5B47": 1006407,
+          "STATE_32E4": 13028,
+          "STATE_32E6": 13030,
+          "STATE_32E8": 13032,
+          "STATE_F5DA0": 1007008
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_23642": -59642,
+          "FUNCTION_25F7E": -49086
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "STATE_F5B47": 1008087,
+          "STATE_32E4": 12928,
+          "STATE_32E6": 12930,
+          "STATE_32E8": 12932,
+          "STATE_F5DA0": 1008688
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_23642": -59610,
+          "FUNCTION_25F7E": -49094
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "STATE_F5B47": 1016407,
+          "STATE_32E4": 21396,
+          "STATE_32E6": 21398,
+          "STATE_32E8": 21400,
+          "STATE_F5DA0": 1017008
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_23642": -59706,
+          "FUNCTION_25F7E": -49122
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "STATE_F5B47": 1016835,
+          "STATE_32E4": 21628,
+          "STATE_32E6": 21630,
+          "STATE_32E8": 21632,
+          "STATE_F5DA0": 1017436
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_23642": -59658,
+          "FUNCTION_25F7E": -49114
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_3208c",
+    "offset": 113509,
+    "size": 28,
+    "fields": [
+      {
+        "symbol": "CODE_31F4C",
+        "target": 1,
+        "width": 4,
+        "delta": -320,
+        "sites": [
+          10
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37184": 20728
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37184": 20728
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37184": 20728
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37184": 20728
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_320a8",
+    "offset": 113537,
+    "size": 12,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37378": 21200
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37378": 21200
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37378": 21200
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37378": 21200
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_320b4",
+    "offset": 113549,
+    "size": 360,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          22
+        ]
+      },
+      {
+        "symbol": "STATE_F5B3C",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          36
+        ]
+      },
+      {
+        "symbol": "STATE_30B0",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          248,
+          265
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "STATE_F5B3C": 1006396,
+          "STATE_30B0": 12464
+        },
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "STATE_F5B3C": 1008076,
+          "STATE_30B0": 12364
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "STATE_F5B3C": 1016396,
+          "STATE_30B0": 20832
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "STATE_F5B3C": 1016824,
+          "STATE_30B0": 21064
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
+  }
+]
