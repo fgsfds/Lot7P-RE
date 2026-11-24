@@ -101,9 +101,7 @@ def verify_main_resources(blob, data_at, layout, pages, nasm, work, version, nam
     compare_fixups(pages, main, len(code),
                    {offset: (2, target, 2) for offset, target in targets.items()}, label)
 
-    filenames = (b"rb\0LVART000.DAT\0LMART000.DAT\0"
-                 + (b"LOSP0000.DAT\0L0ART000.DAT\0" if prologue
-                    else b"LOSP0001.DAT\0L1ART000.DAT\0"))
+    filenames = assemble(nasm, work, "game/resource_filename_literals", f"-DPROLOGUE={int(prologue)}")
     start = layout.code_pages * PAGE_SIZE + read_binary
     compare(blob, data_at + start, filenames, label)
     compare_fixups(pages, start, len(filenames), {}, label)
@@ -203,9 +201,7 @@ def verify_main_options(blob, data_at, main, layout, pages, nasm, work, version,
                     for position, value in targets.items()}, label)
 
     # The prologue tests AFILE= twice. Only the campaign stores MFILE=.
-    strings = b"AFILE=\0.art\0" + (b"MFILE=\0" if campaign else b"") + b".map\0PSW=\0"
-    # The fallback password is exactly two bytes in each edition.
-    strings += (b"\xeb\x9f" if campaign else b"\xb2\xfa") + b"\0"
+    strings = assemble(nasm, work, "game/command_option_literals", f"-DCAMPAIGN={int(campaign)}")
     start = layout.code_pages * PAGE_SIZE + option_at
     compare(blob, data_at + start, strings, label)
     compare_fixups(pages, start, len(strings), {}, label)
@@ -1007,7 +1003,7 @@ def verify_prologue_interface(blob, data_at, pages, nasm, work, version, name):
     targets.update({0x3E4: (1, 0x71, 2), 0x3ED: (1, 0x79, 2), 0x4C5: (1, resource_menu_dispatch, 2)})
     compare_fixups(pages, start, len(code), targets, label)
 
-    tile_tables = pack("<4I8H", 50, 83, 116, 149, 645, 647, 649, 652, 646, 648, 650, 653)
+    tile_tables = assemble(nasm, work, "game/prologue_interface_constants")
     compare(blob, data_at + 0x61, tile_tables, f"{label} row and tile tables")
     compare_fixups(pages, 0x61, len(tile_tables), {}, label)
     return len(code) + len(tile_tables)
@@ -3325,8 +3321,7 @@ def verify_profile_report(blob, data_at, code_pages, pages, nasm, work, version,
     targets[0x34B - 0x2E7] = (2, engine_labels, 2)
     compare_fixups(pages, start, len(code), targets, label)
 
-    formats = (b"%d - %2d.%1d%1d%% - %s\0(%3d.%1d%1dms) \0"
-               b"\xdb\0\xdd\0\n\0%d.%1d%1d frames per second\n\0")
+    formats = assemble(nasm, work, "game/profile_format_literals")
     start = code_pages * PAGE_SIZE + row_format
     compare(blob, data_at + start, formats, f"{label} format strings")
     compare_fixups(pages, start, len(formats), {}, label)
@@ -3392,7 +3387,7 @@ def verify_screen_capture(blob, data_at, code_pages, pages, nasm, work, version,
                for value, width, offsets in operands for offset in offsets}
     compare_fixups(pages, start, len(code), targets, label)
 
-    template = b"capturxx.pcx\0"
+    template = assemble(nasm, work, "game/capture_filename_literal")
     start = code_pages * PAGE_SIZE + filename
     compare(blob, data_at + start, template, f"{label} filename")
     compare_fixups(pages, start, len(template), {}, label)
@@ -3449,6 +3444,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/shared_audio_layouts.json").read_text())
     + json.loads((ROOT / "tools/boot_variant_layouts.json").read_text())
     + json.loads((ROOT / "tools/campaign_logic_layouts.json").read_text())
+    + json.loads((ROOT / "tools/initialized_literal_layouts.json").read_text())
 )
 
 
@@ -4258,9 +4254,13 @@ def compare_fixups(pages, start, size, expected, label):
         raise ValueError(f"{label}: relocation differs at mapped offset {start + min(differing):#x}")
 
 
-def verify_callback_data(blob, data_at, layout, pages, bss_start, targets, label):
-    table = b"".join(pack("<BBI", 0, priority, target)
-                     for priority, target in zip(CALLBACK_PRIORITY, targets, strict=True))
+def verify_callback_data(blob, data_at, layout, pages, bss_start, targets, label, nasm, work):
+    table = assemble(nasm, work, "game/callback_records",
+                     *(f"-DCALLBACK_{index}={target}" for index, target in enumerate(targets)))
+    declared = b"".join(pack("<BBI", 0, priority, target)
+                        for priority, target in zip(CALLBACK_PRIORITY, targets, strict=True))
+    if table != declared:
+        raise ValueError(f"{label}: callback declarations differ")
     start = layout.code_pages * PAGE_SIZE + bss_start - len(table)
     # The final high byte is supplied by the loader's zero-filled page tail.
     stored_end = layout.code_pages * PAGE_SIZE + (layout.data_pages - 1) * PAGE_SIZE + layout.final_page_size
@@ -4361,14 +4361,15 @@ def verify(reference, nasm):
             }
             compare_fixups(pages, callback_start, len(callbacks), callback_fixups, label)
             targets = callback_targets(version, name)
-            table_bytes = verify_callback_data(blob, data_at, layout, pages, bss_start, targets, label)
+            table_bytes = verify_callback_data(blob, data_at, layout, pages, bss_start, targets, label, nasm, work)
             selector = assemble(nasm, work, "game/save_stack_selector", f"-DENV_BLOCK={env_block}")
             compare(blob, data_at + targets[1], selector, f"{label} save stack selector")
             compare_fixups(pages, targets[1], len(selector), {2: (2, env_block + 16, 2)}, label)
             compare(blob, data_at + targets[5], thunks, f"{label} runtime callback thunks")
             compare_fixups(pages, targets[5], len(thunks), {}, label)
             padding = layout.code_pages * PAGE_SIZE - layout.code_size
-            compare(blob, data_at + layout.code_size, bytes(padding), f"{label} code padding")
+            code_padding = assemble(nasm, work, "game/code_page_alignment", f"-DPADDING_BYTES={padding}")
+            compare(blob, data_at + layout.code_size, code_padding, f"{label} code padding")
             expected_size = data_at + (len(pages) - 1) * PAGE_SIZE + layout.final_page_size
             if len(blob) != expected_size:
                 raise ValueError(f"{label}: trailing page size differs")

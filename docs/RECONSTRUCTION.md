@@ -1266,3 +1266,41 @@ whole-game build or a complete output-SHA result.
 Source coverage is 98.21%, 97.98%, 96.05%, 95.42%; payload-only contributions are
 69.00%, 69.16%, 67.57%, 67.46% of original file sizes. Complete standalone game images
 and their pinned whole-file SHA-256 matches remain incomplete; C has not started.
+
+
+The initialized-data reconstruction is complete. Messages and filenames are
+literal strings with explicit control bytes. Runtime declarations include
+binary64 limits, eight word-exponent/binary64 scaling records, heap sentinels,
+exit callbacks, twenty packed 26-byte stream records, DOS error translations,
+handle flags, and backend initial state. The OPL bank contains 174 eleven-byte
+two-operator patches and a 128-entry percussion map. Voice/music data includes
+hardware ports, callback slots, the 617400/voice-count rate table, packed saved
+interrupt records, volume/pitch lookups, and the software-FPU context.
+
+Game data retains word-indexed tables, thirty-five five-byte records, edition
+state defaults, and patched VGA character/attribute cells. The patched numeric
+table is 1,872 explicit dword constants below one million, identical in both
+patched executables. Its purpose remains unconfirmed; no direct LE reference
+into that array was found. Its dword layout and placement between the adjacent
+game-state fields are preserved. The VGA drawing loop consumes 80 columns by
+eight rows; the source also preserves the remaining 82 cells in the stored asset.
+
+Previously Python-emitted fixed literals, callback records, and code-page
+alignment now have explicit assembly declarations. The callback table emits
+six-byte records; the stored file omits the last high pointer byte supplied by
+the loader's zero-filled page tail. Its LE record retains the full pointer width.
+
+`tools/build_game.py` now assembles all complete images from tracked assembly
+and `tools/game_build_manifest.json`. The manifest contains assembly invocations,
+source placements, and slices, rather than captured original bytes. Conflicting
+fragments, uncovered bytes, wrong sizes, and wrong complete hashes are rejected.
+`record_game_build_manifest.py` records only successful source-provenance
+comparisons and fails if any compared payload lacks assembly attribution.
+The recorder replay reproduces the committed manifest exactly.
+
+Fresh complete outputs match all four pinned game SHA-256 values and the shared
+launcher SHA-256. The isolated integration test copies only source, manifest,
+and builder modules, excluding all originals, the parser, and the verifier;
+all five fresh output hashes match there as well. All six tests pass. Assembly
+restoration and standalone whole-image completion are now 100%. Production C
+attribution is 0%; C replacement work follows this accepted assembly baseline.

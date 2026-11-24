@@ -1,0 +1,1169 @@
+bits 32
+
+; Typed initialized-data declarations; selected at assembly time.
+runtime_voice_music_fpu_data:
+%if EDITION == 0
+.music_operation_name_and_state:
+    dd STATE_1368_W2
+    dd 0x00000000
+.music_lookup_map:
+    db 0x0, 0x0, 0x1, 0x3, 0x0, 0x2, 0x0, 0x4, 0x0, 0x0, 0x0, 0x5, 0x6, 0x0, 0x0, 0x7
+.floating_format_callbacks:
+    dd CODE_3498E_W4
+    dd CODE_3498E_W4
+.environment_vector_and_state:
+    dd 0x00000000
+    dd 0x00000000
+.voice_runtime_flags:
+    times 8 db 0
+.voice_hardware_ports:
+    dw 544
+    dw 550
+    dw 552
+    dw 553
+    dw 555
+    dw 559
+    dw 800
+    dw 801
+    dw 802
+    dw 803
+    dw 804
+    dw 805
+    dw 807
+.voice_byte_index_map:
+    db 0x0, 0x1, 0x0, 0x2, 0x0, 0x3, 0x4, 0x5, 0x0, 0x0
+.voice_callback_slots:
+    times 48 db 0
+.voice_sample_rates:
+    times 28 db 0
+%assign voices 14
+%rep 19
+    dw 617400 / voices
+%assign voices voices+1
+%endrep
+; Alignment after the 33-entry rate table
+    times 2 db 0
+.voice_runtime_counters:
+    dd 0x00000001
+    dd 0x00000001
+.voice_enable_flags:
+    times 4 db 0
+.machine_control_state:
+    times 64 db 0
+.saved_fpu_vector_machine_flags_and_install_state:
+    times 24 db 0
+.interrupt_vector_lookup:
+    dw 135
+    dw 131
+    dw 129
+    dw 130
+    dw 143
+    dw 139
+    dw 137
+    dw 138
+.interrupt_record_layout_tag:
+    dw 18766
+.saved_interrupt_records:
+; Sixteen packed records: vector word, saved offset dword, selector word
+    dw 0x08
+    dd 0
+    dw 0
+    dw 0x09
+    dd 0
+    dw 0
+    dw 0x0a
+    dd 0
+    dw 0
+    dw 0x0b
+    dd 0
+    dw 0
+    dw 0x0c
+    dd 0
+    dw 0
+    dw 0x0d
+    dd 0
+    dw 0
+    dw 0x0e
+    dd 0
+    dw 0
+    dw 0x0f
+    dd 0
+    dw 0
+    dw 0x70
+    dd 0
+    dw 0
+    dw 0x71
+    dd 0
+    dw 0
+    dw 0x72
+    dd 0
+    dw 0
+    dw 0x73
+    dd 0
+    dw 0
+    dw 0x74
+    dd 0
+    dw 0
+    dw 0x75
+    dd 0
+    dw 0
+    dw 0x76
+    dd 0
+    dw 0
+    dw 0x77
+    dd 0
+    dw 0
+    times 2 db 0
+.music_runtime_flags:
+    times 4 db 0
+.midi_volume_lookup:
+; 128 byte entries consumed by the MIDI channel-volume path
+    db 0x0, 0x81, 0x91, 0x9b, 0xa1, 0xa6, 0xab, 0xae, 0xb1, 0xb4, 0xb6, 0xb9, 0xbb, 0xbc, 0xbe, 0xc0
+    db 0xc1, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcb, 0xcc, 0xcd, 0xce, 0xcf, 0xd0, 0xd0
+    db 0xd1, 0xd2, 0xd3, 0xd3, 0xd4, 0xd5, 0xd5, 0xd6, 0xd6, 0xd7, 0xd7, 0xd8, 0xd9, 0xd9, 0xda, 0xda
+    db 0xdb, 0xdb, 0xdb, 0xdc, 0xdc, 0xdd, 0xdd, 0xde, 0xde, 0xde, 0xdf, 0xdf, 0xe0, 0xe0, 0xe0, 0xe1
+    db 0xe1, 0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7, 0xe7, 0xe8, 0xe9, 0xea, 0xea, 0xeb, 0xec, 0xec, 0xed
+    db 0xee, 0xee, 0xef, 0xef, 0xf0, 0xf1, 0xf1, 0xf2, 0xf2, 0xf3, 0xf3, 0xf4, 0xf4, 0xf4, 0xf5, 0xf5
+    db 0xf6, 0xf6, 0xf7, 0xf7, 0xf7, 0xf8, 0xf8, 0xf9, 0xf9, 0xf9, 0xfa, 0xfa, 0xfa, 0xfb, 0xfb, 0xfb
+    db 0xfc, 0xfc, 0xfc, 0xfd, 0xfd, 0xfd, 0xfe, 0xfe, 0xfe, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff
+.music_pitch_lookup:
+; 127 dword entries followed by the separate out-of-range state slot
+    dd 0x00001fef
+    dd 0x000021d5
+    dd 0x000023d9
+    dd 0x000025fa
+    dd 0x0000283c
+    dd 0x00002aa1
+    dd 0x00002d2a
+    dd 0x00002fd9
+    dd 0x000032b2
+    dd 0x000035b6
+    dd 0x000038e7
+    dd 0x00003c49
+    dd 0x00003fdf
+    dd 0x000043ab
+    dd 0x000047b2
+    dd 0x00004bf5
+    dd 0x00005079
+    dd 0x00005542
+    dd 0x00005a54
+    dd 0x00005fb3
+    dd 0x00006564
+    dd 0x00006b6c
+    dd 0x000071cf
+    dd 0x00007893
+    dd 0x00007fbf
+    dd 0x00008757
+    dd 0x00008f64
+    dd 0x000097ea
+    dd 0x0000a0f3
+    dd 0x0000aa85
+    dd 0x0000b4a9
+    dd 0x0000bf67
+    dd 0x0000cac9
+    dd 0x0000d6d8
+    dd 0x0000e39e
+    dd 0x0000f127
+    dd 0x0000ff7e
+    dd 0x00010eaf
+    dd 0x00011ec8
+    dd 0x00012fd5
+    dd 0x000141e6
+    dd 0x0001550b
+    dd 0x00016952
+    dd 0x00017ece
+    dd 0x00019592
+    dd 0x0001adb0
+    dd 0x0001c73c
+    dd 0x0001e24e
+    dd 0x0001fefc
+    dd 0x00021d5f
+    dd 0x00023d90
+    dd 0x00025fab
+    dd 0x000283cd
+    dd 0x0002aa16
+    dd 0x0002d2a5
+    dd 0x0002fd9d
+    dd 0x00032b24
+    dd 0x00035b60
+    dd 0x00038e79
+    dd 0x0003c49d
+    dd 0x0003fdf9
+    dd 0x00043abe
+    dd 0x00047b20
+    dd 0x0004bf56
+    dd 0x0005079b
+    dd 0x0005542c
+    dd 0x0005a54a
+    dd 0x0005fb3b
+    dd 0x00065648
+    dd 0x0006b6c0
+    dd 0x00071cf3
+    dd 0x0007893b
+    dd 0x0007fbf3
+    dd 0x0008757d
+    dd 0x0008f641
+    dd 0x00097ead
+    dd 0x000a0f37
+    dd 0x000aa858
+    dd 0x000b4a94
+    dd 0x000bf676
+    dd 0x000cac91
+    dd 0x000d6d80
+    dd 0x000e39e7
+    dd 0x000f1276
+    dd 0x000ff7e6
+    dd 0x0010eafa
+    dd 0x0011ec83
+    dd 0x0012fd5b
+    dd 0x00141e6e
+    dd 0x001550b0
+    dd 0x00169529
+    dd 0x0017eced
+    dd 0x00195922
+    dd 0x001adb00
+    dd 0x001c73cf
+    dd 0x001e24ed
+    dd 0x001fefcc
+    dd 0x0021d5f5
+    dd 0x0023d906
+    dd 0x0025fab7
+    dd 0x00283cdc
+    dd 0x002aa161
+    dd 0x002d2a53
+    dd 0x002fd9db
+    dd 0x0032b245
+    dd 0x0035b600
+    dd 0x0038e79e
+    dd 0x003c49da
+    dd 0x003fdf99
+    dd 0x0043abea
+    dd 0x0047b20c
+    dd 0x004bf56f
+    dd 0x005079b8
+    dd 0x005542c3
+    dd 0x005a54a6
+    dd 0x005fb3b6
+    dd 0x0065648b
+    dd 0x006b6c00
+    dd 0x0071cf3c
+    dd 0x007893b4
+    dd 0x007fbf32
+    dd 0x008757d4
+    dd 0x008f6418
+    dd 0x0097eadf
+    dd 0x00a0f371
+    dd 0x00aa8587
+    dd 0x00b4a94d
+.music_pitch_limit_and_runtime_state:
+    times 12 db 0
+.fpu_control_word:
+    dw 4735
+    times 2 db 0
+.emulation_exception_flags:
+    times 4 db 0
+.emulator_environment_and_scratch:
+    times 124 db 0
+.fpu_context_callbacks:
+    dd CODE_3AC7A_W4
+    dd CODE_3AC7A_W4
+.math_operation_names:
+    dd STATE_13A8_W2
+    dd STATE_13AD_W2
+    dd STATE_13B2_W2
+    dd STATE_13B7_W2
+    dd STATE_13BB_W2
+    dd STATE_13C0_W2
+    dd STATE_13C5_W2
+    dd STATE_13C9_W2
+    dd STATE_13CF_W2
+    dd STATE_13D4_W2
+    dd STATE_13D8_W2
+    dd STATE_13DE_W2
+    dd STATE_13E4_W2
+    dd STATE_13EA_W2
+    dd STATE_13EF_W2
+    dd STATE_13F5_W2
+    dd STATE_13F9_W2
+    dd STATE_13FD_W2
+    dd STATE_1401_W2
+    dd STATE_1404_W2
+    dd STATE_1407_W2
+.runtime_flags_errno_and_math_callback:
+    dd 0x00000000
+    dd 0x00000011
+    dd CODE_3B838_W4
+%elif EDITION == 1
+.music_operation_name_and_state:
+    dd STATE_12D8_W2
+    dd 0x00000000
+.music_lookup_map:
+    db 0x0, 0x0, 0x1, 0x3, 0x0, 0x2, 0x0, 0x4, 0x0, 0x0, 0x0, 0x5, 0x6, 0x0, 0x0, 0x7
+.floating_format_callbacks:
+    dd CODE_2CBCE_W4
+    dd CODE_2CBCE_W4
+.environment_vector_and_state:
+    dd 0x00000000
+    dd 0x00000000
+.voice_runtime_flags:
+    times 8 db 0
+.voice_hardware_ports:
+    dw 544
+    dw 550
+    dw 552
+    dw 553
+    dw 555
+    dw 559
+    dw 800
+    dw 801
+    dw 802
+    dw 803
+    dw 804
+    dw 805
+    dw 807
+.voice_byte_index_map:
+    db 0x0, 0x1, 0x0, 0x2, 0x0, 0x3, 0x4, 0x5, 0x0, 0x0
+.voice_callback_slots:
+    times 48 db 0
+.voice_sample_rates:
+    times 28 db 0
+%assign voices 14
+%rep 19
+    dw 617400 / voices
+%assign voices voices+1
+%endrep
+; Alignment after the 33-entry rate table
+    times 2 db 0
+.voice_runtime_counters:
+    dd 0x00000001
+    dd 0x00000001
+.voice_enable_flags:
+    times 4 db 0
+.machine_control_state:
+    times 52 db 0
+.saved_fpu_vector_machine_flags_and_install_state:
+    times 24 db 0
+.interrupt_vector_lookup:
+    dw 135
+    dw 131
+    dw 129
+    dw 130
+    dw 143
+    dw 139
+    dw 137
+    dw 138
+.interrupt_record_layout_tag:
+    dw 18766
+.saved_interrupt_records:
+; Sixteen packed records: vector word, saved offset dword, selector word
+    dw 0x08
+    dd 0
+    dw 0
+    dw 0x09
+    dd 0
+    dw 0
+    dw 0x0a
+    dd 0
+    dw 0
+    dw 0x0b
+    dd 0
+    dw 0
+    dw 0x0c
+    dd 0
+    dw 0
+    dw 0x0d
+    dd 0
+    dw 0
+    dw 0x0e
+    dd 0
+    dw 0
+    dw 0x0f
+    dd 0
+    dw 0
+    dw 0x70
+    dd 0
+    dw 0
+    dw 0x71
+    dd 0
+    dw 0
+    dw 0x72
+    dd 0
+    dw 0
+    dw 0x73
+    dd 0
+    dw 0
+    dw 0x74
+    dd 0
+    dw 0
+    dw 0x75
+    dd 0
+    dw 0
+    dw 0x76
+    dd 0
+    dw 0
+    dw 0x77
+    dd 0
+    dw 0
+    times 2 db 0
+.music_runtime_flags:
+    times 4 db 0
+.midi_volume_lookup:
+; 128 byte entries consumed by the MIDI channel-volume path
+    db 0x0, 0x81, 0x91, 0x9b, 0xa1, 0xa6, 0xab, 0xae, 0xb1, 0xb4, 0xb6, 0xb9, 0xbb, 0xbc, 0xbe, 0xc0
+    db 0xc1, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcb, 0xcc, 0xcd, 0xce, 0xcf, 0xd0, 0xd0
+    db 0xd1, 0xd2, 0xd3, 0xd3, 0xd4, 0xd5, 0xd5, 0xd6, 0xd6, 0xd7, 0xd7, 0xd8, 0xd9, 0xd9, 0xda, 0xda
+    db 0xdb, 0xdb, 0xdb, 0xdc, 0xdc, 0xdd, 0xdd, 0xde, 0xde, 0xde, 0xdf, 0xdf, 0xe0, 0xe0, 0xe0, 0xe1
+    db 0xe1, 0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7, 0xe7, 0xe8, 0xe9, 0xea, 0xea, 0xeb, 0xec, 0xec, 0xed
+    db 0xee, 0xee, 0xef, 0xef, 0xf0, 0xf1, 0xf1, 0xf2, 0xf2, 0xf3, 0xf3, 0xf4, 0xf4, 0xf4, 0xf5, 0xf5
+    db 0xf6, 0xf6, 0xf7, 0xf7, 0xf7, 0xf8, 0xf8, 0xf9, 0xf9, 0xf9, 0xfa, 0xfa, 0xfa, 0xfb, 0xfb, 0xfb
+    db 0xfc, 0xfc, 0xfc, 0xfd, 0xfd, 0xfd, 0xfe, 0xfe, 0xfe, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff
+.music_pitch_lookup:
+; 127 dword entries followed by the separate out-of-range state slot
+    dd 0x00001fef
+    dd 0x000021d5
+    dd 0x000023d9
+    dd 0x000025fa
+    dd 0x0000283c
+    dd 0x00002aa1
+    dd 0x00002d2a
+    dd 0x00002fd9
+    dd 0x000032b2
+    dd 0x000035b6
+    dd 0x000038e7
+    dd 0x00003c49
+    dd 0x00003fdf
+    dd 0x000043ab
+    dd 0x000047b2
+    dd 0x00004bf5
+    dd 0x00005079
+    dd 0x00005542
+    dd 0x00005a54
+    dd 0x00005fb3
+    dd 0x00006564
+    dd 0x00006b6c
+    dd 0x000071cf
+    dd 0x00007893
+    dd 0x00007fbf
+    dd 0x00008757
+    dd 0x00008f64
+    dd 0x000097ea
+    dd 0x0000a0f3
+    dd 0x0000aa85
+    dd 0x0000b4a9
+    dd 0x0000bf67
+    dd 0x0000cac9
+    dd 0x0000d6d8
+    dd 0x0000e39e
+    dd 0x0000f127
+    dd 0x0000ff7e
+    dd 0x00010eaf
+    dd 0x00011ec8
+    dd 0x00012fd5
+    dd 0x000141e6
+    dd 0x0001550b
+    dd 0x00016952
+    dd 0x00017ece
+    dd 0x00019592
+    dd 0x0001adb0
+    dd 0x0001c73c
+    dd 0x0001e24e
+    dd 0x0001fefc
+    dd 0x00021d5f
+    dd 0x00023d90
+    dd 0x00025fab
+    dd 0x000283cd
+    dd 0x0002aa16
+    dd 0x0002d2a5
+    dd 0x0002fd9d
+    dd 0x00032b24
+    dd 0x00035b60
+    dd 0x00038e79
+    dd 0x0003c49d
+    dd 0x0003fdf9
+    dd 0x00043abe
+    dd 0x00047b20
+    dd 0x0004bf56
+    dd 0x0005079b
+    dd 0x0005542c
+    dd 0x0005a54a
+    dd 0x0005fb3b
+    dd 0x00065648
+    dd 0x0006b6c0
+    dd 0x00071cf3
+    dd 0x0007893b
+    dd 0x0007fbf3
+    dd 0x0008757d
+    dd 0x0008f641
+    dd 0x00097ead
+    dd 0x000a0f37
+    dd 0x000aa858
+    dd 0x000b4a94
+    dd 0x000bf676
+    dd 0x000cac91
+    dd 0x000d6d80
+    dd 0x000e39e7
+    dd 0x000f1276
+    dd 0x000ff7e6
+    dd 0x0010eafa
+    dd 0x0011ec83
+    dd 0x0012fd5b
+    dd 0x00141e6e
+    dd 0x001550b0
+    dd 0x00169529
+    dd 0x0017eced
+    dd 0x00195922
+    dd 0x001adb00
+    dd 0x001c73cf
+    dd 0x001e24ed
+    dd 0x001fefcc
+    dd 0x0021d5f5
+    dd 0x0023d906
+    dd 0x0025fab7
+    dd 0x00283cdc
+    dd 0x002aa161
+    dd 0x002d2a53
+    dd 0x002fd9db
+    dd 0x0032b245
+    dd 0x0035b600
+    dd 0x0038e79e
+    dd 0x003c49da
+    dd 0x003fdf99
+    dd 0x0043abea
+    dd 0x0047b20c
+    dd 0x004bf56f
+    dd 0x005079b8
+    dd 0x005542c3
+    dd 0x005a54a6
+    dd 0x005fb3b6
+    dd 0x0065648b
+    dd 0x006b6c00
+    dd 0x0071cf3c
+    dd 0x007893b4
+    dd 0x007fbf32
+    dd 0x008757d4
+    dd 0x008f6418
+    dd 0x0097eadf
+    dd 0x00a0f371
+    dd 0x00aa8587
+    dd 0x00b4a94d
+.music_pitch_limit_and_runtime_state:
+    times 12 db 0
+.fpu_control_word:
+    dw 4735
+    times 2 db 0
+.emulation_exception_flags:
+    times 4 db 0
+.emulator_environment_and_scratch:
+    times 124 db 0
+.fpu_context_callbacks:
+    dd CODE_32F5A_W4
+    dd CODE_32F5A_W4
+.math_operation_names:
+    dd STATE_1318_W2
+    dd STATE_131D_W2
+    dd STATE_1322_W2
+    dd STATE_1327_W2
+    dd STATE_132B_W2
+    dd STATE_1330_W2
+    dd STATE_1335_W2
+    dd STATE_1339_W2
+    dd STATE_133F_W2
+    dd STATE_1344_W2
+    dd STATE_1348_W2
+    dd STATE_134E_W2
+    dd STATE_1354_W2
+    dd STATE_135A_W2
+    dd STATE_135F_W2
+    dd STATE_1365_W2
+    dd STATE_1369_W2
+    dd STATE_136D_W2
+    dd STATE_1371_W2
+    dd STATE_1374_W2
+    dd STATE_1377_W2
+.runtime_flags_errno_and_math_callback:
+    dd 0x00000000
+    dd 0x00000011
+    dd CODE_33B18_W4
+%elif EDITION == 2
+.music_operation_name_and_state:
+    dd STATE_1128_W2
+    dd 0x00000000
+.music_lookup_map:
+    db 0x0, 0x0, 0x1, 0x3, 0x0, 0x2, 0x0, 0x4, 0x0, 0x0, 0x0, 0x5, 0x6, 0x0, 0x0, 0x7
+.floating_format_callbacks:
+    dd CODE_3485E_W4
+    dd CODE_3485E_W4
+.environment_vector_and_state:
+    dd 0x00000000
+    dd 0x00000000
+.voice_runtime_flags:
+    times 8 db 0
+.voice_hardware_ports:
+    dw 544
+    dw 550
+    dw 552
+    dw 553
+    dw 555
+    dw 559
+    dw 800
+    dw 801
+    dw 802
+    dw 803
+    dw 804
+    dw 805
+    dw 807
+.voice_byte_index_map:
+    db 0x0, 0x1, 0x0, 0x2, 0x0, 0x3, 0x4, 0x5, 0x0, 0x0
+.voice_callback_slots:
+    times 48 db 0
+.voice_sample_rates:
+    times 28 db 0
+%assign voices 14
+%rep 19
+    dw 617400 / voices
+%assign voices voices+1
+%endrep
+; Alignment after the 33-entry rate table
+    times 2 db 0
+.voice_runtime_counters:
+    dd 0x00000001
+    dd 0x00000001
+.voice_enable_flags:
+    times 4 db 0
+.machine_control_state:
+    times 64 db 0
+.saved_fpu_vector_machine_flags_and_install_state:
+    times 24 db 0
+.interrupt_vector_lookup:
+    dw 135
+    dw 131
+    dw 129
+    dw 130
+    dw 143
+    dw 139
+    dw 137
+    dw 138
+.interrupt_record_layout_tag:
+    dw 18766
+.saved_interrupt_records:
+; Sixteen packed records: vector word, saved offset dword, selector word
+    dw 0x08
+    dd 0
+    dw 0
+    dw 0x09
+    dd 0
+    dw 0
+    dw 0x0a
+    dd 0
+    dw 0
+    dw 0x0b
+    dd 0
+    dw 0
+    dw 0x0c
+    dd 0
+    dw 0
+    dw 0x0d
+    dd 0
+    dw 0
+    dw 0x0e
+    dd 0
+    dw 0
+    dw 0x0f
+    dd 0
+    dw 0
+    dw 0x70
+    dd 0
+    dw 0
+    dw 0x71
+    dd 0
+    dw 0
+    dw 0x72
+    dd 0
+    dw 0
+    dw 0x73
+    dd 0
+    dw 0
+    dw 0x74
+    dd 0
+    dw 0
+    dw 0x75
+    dd 0
+    dw 0
+    dw 0x76
+    dd 0
+    dw 0
+    dw 0x77
+    dd 0
+    dw 0
+    times 2 db 0
+.music_runtime_flags:
+    times 4 db 0
+.midi_volume_lookup:
+; 128 byte entries consumed by the MIDI channel-volume path
+    db 0x0, 0x81, 0x91, 0x9b, 0xa1, 0xa6, 0xab, 0xae, 0xb1, 0xb4, 0xb6, 0xb9, 0xbb, 0xbc, 0xbe, 0xc0
+    db 0xc1, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcb, 0xcc, 0xcd, 0xce, 0xcf, 0xd0, 0xd0
+    db 0xd1, 0xd2, 0xd3, 0xd3, 0xd4, 0xd5, 0xd5, 0xd6, 0xd6, 0xd7, 0xd7, 0xd8, 0xd9, 0xd9, 0xda, 0xda
+    db 0xdb, 0xdb, 0xdb, 0xdc, 0xdc, 0xdd, 0xdd, 0xde, 0xde, 0xde, 0xdf, 0xdf, 0xe0, 0xe0, 0xe0, 0xe1
+    db 0xe1, 0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7, 0xe7, 0xe8, 0xe9, 0xea, 0xea, 0xeb, 0xec, 0xec, 0xed
+    db 0xee, 0xee, 0xef, 0xef, 0xf0, 0xf1, 0xf1, 0xf2, 0xf2, 0xf3, 0xf3, 0xf4, 0xf4, 0xf4, 0xf5, 0xf5
+    db 0xf6, 0xf6, 0xf7, 0xf7, 0xf7, 0xf8, 0xf8, 0xf9, 0xf9, 0xf9, 0xfa, 0xfa, 0xfa, 0xfb, 0xfb, 0xfb
+    db 0xfc, 0xfc, 0xfc, 0xfd, 0xfd, 0xfd, 0xfe, 0xfe, 0xfe, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff
+.music_pitch_lookup:
+; 127 dword entries followed by the separate out-of-range state slot
+    dd 0x00001fef
+    dd 0x000021d5
+    dd 0x000023d9
+    dd 0x000025fa
+    dd 0x0000283c
+    dd 0x00002aa1
+    dd 0x00002d2a
+    dd 0x00002fd9
+    dd 0x000032b2
+    dd 0x000035b6
+    dd 0x000038e7
+    dd 0x00003c49
+    dd 0x00003fdf
+    dd 0x000043ab
+    dd 0x000047b2
+    dd 0x00004bf5
+    dd 0x00005079
+    dd 0x00005542
+    dd 0x00005a54
+    dd 0x00005fb3
+    dd 0x00006564
+    dd 0x00006b6c
+    dd 0x000071cf
+    dd 0x00007893
+    dd 0x00007fbf
+    dd 0x00008757
+    dd 0x00008f64
+    dd 0x000097ea
+    dd 0x0000a0f3
+    dd 0x0000aa85
+    dd 0x0000b4a9
+    dd 0x0000bf67
+    dd 0x0000cac9
+    dd 0x0000d6d8
+    dd 0x0000e39e
+    dd 0x0000f127
+    dd 0x0000ff7e
+    dd 0x00010eaf
+    dd 0x00011ec8
+    dd 0x00012fd5
+    dd 0x000141e6
+    dd 0x0001550b
+    dd 0x00016952
+    dd 0x00017ece
+    dd 0x00019592
+    dd 0x0001adb0
+    dd 0x0001c73c
+    dd 0x0001e24e
+    dd 0x0001fefc
+    dd 0x00021d5f
+    dd 0x00023d90
+    dd 0x00025fab
+    dd 0x000283cd
+    dd 0x0002aa16
+    dd 0x0002d2a5
+    dd 0x0002fd9d
+    dd 0x00032b24
+    dd 0x00035b60
+    dd 0x00038e79
+    dd 0x0003c49d
+    dd 0x0003fdf9
+    dd 0x00043abe
+    dd 0x00047b20
+    dd 0x0004bf56
+    dd 0x0005079b
+    dd 0x0005542c
+    dd 0x0005a54a
+    dd 0x0005fb3b
+    dd 0x00065648
+    dd 0x0006b6c0
+    dd 0x00071cf3
+    dd 0x0007893b
+    dd 0x0007fbf3
+    dd 0x0008757d
+    dd 0x0008f641
+    dd 0x00097ead
+    dd 0x000a0f37
+    dd 0x000aa858
+    dd 0x000b4a94
+    dd 0x000bf676
+    dd 0x000cac91
+    dd 0x000d6d80
+    dd 0x000e39e7
+    dd 0x000f1276
+    dd 0x000ff7e6
+    dd 0x0010eafa
+    dd 0x0011ec83
+    dd 0x0012fd5b
+    dd 0x00141e6e
+    dd 0x001550b0
+    dd 0x00169529
+    dd 0x0017eced
+    dd 0x00195922
+    dd 0x001adb00
+    dd 0x001c73cf
+    dd 0x001e24ed
+    dd 0x001fefcc
+    dd 0x0021d5f5
+    dd 0x0023d906
+    dd 0x0025fab7
+    dd 0x00283cdc
+    dd 0x002aa161
+    dd 0x002d2a53
+    dd 0x002fd9db
+    dd 0x0032b245
+    dd 0x0035b600
+    dd 0x0038e79e
+    dd 0x003c49da
+    dd 0x003fdf99
+    dd 0x0043abea
+    dd 0x0047b20c
+    dd 0x004bf56f
+    dd 0x005079b8
+    dd 0x005542c3
+    dd 0x005a54a6
+    dd 0x005fb3b6
+    dd 0x0065648b
+    dd 0x006b6c00
+    dd 0x0071cf3c
+    dd 0x007893b4
+    dd 0x007fbf32
+    dd 0x008757d4
+    dd 0x008f6418
+    dd 0x0097eadf
+    dd 0x00a0f371
+    dd 0x00aa8587
+    dd 0x00b4a94d
+.music_pitch_limit_and_runtime_state:
+    times 12 db 0
+.fpu_control_word:
+    dw 4735
+    times 2 db 0
+.emulation_exception_flags:
+    times 4 db 0
+.emulator_environment_and_scratch:
+    times 124 db 0
+.fpu_context_callbacks:
+    dd CODE_3AB4A_W4
+    dd CODE_3AB4A_W4
+.math_operation_names:
+    dd STATE_1168_W2
+    dd STATE_116D_W2
+    dd STATE_1172_W2
+    dd STATE_1177_W2
+    dd STATE_117B_W2
+    dd STATE_1180_W2
+    dd STATE_1185_W2
+    dd STATE_1189_W2
+    dd STATE_118F_W2
+    dd STATE_1194_W2
+    dd STATE_1198_W2
+    dd STATE_119E_W2
+    dd STATE_11A4_W2
+    dd STATE_11AA_W2
+    dd STATE_11AF_W2
+    dd STATE_11B5_W2
+    dd STATE_11B9_W2
+    dd STATE_11BD_W2
+    dd STATE_11C1_W2
+    dd STATE_11C4_W2
+    dd STATE_11C7_W2
+.runtime_flags_errno_and_math_callback:
+    dd 0x00000000
+    dd 0x00000011
+    dd CODE_3B708_W4
+%elif EDITION == 3
+.music_operation_name_and_state:
+    dd STATE_11E4_W2
+    dd 0x00000000
+.music_lookup_map:
+    db 0x0, 0x0, 0x1, 0x3, 0x0, 0x2, 0x0, 0x4, 0x0, 0x0, 0x0, 0x5, 0x6, 0x0, 0x0, 0x7
+.floating_format_callbacks:
+    dd CODE_2CBAE_W4
+    dd CODE_2CBAE_W4
+.environment_vector_and_state:
+    dd 0x00000000
+    dd 0x00000000
+.voice_runtime_flags:
+    times 8 db 0
+.voice_hardware_ports:
+    dw 544
+    dw 550
+    dw 552
+    dw 553
+    dw 555
+    dw 559
+    dw 800
+    dw 801
+    dw 802
+    dw 803
+    dw 804
+    dw 805
+    dw 807
+.voice_byte_index_map:
+    db 0x0, 0x1, 0x0, 0x2, 0x0, 0x3, 0x4, 0x5, 0x0, 0x0
+.voice_callback_slots:
+    times 48 db 0
+.voice_sample_rates:
+    times 28 db 0
+%assign voices 14
+%rep 19
+    dw 617400 / voices
+%assign voices voices+1
+%endrep
+; Alignment after the 33-entry rate table
+    times 2 db 0
+.voice_runtime_counters:
+    dd 0x00000001
+    dd 0x00000001
+.voice_enable_flags:
+    times 4 db 0
+.machine_control_state:
+    times 52 db 0
+.saved_fpu_vector_machine_flags_and_install_state:
+    times 24 db 0
+.interrupt_vector_lookup:
+    dw 135
+    dw 131
+    dw 129
+    dw 130
+    dw 143
+    dw 139
+    dw 137
+    dw 138
+.interrupt_record_layout_tag:
+    dw 18766
+.saved_interrupt_records:
+; Sixteen packed records: vector word, saved offset dword, selector word
+    dw 0x08
+    dd 0
+    dw 0
+    dw 0x09
+    dd 0
+    dw 0
+    dw 0x0a
+    dd 0
+    dw 0
+    dw 0x0b
+    dd 0
+    dw 0
+    dw 0x0c
+    dd 0
+    dw 0
+    dw 0x0d
+    dd 0
+    dw 0
+    dw 0x0e
+    dd 0
+    dw 0
+    dw 0x0f
+    dd 0
+    dw 0
+    dw 0x70
+    dd 0
+    dw 0
+    dw 0x71
+    dd 0
+    dw 0
+    dw 0x72
+    dd 0
+    dw 0
+    dw 0x73
+    dd 0
+    dw 0
+    dw 0x74
+    dd 0
+    dw 0
+    dw 0x75
+    dd 0
+    dw 0
+    dw 0x76
+    dd 0
+    dw 0
+    dw 0x77
+    dd 0
+    dw 0
+    times 2 db 0
+.music_runtime_flags:
+    times 4 db 0
+.midi_volume_lookup:
+; 128 byte entries consumed by the MIDI channel-volume path
+    db 0x0, 0x81, 0x91, 0x9b, 0xa1, 0xa6, 0xab, 0xae, 0xb1, 0xb4, 0xb6, 0xb9, 0xbb, 0xbc, 0xbe, 0xc0
+    db 0xc1, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcb, 0xcc, 0xcd, 0xce, 0xcf, 0xd0, 0xd0
+    db 0xd1, 0xd2, 0xd3, 0xd3, 0xd4, 0xd5, 0xd5, 0xd6, 0xd6, 0xd7, 0xd7, 0xd8, 0xd9, 0xd9, 0xda, 0xda
+    db 0xdb, 0xdb, 0xdb, 0xdc, 0xdc, 0xdd, 0xdd, 0xde, 0xde, 0xde, 0xdf, 0xdf, 0xe0, 0xe0, 0xe0, 0xe1
+    db 0xe1, 0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7, 0xe7, 0xe8, 0xe9, 0xea, 0xea, 0xeb, 0xec, 0xec, 0xed
+    db 0xee, 0xee, 0xef, 0xef, 0xf0, 0xf1, 0xf1, 0xf2, 0xf2, 0xf3, 0xf3, 0xf4, 0xf4, 0xf4, 0xf5, 0xf5
+    db 0xf6, 0xf6, 0xf7, 0xf7, 0xf7, 0xf8, 0xf8, 0xf9, 0xf9, 0xf9, 0xfa, 0xfa, 0xfa, 0xfb, 0xfb, 0xfb
+    db 0xfc, 0xfc, 0xfc, 0xfd, 0xfd, 0xfd, 0xfe, 0xfe, 0xfe, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff
+.music_pitch_lookup:
+; 127 dword entries followed by the separate out-of-range state slot
+    dd 0x00001fef
+    dd 0x000021d5
+    dd 0x000023d9
+    dd 0x000025fa
+    dd 0x0000283c
+    dd 0x00002aa1
+    dd 0x00002d2a
+    dd 0x00002fd9
+    dd 0x000032b2
+    dd 0x000035b6
+    dd 0x000038e7
+    dd 0x00003c49
+    dd 0x00003fdf
+    dd 0x000043ab
+    dd 0x000047b2
+    dd 0x00004bf5
+    dd 0x00005079
+    dd 0x00005542
+    dd 0x00005a54
+    dd 0x00005fb3
+    dd 0x00006564
+    dd 0x00006b6c
+    dd 0x000071cf
+    dd 0x00007893
+    dd 0x00007fbf
+    dd 0x00008757
+    dd 0x00008f64
+    dd 0x000097ea
+    dd 0x0000a0f3
+    dd 0x0000aa85
+    dd 0x0000b4a9
+    dd 0x0000bf67
+    dd 0x0000cac9
+    dd 0x0000d6d8
+    dd 0x0000e39e
+    dd 0x0000f127
+    dd 0x0000ff7e
+    dd 0x00010eaf
+    dd 0x00011ec8
+    dd 0x00012fd5
+    dd 0x000141e6
+    dd 0x0001550b
+    dd 0x00016952
+    dd 0x00017ece
+    dd 0x00019592
+    dd 0x0001adb0
+    dd 0x0001c73c
+    dd 0x0001e24e
+    dd 0x0001fefc
+    dd 0x00021d5f
+    dd 0x00023d90
+    dd 0x00025fab
+    dd 0x000283cd
+    dd 0x0002aa16
+    dd 0x0002d2a5
+    dd 0x0002fd9d
+    dd 0x00032b24
+    dd 0x00035b60
+    dd 0x00038e79
+    dd 0x0003c49d
+    dd 0x0003fdf9
+    dd 0x00043abe
+    dd 0x00047b20
+    dd 0x0004bf56
+    dd 0x0005079b
+    dd 0x0005542c
+    dd 0x0005a54a
+    dd 0x0005fb3b
+    dd 0x00065648
+    dd 0x0006b6c0
+    dd 0x00071cf3
+    dd 0x0007893b
+    dd 0x0007fbf3
+    dd 0x0008757d
+    dd 0x0008f641
+    dd 0x00097ead
+    dd 0x000a0f37
+    dd 0x000aa858
+    dd 0x000b4a94
+    dd 0x000bf676
+    dd 0x000cac91
+    dd 0x000d6d80
+    dd 0x000e39e7
+    dd 0x000f1276
+    dd 0x000ff7e6
+    dd 0x0010eafa
+    dd 0x0011ec83
+    dd 0x0012fd5b
+    dd 0x00141e6e
+    dd 0x001550b0
+    dd 0x00169529
+    dd 0x0017eced
+    dd 0x00195922
+    dd 0x001adb00
+    dd 0x001c73cf
+    dd 0x001e24ed
+    dd 0x001fefcc
+    dd 0x0021d5f5
+    dd 0x0023d906
+    dd 0x0025fab7
+    dd 0x00283cdc
+    dd 0x002aa161
+    dd 0x002d2a53
+    dd 0x002fd9db
+    dd 0x0032b245
+    dd 0x0035b600
+    dd 0x0038e79e
+    dd 0x003c49da
+    dd 0x003fdf99
+    dd 0x0043abea
+    dd 0x0047b20c
+    dd 0x004bf56f
+    dd 0x005079b8
+    dd 0x005542c3
+    dd 0x005a54a6
+    dd 0x005fb3b6
+    dd 0x0065648b
+    dd 0x006b6c00
+    dd 0x0071cf3c
+    dd 0x007893b4
+    dd 0x007fbf32
+    dd 0x008757d4
+    dd 0x008f6418
+    dd 0x0097eadf
+    dd 0x00a0f371
+    dd 0x00aa8587
+    dd 0x00b4a94d
+.music_pitch_limit_and_runtime_state:
+    times 12 db 0
+.fpu_control_word:
+    dw 4735
+    times 2 db 0
+.emulation_exception_flags:
+    times 4 db 0
+.emulator_environment_and_scratch:
+    times 124 db 0
+.fpu_context_callbacks:
+    dd CODE_32F3A_W4
+    dd CODE_32F3A_W4
+.math_operation_names:
+    dd STATE_1224_W2
+    dd STATE_1229_W2
+    dd STATE_122E_W2
+    dd STATE_1233_W2
+    dd STATE_1237_W2
+    dd STATE_123C_W2
+    dd STATE_1241_W2
+    dd STATE_1245_W2
+    dd STATE_124B_W2
+    dd STATE_1250_W2
+    dd STATE_1254_W2
+    dd STATE_125A_W2
+    dd STATE_1260_W2
+    dd STATE_1266_W2
+    dd STATE_126B_W2
+    dd STATE_1271_W2
+    dd STATE_1275_W2
+    dd STATE_1279_W2
+    dd STATE_127D_W2
+    dd STATE_1280_W2
+    dd STATE_1283_W2
+.runtime_flags_errno_and_math_callback:
+    dd 0x00000000
+    dd 0x00000011
+    dd CODE_33AF8_W4
+%endif

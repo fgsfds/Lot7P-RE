@@ -1,0 +1,2970 @@
+[
+  {
+    "source": "game_diagnostic_literals",
+    "offset": 158425,
+    "size": 593,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "size": 593,
+        "defines": {
+          "EDITION": 0
+        },
+        "calls": {},
+        "types": {},
+        "values": {},
+        "fields": [],
+        "offset_delta": 0
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "size": 644,
+        "defines": {
+          "EDITION": 1
+        },
+        "calls": {},
+        "types": {},
+        "values": {},
+        "fields": [],
+        "offset_delta": -769
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 377,
+        "defines": {
+          "EDITION": 2
+        },
+        "calls": {},
+        "types": {},
+        "values": {},
+        "fields": [],
+        "offset_delta": 349
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 428,
+        "defines": {
+          "EDITION": 3
+        },
+        "calls": {},
+        "types": {},
+        "values": {},
+        "fields": [],
+        "offset_delta": -711
+      }
+    ]
+  },
+  {
+    "source": "game_resource_literals",
+    "offset": 159105,
+    "size": 872,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "size": 872,
+        "defines": {
+          "EDITION": 0
+        },
+        "calls": {},
+        "types": {},
+        "values": {},
+        "fields": [],
+        "offset_delta": 0
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "size": 663,
+        "defines": {
+          "EDITION": 1
+        },
+        "calls": {},
+        "types": {},
+        "values": {},
+        "fields": [],
+        "offset_delta": -725
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 512,
+        "defines": {
+          "EDITION": 2
+        },
+        "calls": {},
+        "types": {},
+        "values": {},
+        "fields": [],
+        "offset_delta": 133
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 635,
+        "defines": {
+          "EDITION": 3
+        },
+        "calls": {},
+        "types": {},
+        "values": {},
+        "fields": [],
+        "offset_delta": -883
+      }
+    ]
+  },
+  {
+    "source": "runtime_binary64_constants",
+    "offset": 163985,
+    "size": 136,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "size": 136,
+        "defines": {
+          "EDITION": 0
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_140C_W2": 5132,
+          "STATE_1419_W2": 5145,
+          "STATE_142E_W2": 5166,
+          "STATE_1443_W2": 5187,
+          "STATE_1459_W2": 5209,
+          "STATE_1474_W2": 5236
+        },
+        "fields": [
+          {
+            "symbol": "STATE_140C_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "STATE_1419_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              4
+            ]
+          },
+          {
+            "symbol": "STATE_142E_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              8
+            ]
+          },
+          {
+            "symbol": "STATE_1443_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              12
+            ]
+          },
+          {
+            "symbol": "STATE_1459_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              16
+            ]
+          },
+          {
+            "symbol": "STATE_1474_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              20
+            ]
+          }
+        ],
+        "offset_delta": 0
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "size": 136,
+        "defines": {
+          "EDITION": 1
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_137C_W2": 4988,
+          "STATE_1389_W2": 5001,
+          "STATE_139E_W2": 5022,
+          "STATE_13B3_W2": 5043,
+          "STATE_13C9_W2": 5065,
+          "STATE_13E4_W2": 5092
+        },
+        "fields": [
+          {
+            "symbol": "STATE_137C_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "STATE_1389_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              4
+            ]
+          },
+          {
+            "symbol": "STATE_139E_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              8
+            ]
+          },
+          {
+            "symbol": "STATE_13B3_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              12
+            ]
+          },
+          {
+            "symbol": "STATE_13C9_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              16
+            ]
+          },
+          {
+            "symbol": "STATE_13E4_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              20
+            ]
+          }
+        ],
+        "offset_delta": -913
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 136,
+        "defines": {
+          "EDITION": 2
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_11CC_W2": 4556,
+          "STATE_11D9_W2": 4569,
+          "STATE_11EE_W2": 4590,
+          "STATE_1203_W2": 4611,
+          "STATE_1219_W2": 4633,
+          "STATE_1234_W2": 4660
+        },
+        "fields": [
+          {
+            "symbol": "STATE_11CC_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "STATE_11D9_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              4
+            ]
+          },
+          {
+            "symbol": "STATE_11EE_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              8
+            ]
+          },
+          {
+            "symbol": "STATE_1203_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              12
+            ]
+          },
+          {
+            "symbol": "STATE_1219_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              16
+            ]
+          },
+          {
+            "symbol": "STATE_1234_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              20
+            ]
+          }
+        ],
+        "offset_delta": -227
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 136,
+        "defines": {
+          "EDITION": 3
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_1288_W2": 4744,
+          "STATE_1295_W2": 4757,
+          "STATE_12AA_W2": 4778,
+          "STATE_12BF_W2": 4799,
+          "STATE_12D5_W2": 4821,
+          "STATE_12F0_W2": 4848
+        },
+        "fields": [
+          {
+            "symbol": "STATE_1288_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "STATE_1295_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              4
+            ]
+          },
+          {
+            "symbol": "STATE_12AA_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              8
+            ]
+          },
+          {
+            "symbol": "STATE_12BF_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              12
+            ]
+          },
+          {
+            "symbol": "STATE_12D5_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              16
+            ]
+          },
+          {
+            "symbol": "STATE_12F0_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              20
+            ]
+          }
+        ],
+        "offset_delta": -1099
+      }
+    ]
+  },
+  {
+    "source": "runtime_initialized_state",
+    "offset": 165609,
+    "size": 864,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "size": 864,
+        "defines": {
+          "EDITION": 0
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_1C24_W2": 7204,
+          "CODE_239E2_W4": 145890,
+          "STATE_F3520_W4": 996640,
+          "STATE_ECBEC_W4": 969708
+        },
+        "fields": [
+          {
+            "symbol": "STATE_1C24_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0,
+              24,
+              28
+            ]
+          },
+          {
+            "symbol": "CODE_239E2_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              32,
+              36,
+              40
+            ]
+          },
+          {
+            "symbol": "STATE_F3520_W4",
+            "target": 2,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              641
+            ]
+          },
+          {
+            "symbol": "STATE_ECBEC_W4",
+            "target": 2,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              852,
+              856
+            ]
+          }
+        ],
+        "offset_delta": 0
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "size": 864,
+        "defines": {
+          "EDITION": 1
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_1BC0_W2": 7104,
+          "CODE_1BCE2_W4": 113890,
+          "STATE_F3BB0_W4": 998320,
+          "STATE_ED27C_W4": 971388
+        },
+        "fields": [
+          {
+            "symbol": "STATE_1BC0_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0,
+              24,
+              28
+            ]
+          },
+          {
+            "symbol": "CODE_1BCE2_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              32,
+              36,
+              40
+            ]
+          },
+          {
+            "symbol": "STATE_F3BB0_W4",
+            "target": 2,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              641
+            ]
+          },
+          {
+            "symbol": "STATE_ED27C_W4",
+            "target": 2,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              852,
+              856
+            ]
+          }
+        ],
+        "offset_delta": -869
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 864,
+        "defines": {
+          "EDITION": 2
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_3CD4_W2": 15572,
+          "CODE_23872_W4": 145522,
+          "STATE_F5C30_W4": 1006640,
+          "STATE_EF2FC_W4": 979708
+        },
+        "fields": [
+          {
+            "symbol": "STATE_3CD4_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0,
+              24,
+              28
+            ]
+          },
+          {
+            "symbol": "CODE_23872_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              32,
+              36,
+              40
+            ]
+          },
+          {
+            "symbol": "STATE_F5C30_W4",
+            "target": 2,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              641
+            ]
+          },
+          {
+            "symbol": "STATE_EF2FC_W4",
+            "target": 2,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              852,
+              856
+            ]
+          }
+        ],
+        "offset_delta": 8717
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 864,
+        "defines": {
+          "EDITION": 3
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_3DBC_W2": 15804,
+          "CODE_1BC92_W4": 113810,
+          "STATE_F5DDC_W4": 1007068,
+          "STATE_EF4A8_W4": 980136
+        },
+        "fields": [
+          {
+            "symbol": "STATE_3DBC_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0,
+              24,
+              28
+            ]
+          },
+          {
+            "symbol": "CODE_1BC92_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              32,
+              36,
+              40
+            ]
+          },
+          {
+            "symbol": "STATE_F5DDC_W4",
+            "target": 2,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              641
+            ]
+          },
+          {
+            "symbol": "STATE_EF4A8_W4",
+            "target": 2,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              852,
+              856
+            ]
+          }
+        ],
+        "offset_delta": 7889
+      }
+    ]
+  },
+  {
+    "source": "runtime_file_and_opl_data",
+    "offset": 168517,
+    "size": 2372,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "size": 2372,
+        "defines": {
+          "EDITION": 0
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "CODE_2E731_W4": 190257,
+          "STATE_278C_W2": 10124,
+          "STATE_1218_W2": 4632,
+          "STATE_1220_W2": 4640,
+          "STATE_123A_W2": 4666,
+          "STATE_1250_W2": 4688,
+          "STATE_1262_W2": 4706,
+          "STATE_1272_W2": 4722,
+          "STATE_1284_W2": 4740,
+          "STATE_1296_W2": 4758,
+          "STATE_12A2_W2": 4770,
+          "STATE_12B4_W2": 4788,
+          "STATE_12C5_W2": 4805,
+          "STATE_12D9_W2": 4825,
+          "STATE_12ED_W2": 4845,
+          "STATE_1305_W2": 4869,
+          "STATE_1318_W2": 4888,
+          "STATE_1329_W2": 4905
+        },
+        "fields": [
+          {
+            "symbol": "CODE_2E731_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "STATE_278C_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              112
+            ]
+          },
+          {
+            "symbol": "STATE_1218_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2308
+            ]
+          },
+          {
+            "symbol": "STATE_1220_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2312
+            ]
+          },
+          {
+            "symbol": "STATE_123A_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2316
+            ]
+          },
+          {
+            "symbol": "STATE_1250_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2320
+            ]
+          },
+          {
+            "symbol": "STATE_1262_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2324
+            ]
+          },
+          {
+            "symbol": "STATE_1272_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2328
+            ]
+          },
+          {
+            "symbol": "STATE_1284_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2332
+            ]
+          },
+          {
+            "symbol": "STATE_1296_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2336
+            ]
+          },
+          {
+            "symbol": "STATE_12A2_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2340
+            ]
+          },
+          {
+            "symbol": "STATE_12B4_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2344
+            ]
+          },
+          {
+            "symbol": "STATE_12C5_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2348
+            ]
+          },
+          {
+            "symbol": "STATE_12D9_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2352
+            ]
+          },
+          {
+            "symbol": "STATE_12ED_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2356
+            ]
+          },
+          {
+            "symbol": "STATE_1305_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2360
+            ]
+          },
+          {
+            "symbol": "STATE_1318_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2364
+            ]
+          },
+          {
+            "symbol": "STATE_1329_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2368
+            ]
+          }
+        ],
+        "offset_delta": 0
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "size": 2372,
+        "defines": {
+          "EDITION": 1
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "CODE_26A11_W4": 158225,
+          "STATE_2728_W2": 10024,
+          "STATE_1188_W2": 4488,
+          "STATE_1190_W2": 4496,
+          "STATE_11AA_W2": 4522,
+          "STATE_11C0_W2": 4544,
+          "STATE_11D2_W2": 4562,
+          "STATE_11E2_W2": 4578,
+          "STATE_11F4_W2": 4596,
+          "STATE_1206_W2": 4614,
+          "STATE_1212_W2": 4626,
+          "STATE_1224_W2": 4644,
+          "STATE_1235_W2": 4661,
+          "STATE_1249_W2": 4681,
+          "STATE_125D_W2": 4701,
+          "STATE_1275_W2": 4725,
+          "STATE_1288_W2": 4744,
+          "STATE_1299_W2": 4761
+        },
+        "fields": [
+          {
+            "symbol": "CODE_26A11_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "STATE_2728_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              112
+            ]
+          },
+          {
+            "symbol": "STATE_1188_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2308
+            ]
+          },
+          {
+            "symbol": "STATE_1190_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2312
+            ]
+          },
+          {
+            "symbol": "STATE_11AA_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2316
+            ]
+          },
+          {
+            "symbol": "STATE_11C0_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2320
+            ]
+          },
+          {
+            "symbol": "STATE_11D2_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2324
+            ]
+          },
+          {
+            "symbol": "STATE_11E2_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2328
+            ]
+          },
+          {
+            "symbol": "STATE_11F4_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2332
+            ]
+          },
+          {
+            "symbol": "STATE_1206_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2336
+            ]
+          },
+          {
+            "symbol": "STATE_1212_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2340
+            ]
+          },
+          {
+            "symbol": "STATE_1224_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2344
+            ]
+          },
+          {
+            "symbol": "STATE_1235_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2348
+            ]
+          },
+          {
+            "symbol": "STATE_1249_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2352
+            ]
+          },
+          {
+            "symbol": "STATE_125D_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2356
+            ]
+          },
+          {
+            "symbol": "STATE_1275_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2360
+            ]
+          },
+          {
+            "symbol": "STATE_1288_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2364
+            ]
+          },
+          {
+            "symbol": "STATE_1299_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2368
+            ]
+          }
+        ],
+        "offset_delta": -869
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 2372,
+        "defines": {
+          "EDITION": 2
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "CODE_2DC7E_W4": 187518,
+          "STATE_483C_W2": 18492,
+          "STATE_FD8_W2": 4056,
+          "STATE_FE0_W2": 4064,
+          "STATE_FFA_W2": 4090,
+          "STATE_1010_W2": 4112,
+          "STATE_1022_W2": 4130,
+          "STATE_1032_W2": 4146,
+          "STATE_1044_W2": 4164,
+          "STATE_1056_W2": 4182,
+          "STATE_1062_W2": 4194,
+          "STATE_1074_W2": 4212,
+          "STATE_1085_W2": 4229,
+          "STATE_1099_W2": 4249,
+          "STATE_10AD_W2": 4269,
+          "STATE_10C5_W2": 4293,
+          "STATE_10D8_W2": 4312,
+          "STATE_10E9_W2": 4329
+        },
+        "fields": [
+          {
+            "symbol": "CODE_2DC7E_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "STATE_483C_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              112
+            ]
+          },
+          {
+            "symbol": "STATE_FD8_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2308
+            ]
+          },
+          {
+            "symbol": "STATE_FE0_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2312
+            ]
+          },
+          {
+            "symbol": "STATE_FFA_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2316
+            ]
+          },
+          {
+            "symbol": "STATE_1010_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2320
+            ]
+          },
+          {
+            "symbol": "STATE_1022_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2324
+            ]
+          },
+          {
+            "symbol": "STATE_1032_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2328
+            ]
+          },
+          {
+            "symbol": "STATE_1044_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2332
+            ]
+          },
+          {
+            "symbol": "STATE_1056_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2336
+            ]
+          },
+          {
+            "symbol": "STATE_1062_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2340
+            ]
+          },
+          {
+            "symbol": "STATE_1074_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2344
+            ]
+          },
+          {
+            "symbol": "STATE_1085_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2348
+            ]
+          },
+          {
+            "symbol": "STATE_1099_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2352
+            ]
+          },
+          {
+            "symbol": "STATE_10AD_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2356
+            ]
+          },
+          {
+            "symbol": "STATE_10C5_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2360
+            ]
+          },
+          {
+            "symbol": "STATE_10D8_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2364
+            ]
+          },
+          {
+            "symbol": "STATE_10E9_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2368
+            ]
+          }
+        ],
+        "offset_delta": 8717
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 2372,
+        "defines": {
+          "EDITION": 3
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "CODE_2690E_W4": 157966,
+          "STATE_4924_W2": 18724,
+          "STATE_1094_W2": 4244,
+          "STATE_109C_W2": 4252,
+          "STATE_10B6_W2": 4278,
+          "STATE_10CC_W2": 4300,
+          "STATE_10DE_W2": 4318,
+          "STATE_10EE_W2": 4334,
+          "STATE_1100_W2": 4352,
+          "STATE_1112_W2": 4370,
+          "STATE_111E_W2": 4382,
+          "STATE_1130_W2": 4400,
+          "STATE_1141_W2": 4417,
+          "STATE_1155_W2": 4437,
+          "STATE_1169_W2": 4457,
+          "STATE_1181_W2": 4481,
+          "STATE_1194_W2": 4500,
+          "STATE_11A5_W2": 4517
+        },
+        "fields": [
+          {
+            "symbol": "CODE_2690E_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "STATE_4924_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              112
+            ]
+          },
+          {
+            "symbol": "STATE_1094_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2308
+            ]
+          },
+          {
+            "symbol": "STATE_109C_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2312
+            ]
+          },
+          {
+            "symbol": "STATE_10B6_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2316
+            ]
+          },
+          {
+            "symbol": "STATE_10CC_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2320
+            ]
+          },
+          {
+            "symbol": "STATE_10DE_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2324
+            ]
+          },
+          {
+            "symbol": "STATE_10EE_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2328
+            ]
+          },
+          {
+            "symbol": "STATE_1100_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2332
+            ]
+          },
+          {
+            "symbol": "STATE_1112_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2336
+            ]
+          },
+          {
+            "symbol": "STATE_111E_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2340
+            ]
+          },
+          {
+            "symbol": "STATE_1130_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2344
+            ]
+          },
+          {
+            "symbol": "STATE_1141_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2348
+            ]
+          },
+          {
+            "symbol": "STATE_1155_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2352
+            ]
+          },
+          {
+            "symbol": "STATE_1169_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2356
+            ]
+          },
+          {
+            "symbol": "STATE_1181_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2360
+            ]
+          },
+          {
+            "symbol": "STATE_1194_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2364
+            ]
+          },
+          {
+            "symbol": "STATE_11A5_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              2368
+            ]
+          }
+        ],
+        "offset_delta": 7889
+      }
+    ]
+  },
+  {
+    "source": "runtime_voice_music_fpu_data",
+    "offset": 171389,
+    "size": 1336,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "size": 1336,
+        "defines": {
+          "EDITION": 0
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_1368_W2": 4968,
+          "CODE_3498E_W4": 215438,
+          "CODE_3AC7A_W4": 240762,
+          "STATE_13A8_W2": 5032,
+          "STATE_13AD_W2": 5037,
+          "STATE_13B2_W2": 5042,
+          "STATE_13B7_W2": 5047,
+          "STATE_13BB_W2": 5051,
+          "STATE_13C0_W2": 5056,
+          "STATE_13C5_W2": 5061,
+          "STATE_13C9_W2": 5065,
+          "STATE_13CF_W2": 5071,
+          "STATE_13D4_W2": 5076,
+          "STATE_13D8_W2": 5080,
+          "STATE_13DE_W2": 5086,
+          "STATE_13E4_W2": 5092,
+          "STATE_13EA_W2": 5098,
+          "STATE_13EF_W2": 5103,
+          "STATE_13F5_W2": 5109,
+          "STATE_13F9_W2": 5113,
+          "STATE_13FD_W2": 5117,
+          "STATE_1401_W2": 5121,
+          "STATE_1404_W2": 5124,
+          "STATE_1407_W2": 5127,
+          "CODE_3B838_W4": 243768
+        },
+        "fields": [
+          {
+            "symbol": "STATE_1368_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "CODE_3498E_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              24,
+              28
+            ]
+          },
+          {
+            "symbol": "CODE_3AC7A_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              1232,
+              1236
+            ]
+          },
+          {
+            "symbol": "STATE_13A8_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1240
+            ]
+          },
+          {
+            "symbol": "STATE_13AD_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1244
+            ]
+          },
+          {
+            "symbol": "STATE_13B2_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1248
+            ]
+          },
+          {
+            "symbol": "STATE_13B7_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1252
+            ]
+          },
+          {
+            "symbol": "STATE_13BB_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1256
+            ]
+          },
+          {
+            "symbol": "STATE_13C0_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1260
+            ]
+          },
+          {
+            "symbol": "STATE_13C5_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1264
+            ]
+          },
+          {
+            "symbol": "STATE_13C9_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1268
+            ]
+          },
+          {
+            "symbol": "STATE_13CF_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1272
+            ]
+          },
+          {
+            "symbol": "STATE_13D4_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1276
+            ]
+          },
+          {
+            "symbol": "STATE_13D8_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1280
+            ]
+          },
+          {
+            "symbol": "STATE_13DE_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1284
+            ]
+          },
+          {
+            "symbol": "STATE_13E4_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1288
+            ]
+          },
+          {
+            "symbol": "STATE_13EA_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1292
+            ]
+          },
+          {
+            "symbol": "STATE_13EF_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1296
+            ]
+          },
+          {
+            "symbol": "STATE_13F5_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1300
+            ]
+          },
+          {
+            "symbol": "STATE_13F9_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1304
+            ]
+          },
+          {
+            "symbol": "STATE_13FD_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1308
+            ]
+          },
+          {
+            "symbol": "STATE_1401_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1312
+            ]
+          },
+          {
+            "symbol": "STATE_1404_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1316
+            ]
+          },
+          {
+            "symbol": "STATE_1407_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1320
+            ]
+          },
+          {
+            "symbol": "CODE_3B838_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              1332
+            ]
+          }
+        ],
+        "offset_delta": 0
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "size": 1324,
+        "defines": {
+          "EDITION": 1
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_12D8_W2": 4824,
+          "CODE_2CBCE_W4": 183246,
+          "CODE_32F5A_W4": 208730,
+          "STATE_1318_W2": 4888,
+          "STATE_131D_W2": 4893,
+          "STATE_1322_W2": 4898,
+          "STATE_1327_W2": 4903,
+          "STATE_132B_W2": 4907,
+          "STATE_1330_W2": 4912,
+          "STATE_1335_W2": 4917,
+          "STATE_1339_W2": 4921,
+          "STATE_133F_W2": 4927,
+          "STATE_1344_W2": 4932,
+          "STATE_1348_W2": 4936,
+          "STATE_134E_W2": 4942,
+          "STATE_1354_W2": 4948,
+          "STATE_135A_W2": 4954,
+          "STATE_135F_W2": 4959,
+          "STATE_1365_W2": 4965,
+          "STATE_1369_W2": 4969,
+          "STATE_136D_W2": 4973,
+          "STATE_1371_W2": 4977,
+          "STATE_1374_W2": 4980,
+          "STATE_1377_W2": 4983,
+          "CODE_33B18_W4": 211736
+        },
+        "fields": [
+          {
+            "symbol": "STATE_12D8_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "CODE_2CBCE_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              24,
+              28
+            ]
+          },
+          {
+            "symbol": "CODE_32F5A_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              1220,
+              1224
+            ]
+          },
+          {
+            "symbol": "STATE_1318_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1228
+            ]
+          },
+          {
+            "symbol": "STATE_131D_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1232
+            ]
+          },
+          {
+            "symbol": "STATE_1322_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1236
+            ]
+          },
+          {
+            "symbol": "STATE_1327_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1240
+            ]
+          },
+          {
+            "symbol": "STATE_132B_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1244
+            ]
+          },
+          {
+            "symbol": "STATE_1330_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1248
+            ]
+          },
+          {
+            "symbol": "STATE_1335_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1252
+            ]
+          },
+          {
+            "symbol": "STATE_1339_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1256
+            ]
+          },
+          {
+            "symbol": "STATE_133F_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1260
+            ]
+          },
+          {
+            "symbol": "STATE_1344_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1264
+            ]
+          },
+          {
+            "symbol": "STATE_1348_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1268
+            ]
+          },
+          {
+            "symbol": "STATE_134E_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1272
+            ]
+          },
+          {
+            "symbol": "STATE_1354_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1276
+            ]
+          },
+          {
+            "symbol": "STATE_135A_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1280
+            ]
+          },
+          {
+            "symbol": "STATE_135F_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1284
+            ]
+          },
+          {
+            "symbol": "STATE_1365_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1288
+            ]
+          },
+          {
+            "symbol": "STATE_1369_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1292
+            ]
+          },
+          {
+            "symbol": "STATE_136D_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1296
+            ]
+          },
+          {
+            "symbol": "STATE_1371_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1300
+            ]
+          },
+          {
+            "symbol": "STATE_1374_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1304
+            ]
+          },
+          {
+            "symbol": "STATE_1377_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1308
+            ]
+          },
+          {
+            "symbol": "CODE_33B18_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              1320
+            ]
+          }
+        ],
+        "offset_delta": -869
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 1336,
+        "defines": {
+          "EDITION": 2
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_1128_W2": 4392,
+          "CODE_3485E_W4": 215134,
+          "CODE_3AB4A_W4": 240458,
+          "STATE_1168_W2": 4456,
+          "STATE_116D_W2": 4461,
+          "STATE_1172_W2": 4466,
+          "STATE_1177_W2": 4471,
+          "STATE_117B_W2": 4475,
+          "STATE_1180_W2": 4480,
+          "STATE_1185_W2": 4485,
+          "STATE_1189_W2": 4489,
+          "STATE_118F_W2": 4495,
+          "STATE_1194_W2": 4500,
+          "STATE_1198_W2": 4504,
+          "STATE_119E_W2": 4510,
+          "STATE_11A4_W2": 4516,
+          "STATE_11AA_W2": 4522,
+          "STATE_11AF_W2": 4527,
+          "STATE_11B5_W2": 4533,
+          "STATE_11B9_W2": 4537,
+          "STATE_11BD_W2": 4541,
+          "STATE_11C1_W2": 4545,
+          "STATE_11C4_W2": 4548,
+          "STATE_11C7_W2": 4551,
+          "CODE_3B708_W4": 243464
+        },
+        "fields": [
+          {
+            "symbol": "STATE_1128_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "CODE_3485E_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              24,
+              28
+            ]
+          },
+          {
+            "symbol": "CODE_3AB4A_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              1232,
+              1236
+            ]
+          },
+          {
+            "symbol": "STATE_1168_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1240
+            ]
+          },
+          {
+            "symbol": "STATE_116D_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1244
+            ]
+          },
+          {
+            "symbol": "STATE_1172_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1248
+            ]
+          },
+          {
+            "symbol": "STATE_1177_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1252
+            ]
+          },
+          {
+            "symbol": "STATE_117B_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1256
+            ]
+          },
+          {
+            "symbol": "STATE_1180_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1260
+            ]
+          },
+          {
+            "symbol": "STATE_1185_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1264
+            ]
+          },
+          {
+            "symbol": "STATE_1189_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1268
+            ]
+          },
+          {
+            "symbol": "STATE_118F_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1272
+            ]
+          },
+          {
+            "symbol": "STATE_1194_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1276
+            ]
+          },
+          {
+            "symbol": "STATE_1198_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1280
+            ]
+          },
+          {
+            "symbol": "STATE_119E_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1284
+            ]
+          },
+          {
+            "symbol": "STATE_11A4_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1288
+            ]
+          },
+          {
+            "symbol": "STATE_11AA_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1292
+            ]
+          },
+          {
+            "symbol": "STATE_11AF_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1296
+            ]
+          },
+          {
+            "symbol": "STATE_11B5_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1300
+            ]
+          },
+          {
+            "symbol": "STATE_11B9_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1304
+            ]
+          },
+          {
+            "symbol": "STATE_11BD_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1308
+            ]
+          },
+          {
+            "symbol": "STATE_11C1_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1312
+            ]
+          },
+          {
+            "symbol": "STATE_11C4_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1316
+            ]
+          },
+          {
+            "symbol": "STATE_11C7_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1320
+            ]
+          },
+          {
+            "symbol": "CODE_3B708_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              1332
+            ]
+          }
+        ],
+        "offset_delta": 8717
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 1324,
+        "defines": {
+          "EDITION": 3
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_11E4_W2": 4580,
+          "CODE_2CBAE_W4": 183214,
+          "CODE_32F3A_W4": 208698,
+          "STATE_1224_W2": 4644,
+          "STATE_1229_W2": 4649,
+          "STATE_122E_W2": 4654,
+          "STATE_1233_W2": 4659,
+          "STATE_1237_W2": 4663,
+          "STATE_123C_W2": 4668,
+          "STATE_1241_W2": 4673,
+          "STATE_1245_W2": 4677,
+          "STATE_124B_W2": 4683,
+          "STATE_1250_W2": 4688,
+          "STATE_1254_W2": 4692,
+          "STATE_125A_W2": 4698,
+          "STATE_1260_W2": 4704,
+          "STATE_1266_W2": 4710,
+          "STATE_126B_W2": 4715,
+          "STATE_1271_W2": 4721,
+          "STATE_1275_W2": 4725,
+          "STATE_1279_W2": 4729,
+          "STATE_127D_W2": 4733,
+          "STATE_1280_W2": 4736,
+          "STATE_1283_W2": 4739,
+          "CODE_33AF8_W4": 211704
+        },
+        "fields": [
+          {
+            "symbol": "STATE_11E4_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              0
+            ]
+          },
+          {
+            "symbol": "CODE_2CBAE_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              24,
+              28
+            ]
+          },
+          {
+            "symbol": "CODE_32F3A_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              1220,
+              1224
+            ]
+          },
+          {
+            "symbol": "STATE_1224_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1228
+            ]
+          },
+          {
+            "symbol": "STATE_1229_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1232
+            ]
+          },
+          {
+            "symbol": "STATE_122E_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1236
+            ]
+          },
+          {
+            "symbol": "STATE_1233_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1240
+            ]
+          },
+          {
+            "symbol": "STATE_1237_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1244
+            ]
+          },
+          {
+            "symbol": "STATE_123C_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1248
+            ]
+          },
+          {
+            "symbol": "STATE_1241_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1252
+            ]
+          },
+          {
+            "symbol": "STATE_1245_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1256
+            ]
+          },
+          {
+            "symbol": "STATE_124B_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1260
+            ]
+          },
+          {
+            "symbol": "STATE_1250_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1264
+            ]
+          },
+          {
+            "symbol": "STATE_1254_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1268
+            ]
+          },
+          {
+            "symbol": "STATE_125A_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1272
+            ]
+          },
+          {
+            "symbol": "STATE_1260_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1276
+            ]
+          },
+          {
+            "symbol": "STATE_1266_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1280
+            ]
+          },
+          {
+            "symbol": "STATE_126B_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1284
+            ]
+          },
+          {
+            "symbol": "STATE_1271_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1288
+            ]
+          },
+          {
+            "symbol": "STATE_1275_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1292
+            ]
+          },
+          {
+            "symbol": "STATE_1279_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1296
+            ]
+          },
+          {
+            "symbol": "STATE_127D_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1300
+            ]
+          },
+          {
+            "symbol": "STATE_1280_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1304
+            ]
+          },
+          {
+            "symbol": "STATE_1283_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              1308
+            ]
+          },
+          {
+            "symbol": "CODE_33AF8_W4",
+            "target": 1,
+            "width": 4,
+            "delta": null,
+            "sites": [
+              1320
+            ]
+          }
+        ],
+        "offset_delta": 7889
+      }
+    ]
+  },
+  {
+    "source": "game_initialized_state_tables",
+    "offset": 164121,
+    "size": 512,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "size": 512,
+        "defines": {
+          "EDITION": 0
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_48_W2": 72,
+          "STATE_55_W2": 85,
+          "STATE_67_W2": 103,
+          "STATE_6D_W2": 109,
+          "STATE_7A_W2": 122,
+          "STATE_86_W2": 134,
+          "STATE_98_W2": 152,
+          "STATE_AC_W2": 172,
+          "STATE_B7_W2": 183
+        },
+        "fields": [
+          {
+            "symbol": "STATE_48_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              72
+            ]
+          },
+          {
+            "symbol": "STATE_55_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              76
+            ]
+          },
+          {
+            "symbol": "STATE_67_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              80
+            ]
+          },
+          {
+            "symbol": "STATE_6D_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              84
+            ]
+          },
+          {
+            "symbol": "STATE_7A_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              88
+            ]
+          },
+          {
+            "symbol": "STATE_86_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              92
+            ]
+          },
+          {
+            "symbol": "STATE_98_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              96
+            ]
+          },
+          {
+            "symbol": "STATE_AC_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              100
+            ]
+          },
+          {
+            "symbol": "STATE_B7_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              104
+            ]
+          }
+        ],
+        "offset_delta": 0
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "size": 556,
+        "defines": {
+          "EDITION": 1
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_48_W2": 72,
+          "STATE_55_W2": 85,
+          "STATE_67_W2": 103,
+          "STATE_6D_W2": 109,
+          "STATE_7A_W2": 122,
+          "STATE_86_W2": 134,
+          "STATE_98_W2": 152,
+          "STATE_AC_W2": 172,
+          "STATE_B7_W2": 183
+        },
+        "fields": [
+          {
+            "symbol": "STATE_48_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              72
+            ]
+          },
+          {
+            "symbol": "STATE_55_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              76
+            ]
+          },
+          {
+            "symbol": "STATE_67_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              80
+            ]
+          },
+          {
+            "symbol": "STATE_6D_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              84
+            ]
+          },
+          {
+            "symbol": "STATE_7A_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              88
+            ]
+          },
+          {
+            "symbol": "STATE_86_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              92
+            ]
+          },
+          {
+            "symbol": "STATE_98_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              96
+            ]
+          },
+          {
+            "symbol": "STATE_AC_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              100
+            ]
+          },
+          {
+            "symbol": "STATE_B7_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              104
+            ]
+          }
+        ],
+        "offset_delta": -913
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "size": 9456,
+        "defines": {
+          "EDITION": 2
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_48_W2": 72,
+          "STATE_55_W2": 85,
+          "STATE_67_W2": 103,
+          "STATE_6D_W2": 109,
+          "STATE_7A_W2": 122,
+          "STATE_86_W2": 134,
+          "STATE_98_W2": 152,
+          "STATE_AC_W2": 172,
+          "STATE_B7_W2": 183
+        },
+        "fields": [
+          {
+            "symbol": "STATE_48_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              72
+            ]
+          },
+          {
+            "symbol": "STATE_55_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              76
+            ]
+          },
+          {
+            "symbol": "STATE_67_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              80
+            ]
+          },
+          {
+            "symbol": "STATE_6D_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              84
+            ]
+          },
+          {
+            "symbol": "STATE_7A_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              88
+            ]
+          },
+          {
+            "symbol": "STATE_86_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              92
+            ]
+          },
+          {
+            "symbol": "STATE_98_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              96
+            ]
+          },
+          {
+            "symbol": "STATE_AC_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              100
+            ]
+          },
+          {
+            "symbol": "STATE_B7_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              104
+            ]
+          }
+        ],
+        "offset_delta": -227
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "size": 9500,
+        "defines": {
+          "EDITION": 3
+        },
+        "calls": {},
+        "types": {},
+        "values": {
+          "STATE_48_W2": 72,
+          "STATE_55_W2": 85,
+          "STATE_67_W2": 103,
+          "STATE_6D_W2": 109,
+          "STATE_7A_W2": 122,
+          "STATE_86_W2": 134,
+          "STATE_98_W2": 152,
+          "STATE_AC_W2": 172,
+          "STATE_B7_W2": 183
+        },
+        "fields": [
+          {
+            "symbol": "STATE_48_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              72
+            ]
+          },
+          {
+            "symbol": "STATE_55_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              76
+            ]
+          },
+          {
+            "symbol": "STATE_67_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              80
+            ]
+          },
+          {
+            "symbol": "STATE_6D_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              84
+            ]
+          },
+          {
+            "symbol": "STATE_7A_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              88
+            ]
+          },
+          {
+            "symbol": "STATE_86_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              92
+            ]
+          },
+          {
+            "symbol": "STATE_98_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              96
+            ]
+          },
+          {
+            "symbol": "STATE_AC_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              100
+            ]
+          },
+          {
+            "symbol": "STATE_B7_W2",
+            "target": 2,
+            "width": 2,
+            "delta": null,
+            "sites": [
+              104
+            ]
+          }
+        ],
+        "offset_delta": -1099
+      }
+    ]
+  }
+]

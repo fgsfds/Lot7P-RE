@@ -4,10 +4,10 @@ Matching reconstruction of Legend of the Seven Paladins 3D for DOS.
 
 | Release | Program | Source coverage | Object payload only |
 | --- | --- | ---: | ---: |
-| Retail 1.00 | `LAART000.DAT` | 98.21% | 69.00% |
-| Retail 1.00 | `LTART000.DAT` | 97.98% | 69.16% |
-| 1994-11-04 patch | `LAART000.DAT` | 96.05% | 67.57% |
-| 1994-11-04 patch | `LTART000.DAT` | 95.42% | 67.46% |
+| Retail 1.00 | `LAART000.DAT` | 100.00% | 70.79% |
+| Retail 1.00 | `LTART000.DAT` | 100.00% | 71.18% |
+| 1994-11-04 patch | `LAART000.DAT` | 100.00% | 71.52% |
+| 1994-11-04 patch | `LTART000.DAT` | 100.00% | 72.04% |
 | Both releases | `75.EXE` | 100.00% | N/A |
 
 Source coverage is the fraction of each original file independently assembled
@@ -15,8 +15,31 @@ from tracked declarations and checked byte for byte, including reproducible
 padding. Shared ranges count once. It includes the independently built DOS stub and
 LE header, tables, fixup records, and loader padding. Object-payload-only coverage
 excludes the DOS stub and LE loader bytes, making the earlier payload progress comparable.
-Complete standalone game executables remain unfinished; C conversion has not
-started.
+All four complete game images and the shared launcher now build without originals
+and match their pinned SHA-256 values. An isolated integration test repeats the
+build with neither the archive nor the verifier/parser present. Production C
+attribution is currently 0.00%; C replacements must retain these exact outputs.
+
+## Build all complete images
+
+```text
+python tools/build_game.py /path/to/output-directory --nasm /path/to/nasm
+```
+
+This builds both releases of `LAART000.DAT` and `LTART000.DAT`, plus the shared
+`75.EXE`. It assembles tracked source, rejects unspecified bytes and conflicting
+fragments, and checks each complete SHA-256 before writing the image. No original
+executables, archive, LE parser, or verifier are needed by this build.
+
+The static manifest records source paths, NASM definitions, placements, and slices.
+To regenerate it during development after qualification against pinned originals:
+
+```text
+python tools/record_game_build_manifest.py /path/to/archive/binaries/lot7p --nasm /path/to/nasm
+```
+
+Set `LOT7P_TEST_NASM` and run `python -m unittest discover -s tests -v` to exercise
+the complete build from an isolated minimal source tree.
 
 ## Build the launcher
 
