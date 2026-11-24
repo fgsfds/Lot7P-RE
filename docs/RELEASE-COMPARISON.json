@@ -1,0 +1,91 @@
+{
+  "scope": "Pinned DOS executables only; resources and runtime behavior not compared.",
+  "images": {
+    "retail-1.00/LAART000.DAT": {
+      "size": 373307,
+      "sha256": "1ce17c96ea042173c9629cfd461e144cdeee20786997678a1f802be1b1f0d0cc",
+      "code_object_bytes": 247332,
+      "code_pages": 61,
+      "data_pages": 4,
+      "data_virtual_bytes": 1011776,
+      "data_stored_bytes": 14395,
+      "page_data_offset": 109056,
+      "entry_offset": 153064,
+      "le_fixup_records": 11815,
+      "dos_stub_sha256": "07e5121527210a212101d84253200892b61840fc02925c2638753392cc72c9d4"
+    },
+    "retail-1.00/LTART000.DAT": {
+      "size": 325067,
+      "sha256": "4f9983acf4f653590ca7658e5f89d0bbb29c6895bceeafdc3936c1a050044bc5",
+      "code_object_bytes": 215300,
+      "code_pages": 53,
+      "data_pages": 4,
+      "data_virtual_bytes": 1013456,
+      "data_stored_bytes": 14283,
+      "page_data_offset": 93696,
+      "entry_offset": 121024,
+      "le_fixup_records": 9906,
+      "dos_stub_sha256": "07e5121527210a212101d84253200892b61840fc02925c2638753392cc72c9d4"
+    },
+    "retail-1.00/75.EXE": {
+      "size": 23272,
+      "sha256": "a18fe2e87b895212f41b10e4dd25d7322621b98af799e17b678c5215a8fe37e9"
+    },
+    "patched-1994-11-04/LAART000.DAT": {
+      "size": 381163,
+      "sha256": "db9eee12c9e7e7ee84fcbc5d956f5ffc3dbaf641136b0536f0998c783e2dc965",
+      "code_object_bytes": 247028,
+      "code_pages": 61,
+      "data_pages": 6,
+      "data_virtual_bytes": 1021776,
+      "data_stored_bytes": 22763,
+      "page_data_offset": 108544,
+      "entry_offset": 152724,
+      "le_fixup_records": 11801,
+      "dos_stub_sha256": "07e5121527210a212101d84253200892b61840fc02925c2638753392cc72c9d4"
+    },
+    "patched-1994-11-04/LTART000.DAT": {
+      "size": 333255,
+      "sha256": "5a6c34efd71044fbc323a2609250a7ab9098b071d3e97648e4c58c80bcab2447",
+      "code_object_bytes": 215268,
+      "code_pages": 53,
+      "data_pages": 6,
+      "data_virtual_bytes": 1022208,
+      "data_stored_bytes": 22983,
+      "page_data_offset": 93184,
+      "entry_offset": 120972,
+      "le_fixup_records": 9906,
+      "dos_stub_sha256": "07e5121527210a212101d84253200892b61840fc02925c2638753392cc72c9d4"
+    },
+    "patched-1994-11-04/75.EXE": {
+      "size": 23272,
+      "sha256": "a18fe2e87b895212f41b10e4dd25d7322621b98af799e17b678c5215a8fe37e9"
+    }
+  },
+  "comparisons": {
+    "LAART000.DAT": {
+      "byte_identical": false,
+      "file_size_delta": 7856,
+      "code_object_bytes_delta": -304,
+      "data_virtual_bytes_delta": 10000,
+      "data_stored_bytes_delta": 8368,
+      "page_data_offset_delta": -512,
+      "le_fixup_records_delta": -14,
+      "dos_stub_identical": true
+    },
+    "LTART000.DAT": {
+      "byte_identical": false,
+      "file_size_delta": 8188,
+      "code_object_bytes_delta": -32,
+      "data_virtual_bytes_delta": 8752,
+      "data_stored_bytes_delta": 8700,
+      "page_data_offset_delta": -512,
+      "le_fixup_records_delta": 0,
+      "dos_stub_identical": true
+    },
+    "75.EXE": {
+      "byte_identical": true,
+      "file_size_delta": 0
+    }
+  }
+}
