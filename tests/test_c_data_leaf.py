@@ -56,7 +56,10 @@ class WritableDataTests(unittest.TestCase):
     def test_invalid_storage_rejected_before_any_tool_or_job(self):
         for entry in (dict(storage="unknown"), dict(storage="data"),
                       dict(storage="data", kind="code"),
-                      dict(storage="data", kind="data", rel32=[{}])):
+                      dict(storage="data", kind="data", rel32=[{}]),
+                      dict(storage="data", kind="data", size=0),
+                      dict(storage="data", kind="data", size=True),
+                      dict(storage="data", kind="data", size=1 << 30)):
             with TemporaryDirectory() as temporary:
                 work = Path(temporary) / "jobs"
                 with patch("build_c.subprocess.run") as run, self.assertRaises(ValueError):

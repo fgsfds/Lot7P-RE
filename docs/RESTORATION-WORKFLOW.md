@@ -168,3 +168,19 @@ intersect the span (including writes starting before it) fail. Evidence records
 `object_offset`, `page_offset`, and `file_offset`; these are not code offsets.
 The production build retains the original data-object locations and writability.
 It still reads no originals, and full current-source image hashes remain required.
+
+## Bounded iterated zero initialization
+
+Writable DATA extraction accepts the observed Watcom `LIDATA32` (`0xa3`) form
+only when the caller supplies the exact expected segment size. The supported
+record is a flat positive repetition count of a single zero byte; nested
+blocks, other literals, and additional record payload stay rejected. Each
+record must target the declared `_DATA`/`DATA` segment, remain within its size,
+and fit the cumulative initialized-byte budget before allocation. The expected
+size must be a positive integer no greater than 1 MiB and match `SEGDEF32`.
+Holes, overlaps, fixups, externals, BSS, and other nonempty segments still fail.
+The default CODE path and DATA extraction without a bound still reject LIDATA.
+Production and probe DATA calls pass the pinned leaf size, which is validated
+before compiler jobs. Compressed object size no longer limits an explicitly
+bounded DATA segment; every expanded output byte must still be initialized
+and reproduce the registered hash before reference/whole-image acceptance.

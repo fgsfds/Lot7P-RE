@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 
 from omf_leaf import (bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf,
-                      template_bytes, Rel32Fragment)
+                      template_bytes, Rel32Fragment, DATA_LEAF_LIMIT)
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ("-3r", "-mf", "-s", "-os")
@@ -85,6 +85,15 @@ REPLACEMENTS = {
         "kind": "data",
         "size": 256,
         "sha256": "e0831cc677e720e64523893974b6c63d036b186bfe403464bd2d7aba932916a2",
+    },
+    "src/game/sound_driver_data.asm": {
+        "source": "src/c/sound_driver_data.c",
+        "symbol": "_lot7p_sound_driver_defaults",
+        "kind": "data",
+        "storage": "data",
+        "le_object": 2,
+        "size": 2044,
+        "sha256": "ddf9657bd43482f26565c5d105adfcc2a1bc883d053117bb330ab1a6011d3258",
     },
     "src/game/shared_data.asm": {
         "source": "src/c/shared_data.c",
@@ -281,6 +290,9 @@ def leaf_storage(entry):
     if storage not in ("code", "data") or (storage == "data" and
             (entry.get("kind") != "data" or entry.get("rel32"))):
         raise ValueError("Writable DATA storage requires relocation-free C data")
+    if storage == "data" and (type(entry.get("size")) is not int or
+            not 1 <= entry["size"] <= DATA_LEAF_LIMIT):
+        raise ValueError("Writable DATA size must be a positive bounded integer")
     return storage
 
 
@@ -337,7 +349,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         obj = (directory / "LEAF.OBJ").read_bytes()
         fragment = (extract_relocatable_leaf(obj, entry["symbol"], entry["rel32"])
                     if entry.get("rel32") else
-                    extract_data_leaf(obj, entry["symbol"]) if storage[assembly] == "data" else
+                    extract_data_leaf(obj, entry["symbol"], expected_size=entry["size"]) if storage[assembly] == "data" else
                     extract_leaf(obj, entry["symbol"]))
         code = template_bytes(fragment)
         if len(code) != entry["size"] or hashlib.sha256(code).hexdigest() != entry["sha256"]:

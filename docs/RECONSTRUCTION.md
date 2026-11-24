@@ -1593,3 +1593,37 @@ instruction bytes and 19,000 data bytes: 20,092 bytes, or 1.399102% of the five
 complete files. Each campaign uses 292 instruction and 4,750 data bytes, and
 each prologue 254 instruction and 4,750 data bytes. The launcher remains
 assembly; complete C restoration is still in progress.
+
+The 2,044-byte sound-driver initialized-data block now compiles from a writable
+packed C structure. Consumer tracing corrected several apparent assembler
+boundaries: states at offsets 0x3c, 0x6c, and 0x8c are dwords, and the first
+two participate in signed comparisons. The values at 0x48 are three dwords
+(0xfff, 1, 8), despite a low-word reader. The channel-operator lookup begins at
+0x94 and contains nine pairs of dword indices, including a leading zero before
+the old assembly label. Byte operator offsets, dword frequencies/octave bits,
+OPL state/ports, the ULTRAMID filename, MIDI port, and polling timeout retain
+their observed widths. Zero-initialized byte areas remain writable storage
+without assigning unproven field semantics.
+
+Watcom 10.5 emits a 787-byte object for this complete 2,044-byte declaration.
+Seven LIDATA32 records encode flat runs of one zero byte. Explicit bounded DATA
+extraction now expands this observed shape, verifies the target segment and
+expected size, and checks per-run and cumulative sizes before allocation. The
+1 MiB bound prevents compressed declarations from requesting arbitrary memory.
+Default CODE and unbounded DATA parsing still reject iterated records; nested
+blocks, nonzero/multibyte literals, externals, fixups, BSS, overlaps, and holes
+remain unsupported. The completed expanded bytes reproduce the registered
+whole-span hash, not merely the compressed record count or size.
+
+Probe diagnostics retain raw LEDATA-only size mismatches independently of
+production acceptance. A deliberate three-byte candidate remained failed and
+unqualified while reporting its actual size and first differing byte. An
+incorrect LIDATA size bound cannot use that diagnostic path to expand data.
+
+All 82 full span/LE qualifications and 70 tests pass at this checkpoint,
+including isolated assembly and C complete builds. Fresh production builds
+retain every pinned whole-image SHA-256. C instruction attribution stays at
+1,092 bytes; C data reaches 27,176 bytes. Their total is 28,268 bytes, or
+1.968436% of the five complete files. Each campaign uses 292 instruction and
+6,794 data bytes, and each prologue 254 instruction and 6,794 data bytes. The
+launcher remains assembly. Full exact C conversion is still incomplete.

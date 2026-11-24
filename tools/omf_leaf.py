@@ -1,6 +1,8 @@
 """Strict OMF32 CODE/DATA leaves and the qualified FLAT external rel32 form."""
 
 from dataclasses import dataclass
+
+DATA_LEAF_LIMIT = 1 << 20
 import re
 
 
@@ -78,9 +80,9 @@ def extract_leaf(blob, symbol):
     return _read_leaf(blob, symbol, None)
 
 
-def extract_data_leaf(blob, symbol):
+def extract_data_leaf(blob, symbol, *, expected_size=None):
     """Extract one fully initialized writable _DATA/DATA public, without fixups."""
-    return _read_leaf(blob, symbol, None, ("_DATA", "DATA"))
+    return _read_leaf(blob, symbol, None, ("_DATA", "DATA"), expected_size)
 
 
 def extract_relocatable_leaf(blob, symbol, declarations):
@@ -96,13 +98,17 @@ def extract_relocatable_leaf(blob, symbol, declarations):
     return Rel32Fragment(data, bindings)
 
 
-def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE")):
+def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_size=None):
     """Allow one public contiguous leaf in an explicitly selected storage segment.
 
     Relocation-free callers retain the original rejection of EXTDEF/FIXUPP.
     Opt-in callers accept only the observed OMF32 location9, self-relative,
     FLAT-group frame, external target, no displacement/thread/addend form.
     """
+    if expected_size is not None and (leaf_segment != ("_DATA", "DATA") or
+            type(expected_size) is not int or not 1 <= expected_size <= DATA_LEAF_LIMIT):
+        raise ValueError("Expected DATA size must be a positive bounded integer")
+    initialized_bytes = 0
     names, segments, publics, chunks = [""], [], [], []
     public_groups = []
     groups, externals, fixups = [None], [None], []
@@ -185,8 +191,27 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE")):
                     raise ValueError("Truncated LEDATA32 offset")
                 offset = int.from_bytes(data[at:at+4], "little")
                 payload = data[at+4:]
+                if expected_size is not None and len(payload) > expected_size-initialized_bytes:
+                    raise ValueError("Initialized DATA exceeds the expected leaf bound")
                 chunks.append((segment, offset, payload))
+                initialized_bytes += len(payload)
                 context = segment, offset, len(payload)
+            elif tag == 0xa3 and leaf_segment == ("_DATA", "DATA") and expected_size is not None:
+                # Qualified Watcom LIDATA32 shape: flat repetitions of one zero byte.
+                segment, at = index(data, 0)
+                if at+12 != len(data) or data[at+8:] != b"\0\0\x01\0":
+                    raise ValueError("Only flat zero-byte LIDATA32 runs are qualified")
+                offset = int.from_bytes(data[at:at+4], "little")
+                repeat = int.from_bytes(data[at+4:at+8], "little")
+                if (not 1 <= segment <= len(segments) or
+                        segments[segment-1][:3] != (expected_size, "_DATA", "DATA")):
+                    raise ValueError("LIDATA32 does not target the bounded DATA leaf")
+                if (not repeat or offset > expected_size or repeat > expected_size-offset or
+                        repeat > expected_size-initialized_bytes):
+                    raise ValueError("LIDATA32 expansion exceeds the initialized DATA bound")
+                chunks.append((segment, offset, bytes(repeat)))
+                initialized_bytes += repeat
+                context = None
             elif tag == 0x9a:  # GRPDEF; only binding mode needs its frame semantics
                 if bindings is not None:
                     group_name, at = index(data, 0)
@@ -241,7 +266,9 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE")):
             raise ValueError(f"Expected one complete {leaf_segment[1]} leaf")
         code_index = code_segments[0]
         length = segments[code_index-1][0]
-        if length > len(blob):
+        if expected_size is not None and length != expected_size:
+            raise ValueError("Declared DATA length differs from the expected leaf size")
+        if expected_size is None and length > len(blob):
             raise ValueError(f"Initialized {leaf_segment[1]} size exceeds object payload")
         if publics != [(symbol, code_index, 0)] or any(
                 size for i, (size, _, _, _) in enumerate(segments, 1) if i != code_index):

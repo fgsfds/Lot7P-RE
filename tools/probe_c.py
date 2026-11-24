@@ -15,6 +15,22 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def diagnostic_fragment(obj, symbol, storage, expected_size, declarations=None):
+    """Keep raw LEDATA-only size-mismatch diagnostics; never grant acceptance."""
+    if declarations is not None:
+        return extract_relocatable_leaf(obj, symbol, declarations)
+    if storage == "data":
+        try:
+            return extract_data_leaf(obj, symbol, expected_size=expected_size)
+        except ValueError as bounded_error:
+            try:
+                # This path still rejects all LIDATA and every unsupported record.
+                return extract_data_leaf(obj, symbol)
+            except ValueError:
+                raise bounded_error
+    return extract_leaf(obj, symbol)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", type=Path)
@@ -91,10 +107,8 @@ def main():
             report["object_sha256"] = digest(obj)
             try:
                 declarations = report.get("rel32")
-                fragment = (extract_relocatable_leaf(obj.read_bytes(), args.symbol, declarations)
-                            if declarations is not None else
-                            extract_data_leaf(obj.read_bytes(), args.symbol) if args.storage == "data" else
-                            extract_leaf(obj.read_bytes(), args.symbol))
+                fragment = diagnostic_fragment(obj.read_bytes(), args.symbol, args.storage,
+                                               report["expected_size"], declarations)
                 actual = bind_replacement(fragment, ["-D"+value for value in args.define])
                 (work / "ACTUAL.BIN").write_bytes(actual)
                 report.update(actual_size=len(actual), actual_sha256=hashlib.sha256(actual).hexdigest())
