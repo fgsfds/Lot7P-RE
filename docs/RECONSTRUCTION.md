@@ -1196,3 +1196,31 @@ integrated verifier runs; coverage-union tests pass. Source coverage is
 73.27%, 84.69%, 71.71%, 82.46%; payload-only contributions are
 44.05%, 55.87%, 43.23%, 54.49% of original file sizes. Full standalone game images and
 pinned whole-file SHA-256 matches remain incomplete; C conversion has not started.
+
+
+The shared audio/library gap from retail campaign 267D0h through 2E6E7h is
+restored. The source preserves the backend query/operation dispatchers, IRQ/PIC
+mask handling, hardware port I/O, interrupt entries, audio-format/rate selection,
+buffer arithmetic, MIDI parsing, and adjacent shared runtime/stdio helpers.
+Uncertain helper contracts retain retail-address names.
+
+The initial data contains two eight-dword IRQ tables, four bytes-per-frame
+entries, and seven 20-byte backend capability records. Consumers establish the
+20-byte stride, format-mask field, and minimum/maximum rate fields. The second
+IRQ table pair and sixteen MIDI high-status-nibble payload lengths are typed
+dword declarations. Twelve dispatch tables contain 92 symbolic code pointers.
+All code/data boundaries and zero alignment spans remain explicit source.
+
+The prologue executables order several small runtime helpers differently.
+Their static per-edition placements are checked independently; the two tiny
+callback helpers are anchored to their preceding routine, avoiding ambiguous
+matches to similar instruction shapes. Patched editions retain an additional
+RET after the callback forwarding jump. Leading zero alignment is 0, 8, 12,
+and 4 bytes for retail campaign/prologue and patched campaign/prologue.
+
+The 50 blocks add 32,535, 32,543, 32,548, and 32,540 unique bytes respectively,
+with 1,559 LE relocation sites per edition. Every byte and LE source, object,
+target, and record width matches in the full verifier. Coverage-union tests pass.
+Source coverage is 81.98%, 94.70%, 80.25%, 92.22%; payload-only contributions are
+52.77%, 65.88%, 51.77%, 64.26% of original file sizes. Full standalone game images and
+pinned whole-file SHA-256 matches remain incomplete; C conversion has not started.
