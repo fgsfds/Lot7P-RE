@@ -13,8 +13,8 @@ int lot7p_compare_strings_ignore_case(const unsigned char *left, const unsigned 
         if (a >= 65 && a <= 90) a += 32;
         if (b >= 65 && b <= 90) b += 32;
         if (a != b || a == 0) break;
-        ++right;
         ++left;
+        ++right;
     }
     return result_eax((int)a) - result_edx((int)b);
 }

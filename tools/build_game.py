@@ -94,19 +94,20 @@ def main():
     parser.add_argument("output", type=Path, help="directory for four games and shared 75.EXE")
     parser.add_argument("--nasm", type=Path, required=True)
     parser.add_argument("--wcc386", type=Path, help="enable qualified C replacements with this compiler")
-    parser.add_argument("--wcc386-95b", type=Path, help="pinned Watcom 9.5b compiler for qualified string leaves")
+    parser.add_argument("--wcc386-901", type=Path, help="pinned Watcom 9.01 compiler frontend for string leaves")
+    parser.add_argument("--wcc386-95b", type=Path, help="optional pinned Watcom 9.5b profile compiler")
     parser.add_argument("--dosbox", type=Path, help="pinned DOSBox Staging executable for C builds")
     args = parser.parse_args()
     if bool(args.wcc386) != bool(args.dosbox):
         parser.error("C builds require both --wcc386 and --dosbox")
-    if args.wcc386_95b and not args.wcc386:
-        parser.error("--wcc386-95b requires C mode with --wcc386 and --dosbox")
+    if (args.wcc386_95b or args.wcc386_901) and not args.wcc386:
+        parser.error("additional compiler profiles require C mode with --wcc386 and --dosbox")
     with TemporaryDirectory(prefix="lot7p-complete-source-") as temporary:
         replacements = None
         if args.wcc386:
             from build_c import compile_replacements
             replacements = compile_replacements(args.wcc386, args.dosbox, Path(temporary),
-                                                wcc386_95b=args.wcc386_95b)
+                                                wcc386_95b=args.wcc386_95b, wcc386_901=args.wcc386_901)
         results = build_all(args.nasm.resolve(strict=True), Path(temporary), args.output, replacements)
         from build_c import c_attribution
         report = c_attribution(json.loads(MANIFEST.read_text(encoding="utf-8")), replacements or {})

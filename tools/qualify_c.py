@@ -83,12 +83,13 @@ def main():
     parser.add_argument("reference", type=Path)
     parser.add_argument("work", type=Path, help="fresh scratch directory retaining compiler evidence")
     parser.add_argument("--wcc386", type=Path, required=True)
-    parser.add_argument("--wcc386-95b", type=Path, help="pinned Watcom 9.5b compiler for string leaves")
+    parser.add_argument("--wcc386-901", type=Path, help="pinned Watcom 9.01 compiler frontend for string leaves")
+    parser.add_argument("--wcc386-95b", type=Path, help="optional pinned Watcom 9.5b profile compiler")
     parser.add_argument("--dosbox", type=Path, required=True)
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=False)
     replacements = compile_replacements(args.wcc386, args.dosbox, args.work,
-                                        wcc386_95b=args.wcc386_95b)
+                                        wcc386_95b=args.wcc386_95b, wcc386_901=args.wcc386_901)
     results = qualify(args.reference, replacements)
     (args.work / "qualification.json").write_text(json.dumps(results, indent=2)+"\n",
                                                 encoding="utf-8", newline="\n")

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from build_c import (ROOT, FLAGS, TOOL_HASHES, LEGACY_FLAGS, LEGACY_TOOL_HASHES, compile_replacements, extract_leaf,
+from build_c import (ROOT, FLAGS, TOOL_HASHES, LEGACY_FLAGS, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_TOOL_HASHES, compile_replacements, extract_leaf,
                      extract_relocatable_leaf, bind_replacement)
 from omf_leaf import rel32_bindings
 
@@ -24,7 +24,7 @@ def main():
     parser.add_argument("--nasm", type=Path, required=True)
     parser.add_argument("--wcc386", type=Path, required=True)
     parser.add_argument("--dosbox", type=Path, required=True)
-    parser.add_argument("--profile", choices=("watcom-10.5", "watcom-9.5b"), default="watcom-10.5")
+    parser.add_argument("--profile", choices=("watcom-10.5", "watcom-9.5b", "watcom-9.01"), default="watcom-10.5")
     parser.add_argument("--kind", choices=("code", "data"), default="code")
     parser.add_argument("--define", action="append", default=[], metavar="NAME=VALUE")
     parser.add_argument("--rel32", type=Path, help="explicit JSON declarations for qualified relative binding")
@@ -35,9 +35,12 @@ def main():
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     name = assembly.relative_to(ROOT).as_posix()
-    flags = LEGACY_FLAGS if args.profile == "watcom-9.5b" else FLAGS
+    flags = {"watcom-10.5": FLAGS, "watcom-9.5b": LEGACY_FLAGS,
+             "watcom-9.01": RUNTIME_FLAGS}[args.profile]
     hashes = (dict(LEGACY_TOOL_HASHES, **{"dosbox.exe": TOOL_HASHES["dosbox.exe"]})
-              if args.profile == "watcom-9.5b" else TOOL_HASHES)
+              if args.profile == "watcom-9.5b" else
+              dict(RUNTIME_TOOL_HASHES, **{"dosbox.exe": TOOL_HASHES["dosbox.exe"]})
+              if args.profile == "watcom-9.01" else TOOL_HASHES)
     report = dict(status="failed", production_qualified=False, candidate=str(candidate),
                   candidate_sha256=digest(candidate), assembly=name,
                   assembly_sha256=digest(assembly), symbol=args.symbol, kind=args.kind,
@@ -65,7 +68,8 @@ def main():
         if declarations is not None:
             entries[name]["rel32"] = declarations
         compiled = compile_replacements(args.wcc386, args.dosbox, work, entries,
-                                        wcc386_95b=args.wcc386 if args.profile == "watcom-9.5b" else None)
+                                        wcc386_95b=args.wcc386 if args.profile == "watcom-9.5b" else None,
+                                        wcc386_901=args.wcc386 if args.profile == "watcom-9.01" else None)
         actual = bind_replacement(compiled[name], ["-D"+value for value in args.define])
         if actual != expected:
             raise ValueError("Bound compiler bytes differ from assembly")

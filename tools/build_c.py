@@ -22,6 +22,11 @@ LEGACY_TOOL_HASHES = {
     "wcc386.exe": "5e6a7b26b2016eb979ead2d6874100aed9da1ddee1047a7a104824f8afbd19dc",
     "dos4gw.exe": "580f164bd05b438262267a7e03984529b56e3096ee158d5d2b0e6f159520d4c3",
 }
+RUNTIME_FLAGS = ("-4r", "-ms", "-fpc", "-s", "-or")
+RUNTIME_TOOL_HASHES = {
+    "wcc386.exe": "55c7fe3e85109317fc79bfb95f10305c98d94338ed18dbef2b95566cef416fac",
+    "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
+}
 REPLACEMENTS = {
     "src/game/runtime_zero_result.asm": {
         "source": "src/c/runtime_zero_result.c",
@@ -114,9 +119,16 @@ REPLACEMENTS = {
     "src/game/compare_strings_ignore_case.asm": {
         "source": "src/c/compare_strings_ignore_case.c",
         "symbol": "lot7p_compare_strings_ignore_case_",
-        "profile": "watcom-9.5b",
+        "profile": "watcom-9.01",
         "size": 55,
         "sha256": "08f06f39dc0a31255acc90c2a2398fefc8815c97b5975818746aaf694546cb44",
+    },
+    "src/game/compare_string_prefix_ignore_case.asm": {
+        "source": "src/c/compare_string_prefix_ignore_case.c",
+        "symbol": "lot7p_compare_string_prefix_ignore_case_",
+        "profile": "watcom-9.01",
+        "size": 66,
+        "sha256": "5f3bbe2e0c2e8db5222e53f7db332da55db22219292b9d531643c7103ec51fc8",
     },
 }
 
@@ -159,8 +171,8 @@ def c_attribution(manifest, compiled):
 
 
 
-def compiler_profile(profile, wcc386, wcc386_95b=None):
-    """Resolve only the compiler/runtime pair qualified for this entry."""
+def compiler_profile(profile, wcc386, wcc386_95b=None, wcc386_901=None):
+    """Resolve only the compiler and companion tools qualified for this entry."""
     if profile == "watcom-10.5":
         compiler, flags = Path(wcc386), FLAGS
         hashes = {name: TOOL_HASHES[name] for name in ("wcc386.exe", "w32run.exe")}
@@ -168,6 +180,10 @@ def compiler_profile(profile, wcc386, wcc386_95b=None):
         if wcc386_95b is None:
             raise ValueError("watcom-9.5b replacements require --wcc386-95b")
         compiler, flags, hashes = Path(wcc386_95b), LEGACY_FLAGS, LEGACY_TOOL_HASHES
+    elif profile == "watcom-9.01":
+        if wcc386_901 is None:
+            raise ValueError("watcom-9.01 replacements require --wcc386-901")
+        compiler, flags, hashes = Path(wcc386_901), RUNTIME_FLAGS, RUNTIME_TOOL_HASHES
     else:
         raise ValueError(f"Unknown qualified compiler profile: {profile}")
     compiler = compiler.resolve(strict=True)
@@ -193,19 +209,21 @@ def stage_compiler(compiler, hashes, destination):
     return binw.parent
 
 
-def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None):
+def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wcc386_901=None):
     """Compile each leaf with its pinned profile; never fall back to assembly."""
     entries = REPLACEMENTS if entries is None else entries
     requested = {entry.get("profile", "watcom-10.5") for entry in entries.values()}
-    if requested - {"watcom-10.5", "watcom-9.5b"}:
+    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.01"}:
         raise ValueError("Unknown qualified compiler profile")
     if "watcom-9.5b" in requested and wcc386_95b is None:
         raise ValueError("watcom-9.5b replacements require --wcc386-95b")
+    if "watcom-9.01" in requested and wcc386_901 is None:
+        raise ValueError("watcom-9.01 replacements require --wcc386-901")
     dosbox = Path(dosbox).resolve(strict=True)
     dosbox_hash = hashlib.sha256(dosbox.read_bytes()).hexdigest()
     if dosbox_hash != TOOL_HASHES["dosbox.exe"]:
         raise ValueError("Unqualified tool identity: dosbox.exe")
-    profiles = {name: compiler_profile(name, wcc386, wcc386_95b)
+    profiles = {name: compiler_profile(name, wcc386, wcc386_95b, wcc386_901)
                 for name in sorted(requested)}
     mounts = {name: stage_compiler(compiler, hashes, Path(work)/"toolchains"/name)
               for name, (compiler, _, hashes) in profiles.items()}

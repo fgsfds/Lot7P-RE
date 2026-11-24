@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from build_c import (compiler_profile, stage_compiler, compile_replacements, FLAGS, LEGACY_FLAGS,
-                     TOOL_HASHES, LEGACY_TOOL_HASHES)
+                     TOOL_HASHES, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_TOOL_HASHES)
 
 
 class CompilerProfileTests(unittest.TestCase):
@@ -19,9 +19,11 @@ class CompilerProfileTests(unittest.TestCase):
         self.root = Path(temporary.name)
         self.default = self.root / "default/binw/wcc386.exe"
         self.legacy = self.root / "legacy/binw/wcc386.exe"
+        self.runtime = self.root / "runtime/binw/wcc386.exe"
         self.files = {}
         for compiler, runtime, label in ((self.default, "w32run.exe", b"new"),
-                                          (self.legacy, "dos4gw.exe", b"old")):
+                                          (self.legacy, "dos4gw.exe", b"old"),
+                                          (self.runtime, "386wcgl.exe", b"runtime")):
             compiler.parent.mkdir(parents=True)
             compiler.write_bytes(label+b"-compiler")
             compiler.with_name(runtime).write_bytes(label+b"-runtime")
@@ -37,6 +39,10 @@ class CompilerProfileTests(unittest.TestCase):
             "wcc386.exe": digest(self.legacy),
             "dos4gw.exe": digest(self.legacy.with_name("dos4gw.exe"))}))
 
+        stack.enter_context(patch.dict(RUNTIME_TOOL_HASHES, {
+            "wcc386.exe": digest(self.runtime),
+            "386wcgl.exe": digest(self.runtime.with_name("386wcgl.exe"))}))
+
     def test_profiles_do_not_inherit_each_others_flags_or_runtime(self):
         compiler, flags, tools = compiler_profile("watcom-10.5", self.default, self.legacy)
         self.assertEqual(compiler, self.default)
@@ -50,6 +56,11 @@ class CompilerProfileTests(unittest.TestCase):
         self.assertNotIn("-os", flags)
         self.assertEqual(set(tools), {"wcc386.exe", "dos4gw.exe"})
         self.assertEqual(compiler_profile("watcom-10.5", self.default)[1], FLAGS)
+        compiler, flags, tools = compiler_profile("watcom-9.01", self.default, self.legacy, self.runtime)
+        self.assertEqual(compiler, self.runtime)
+        self.assertEqual(flags, RUNTIME_FLAGS)
+        self.assertEqual(set(tools), {"wcc386.exe", "386wcgl.exe"})
+        self.assertNotIn("-ot", flags)
 
     def test_case_variant_compiler_hashes_the_supplied_executable(self):
         uppercase = self.legacy.with_name("WCC386.EXE")
@@ -75,6 +86,8 @@ class CompilerProfileTests(unittest.TestCase):
     def test_reject_missing_and_unknown_profiles(self):
         with self.assertRaisesRegex(ValueError, "wcc386-95b"):
             compiler_profile("watcom-9.5b", self.default)
+        with self.assertRaisesRegex(ValueError, "wcc386-901"):
+            compiler_profile("watcom-9.01", self.default)
         with self.assertRaisesRegex(ValueError, "Unknown"):
             compiler_profile("unqualified", self.default, self.legacy)
 
@@ -90,12 +103,28 @@ class CompilerProfileTests(unittest.TestCase):
     def test_missing_profile_fails_before_any_job_or_source_copy(self):
         work = self.root / "jobs"
         with patch("build_c.subprocess.run") as run:
-            for profile in ("watcom-9.5b", "unqualified"):
+            for profile in ("watcom-9.5b", "watcom-9.01", "unqualified"):
                 with self.subTest(profile=profile), self.assertRaises(ValueError):
                     compile_replacements(self.default, self.root/"absent-dosbox.exe", work,
                                          {"leaf.asm": {"profile": profile}})
             run.assert_not_called()
         self.assertFalse(work.exists())
+
+    def test_runtime_frontend_and_codegen_are_both_pinned(self):
+        for path in (self.runtime, self.runtime.with_name("386wcgl.exe")):
+            with self.subTest(path=path):
+                path.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "tool identity"):
+                    compiler_profile("watcom-9.01", self.default, wcc386_901=self.runtime)
+                self.assertEqual(compiler_profile("watcom-9.5b", self.default, self.legacy)[0], self.legacy)
+                path.write_bytes(self.files[path])
+
+    def test_runtime_stage_contains_frontend_and_codegen_only(self):
+        compiler, _, hashes = compiler_profile("watcom-9.01", self.default, wcc386_901=self.runtime)
+        compiler.with_name("dos4gw.exe").write_bytes(b"unused")
+        mounted = stage_compiler(compiler, hashes, self.root/"runtime-stage")
+        self.assertEqual({p.name for p in (mounted/"binw").iterdir()},
+                         {"wcc386.exe", "386wcgl.exe"})
 
     def test_emulator_is_pinned_before_compiler_jobs(self):
         emulator = self.root/"dosbox.exe"

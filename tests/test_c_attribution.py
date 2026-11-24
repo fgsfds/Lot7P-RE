@@ -37,7 +37,7 @@ class CAttributionTests(unittest.TestCase):
         fixture = manifest()
         fixture["assemblies"][0]["source"] = legacy
         report = c_attribution(fixture, {legacy: b"abc"})
-        self.assertEqual(report["compiler_profiles"], ["watcom-9.5b"])
+        self.assertEqual(report["compiler_profiles"], ["watcom-9.01"])
         self.assertEqual(c_attribution(fixture, {})["compiler_profiles"], [])
 
     def test_conflicting_instruction_and_data_claims_fail(self):
