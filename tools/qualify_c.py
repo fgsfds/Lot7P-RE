@@ -23,9 +23,68 @@ def require_no_intersecting_fixups(pages, start, size):
                 raise ValueError(f"LE relocation intersects C leaf at {address:#x}")
 
 
+def qualify_data_object(reference, assembly, fragment, manifest):
+    """Check complete manifest placements in the stored part of LE object 2."""
+    entry = REPLACEMENTS[assembly]
+    if entry.get("kind") != "data" or not isinstance(fragment, bytes) or not fragment:
+        raise ValueError("LE data-object qualification requires a complete plain C data leaf")
+    if manifest.get("format") != 1:
+        raise ValueError("Unsupported source-build manifest format")
+    results, seen = [], set()
+    for image in manifest["images"]:
+        placements = [(piece, manifest["assemblies"][piece["assembly"]])
+                      for piece in image["pieces"]
+                      if manifest["assemblies"][piece["assembly"]]["source"] == assembly]
+        if not placements:
+            continue
+        version, name = image["version"], image["program"]
+        expected = TARGETS[version, name]
+        blob = (Path(reference) / version / name).read_bytes()
+        if (hashlib.sha256(blob).hexdigest() != expected or
+                image["sha256"] != expected or image["size"] != len(blob)):
+            raise ValueError(f"Unpinned reference or manifest: {version}/{name}")
+        layout, pages, data_at = parse(blob)
+        data_start = data_at + layout.code_pages * 4096
+        if layout.data_pages < 1 or not 1 <= layout.final_page_size <= 4096:
+            raise ValueError("Unsupported stored LE data pages")
+        stored_end = data_start + (layout.data_pages-1)*4096 + layout.final_page_size
+        for piece, invocation in placements:
+            if (invocation["size"] != len(fragment) or piece["start"] != 0 or
+                    piece["size"] != len(fragment)):
+                raise ValueError("C data qualification requires complete unsliced placements")
+            offset = piece["offset"]
+            if (type(offset) is not int or offset < data_start or
+                    offset+len(fragment) > min(len(blob), data_start+layout.data_size, stored_end)):
+                raise ValueError("C data placement lies outside the stored LE data object")
+            key = version, name, offset
+            if key in seen:
+                raise ValueError("Duplicate C data placement")
+            seen.add(key)
+            if blob[offset:offset+len(fragment)] != fragment:
+                raise ValueError(f"{version}/{name}: C data differs at {offset:#x}")
+            start = offset-data_at
+            compare_fixups(pages, start, len(fragment), {}, f"{version}/{name} C data")
+            require_no_intersecting_fixups(pages, start, len(fragment))
+            results.append(dict(source=assembly, version=version, program=name,
+                                le_object=2, object_offset=offset-data_start,
+                                page_offset=start, file_offset=offset,
+                                size=len(fragment), kind="data",
+                                sha256=hashlib.sha256(fragment).hexdigest(),
+                                omf_rel32_targets=[], le_fixups=[]))
+    if not results:
+        raise ValueError("C data leaf has no complete manifest placements")
+    return results
+
+
 def qualify(reference, replacements):
     results = []
     for assembly, fragment in replacements.items():
+        if REPLACEMENTS[assembly].get("le_object", 1) == 2:
+            manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text(encoding="utf-8"))
+            results.extend(qualify_data_object(reference, assembly, fragment, manifest))
+            continue
+        if REPLACEMENTS[assembly].get("le_object", 1) != 1:
+            raise ValueError("Unsupported C leaf LE object")
         matches = [item for item in ENGINE_HELPER_LAYOUTS if item["source"] == Path(assembly).stem]
         if len(matches) != 1:
             raise ValueError(f"Expected one qualified helper layout for {assembly}")

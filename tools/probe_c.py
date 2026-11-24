@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from build_c import (ROOT, FLAGS, TOOL_HASHES, LEGACY_FLAGS, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_TOOL_HASHES, compile_replacements, extract_leaf,
+from build_c import (ROOT, FLAGS, TOOL_HASHES, LEGACY_FLAGS, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_TOOL_HASHES, compile_replacements, extract_leaf, extract_data_leaf,
                      extract_relocatable_leaf, bind_replacement)
 from omf_leaf import rel32_bindings
 
@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--dosbox", type=Path, required=True)
     parser.add_argument("--profile", choices=("watcom-10.5", "watcom-9.5b", "watcom-9.01"), default="watcom-10.5")
     parser.add_argument("--kind", choices=("code", "data"), default="code")
+    parser.add_argument("--storage", choices=("code", "data"), default="code", help="OMF CODE or writable DATA leaf")
     parser.add_argument("--header", type=Path, action="append", default=[], help="declared src/ header staged with the candidate")
     parser.add_argument("--define", action="append", default=[], metavar="NAME=VALUE")
     parser.add_argument("--rel32", type=Path, help="explicit JSON declarations for qualified relative binding")
@@ -46,7 +47,7 @@ def main():
                   candidate_sha256=digest(candidate), assembly=name,
                   assembly_sha256=digest(assembly), symbol=args.symbol, kind=args.kind,
                   profile=args.profile, flags=flags, required_tool_sha256=hashes, nasm_sha256=digest(args.nasm),
-                  defines=args.define, headers=[str(path.absolute()) for path in args.header])
+                  defines=args.define, storage=args.storage, headers=[str(path.absolute()) for path in args.header])
     result = 1
     try:
         expected_path = work / "EXPECTED.BIN"
@@ -66,7 +67,7 @@ def main():
         report["expected_template_sha256"] = hashlib.sha256(template).hexdigest()
         entries = {name: dict(source=str(candidate), symbol=args.symbol, kind=args.kind, profile=args.profile,
                               size=len(expected), sha256=report["expected_template_sha256"],
-                              headers=report["headers"])}
+                              headers=report["headers"], storage=args.storage)}
         if declarations is not None:
             entries[name]["rel32"] = declarations
         compiled = compile_replacements(args.wcc386, args.dosbox, work, entries,
@@ -91,7 +92,9 @@ def main():
             try:
                 declarations = report.get("rel32")
                 fragment = (extract_relocatable_leaf(obj.read_bytes(), args.symbol, declarations)
-                            if declarations is not None else extract_leaf(obj.read_bytes(), args.symbol))
+                            if declarations is not None else
+                            extract_data_leaf(obj.read_bytes(), args.symbol) if args.storage == "data" else
+                            extract_leaf(obj.read_bytes(), args.symbol))
                 actual = bind_replacement(fragment, ["-D"+value for value in args.define])
                 (work / "ACTUAL.BIN").write_bytes(actual)
                 report.update(actual_size=len(actual), actual_sha256=hashlib.sha256(actual).hexdigest())

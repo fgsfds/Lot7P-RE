@@ -148,3 +148,23 @@ copy has two 38-byte campaign placements and two empty, unreferenced prologue
 manifest entries. The production builder visits placed pieces only; it needs
 no empty replacement or assembly fallback for those entries. Attribution counts
 only the two actual campaign placements.
+
+## Writable initialized data and LE object 2
+
+A replacement with `kind: data` and `storage: data` selects the strict
+`_DATA`/`DATA` extractor. The default extractor still requires `_TEXT`/`CODE`.
+Writable storage rejects externals, fixups, nonzero public type indices, holes,
+overlap, nonzero entry offsets, BSS, and additional nonempty segments. Only one
+complete initialized public at segment offset zero is extracted. The probe CLI
+accepts `--kind data --storage data` and records the selected storage.
+
+An explicit `le_object: 2` declaration selects reference qualification through
+the static source-build manifest. Every selected placement must cover the
+complete unsliced leaf inside both the physically stored and declared virtual
+data object bounds, capped by the final stored page extent (`data_pages` and
+`final_page_size`). Zero pages or unsupported final-page sizes fail. The reference and manifest identities must agree with the
+pinned target. Duplicate placements, byte differences, and LE writes that
+intersect the span (including writes starting before it) fail. Evidence records
+`object_offset`, `page_offset`, and `file_offset`; these are not code offsets.
+The production build retains the original data-object locations and writability.
+It still reads no originals, and full current-source image hashes remain required.

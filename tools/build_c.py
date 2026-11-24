@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (bind_replacement, extract_leaf, extract_relocatable_leaf,
+from omf_leaf import (bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf,
                       template_bytes, Rel32Fragment)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,6 +85,15 @@ REPLACEMENTS = {
         "kind": "data",
         "size": 256,
         "sha256": "e0831cc677e720e64523893974b6c63d036b186bfe403464bd2d7aba932916a2",
+    },
+    "src/game/shared_data.asm": {
+        "source": "src/c/shared_data.c",
+        "symbol": "_lot7p_shared_data",
+        "kind": "data",
+        "storage": "data",
+        "le_object": 2,
+        "size": 4008,
+        "sha256": "de5cfd3efdf92e3ac9a74627b88c5b090c8ba086790c8fbce777f3d377d3d9bc",
     },
     "src/game/audio_backend_tables.asm": {
         "source": "src/c/audio_backend_tables.c",
@@ -267,6 +276,14 @@ def header_inputs(entry):
     return result
 
 
+def leaf_storage(entry):
+    storage = entry.get("storage", "code")
+    if storage not in ("code", "data") or (storage == "data" and
+            (entry.get("kind") != "data" or entry.get("rel32"))):
+        raise ValueError("Writable DATA storage requires relocation-free C data")
+    return storage
+
+
 def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wcc386_901=None):
     """Compile each leaf with its pinned profile; never fall back to assembly."""
     entries = REPLACEMENTS if entries is None else entries
@@ -277,6 +294,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         raise ValueError("watcom-9.5b replacements require --wcc386-95b")
     if "watcom-9.01" in requested and wcc386_901 is None:
         raise ValueError("watcom-9.01 replacements require --wcc386-901")
+    storage = {name: leaf_storage(entry) for name, entry in entries.items()}
     headers = {name: header_inputs(entry) for name, entry in entries.items()}
     dosbox = Path(dosbox).resolve(strict=True)
     dosbox_hash = hashlib.sha256(dosbox.read_bytes()).hexdigest()
@@ -318,7 +336,9 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
             raise ValueError(f"C compilation failed; see {directory / 'COMPILE.LOG'}")
         obj = (directory / "LEAF.OBJ").read_bytes()
         fragment = (extract_relocatable_leaf(obj, entry["symbol"], entry["rel32"])
-                    if entry.get("rel32") else extract_leaf(obj, entry["symbol"]))
+                    if entry.get("rel32") else
+                    extract_data_leaf(obj, entry["symbol"]) if storage[assembly] == "data" else
+                    extract_leaf(obj, entry["symbol"]))
         code = template_bytes(fragment)
         if len(code) != entry["size"] or hashlib.sha256(code).hexdigest() != entry["sha256"]:
             raise ValueError(f"{entry['source']}: unqualified compiler bytes")

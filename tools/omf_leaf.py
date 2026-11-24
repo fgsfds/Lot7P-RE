@@ -1,4 +1,4 @@
-"""Strict OMF32 leaves and the qualified FLAT external rel32 binding form."""
+"""Strict OMF32 CODE/DATA leaves and the qualified FLAT external rel32 form."""
 
 from dataclasses import dataclass
 import re
@@ -78,6 +78,11 @@ def extract_leaf(blob, symbol):
     return _read_leaf(blob, symbol, None)
 
 
+def extract_data_leaf(blob, symbol):
+    """Extract one fully initialized writable _DATA/DATA public, without fixups."""
+    return _read_leaf(blob, symbol, None, ("_DATA", "DATA"))
+
+
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
     if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4):
@@ -91,8 +96,8 @@ def extract_relocatable_leaf(blob, symbol, declarations):
     return Rel32Fragment(data, bindings)
 
 
-def _read_leaf(blob, symbol, bindings):
-    """Allow one public contiguous CODE leaf, optionally with declared rel32s.
+def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE")):
+    """Allow one public contiguous leaf in an explicitly selected storage segment.
 
     Relocation-free callers retain the original rejection of EXTDEF/FIXUPP.
     Opt-in callers accept only the observed OMF32 location9, self-relative,
@@ -168,7 +173,7 @@ def _read_leaf(blob, symbol, bindings):
                         raise ValueError("Truncated public offset")
                     offset = int.from_bytes(data[at:at+4], "little")
                     type_index, at = index(data, at+4)
-                    if bindings is not None and type_index != 0:
+                    if (bindings is not None or leaf_segment == ("_DATA", "DATA")) and type_index != 0:
                         raise ValueError("Unsupported qualified public type index")
                     publics.append((value, segment, offset))
                     public_groups.append(group)
@@ -231,26 +236,26 @@ def _read_leaf(blob, symbol, bindings):
                 raise ValueError(f"Unsupported OMF record {tag:#x}; no declared binder")
             previous_tag = tag
         code_segments = [i+1 for i, (_, value, kind, _) in enumerate(segments)
-                         if value == "_TEXT" and kind == "CODE"]
+                         if (value, kind) == leaf_segment]
         if not ended or len(code_segments) != 1:
-            raise ValueError("Expected one complete CODE leaf")
+            raise ValueError(f"Expected one complete {leaf_segment[1]} leaf")
         code_index = code_segments[0]
         length = segments[code_index-1][0]
         if length > len(blob):
-            raise ValueError("Initialized CODE size exceeds object payload")
+            raise ValueError(f"Initialized {leaf_segment[1]} size exceeds object payload")
         if publics != [(symbol, code_index, 0)] or any(
                 size for i, (size, _, _, _) in enumerate(segments, 1) if i != code_index):
             raise ValueError("Unexpected public, nonzero entry offset, or data segment")
         code, written = bytearray(length), bytearray(length)
         for segment, offset, payload in chunks:
             if segment != code_index or offset+len(payload) > length:
-                raise ValueError("LEDATA outside the CODE leaf")
+                raise ValueError(f"LEDATA outside the {leaf_segment[1]} leaf")
             if any(written[offset:offset+len(payload)]):
                 raise ValueError("Overlapping LEDATA")
             code[offset:offset+len(payload)] = payload
             written[offset:offset+len(payload)] = b"\1" * len(payload)
         if not length or not all(written):
-            raise ValueError("Uninitialized CODE bytes")
+            raise ValueError(f"Uninitialized {leaf_segment[1]} bytes")
         if bindings is not None:
             if (len(chunks) != 1 or len(groups) != 3 or len(externals) != 2 or
                     public_groups != [2] or chunks[0][:2] != (code_index, 0) or
