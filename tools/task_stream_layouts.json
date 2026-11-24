@@ -1,0 +1,3168 @@
+[
+  {
+    "source": "configure_music_callbacks_0",
+    "offset": 58005,
+    "size": 180,
+    "fields": [
+      {
+        "symbol": "MUSIC_ERROR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          27,
+          168
+        ]
+      },
+      {
+        "symbol": "CODE_2CD40",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          43
+        ]
+      },
+      {
+        "symbol": "CODE_2CE34",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          50
+        ]
+      },
+      {
+        "symbol": "CODE_2CF48",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          57
+        ]
+      },
+      {
+        "symbol": "CODE_2D00C",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          64
+        ]
+      },
+      {
+        "symbol": "CODE_2D028",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          71
+        ]
+      },
+      {
+        "symbol": "CODE_272C8",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          126
+        ]
+      },
+      {
+        "symbol": "CODE_27224",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          133
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 7240,
+          "CODE_2CD40": 183616,
+          "CODE_2CE34": 183860,
+          "CODE_2CF48": 184136,
+          "CODE_2D00C": 184332,
+          "CODE_2D028": 184360,
+          "CODE_272C8": 160456,
+          "CODE_27224": 160292
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2D094": 35032,
+          "FUNCTION_2CC80": 33988,
+          "FUNCTION_27374": 11192,
+          "FUNCTION_274DC": 11552,
+          "FUNCTION_2BB58": 29596
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 7140,
+          "CODE_2CD40": 151584,
+          "CODE_2CE34": 151828,
+          "CODE_2CF48": 152104,
+          "CODE_2D00C": 152300,
+          "CODE_2D028": 152328,
+          "CODE_272C8": 128424,
+          "CODE_27224": 128260
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2D094": 35000,
+          "FUNCTION_2CC80": 33956,
+          "FUNCTION_27374": 11160,
+          "FUNCTION_274DC": 11520,
+          "FUNCTION_2BB58": 29564
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 15608,
+          "CODE_2CD40": 183312,
+          "CODE_2CE34": 183556,
+          "CODE_2CF48": 183832,
+          "CODE_2D00C": 184028,
+          "CODE_2D028": 184056,
+          "CODE_272C8": 160152,
+          "CODE_27224": 159988
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2D094": 35096,
+          "FUNCTION_2CC80": 34052,
+          "FUNCTION_27374": 11256,
+          "FUNCTION_274DC": 11616,
+          "FUNCTION_2BB58": 29660
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 15840,
+          "CODE_2CD40": 151552,
+          "CODE_2CE34": 151796,
+          "CODE_2CF48": 152072,
+          "CODE_2D00C": 152268,
+          "CODE_2D028": 152296,
+          "CODE_272C8": 128392,
+          "CODE_27224": 128228
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2D094": 35048,
+          "FUNCTION_2CC80": 34004,
+          "FUNCTION_27374": 11208,
+          "FUNCTION_274DC": 11568,
+          "FUNCTION_2BB58": 29612
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "configure_music_callbacks_1",
+    "offset": 58185,
+    "size": 160,
+    "fields": [
+      {
+        "symbol": "MUSIC_ERROR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          28,
+          150
+        ]
+      },
+      {
+        "symbol": "CODE_2DB28",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          36
+        ]
+      },
+      {
+        "symbol": "CODE_2DB40",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          43
+        ]
+      },
+      {
+        "symbol": "CODE_2DB54",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          50
+        ]
+      },
+      {
+        "symbol": "CODE_2DB68",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          57
+        ]
+      },
+      {
+        "symbol": "CODE_2DB7C",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          64
+        ]
+      },
+      {
+        "symbol": "CODE_2DB88",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          71
+        ]
+      },
+      {
+        "symbol": "CODE_2DB94",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          78
+        ]
+      },
+      {
+        "symbol": "CODE_272C8",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          116
+        ]
+      },
+      {
+        "symbol": "CODE_27224",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          123
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 7240,
+          "CODE_2DB28": 187176,
+          "CODE_2DB40": 187200,
+          "CODE_2DB54": 187220,
+          "CODE_2DB68": 187240,
+          "CODE_2DB7C": 187260,
+          "CODE_2DB88": 187272,
+          "CODE_2DB94": 187284,
+          "CODE_272C8": 160456,
+          "CODE_27224": 160292
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2DAE8": 37496,
+          "FUNCTION_27374": 11012,
+          "FUNCTION_274DC": 11372,
+          "FUNCTION_2BB58": 29416
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 7140,
+          "CODE_2DB28": 155144,
+          "CODE_2DB40": 155168,
+          "CODE_2DB54": 155188,
+          "CODE_2DB68": 155208,
+          "CODE_2DB7C": 155228,
+          "CODE_2DB88": 155240,
+          "CODE_2DB94": 155252,
+          "CODE_272C8": 128424,
+          "CODE_27224": 128260
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2DAE8": 37464,
+          "FUNCTION_27374": 10980,
+          "FUNCTION_274DC": 11340,
+          "FUNCTION_2BB58": 29384
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 15608,
+          "CODE_2DB28": 186872,
+          "CODE_2DB40": 186896,
+          "CODE_2DB54": 186916,
+          "CODE_2DB68": 186936,
+          "CODE_2DB7C": 186956,
+          "CODE_2DB88": 186968,
+          "CODE_2DB94": 186980,
+          "CODE_272C8": 160152,
+          "CODE_27224": 159988
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2DAE8": 37560,
+          "FUNCTION_27374": 11076,
+          "FUNCTION_274DC": 11436,
+          "FUNCTION_2BB58": 29480
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 15840,
+          "CODE_2DB28": 155112,
+          "CODE_2DB40": 155136,
+          "CODE_2DB54": 155156,
+          "CODE_2DB68": 155176,
+          "CODE_2DB7C": 155196,
+          "CODE_2DB88": 155208,
+          "CODE_2DB94": 155220,
+          "CODE_272C8": 128392,
+          "CODE_27224": 128228
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2DAE8": 37512,
+          "FUNCTION_27374": 11028,
+          "FUNCTION_274DC": 11388,
+          "FUNCTION_2BB58": 29432
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "configure_music_callbacks_2",
+    "offset": 58345,
+    "size": 128,
+    "fields": [
+      {
+        "symbol": "MUSIC_ERROR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          27,
+          117
+        ]
+      },
+      {
+        "symbol": "CODE_2D76C",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          36
+        ]
+      },
+      {
+        "symbol": "CODE_2D710",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          43
+        ]
+      },
+      {
+        "symbol": "CODE_2D77C",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          50
+        ]
+      },
+      {
+        "symbol": "CODE_2D6D4",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          57
+        ]
+      },
+      {
+        "symbol": "CODE_2D784",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          64
+        ]
+      },
+      {
+        "symbol": "CODE_2D7A4",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          71
+        ]
+      },
+      {
+        "symbol": "CODE_2D7CC",
+        "target": 1,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          78
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 7240,
+          "CODE_2D76C": 186220,
+          "CODE_2D710": 186128,
+          "CODE_2D77C": 186236,
+          "CODE_2D6D4": 186068,
+          "CODE_2D784": 186244,
+          "CODE_2D7A4": 186276,
+          "CODE_2D7CC": 186316
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2D8E4": 36820,
+          "FUNCTION_2BB58": 29256
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 7140,
+          "CODE_2D76C": 154188,
+          "CODE_2D710": 154096,
+          "CODE_2D77C": 154204,
+          "CODE_2D6D4": 154036,
+          "CODE_2D784": 154212,
+          "CODE_2D7A4": 154244,
+          "CODE_2D7CC": 154284
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2D8E4": 36788,
+          "FUNCTION_2BB58": 29224
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 15608,
+          "CODE_2D76C": 185916,
+          "CODE_2D710": 185824,
+          "CODE_2D77C": 185932,
+          "CODE_2D6D4": 185764,
+          "CODE_2D784": 185940,
+          "CODE_2D7A4": 185972,
+          "CODE_2D7CC": 186012
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2D8E4": 36884,
+          "FUNCTION_2BB58": 29320
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_ERROR": 15840,
+          "CODE_2D76C": 154156,
+          "CODE_2D710": 154064,
+          "CODE_2D77C": 154172,
+          "CODE_2D6D4": 154004,
+          "CODE_2D784": 154180,
+          "CODE_2D7A4": 154212,
+          "CODE_2D7CC": 154252
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_2D8E4": 36836,
+          "FUNCTION_2BB58": 29272
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "music_fade_tick",
+    "offset": 58473,
+    "size": 104,
+    "fields": [
+      {
+        "symbol": "FADE_STEP",
+        "target": 2,
+        "width": 4,
+        "delta": 4596,
+        "sites": [
+          8
+        ]
+      },
+      {
+        "symbol": "FADE_ACCUMULATOR",
+        "target": 2,
+        "width": 4,
+        "delta": 4652,
+        "sites": [
+          14,
+          28
+        ]
+      },
+      {
+        "symbol": "FADE_TICKS_REMAINING",
+        "target": 2,
+        "width": 4,
+        "delta": 4644,
+        "sites": [
+          22,
+          77
+        ]
+      },
+      {
+        "symbol": "FADE_TARGET",
+        "target": 2,
+        "width": 4,
+        "delta": 4592,
+        "sites": [
+          37
+        ]
+      },
+      {
+        "symbol": "MUSIC_FADE_TASK",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          55
+        ]
+      },
+      {
+        "symbol": "FADE_LAST_VALUE",
+        "target": 2,
+        "width": 4,
+        "delta": 4648,
+        "sites": [
+          63,
+          86
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 7244
+        },
+        "types": {},
+        "calls": {
+          "SET_MUSIC_CONTROL": 28928,
+          "REMOVE_TASK": 1214
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 7144
+        },
+        "types": {},
+        "calls": {
+          "SET_MUSIC_CONTROL": 28896,
+          "REMOVE_TASK": 1214
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 15612
+        },
+        "types": {},
+        "calls": {
+          "SET_MUSIC_CONTROL": 28992,
+          "REMOVE_TASK": 1214
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 15844
+        },
+        "types": {},
+        "calls": {
+          "SET_MUSIC_CONTROL": 28944,
+          "REMOVE_TASK": 1214
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "start_music_fade",
+    "offset": 58577,
+    "size": 200,
+    "fields": [
+      {
+        "symbol": "MUSIC_FADE_TASK",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          9,
+          30,
+          162
+        ]
+      },
+      {
+        "symbol": "MUSIC_DEVICE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          58
+        ]
+      },
+      {
+        "symbol": "FADE_TICKS_REMAINING",
+        "target": 2,
+        "width": 4,
+        "delta": 4644,
+        "sites": [
+          97
+        ]
+      },
+      {
+        "symbol": "FADE_LAST_VALUE",
+        "target": 2,
+        "width": 4,
+        "delta": 4648,
+        "sites": [
+          115
+        ]
+      },
+      {
+        "symbol": "FADE_TARGET",
+        "target": 2,
+        "width": 4,
+        "delta": 4592,
+        "sites": [
+          121
+        ]
+      },
+      {
+        "symbol": "FADE_ACCUMULATOR",
+        "target": 2,
+        "width": 4,
+        "delta": 4652,
+        "sites": [
+          132
+        ]
+      },
+      {
+        "symbol": "FADE_STEP",
+        "target": 2,
+        "width": 4,
+        "delta": 4596,
+        "sites": [
+          147
+        ]
+      },
+      {
+        "symbol": "MUSIC_FADE_CALLBACK",
+        "target": 1,
+        "width": 4,
+        "delta": -104,
+        "sites": [
+          152
+        ]
+      },
+      {
+        "symbol": "MUSIC_ERROR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          172
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 7244,
+          "MUSIC_DEVICE": 7236,
+          "MUSIC_ERROR": 7240
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_TASK": 1110,
+          "GET_MUSIC_CONTROL": 28916,
+          "CREATE_TASK": 851,
+          "ACTIVATE_TASKS": 1210
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 7144,
+          "MUSIC_DEVICE": 7136,
+          "MUSIC_ERROR": 7140
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_TASK": 1110,
+          "GET_MUSIC_CONTROL": 28884,
+          "CREATE_TASK": 851,
+          "ACTIVATE_TASKS": 1210
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 15612,
+          "MUSIC_DEVICE": 15604,
+          "MUSIC_ERROR": 15608
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_TASK": 1110,
+          "GET_MUSIC_CONTROL": 28980,
+          "CREATE_TASK": 851,
+          "ACTIVATE_TASKS": 1210
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 15844,
+          "MUSIC_DEVICE": 15836,
+          "MUSIC_ERROR": 15840
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_TASK": 1110,
+          "GET_MUSIC_CONTROL": 28932,
+          "CREATE_TASK": 851,
+          "ACTIVATE_TASKS": 1210
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "music_fade_active",
+    "offset": 58777,
+    "size": 16,
+    "fields": [
+      {
+        "symbol": "MUSIC_FADE_TASK",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          2
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 7244
+        },
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 7144
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 15612
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 15844
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "cancel_music_fade",
+    "offset": 58793,
+    "size": 30,
+    "fields": [
+      {
+        "symbol": "MUSIC_FADE_TASK",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          4,
+          23
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 7244
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_TASK": 894
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 7144
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_TASK": 894
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 15612
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_TASK": 894
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_FADE_TASK": 15844
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_TASK": 894
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_padding_4",
+    "offset": 58823,
+    "size": 2,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "free_task_list",
+    "offset": 58825,
+    "size": 48,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "RELEASE_MEMORY": -4328
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "RELEASE_MEMORY": -4328
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "RELEASE_MEMORY": -4328
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "RELEASE_MEMORY": -4328
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "program_task_timer",
+    "offset": 58873,
+    "size": 76,
+    "fields": [
+      {
+        "symbol": "TASK_TIMER_DIVISOR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          23,
+          31,
+          48,
+          59
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 7248
+        },
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 7148
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 15616
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 15848
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "limit_timer_frequency",
+    "offset": 58949,
+    "size": 36,
+    "fields": [
+      {
+        "symbol": "TASK_TIMER_DIVISOR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          20
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 7248
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -76
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 7148
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -76
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 15616
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -76
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 15848
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -76
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "retime_task_timer",
+    "offset": 58985,
+    "size": 60,
+    "fields": [
+      {
+        "symbol": "TASK_HEAD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          14
+        ]
+      },
+      {
+        "symbol": "TASK_TIMER_DIVISOR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          39
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_HEAD": 968460,
+          "TASK_TIMER_DIVISOR": 7248
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -112
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_HEAD": 970140,
+          "TASK_TIMER_DIVISOR": 7148
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -112
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_HEAD": 978460,
+          "TASK_TIMER_DIVISOR": 15616
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -112
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_HEAD": 978888,
+          "TASK_TIMER_DIVISOR": 15848
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -112
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "task_timer_interrupt",
+    "offset": 59045,
+    "size": 88,
+    "fields": [
+      {
+        "symbol": "TASK_TIMER_DIVISOR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          21
+        ]
+      },
+      {
+        "symbol": "BIOS_TICK_ACCUMULATOR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          27,
+          33,
+          45
+        ]
+      },
+      {
+        "symbol": "SAVED_TIMER_VECTOR_SELECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          56
+        ]
+      },
+      {
+        "symbol": "SAVED_TIMER_VECTOR_OFFSET",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          61
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 7248,
+          "BIOS_TICK_ACCUMULATOR": 7252,
+          "SAVED_TIMER_VECTOR_SELECTOR": 968476,
+          "SAVED_TIMER_VECTOR_OFFSET": 968472
+        },
+        "types": {},
+        "calls": {
+          "LOAD_DATA_SELECTOR": 3196,
+          "RUN_TASK_CALLBACKS": 88,
+          "CALL_SAVED_INTERRUPT": 3204
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 7148,
+          "BIOS_TICK_ACCUMULATOR": 7152,
+          "SAVED_TIMER_VECTOR_SELECTOR": 970156,
+          "SAVED_TIMER_VECTOR_OFFSET": 970152
+        },
+        "types": {},
+        "calls": {
+          "LOAD_DATA_SELECTOR": 3156,
+          "RUN_TASK_CALLBACKS": 88,
+          "CALL_SAVED_INTERRUPT": 3164
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 15616,
+          "BIOS_TICK_ACCUMULATOR": 15620,
+          "SAVED_TIMER_VECTOR_SELECTOR": 978476,
+          "SAVED_TIMER_VECTOR_OFFSET": 978472
+        },
+        "types": {},
+        "calls": {
+          "LOAD_DATA_SELECTOR": 3224,
+          "RUN_TASK_CALLBACKS": 88,
+          "CALL_SAVED_INTERRUPT": 3232
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 15848,
+          "BIOS_TICK_ACCUMULATOR": 15852,
+          "SAVED_TIMER_VECTOR_SELECTOR": 978904,
+          "SAVED_TIMER_VECTOR_OFFSET": 978900
+        },
+        "types": {},
+        "calls": {
+          "LOAD_DATA_SELECTOR": 3184,
+          "RUN_TASK_CALLBACKS": 88,
+          "CALL_SAVED_INTERRUPT": 3192
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "run_task_callbacks",
+    "offset": 59133,
+    "size": 60,
+    "fields": [
+      {
+        "symbol": "TASK_HEAD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          6
+        ]
+      },
+      {
+        "symbol": "TASK_TIMER_DIVISOR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          24
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_HEAD": 968460,
+          "TASK_TIMER_DIVISOR": 7248
+        },
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_HEAD": 970140,
+          "TASK_TIMER_DIVISOR": 7148
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_HEAD": 978460,
+          "TASK_TIMER_DIVISOR": 15616
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_HEAD": 978888,
+          "TASK_TIMER_DIVISOR": 15848
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "initialize_task_timer",
+    "offset": 59193,
+    "size": 123,
+    "fields": [
+      {
+        "symbol": "TASK_TIMER_INSTALLED",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          5,
+          93
+        ]
+      },
+      {
+        "symbol": "TASK_HEAD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          16
+        ]
+      },
+      {
+        "symbol": "TASK_TAIL",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          24
+        ]
+      },
+      {
+        "symbol": "TASK_TIMER_DIVISOR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          30
+        ]
+      },
+      {
+        "symbol": "BIOS_TICK_ACCUMULATOR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          40
+        ]
+      },
+      {
+        "symbol": "TASK_TIMER_IRQ_ENTRY",
+        "target": 1,
+        "width": 4,
+        "delta": -148,
+        "sites": [
+          50
+        ]
+      },
+      {
+        "symbol": "SAVED_TIMER_VECTOR_SELECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          64
+        ]
+      },
+      {
+        "symbol": "SAVED_TIMER_VECTOR_OFFSET",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          69
+        ]
+      },
+      {
+        "symbol": "TIMER_EXIT_REGISTERED",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          87,
+          113
+        ]
+      },
+      {
+        "symbol": "TASK_TIMER_SHUTDOWN_ENTRY",
+        "target": 1,
+        "width": 4,
+        "delta": 123,
+        "sites": [
+          102
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 7256,
+          "TASK_HEAD": 968460,
+          "TASK_TAIL": 968464,
+          "TASK_TIMER_DIVISOR": 7248,
+          "BIOS_TICK_ACCUMULATOR": 7252,
+          "SAVED_TIMER_VECTOR_SELECTOR": 968476,
+          "SAVED_TIMER_VECTOR_OFFSET": 968472,
+          "TIMER_EXIT_REGISTERED": 7257
+        },
+        "types": {},
+        "calls": {
+          "GET_INTERRUPT_VECTOR": 4534,
+          "SET_INTERRUPT_VECTOR": 3083,
+          "REGISTER_EXIT_CALLBACK": 36910
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 7156,
+          "TASK_HEAD": 970140,
+          "TASK_TAIL": 970144,
+          "TASK_TIMER_DIVISOR": 7148,
+          "BIOS_TICK_ACCUMULATOR": 7152,
+          "SAVED_TIMER_VECTOR_SELECTOR": 970156,
+          "SAVED_TIMER_VECTOR_OFFSET": 970152,
+          "TIMER_EXIT_REGISTERED": 7157
+        },
+        "types": {},
+        "calls": {
+          "GET_INTERRUPT_VECTOR": 4494,
+          "SET_INTERRUPT_VECTOR": 3043,
+          "REGISTER_EXIT_CALLBACK": 36878
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 15624,
+          "TASK_HEAD": 978460,
+          "TASK_TAIL": 978464,
+          "TASK_TIMER_DIVISOR": 15616,
+          "BIOS_TICK_ACCUMULATOR": 15620,
+          "SAVED_TIMER_VECTOR_SELECTOR": 978476,
+          "SAVED_TIMER_VECTOR_OFFSET": 978472,
+          "TIMER_EXIT_REGISTERED": 15625
+        },
+        "types": {},
+        "calls": {
+          "GET_INTERRUPT_VECTOR": 4562,
+          "SET_INTERRUPT_VECTOR": 3111,
+          "REGISTER_EXIT_CALLBACK": 36974
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 15856,
+          "TASK_HEAD": 978888,
+          "TASK_TAIL": 978892,
+          "TASK_TIMER_DIVISOR": 15848,
+          "BIOS_TICK_ACCUMULATOR": 15852,
+          "SAVED_TIMER_VECTOR_SELECTOR": 978904,
+          "SAVED_TIMER_VECTOR_OFFSET": 978900,
+          "TIMER_EXIT_REGISTERED": 15857
+        },
+        "types": {},
+        "calls": {
+          "GET_INTERRUPT_VECTOR": 4522,
+          "SET_INTERRUPT_VECTOR": 3071,
+          "REGISTER_EXIT_CALLBACK": 36926
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "shutdown_task_timer",
+    "offset": 59316,
+    "size": 112,
+    "fields": [
+      {
+        "symbol": "TASK_TIMER_INSTALLED",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          10,
+          99
+        ]
+      },
+      {
+        "symbol": "SAVED_TIMER_VECTOR_SELECTOR",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          36
+        ]
+      },
+      {
+        "symbol": "SAVED_TIMER_VECTOR_OFFSET",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          42
+        ]
+      },
+      {
+        "symbol": "TASK_HEAD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          47
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 7256,
+          "SAVED_TIMER_VECTOR_SELECTOR": 968476,
+          "SAVED_TIMER_VECTOR_OFFSET": 968472,
+          "TASK_HEAD": 968460
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -443,
+          "SET_INTERRUPT_VECTOR": 2960,
+          "RELEASE_MEMORY": -4819
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 7156,
+          "SAVED_TIMER_VECTOR_SELECTOR": 970156,
+          "SAVED_TIMER_VECTOR_OFFSET": 970152,
+          "TASK_HEAD": 970140
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -443,
+          "SET_INTERRUPT_VECTOR": 2920,
+          "RELEASE_MEMORY": -4819
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 15624,
+          "SAVED_TIMER_VECTOR_SELECTOR": 978476,
+          "SAVED_TIMER_VECTOR_OFFSET": 978472,
+          "TASK_HEAD": 978460
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -443,
+          "SET_INTERRUPT_VECTOR": 2988,
+          "RELEASE_MEMORY": -4819
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 15856,
+          "SAVED_TIMER_VECTOR_SELECTOR": 978904,
+          "SAVED_TIMER_VECTOR_OFFSET": 978900,
+          "TASK_HEAD": 978888
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -443,
+          "SET_INTERRUPT_VECTOR": 2948,
+          "RELEASE_MEMORY": -4819
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "create_task",
+    "offset": 59428,
+    "size": 107,
+    "fields": [
+      {
+        "symbol": "TASK_TIMER_INSTALLED",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          27
+        ]
+      },
+      {
+        "symbol": "TASK_TIMER_DIVISOR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          61
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 7256,
+          "TASK_TIMER_DIVISOR": 7248
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": -5875,
+          "INITIALIZE_TASK_TIMER": -235,
+          "PROGRAM_TASK_TIMER": -555,
+          "INSERT_TASK_SORTED": 107
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 7156,
+          "TASK_TIMER_DIVISOR": 7148
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": -5875,
+          "INITIALIZE_TASK_TIMER": -235,
+          "PROGRAM_TASK_TIMER": -555,
+          "INSERT_TASK_SORTED": 107
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 15624,
+          "TASK_TIMER_DIVISOR": 15616
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": -5875,
+          "INITIALIZE_TASK_TIMER": -235,
+          "PROGRAM_TASK_TIMER": -555,
+          "INSERT_TASK_SORTED": 107
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_INSTALLED": 15856,
+          "TASK_TIMER_DIVISOR": 15848
+        },
+        "types": {},
+        "calls": {
+          "ALLOCATE_MEMORY": -5875,
+          "INITIALIZE_TASK_TIMER": -235,
+          "PROGRAM_TASK_TIMER": -555,
+          "INSERT_TASK_SORTED": 107
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "insert_task_sorted",
+    "offset": 59535,
+    "size": 152,
+    "fields": [
+      {
+        "symbol": "TASK_HEAD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          8,
+          18,
+          67,
+          82,
+          111
+        ]
+      },
+      {
+        "symbol": "TASK_TAIL",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          23,
+          40,
+          55,
+          120
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_HEAD": 968460,
+          "TASK_TAIL": 968464
+        },
+        "types": {},
+        "calls": {
+          "INSERT_LIST_NODE": 36394
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_HEAD": 970140,
+          "TASK_TAIL": 970144
+        },
+        "types": {},
+        "calls": {
+          "INSERT_LIST_NODE": 36362
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_HEAD": 978460,
+          "TASK_TAIL": 978464
+        },
+        "types": {},
+        "calls": {
+          "INSERT_LIST_NODE": 36458
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_HEAD": 978888,
+          "TASK_TAIL": 978892
+        },
+        "types": {},
+        "calls": {
+          "INSERT_LIST_NODE": 36410
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "remove_task",
+    "offset": 59687,
+    "size": 100,
+    "fields": [
+      {
+        "symbol": "TASK_HEAD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          13,
+          30
+        ]
+      },
+      {
+        "symbol": "TASK_TAIL",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          35
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_HEAD": 968460,
+          "TASK_TAIL": 968464
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_LIST_NODE": 36282,
+          "RELEASE_MEMORY": -5190,
+          "RETIME_TASK_TIMER": -702
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_HEAD": 970140,
+          "TASK_TAIL": 970144
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_LIST_NODE": 36250,
+          "RELEASE_MEMORY": -5190,
+          "RETIME_TASK_TIMER": -702
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_HEAD": 978460,
+          "TASK_TAIL": 978464
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_LIST_NODE": 36346,
+          "RELEASE_MEMORY": -5190,
+          "RETIME_TASK_TIMER": -702
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_HEAD": 978888,
+          "TASK_TAIL": 978892
+        },
+        "types": {},
+        "calls": {
+          "REMOVE_LIST_NODE": 36298,
+          "RELEASE_MEMORY": -5190,
+          "RETIME_TASK_TIMER": -702
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "activate_tasks",
+    "offset": 59787,
+    "size": 36,
+    "fields": [
+      {
+        "symbol": "TASK_HEAD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          7
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_HEAD": 968460
+        },
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_HEAD": 970140
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_HEAD": 978460
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_HEAD": 978888
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "set_task_frequency",
+    "offset": 59823,
+    "size": 55,
+    "fields": [
+      {
+        "symbol": "TASK_TIMER_DIVISOR",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          28
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 7248
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -950,
+          "RETIME_TASK_TIMER": -838
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 7148
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -950,
+          "RETIME_TASK_TIMER": -838
+        },
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 15616
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -950,
+          "RETIME_TASK_TIMER": -838
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "TASK_TIMER_DIVISOR": 15848
+        },
+        "types": {},
+        "calls": {
+          "PROGRAM_TASK_TIMER": -950,
+          "RETIME_TASK_TIMER": -838
+        },
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "parse_stream_mode",
+    "offset": 59878,
+    "size": 181,
+    "fields": [
+      {
+        "symbol": "DEFAULT_STREAM_TRANSLATION",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          83,
+          135
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "DEFAULT_STREAM_TRANSLATION": 7821
+        },
+        "types": {},
+        "calls": {
+          "LOWERCASE_BYTE": 36275,
+          "ERRNO_ADDRESS": 5689
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "DEFAULT_STREAM_TRANSLATION": 7721
+        },
+        "types": {},
+        "calls": {
+          "LOWERCASE_BYTE": 38386,
+          "ERRNO_ADDRESS": 5584
+        },
+        "offset_delta": 64,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "DEFAULT_STREAM_TRANSLATION": 16189
+        },
+        "types": {},
+        "calls": {
+          "LOWERCASE_BYTE": 36339,
+          "ERRNO_ADDRESS": 5741
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "DEFAULT_STREAM_TRANSLATION": 16421
+        },
+        "types": {},
+        "calls": {
+          "LOWERCASE_BYTE": 38434,
+          "ERRNO_ADDRESS": 5636
+        },
+        "offset_delta": 42,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "open_stream_handle",
+    "offset": 60059,
+    "size": 197,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "PARSE_STREAM_MODE": -181,
+          "LOWERCASE_BYTE": 36094,
+          "OPEN_SHARED_HANDLE": 2295,
+          "SEEK_STREAM": -6369,
+          "RELEASE_STREAM_SLOT": 36248,
+          "LINK_STREAM_SLOT": 36284
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "PARSE_STREAM_MODE": -181,
+          "LOWERCASE_BYTE": 38205,
+          "OPEN_SHARED_HANDLE": 2190,
+          "SEEK_STREAM": -6434,
+          "RELEASE_STREAM_SLOT": 38359,
+          "LINK_STREAM_SLOT": 38395
+        },
+        "offset_delta": 64,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "PARSE_STREAM_MODE": -181,
+          "LOWERCASE_BYTE": 36158,
+          "OPEN_SHARED_HANDLE": 2323,
+          "SEEK_STREAM": -6369,
+          "RELEASE_STREAM_SLOT": 36312,
+          "LINK_STREAM_SLOT": 36348
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "PARSE_STREAM_MODE": -181,
+          "LOWERCASE_BYTE": 38253,
+          "OPEN_SHARED_HANDLE": 2218,
+          "SEEK_STREAM": -6434,
+          "RELEASE_STREAM_SLOT": 38407,
+          "LINK_STREAM_SLOT": 38443
+        },
+        "offset_delta": 42,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "open_shared_stream",
+    "offset": 60256,
+    "size": 27,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "ALLOCATE_STREAM_SLOT": 35911,
+          "OPEN_STREAM_HANDLE": -197
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "ALLOCATE_STREAM_SLOT": 38022,
+          "OPEN_STREAM_HANDLE": -197
+        },
+        "offset_delta": 64,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "ALLOCATE_STREAM_SLOT": 35975,
+          "OPEN_STREAM_HANDLE": -197
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "ALLOCATE_STREAM_SLOT": 38070,
+          "OPEN_STREAM_HANDLE": -197
+        },
+        "offset_delta": 42,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "open_stream",
+    "offset": 60283,
+    "size": 10,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_SHARED_STREAM": -27
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_SHARED_STREAM": -27
+        },
+        "offset_delta": 64,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_SHARED_STREAM": -27
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "OPEN_SHARED_STREAM": -27
+        },
+        "offset_delta": 42,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "reopen_stream",
+    "offset": 60293,
+    "size": 71,
+    "fields": [
+      {
+        "symbol": "STREAM_LIST",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          7
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STREAM_LIST": 996640
+        },
+        "types": {},
+        "calls": {
+          "ERRNO_ADDRESS": 5274,
+          "CLOSE_STREAM_INTERNAL": 625,
+          "OPEN_STREAM_HANDLE": -234
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STREAM_LIST": 998320
+        },
+        "types": {},
+        "calls": {
+          "ERRNO_ADDRESS": 5169,
+          "CLOSE_STREAM_INTERNAL": 624,
+          "OPEN_STREAM_HANDLE": -234
+        },
+        "offset_delta": 64,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STREAM_LIST": 1006640
+        },
+        "types": {},
+        "calls": {
+          "ERRNO_ADDRESS": 5326,
+          "CLOSE_STREAM_INTERNAL": 625,
+          "OPEN_STREAM_HANDLE": -234
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STREAM_LIST": 1007068
+        },
+        "types": {},
+        "calls": {
+          "ERRNO_ADDRESS": 5221,
+          "CLOSE_STREAM_INTERNAL": 624,
+          "OPEN_STREAM_HANDLE": -234
+        },
+        "offset_delta": 42,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_padding_5",
+    "offset": 60364,
+    "size": 1,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 64,
+        "defines": {
+          "PROLOGUE": 1
+        },
+        "size": 0
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 42,
+        "defines": {
+          "PROLOGUE": 1
+        },
+        "size": 0
+      }
+    ]
+  },
+  {
+    "source": "get_dos_date",
+    "offset": 60365,
+    "size": 27,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 63,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 41,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "get_dos_time",
+    "offset": 60392,
+    "size": 26,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 63,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 41,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "integer_digits",
+    "offset": 60418,
+    "size": 37,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 63,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 41,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "unsigned_integer_to_ascii",
+    "offset": 60455,
+    "size": 79,
+    "fields": [
+      {
+        "symbol": "DIGITS_TABLE",
+        "target": 1,
+        "width": 4,
+        "delta": -37,
+        "sites": [
+          36
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 63,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 41,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "signed_integer_to_ascii",
+    "offset": 60534,
+    "size": 27,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "UNSIGNED_INTEGER_TO_ASCII": -79
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "UNSIGNED_INTEGER_TO_ASCII": -79
+        },
+        "offset_delta": 63,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "UNSIGNED_INTEGER_TO_ASCII": -79
+        },
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "UNSIGNED_INTEGER_TO_ASCII": -79
+        },
+        "offset_delta": 41,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "buffer_emit_byte",
+    "offset": 59878,
+    "size": 0,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "offset_delta": 0,
+        "defines": {
+          "PROLOGUE": 0
+        },
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        },
+        "values": {},
+        "types": {},
+        "calls": {},
+        "size": 14
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        },
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        },
+        "values": {},
+        "types": {},
+        "calls": {},
+        "size": 14
+      }
+    ]
+  },
+  {
+    "source": "format_buffer_variadic",
+    "offset": 59892,
+    "size": 0,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "offset_delta": 0,
+        "defines": {
+          "PROLOGUE": 0
+        },
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "offset_delta": -1,
+        "defines": {
+          "PROLOGUE": 1
+        },
+        "values": {},
+        "types": {},
+        "calls": {
+          "FORMAT_OUTPUT": 36229
+        },
+        "size": 51,
+        "fields": [
+          {
+            "symbol": "BUFFER_EMIT_BYTE",
+            "target": 1,
+            "width": 4,
+            "delta": -14,
+            "sites": [
+              23
+            ]
+          }
+        ]
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "offset_delta": -19,
+        "defines": {
+          "PROLOGUE": 0
+        },
+        "values": {},
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "offset_delta": -23,
+        "defines": {
+          "PROLOGUE": 1
+        },
+        "values": {},
+        "types": {},
+        "calls": {
+          "FORMAT_OUTPUT": 36277
+        },
+        "size": 51,
+        "fields": [
+          {
+            "symbol": "BUFFER_EMIT_BYTE",
+            "target": 1,
+            "width": 4,
+            "delta": -14,
+            "sites": [
+              23
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

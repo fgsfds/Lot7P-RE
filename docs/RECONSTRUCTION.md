@@ -859,3 +859,27 @@ Together these 39 source blocks reproduce 4,676 unique bytes and 287 LE
 relocation sites in each game executable. Current/parent verification
 confirms the increase with comparison ranges counted once. Standalone
 whole-game assembly remains incomplete and C conversion has not started.
+
+The music configuration helpers now bind their explicit code-object callback
+records, including device probes, optional callbacks, and zero entries. Music
+fades use seven-bit fixed-point accumulation and scheduled tasks, retaining
+the original signed duration divisions. The timer task queue allocates
+32-byte nodes, maintains priority order, saves the next node before callbacks,
+and supports removal during callback execution. Critical sections in PIT programming, frequency
+changes, and queue operations retain their EFLAGS/CLI/POPFD sequences; the
+remove-task success path then changes arithmetic flags with XOR. Vector
+installation/shutdown and BIOS tick chaining retain their original ordering.
+The interrupt handler restores its register/selector frame and returns through
+IRETD. Task callbacks must preserve EBX, which holds the prefetched next node.
+
+Stream helpers retain mode parsing, sharing/access/translation flags, append
+seeking, and stream-slot cleanup/linking. DOS date/time wrappers, the explicit
+base-36 digit string, and unsigned/signed integer conversion are reconstructed.
+The prologues include two extra buffer-formatting helpers totaling 65 bytes;
+their source emits no bytes in campaign builds. A following alignment byte is
+present only in the campaigns. All edition offsets and lengths are explicit.
+These 34 source blocks add 2,556 unique bytes and 104 LE relocation sites per
+campaign build, or 2,620 unique bytes and 105 sites per prologue build. The
+prologue-only callback binding accounts for the extra relocation. Comparison
+ranges remain counted once. Standalone whole-game assembly is incomplete,
+and C conversion has not started.
