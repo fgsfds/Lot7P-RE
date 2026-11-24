@@ -955,3 +955,24 @@ Source coverage rises to 57.49%, 66.57%, 56.25%, and 64.78%; payload-only
 contributions are 28.28%, 37.75%, 27.77%, and 36.81% of original file sizes.
 The launcher remains complete. Standalone whole-game builds and their full
 SHA-256 matches are still incomplete, so C conversion remains unstarted.
+
+The next runtime block now restores stack probing and overflow reporting,
+segment-register capture, logical stream position, calibrated delay dispatch,
+selector-based allocation/release, region growth, and DPMI/DOS allocation fallback.
+The allocator preserves free-list splitting and unlinking, adjacent coalescing,
+its interior release entry five bytes after the shared early-return jump, and
+original instruction widths. Stream helpers cover flushing, errno and DOS-error
+addresses, buffer allocation with embedded one-byte fallback, translated byte
+input, refilling, raw handle reads/positions, and formatted stream output.
+
+A further 23-byte input-status helper and one alignment byte exist only in patched
+editions. It checks the cached console byte before DOS function 0Bh and preserves
+CBW/CWDE sign extension. Explicit edition offsets also keep the two six-byte
+error-address helpers distinct despite their otherwise identical instruction
+shape. These 25 source blocks add 2,109 unique bytes and 36 LE fixup sites in
+each retail executable, or 2,133 bytes and 37 sites in each patched executable.
+All bytes and LE source sites, objects, targets, and record widths match.
+Source coverage is 58.05%, 67.22%, 56.81%, and 65.42%; payload-only contributions
+are 28.84%, 38.40%, 28.33%, and 37.45% of original file sizes. Complete standalone
+game images and their pinned whole-file SHA-256 matches remain incomplete;
+C conversion remains gated on that assembly-stage result.

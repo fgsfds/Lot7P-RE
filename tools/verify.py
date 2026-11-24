@@ -3435,6 +3435,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/task_stream_layouts.json").read_text())
     + json.loads((ROOT / "tools/runtime_suffix_layouts.json").read_text())
     + json.loads((ROOT / "tools/handle_io_layouts.json").read_text())
+    + json.loads((ROOT / "tools/heap_stream_layouts.json").read_text())
 )
 
 
