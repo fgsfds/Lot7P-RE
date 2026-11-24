@@ -919,3 +919,22 @@ all four container prefixes without original files. The isolated test now
 copies only their builders and assembly inputs and builds those prefixes.
 These add 10,424 unique source bytes per game image; object-payload coverage
 is unchanged. Complete game-image SHA matches and C conversion remain unproven.
+
+The runtime suffix now includes stream closing and slot release, temporary-file
+name construction, the linear congruential random-number state and seed helpers,
+two absolute-value entries, and item-oriented buffered writing. The write helper
+retains direct binary writes, buffered chunks, text-byte translation, stream
+status restoration, and conversion of byte counts to completed items. Campaigns
+also contain the bounded NUL-padding string copy and a second 65-byte buffer
+formatter pair. These emit no bytes in prologue builds. Prologue write, absolute,
+and random routines occur in a different order, recorded by explicit offsets.
+The patched editions add a 27-byte cached-or-DOS console-input helper at different
+positions; its two data fixups retain their original target-record widths.
+
+The new comparison ranges add 829 / 726 / 856 / 753 unique bytes in retail
+campaign/prologue and patched campaign/prologue respectively. All code bytes and
+LE source sites, target objects, target values, and record widths match. Source
+coverage is now 57.02%, 66.04%, 55.79%, and 64.25%. Payload-only contributions
+are 27.81%, 37.21%, 27.31%, and 36.29% of the original file sizes. Complete
+standalone game images and their whole-file SHA-256 matches remain incomplete;
+C conversion has not started.

@@ -3433,6 +3433,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/audio_backend_layouts.json").read_text())
     + json.loads((ROOT / "tools/runtime_frontend_layouts.json").read_text())
     + json.loads((ROOT / "tools/task_stream_layouts.json").read_text())
+    + json.loads((ROOT / "tools/runtime_suffix_layouts.json").read_text())
 )
 
 
