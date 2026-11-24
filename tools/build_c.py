@@ -86,6 +86,20 @@ REPLACEMENTS = {
         "size": 256,
         "sha256": "e0831cc677e720e64523893974b6c63d036b186bfe403464bd2d7aba932916a2",
     },
+    "src/game/audio_backend_tables.asm": {
+        "source": "src/c/audio_backend_tables.c",
+        "symbol": "_lot7p_audio_backend_tables",
+        "kind": "data",
+        "size": 220,
+        "sha256": "000ea339154d3272bd4d54a545101e4bda9f88ac56f41362fe7e9a5c899ceef4",
+    },
+    "src/game/audio_irq_tables_27b60.asm": {
+        "source": "src/c/audio_irq_tables.c",
+        "symbol": "_lot7p_audio_irq_tables",
+        "kind": "data",
+        "size": 64,
+        "sha256": "4db8f569c8effdc51d7b732e16ca6cc1d2135c14509a4393b1600e29c25f6bce",
+    },
     "src/game/runtime_zero_forward.asm": {
         "source": "src/c/runtime_zero_forward.c",
         "symbol": "lot7p_runtime_zero_forward_",
