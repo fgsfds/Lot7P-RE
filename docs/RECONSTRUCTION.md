@@ -906,3 +906,16 @@ The fragments begin at file offset 28B8h and exclude the DOS extender stub and
 both object payloads. They are not complete game executables, and these
 fragment hashes are distinct from the pinned whole-game hashes. Source-only
 whole-game assembly and the subsequent C conversion remain incomplete.
+
+The shared 10,424-byte MZ DOS extender stub is now reconstructed as 16-bit
+assembly and typed initialized data. Its six relocation entries, Watcom
+runtime banner, EXEC helper blocks, environment/error strings, stream state,
+and initialization records are preserved. String helpers retain overlapping
+TEST/STOSB and TEST/DEC instruction entries. The 256 three-byte interrupt
+slots preserve INT3/NOP/RET and the special INT 25h/26h wrapper jumps.
+The standalone builder pins the complete stub SHA-256, and all four original
+prefixes match. Combining this stub with the source-only LE loader produces
+all four container prefixes without original files. The isolated test now
+copies only their builders and assembly inputs and builds those prefixes.
+These add 10,424 unique source bytes per game image; object-payload coverage
+is unchanged. Complete game-image SHA matches and C conversion remain unproven.

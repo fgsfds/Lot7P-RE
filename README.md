@@ -2,19 +2,19 @@
 
 Matching reconstruction of Legend of the Seven Paladins 3D for DOS.
 
-| Release | Program | Source coverage | Code/data only |
+| Release | Program | Source coverage | Object payload only |
 | --- | --- | ---: | ---: |
-| Retail 1.00 | `LAART000.DAT` | 54.01% | 27.59% |
-| Retail 1.00 | `LTART000.DAT` | 62.60% | 36.99% |
-| 1994-11-04 patch | `LAART000.DAT` | 52.83% | 27.09% |
-| 1994-11-04 patch | `LTART000.DAT` | 60.90% | 36.06% |
+| Retail 1.00 | `LAART000.DAT` | 56.80% | 27.59% |
+| Retail 1.00 | `LTART000.DAT` | 65.81% | 36.99% |
+| 1994-11-04 patch | `LAART000.DAT` | 55.57% | 27.09% |
+| 1994-11-04 patch | `LTART000.DAT` | 64.03% | 36.06% |
 | Both releases | `75.EXE` | 100.00% | N/A |
 
 Source coverage is the fraction of each original file independently assembled
 from tracked declarations and checked byte for byte, including reproducible
-padding. Shared ranges count once. It now includes the independently built
-LE header, tables, fixup records, and loader padding. Code/data-only coverage
-excludes those loader bytes, making the earlier payload progress comparable.
+padding. Shared ranges count once. It includes the independently built DOS stub and
+LE header, tables, fixup records, and loader padding. Object-payload-only coverage
+excludes the DOS stub and LE loader bytes, making the earlier payload progress comparable.
 Complete standalone game executables remain unfinished; C conversion has not
 started.
 
@@ -63,6 +63,17 @@ Coverage accounting tests:
 python -m unittest discover -s tests
 ```
 
-Set `LOT7P_TEST_NASM` to the NASM executable to enable the isolated loader
-build test. It copies only loader source and its builder into a fresh tree,
+Set `LOT7P_TEST_NASM` to the NASM executable to enable the isolated prefix
+build test. It copies only stub/loader source and their builders into a fresh tree,
 without the archive, `le.py`, or `verify.py`, and builds all four variants.
+
+## Build a game prefix
+
+```text
+python tools/build_game_prefix.py retail-1.00 LAART000.DAT retail-LA.game-prefix.bin --nasm /path/to/nasm
+```
+
+This combines the shared source-built DOS stub and the selected LE loader.
+The prefix excludes both game object payloads and is not a complete game.
+`build_dos_stub.py` can also build the shared stub separately. The isolated
+integration test now builds all four prefixes without reference files.

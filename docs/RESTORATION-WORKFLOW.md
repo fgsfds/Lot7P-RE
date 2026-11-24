@@ -9,7 +9,7 @@ From the repository root, with Python 3.10+ and NASM:
 ```text
 python tools/verify.py <archive/binaries/lot7p> --nasm <nasm-executable>
 python tools/build_launcher.py <fresh-output/75.EXE> --nasm <nasm-executable>
-python tools/build_le_loader.py retail-1.00 LAART000.DAT <fresh-output/retail-LA.le-loader.bin> --nasm <nasm-executable>
+python tools/build_game_prefix.py retail-1.00 LAART000.DAT <fresh-output/retail-LA.game-prefix.bin> --nasm <nasm-executable>
 python -m unittest discover -s tests
 git diff --check
 ```
@@ -32,4 +32,6 @@ After stage one, establish and pin compiler/tool identities, flags, ABI and obje
 
 Freeze tracked inputs during builds. Save long diagnostics, source snapshots/hashes, tool identities, commands, and first mismatches in ignored scratch. Update `README.md` and `docs/RECONSTRUCTION.md` from current measured evidence. The integrator stages only the intended files, checks that the commit tree equals the verified source tree, and creates an unsigned commit. Use a normal fast-forward push; with a connector, require `force=false` and the freshly inspected expected head. Do not use force pushes or force-with-lease. Stop and reconcile unexpected remote advancement or a non-fast-forward rejection. Verify the remote SHA and signature status afterward. Hand an active restoration push's exact SHA to a bounded CI monitor; absence of workflows does not prove CI success. A configuration-only change does not start restoration or a CI watch by itself.
 
-The isolated loader integration test requires `LOT7P_TEST_NASM` (or NASM on PATH). It builds all four fragments from a minimal copied source tree containing neither the archive nor the parser/verifier. Fragment SHA-256 checks do not qualify complete game images.
+The isolated prefix integration test requires `LOT7P_TEST_NASM` (or NASM on PATH). It builds all four MZ-plus-LE prefixes from a minimal copied source tree containing neither the archive nor the parser/verifier. Fragment SHA-256 checks do not qualify complete game images.
+
+The shared DOS stub and full MZ-plus-LE prefixes also build without references. The isolated integration test now builds all four prefixes. Prefixes still exclude the object payloads and do not qualify whole-game hashes.

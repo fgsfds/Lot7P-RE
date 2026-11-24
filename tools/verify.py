@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from le import LE_OFFSET, PAGE_SIZE, parse
 from build_le_loader import build_le_loader
+from build_dos_stub import build_dos_stub
 
 ROOT = Path(__file__).resolve().parents[1]
 RETAIL = "retail-1.00"
@@ -4261,6 +4262,7 @@ def verify(reference, nasm):
     with TemporaryDirectory(prefix="lot7p-re-") as temporary:
         work = Path(temporary)
         launcher = build_launcher(nasm, work)
+        dos_stub = build_dos_stub(nasm, work)
         shared_data = assemble(nasm, work, "game/shared_data")
         sound_data = assemble(nasm, work, "game/sound_driver_data")
         engine_data = assemble(nasm, work, "game/engine_data")
@@ -4286,6 +4288,7 @@ def verify(reference, nasm):
             if len(loader) != data_at - LE_OFFSET:
                 raise ValueError(f"{label}: loader size differs")
             blob = VerifiedImage(blob)
+            compare(blob, 0, dos_stub, f"{label} source-only DOS stub")
             compare(blob, LE_OFFSET, loader, f"{label} source-only LE loader")
             stack_base, env_block, bss_start, bss_end = RUNTIME_GLOBALS[(version, name)]
             init, main_wrapper = STARTUP_CALLS[(version, name)]
