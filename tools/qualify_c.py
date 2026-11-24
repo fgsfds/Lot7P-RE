@@ -33,6 +33,11 @@ def qualify(reference, replacements):
         if row["fields"] or row["size"] != len(fragment):
             raise ValueError("C leaf must cover a complete declared span without relocations")
         for edition in row["editions"]:
+            if edition.get("size", row["size"]) == 0:
+                # An absent release variant contributes no code or qualification.
+                if edition.get("fields"):
+                    raise ValueError("Absent C leaf variant cannot declare relocation fields")
+                continue
             version, name = edition["version"], edition["name"]
             blob = (Path(reference) / version / name).read_bytes()
             if hashlib.sha256(blob).hexdigest() != TARGETS[version, name]:

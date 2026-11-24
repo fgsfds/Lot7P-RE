@@ -137,3 +137,14 @@ captured bytes alongside `LEAF.C`; source and header hashes describe those stage
 bytes. A single-source probe accepts repeated `--header <path>` arguments and
 records the actual staged source/header hashes in `PROBE.JSON`. This keeps the
 scanner callback layout shared without mounting an ambient SDK include tree.
+
+## Absent release variants
+
+A helper layout can explicitly declare an edition with `size: 0` when that
+release has no corresponding code. C qualification excludes that edition from
+span evidence and rejects relocation fields on an absent variant. Nonzero
+edition sizes must still match the complete compiled leaf. The bounded string
+copy has two 38-byte campaign placements and two empty, unreferenced prologue
+manifest entries. The production builder visits placed pieces only; it needs
+no empty replacement or assembly fallback for those entries. Attribution counts
+only the two actual campaign placements.

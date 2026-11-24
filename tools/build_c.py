@@ -130,6 +130,13 @@ REPLACEMENTS = {
         "size": 66,
         "sha256": "5f3bbe2e0c2e8db5222e53f7db332da55db22219292b9d531643c7103ec51fc8",
     },
+    "src/game/copy_string_padded.asm": {
+        "source": "src/c/copy_string_padded.c",
+        "symbol": "lot7p_copy_string_padded_",
+        "profile": "watcom-9.01",
+        "size": 38,
+        "sha256": "5a4ea80b7d4f43eca7980b89066619f1bb070c8f7c9e4a897b767000b2df5e55",
+    },
     "src/game/scan_string_read_byte.asm": {
         "source": "src/c/scan_string_read_byte.c",
         "symbol": "lot7p_scan_string_read_byte_",
