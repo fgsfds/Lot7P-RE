@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment
+from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse
 from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups
 
@@ -110,14 +110,69 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
     return expected, evidence
 
 
-def require_expected_intersecting_fixups(pages, start, size, expected):
+MIXED_ASSEMBLY_TARGETS = {
+    "src/game/scan_formatted_input.asm": "lot7p_scan_formatted_input_",
+}
+
+
+def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines):
+    """Resolve every callback and call in the observed scanner wrapper."""
+    expected, fields, absolute_targets, relative_targets = {}, [], [], []
+    for binding in fragment.bindings:
+        targets = [item for item in ENGINE_HELPER_LAYOUTS
+                   if item["source"] == Path(binding.target_source).stem]
+        if len(targets) != 1:
+            raise ValueError("Unknown or ambiguous mixed external target")
+        target_row = targets[0]
+        if binding.target_source != f"src/game/{target_row['source']}.asm":
+            raise ValueError("Mixed target must use its canonical assembly path")
+        editions = [item for item in target_row["editions"]
+                    if (item["version"], item["name"]) == (version, name)]
+        if len(editions) != 1 or editions[0].get("size", target_row["size"]) <= 0:
+            raise ValueError("Missing mixed target edition")
+        target_entry = REPLACEMENTS.get(binding.target_source)
+        if target_entry and (target_entry["symbol"] != binding.symbol or
+                             target_entry.get("kind", "code") != "code" or
+                             target_entry.get("le_object", 1) != 1):
+            raise ValueError("Mixed target symbol/object does not identify a CODE routine")
+        target = (mapping[0] + mapping[3] - 0x40c4 + target_row["offset"] +
+                  editions[0].get("offset_delta", 0))
+        if not target_entry and MIXED_ASSEMBLY_TARGETS.get(binding.target_source) != binding.symbol:
+            raise ValueError("Mixed assembly target must use its canonical external symbol")
+        if binding.kind == "abs32":
+            if not target_entry:
+                raise ValueError("Scanner callback must identify its qualified C routine")
+            fields.append(dict(symbol=binding.define, target=1, width=4,
+                               delta=target-start, sites=[binding.offset]))
+            if binding.define in defines and defines[binding.define] != target:
+                raise ValueError("Conflicting mixed callback definition")
+            defines[binding.define] = target
+            expected[binding.offset] = (1, target, 4)
+            absolute_targets.append(dict(offset=binding.offset, symbol=binding.symbol,
+                                         target_source=binding.target_source, target_object=1,
+                                         target_offset=target, record_width=4))
+        else:
+            if defines.get(binding.define) != target-start:
+                raise ValueError("Mixed call definition selects a different routine")
+            relative_targets.append(dict(offset=binding.offset, symbol=binding.symbol,
+                                         target_source=binding.target_source, code_offset=target))
+    if edition.get("fields", row["fields"]) != fields:
+        raise ValueError("Mixed callbacks differ from the complete declared LE fields")
+    return expected, absolute_targets, relative_targets
+
+
+def require_expected_intersecting_fixups(pages, start, size, expected, *, unique=False):
     """Every write touching the span must match a declared dword relocation."""
+    seen = set()
     for page_index, page in enumerate(pages):
         for source, target, operand, width in page:
             address = page_index*4096 + source
             if address < start+size and address+4 > start:
                 if expected.get(address-start) != (target, operand, width):
                     raise ValueError(f"Unexpected LE write intersects C leaf at {address:#x}")
+                if unique and address in seen:
+                    raise ValueError("Duplicate LE write in mixed C leaf")
+                seen.add(address)
 
 
 def qualify(reference, replacements):
@@ -133,7 +188,7 @@ def qualify(reference, replacements):
         if len(matches) != 1:
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
-        if (row["fields"] and not isinstance(fragment, Abs32Fragment)) or row["size"] != len(fragment):
+        if (row["fields"] and not isinstance(fragment, (Abs32Fragment, Mixed32Fragment))) or row["size"] != len(fragment):
             raise ValueError("C leaf must cover a complete declared span without relocations")
         for edition in row["editions"]:
             if edition.get("size", row["size"]) == 0:
@@ -150,9 +205,12 @@ def qualify(reference, replacements):
             start = mapping[0] + mapping[3] - 0x40c4 + row["offset"] + edition.get("offset_delta", 0)
             defines = dict(edition["calls"], CODE_BASE=start)
             defines.update(edition.get("defines", {}))
-            expected_fixups, absolute_targets = {}, []
+            expected_fixups, absolute_targets, mixed_relative_targets = {}, [], []
             if isinstance(fragment, Abs32Fragment):
                 expected_fixups, absolute_targets = absolute_leaf_targets(
+                    fragment, row, edition, mapping, start, version, name, defines)
+            elif isinstance(fragment, Mixed32Fragment):
+                expected_fixups, absolute_targets, mixed_relative_targets = mixed_leaf_targets(
                     fragment, row, edition, mapping, start, version, name, defines)
             code = bind_replacement(fragment, defines)
             if (edition.get("fields") and not isinstance(fragment, Abs32Fragment)) or edition.get("size", row["size"]) != len(code):
@@ -160,8 +218,9 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            require_expected_intersecting_fixups(pages, start, len(code), expected_fixups)
-            relative_targets = []
+            require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
+                                                 unique=isinstance(fragment, Mixed32Fragment))
+            relative_targets = mixed_relative_targets
             if isinstance(fragment, Rel32Fragment):
                 for binding in fragment.bindings:
                     targets = [item for item in ENGINE_HELPER_LAYOUTS

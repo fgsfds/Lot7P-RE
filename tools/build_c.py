@@ -7,8 +7,8 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf, extract_absolute_leaf, abs32_bindings,
-                      template_bytes, Rel32Fragment, Abs32Fragment, DATA_LEAF_LIMIT)
+from omf_leaf import (bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf, extract_absolute_leaf, abs32_bindings, extract_mixed_leaf, mixed32_bindings,
+                      template_bytes, Rel32Fragment, Abs32Fragment, Mixed32Fragment, DATA_LEAF_LIMIT)
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ("-3r", "-mf", "-s", "-os")
@@ -187,6 +187,22 @@ REPLACEMENTS = {
         "size": 38,
         "sha256": "5a4ea80b7d4f43eca7980b89066619f1bb070c8f7c9e4a897b767000b2df5e55",
     },
+    "src/game/scan_string_variadic.asm": {
+        "source": "src/c/scan_string_variadic.c",
+        "symbol": "lot7p_scan_string_variadic_",
+        "profile": "watcom-9.01",
+        "headers": ["src/c/scanctx.h"],
+        "size": 35,
+        "sha256": "a638bad9bea8868e8e80d205d3a97d9e349607451510efb76bbb6ef1ef4c675b",
+        "mixed32": [
+            {"kind": "abs32", "offset": 9, "symbol": "lot7p_scan_string_read_byte_",
+             "define": "CODE_2F422", "target_source": "src/game/scan_string_read_byte.asm"},
+            {"kind": "abs32", "offset": 22, "symbol": "lot7p_scan_string_unread_byte_",
+             "define": "CODE_2F43F", "target_source": "src/game/scan_string_unread_byte.asm"},
+            {"kind": "rel32", "offset": 27, "symbol": "lot7p_scan_formatted_input_",
+             "define": "SCAN_FORMATTED", "target_source": "src/game/scan_formatted_input.asm"},
+        ],
+    },
     "src/game/scan_string_read_byte.asm": {
         "source": "src/c/scan_string_read_byte.c",
         "symbol": "lot7p_scan_string_read_byte_",
@@ -304,8 +320,12 @@ def header_inputs(entry):
 
 
 def leaf_storage(entry):
-    if "rel32" in entry and "abs32" in entry:
+    if sum(key in entry for key in ("rel32", "abs32", "mixed32")) > 1:
         raise ValueError("C leaf cannot mix relative and absolute binding modes")
+    if "mixed32" in entry:
+        mixed32_bindings(entry["mixed32"])
+        if entry.get("kind", "code") != "code" or entry.get("storage", "code") != "code":
+            raise ValueError("Mixed scanner binding requires a CODE routine")
     if "abs32" in entry:
         abs32_bindings(entry["abs32"])
         if entry.get("kind", "code") != "code" or entry.get("storage", "code") != "code":
@@ -374,6 +394,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         fragment = (extract_relocatable_leaf(obj, entry["symbol"], entry["rel32"])
                     if entry.get("rel32") else
                     extract_absolute_leaf(obj, entry["symbol"], entry["abs32"]) if entry.get("abs32") else
+                    extract_mixed_leaf(obj, entry["symbol"], entry["mixed32"]) if entry.get("mixed32") else
                     extract_data_leaf(obj, entry["symbol"], expected_size=entry["size"]) if storage[assembly] == "data" else
                     extract_leaf(obj, entry["symbol"]))
         code = template_bytes(fragment)
@@ -385,7 +406,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
                         source_sha256=hashlib.sha256(source_data).hexdigest(),
                         header_sha256=header_evidence,
                         object_sha256=hashlib.sha256(obj).hexdigest(),
-                        omf_fixups=len(fragment.bindings) if isinstance(fragment, (Rel32Fragment, Abs32Fragment)) else 0)
+                        omf_fixups=len(fragment.bindings) if isinstance(fragment, (Rel32Fragment, Abs32Fragment, Mixed32Fragment)) else 0)
         (directory / "EVIDENCE.JSON").write_text(json.dumps(evidence, indent=2)+"\n",
                                                   encoding="utf-8", newline="\n")
         results[assembly] = fragment

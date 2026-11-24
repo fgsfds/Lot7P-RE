@@ -112,8 +112,58 @@ class Abs32Fragment:
         return bytes(code)
 
 
+@dataclass(frozen=True)
+class Mixed32Binding:
+    kind: str
+    offset: int
+    symbol: str
+    define: str
+    target_source: str
+
+
+def mixed32_bindings(records):
+    if not isinstance(records, list) or any(
+            not isinstance(item, dict) or
+            set(item) != {"kind", "offset", "symbol", "define", "target_source"}
+            for item in records):
+        raise ValueError("Mixed bindings require explicit kind and external declaration fields")
+    base = rel32_bindings([{key: value for key, value in item.items() if key != "kind"}
+                           for item in records])
+    kinds = {item["offset"]: item["kind"] for item in records}
+    bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
+                                    item.define, item.target_source) for item in base)
+    if ([(item.kind, item.offset) for item in bindings] !=
+            [("abs32", 9), ("abs32", 22), ("rel32", 27)] or
+            len({item.symbol for item in bindings}) != 3 or
+            len({item.define for item in bindings}) != 3):
+        raise ValueError("Only the observed scanner-wrapper mixed operands are qualified")
+    return bindings
+
+
+@dataclass(frozen=True)
+class Mixed32Fragment:
+    data: bytes
+    bindings: tuple
+
+    def __len__(self):
+        return len(self.data)
+
+    def bind(self, defines):
+        data = self.data
+        for item in self.bindings:
+            if item.kind == "abs32":
+                binding = Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
+                data = Abs32Fragment(data, (binding,)).bind(defines)
+            elif item.kind == "rel32":
+                binding = Rel32Binding(item.offset, item.symbol, item.define, item.target_source)
+                data = Rel32Fragment(data, (binding,)).bind(defines)
+            else:
+                raise ValueError("Unknown mixed external operand kind")
+        return data
+
+
 def bind_replacement(fragment, defines):
-    if isinstance(fragment, (Rel32Fragment, Abs32Fragment)):
+    if isinstance(fragment, (Rel32Fragment, Abs32Fragment, Mixed32Fragment)):
         return fragment.bind(defines)
     if isinstance(fragment, bytes):
         return fragment
@@ -121,7 +171,7 @@ def bind_replacement(fragment, defines):
 
 
 def template_bytes(fragment):
-    return fragment.data if isinstance(fragment, (Rel32Fragment, Abs32Fragment)) else fragment
+    return fragment.data if isinstance(fragment, (Rel32Fragment, Abs32Fragment, Mixed32Fragment)) else fragment
 
 
 def extract_leaf(blob, symbol):
@@ -161,7 +211,19 @@ def extract_absolute_leaf(blob, symbol, declarations):
     return Abs32Fragment(data, bindings)
 
 
-def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_size=None, *, absolute=False, target_relative=False):
+SCAN_WRAPPER_TEMPLATE = bytes.fromhex(
+    "5589e583ec14c745ec000000008945f48d45ecc745f000000000e80000000089ec5dc3")
+
+
+def extract_mixed_leaf(blob, symbol, declarations):
+    bindings = mixed32_bindings(declarations)
+    data = _read_leaf(blob, symbol, bindings, mixed=True)
+    if data != SCAN_WRAPPER_TEMPLATE:
+        raise ValueError("Only the observed zero-addend scanner wrapper is qualified")
+    return Mixed32Fragment(data, bindings)
+
+
+def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_size=None, *, absolute=False, target_relative=False, mixed=False):
     """Allow one public contiguous leaf in an explicitly selected storage segment.
 
     Relocation-free callers retain the original rejection of EXTDEF/FIXUPP.
@@ -169,8 +231,8 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
     FLAT-relative calls or TARGET-frame absolute/relative operands, with no
     extra displacement, thread, or addend.
     """
-    if absolute and target_relative:
-        raise ValueError("Cannot mix absolute and relative TARGET-frame modes")
+    if sum((absolute, target_relative, mixed)) > 1:
+        raise ValueError("Cannot mix qualified external extraction modes")
     if expected_size is not None and (leaf_segment != ("_DATA", "DATA") or
             type(expected_size) is not int or not 1 <= expected_size <= DATA_LEAF_LIMIT):
         raise ValueError("Expected DATA size must be a positive bounded integer")
@@ -303,7 +365,15 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
             elif tag == 0x9d and bindings is not None:  # qualified FIXUPP32 form
                 if context is None or previous_tag != 0xa1:
                     raise ValueError("FIXUPP32 has no LEDATA context")
-                if absolute or target_relative:
+                if mixed:
+                    if data != bytes.fromhex("e4095601e4165602a41b5603") or len(externals) != 4:
+                        raise ValueError("Unsupported scanner-wrapper FIXUPP32 sequence")
+                    segment, offset, count = context
+                    if 27+4 > count:
+                        raise ValueError("Mixed operand lies outside LEDATA")
+                    fixups.extend((segment, offset+site, externals[index])
+                                  for site, index in ((9, 1), (22, 2), (27, 3)))
+                elif absolute or target_relative:
                     encoded = "e4245601" if absolute else "a4135601"
                     operand = 36 if absolute else 19
                     if data != bytes.fromhex(encoded) or len(externals) != 2:
@@ -360,11 +430,11 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
         if not length or not all(written):
             raise ValueError(f"Uninitialized {leaf_segment[1]} bytes")
         if bindings is not None:
-            if (len(chunks) != 1 or len(externals) != 2 or
+            if (len(chunks) != 1 or len(externals) != (4 if mixed else 2) or
                     chunks[0][:2] != (code_index, 0) or
                     any(count != 1 for count in declarations.values())):
                 raise ValueError("Unexpected qualified external module shape")
-            if absolute or target_relative:
+            if absolute or target_relative or mixed:
                 if (code_index != 1 or public_groups != [0] or
                         groups != [None, ("DGROUP", (2, 3, 4, 5))] or
                         segments[1:] != [(0, "CONST", "DATA", ""), (0, "CONST2", "DATA", ""),

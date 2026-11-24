@@ -227,3 +227,28 @@ compile-time assertion pins the INT32_MIN view. Magnitude negation uses unsigned
 subtraction; the minimum signed value therefore introduces no signed overflow.
 An empty register-only `modify [eax ebx edx]` declaration states the accepted
 unsigned callee's ECX preservation; it contains no handwritten instructions.
+
+## Scanner callback and engine binding
+
+The opt-in `mixed32` mode qualifies only the observed 35-byte string-scanner
+wrapper. Each declaration has `kind` plus the four keys used by `rel32`.
+Its three entries are `abs32` at offsets 9 and 22 for the read/unread callbacks,
+and `rel32` at offset 27 for the assembly formatted-input engine. The exact
+zero-addend template and OMF FIXUPP32 payload `E4 09 56 01 E4 16 56 02 A4 1B 56 03`
+are required, with three ordered externals and the observed Watcom 9.01
+module/group layout. The default extractor and other explicit modes retain
+their prior boundaries; combining mode declarations fails before compilation.
+
+A probe accepts `--mixed32 <declarations.json>` together with the three NASM
+definitions and `--header src/c/scanctx.h`. Absolute callback definitions are
+code-object addresses; the engine definition is relative to the wrapper entry.
+Reference qualification requires the canonical assembly paths, qualified C
+callback symbols, and independently declared assembly-engine symbol. It checks
+both complete callback LE tuples, rejects repeated or intersecting extra loader
+writes, and resolves the relative call independently in every edition.
+
+The wrapper initializes its callbacks and input cursor. The current assembly
+engine establishes the EOF bit before callbacks, then conversion flags and
+width before conversion helpers. A future C engine must establish valid C flag
+values before any C read or read-modify-write; the wrapper does not claim to
+initialize every byte of its private state.

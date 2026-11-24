@@ -1,0 +1,191 @@
+"""Mixed callback/call binding must preserve the complete compiler and LE contracts."""
+import hashlib
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import qualify_c
+from build_c import compile_replacements
+from omf_leaf import (extract_mixed_leaf, extract_leaf, mixed32_bindings,
+                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, template_bytes)
+from test_c_abs32 import absolute
+from test_c_leaf_omf import record
+
+BINDINGS = [
+    dict(kind="abs32", offset=9, symbol="read_", define="READ", target_source="src/game/read.asm"),
+    dict(kind="abs32", offset=22, symbol="unread_", define="UNREAD", target_source="src/game/unread.asm"),
+    dict(kind="rel32", offset=27, symbol="lot7p_scan_formatted_input_", define="ENGINE", target_source="src/game/scan_formatted_input.asm")]
+FIXUP = bytes.fromhex("e4095601e4165602a41b5603")
+
+
+def wrapper(code=SCAN_WRAPPER_TEMPLATE, fixup=FIXUP, symbols=("read_", "unread_", "lot7p_scan_formatted_input_"), **kwargs):
+    old = record(0x8c, b"\x07_digits\0")
+    names = b"".join(bytes([len(s)])+s.encode()+b"\0" for s in symbols)
+    return absolute(code=code, fixup=fixup, **kwargs).replace(old, record(0x8c, names))
+
+
+class MixedReferenceTests(unittest.TestCase):
+    def test_all_operands_bind_and_template_is_immutable(self):
+        fragment = extract_mixed_leaf(wrapper(), "convert_", BINDINGS)
+        code = fragment.bind({"READ": 1000, "UNREAD": 1029, "ENGINE": 22071})
+        self.assertEqual(len(code), 35)
+        self.assertEqual(int.from_bytes(code[9:13], "little"), 1000)
+        self.assertEqual(int.from_bytes(code[22:26], "little"), 1029)
+        self.assertEqual(int.from_bytes(code[27:31], "little", signed=True), 22040)
+        self.assertEqual(template_bytes(fragment), SCAN_WRAPPER_TEMPLATE)
+        with self.assertRaises(ValueError):
+            extract_leaf(wrapper(), "convert_")
+
+    def test_reject_each_wrong_site_mode_target_and_extra_or_missing_fixup(self):
+        cases = [None, FIXUP[:-4], FIXUP+FIXUP[:4]]
+        for index in (0, 1, 3, 4, 5, 7, 8, 9, 11):
+            changed = bytearray(FIXUP)
+            changed[index] ^= 1
+            cases.append(bytes(changed))
+        for fixup in cases:
+            with self.subTest(fixup=fixup), self.assertRaises(ValueError):
+                extract_mixed_leaf(wrapper(fixup=fixup), "convert_", BINDINGS)
+
+    def test_reject_changed_code_addends_symbol_order_and_extra_linker_work(self):
+        cases = [wrapper(code=SCAN_WRAPPER_TEMPLATE+b"\x90"),
+                 wrapper(symbols=("unread_", "read_", "engine_")),
+                 wrapper(symbols=("read_", "unread_", "other_")),
+                 wrapper(group=b"\x0a"), wrapper(public_type=b"\x01")]
+        for index in (4, 9, 22, 27):
+            changed = bytearray(SCAN_WRAPPER_TEMPLATE)
+            changed[index] ^= 1
+            cases.append(wrapper(code=bytes(changed)))
+        cases += [wrapper(extra=record(tag, b"\0")) for tag in (0x8c, 0x9d, 0xb0, 0xa3)]
+        for blob in cases:
+            with self.subTest(blob=blob), self.assertRaises(ValueError):
+                extract_mixed_leaf(blob, "convert_", BINDINGS)
+
+    def test_reject_missing_invalid_and_out_of_range_definitions(self):
+        fragment = extract_mixed_leaf(wrapper(), "convert_", BINDINGS)
+        for defs in ({}, {"READ": True, "UNREAD": 96, "ENGINE": 100},
+                     {"READ": -1, "UNREAD": 96, "ENGINE": 100},
+                     {"READ": 67, "UNREAD": 1 << 32, "ENGINE": 100},
+                     {"READ": 67, "UNREAD": 96, "ENGINE": (1 << 31)+31},
+                     ["-DREAD=67", "-DREAD=68", "-DUNREAD=96", "-DENGINE=100"]):
+            with self.subTest(defs=defs), self.assertRaises(ValueError):
+                fragment.bind(defs)
+
+    def test_reject_bad_schema_aliases_and_mode_collisions_before_compiler_jobs(self):
+        bad = [[], BINDINGS[:2], [dict(x) for x in BINDINGS]]
+        bad[2][0]["kind"] = "rel32"
+        alias = [dict(x) for x in BINDINGS]
+        alias[1]["symbol"] = alias[0]["symbol"]
+        bad.append(alias)
+        for declarations in bad:
+            with self.subTest(declarations=declarations), self.assertRaises(ValueError):
+                mixed32_bindings(declarations)
+        for entry in (dict(mixed32=BINDINGS, abs32=[]), dict(mixed32=BINDINGS, rel32=[]),
+                      dict(mixed32=BINDINGS, kind="data")):
+            with TemporaryDirectory() as temp, patch("build_c.subprocess.run") as run:
+                work = Path(temp)/"jobs"
+                with self.assertRaises(ValueError):
+                    compile_replacements(Path("missing"), Path("missing"), work, {"leaf.asm": entry})
+                run.assert_not_called()
+                self.assertFalse(work.exists())
+
+    def test_reject_corrupt_truncated_and_trailing_object_records(self):
+        blob = wrapper()
+        bad = bytearray(blob)
+        bad[5] ^= 1
+        for changed in (bytes(bad), blob[:-1], blob+b"\0"):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                extract_mixed_leaf(changed, "convert_", BINDINGS)
+
+
+class MixedQualificationTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        (self.root/"release").mkdir()
+        self.fragment = extract_mixed_leaf(wrapper(), "convert_", BINDINGS)
+        blob = bytearray(250)
+        blob[100:135] = self.fragment.bind({"READ": 67, "UNREAD": 96, "ENGINE": 100})
+        (self.root/"release/game").write_bytes(blob)
+        self.edition = dict(version="release", name="game", calls={"ENGINE": 100})
+        self.fields = [dict(symbol="READ", target=1, width=4, delta=-33, sites=[9]),
+                       dict(symbol="UNREAD", target=1, width=4, delta=-4, sites=[22])]
+        rows = [dict(source="wrapper", offset=100, size=35, fields=self.fields, editions=[self.edition])]
+        rows += [dict(source=name, offset=offset, size=size, fields=[], editions=[dict(self.edition)])
+                 for name, offset, size in (("read", 67, 29), ("unread", 96, 4), ("scan_formatted_input", 200, 100))]
+        self.entries = {"src/game/wrapper.asm": {},
+                        "src/game/read.asm": dict(symbol="read_"),
+                        "src/game/unread.asm": dict(symbol="unread_")}
+        self.pages = [[(109, 1, 67, 4), (122, 1, 96, 4)]]
+        for name, value in (("ENGINE_HELPER_LAYOUTS", rows), ("REPLACEMENTS", self.entries),
+                            ("MAP_LOAD_LAYOUT", {("release", "game"): (0, 0, 0, 0x40c4)}),
+                            ("TARGETS", {("release", "game"): hashlib.sha256(blob).hexdigest()})):
+            patcher = patch.object(qualify_c, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        patcher = patch.object(qualify_c, "parse", side_effect=lambda blob: (None, self.pages, 0))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def qualify(self):
+        return qualify_c.qualify(self.root, {"src/game/wrapper.asm": self.fragment})
+
+    def test_both_callback_fields_and_foreign_engine_entry_are_recorded(self):
+        row, = self.qualify()
+        self.assertEqual(len(row["le_fixups"]), 2)
+        self.assertEqual([x["target_offset"] for x in row["omf_abs32_targets"]], [67, 96])
+        self.assertEqual(row["omf_rel32_targets"][0]["code_offset"], 200)
+
+    def test_reject_wrong_callback_symbol_missing_callback_and_wrong_call_target(self):
+        self.entries["src/game/read.asm"]["symbol"] = "other_"
+        with self.assertRaises(ValueError):
+            self.qualify()
+        self.entries["src/game/read.asm"]["symbol"] = "read_"
+        entry = self.entries.pop("src/game/read.asm")
+        with self.assertRaises(ValueError):
+            self.qualify()
+        self.entries["src/game/read.asm"] = entry
+        self.edition["calls"]["ENGINE"] = 99
+        with self.assertRaisesRegex(ValueError, "different routine"):
+            self.qualify()
+
+    def test_reject_noncanonical_assembly_engine_path_and_symbol(self):
+        for change in (dict(target_source="missing/scan_formatted_input.asm"),
+                       dict(symbol="renamed_engine_")):
+            declarations = [dict(item) for item in BINDINGS]
+            declarations[2].update(change)
+            names = tuple(item["symbol"] for item in declarations)
+            self.fragment = extract_mixed_leaf(wrapper(symbols=names), "convert_", declarations)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "canonical"):
+                self.qualify()
+
+    def test_reject_duplicate_callback_loader_record(self):
+        self.pages[0].append(self.pages[0][0])
+        with self.assertRaisesRegex(ValueError, "Duplicate LE write"):
+            self.qualify()
+
+    def test_reject_omitted_or_changed_complete_field_declarations(self):
+        self.fields[0]["width"] = 2
+        with self.assertRaises(ValueError):
+            self.qualify()
+        self.fields[0]["width"] = 4
+        self.fields.pop()
+        with self.assertRaises(ValueError):
+            self.qualify()
+
+    def test_reject_wrong_loader_tuples_and_writes_crossing_the_span_boundary(self):
+        for pages in ([[(109, 2, 67, 4), (122, 1, 96, 4)]],
+                      [[(109, 1, 68, 4), (122, 1, 96, 4)]],
+                      [[(109, 1, 67, 2), (122, 1, 96, 4)]],
+                      [[(109, 1, 67, 4)]],
+                      [[(99, 1, 0, 2), (109, 1, 67, 4), (122, 1, 96, 4)]],
+                      [[(109, 1, 67, 4), (122, 1, 96, 4), (127, 1, 200, 4)]]):
+            self.pages = pages
+            with self.subTest(pages=pages), self.assertRaises(ValueError):
+                self.qualify()
+
+
+if __name__ == "__main__":
+    unittest.main()

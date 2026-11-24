@@ -7,18 +7,20 @@ from pathlib import Path
 import subprocess
 
 from build_c import (ROOT, FLAGS, TOOL_HASHES, LEGACY_FLAGS, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_TOOL_HASHES, compile_replacements, extract_leaf, extract_data_leaf,
-                     extract_relocatable_leaf, extract_absolute_leaf, bind_replacement)
-from omf_leaf import rel32_bindings, abs32_bindings
+                     extract_relocatable_leaf, extract_absolute_leaf, extract_mixed_leaf, bind_replacement)
+from omf_leaf import rel32_bindings, abs32_bindings, mixed32_bindings
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def diagnostic_fragment(obj, symbol, storage, expected_size, declarations=None, *, absolute_declarations=None):
+def diagnostic_fragment(obj, symbol, storage, expected_size, declarations=None, *, absolute_declarations=None, mixed_declarations=None):
     """Keep raw LEDATA-only size-mismatch diagnostics; never grant acceptance."""
-    if declarations is not None and absolute_declarations is not None:
+    if sum(item is not None for item in (declarations, absolute_declarations, mixed_declarations)) > 1:
         raise ValueError("Probe cannot mix external binding modes")
+    if mixed_declarations is not None:
+        return extract_mixed_leaf(obj, symbol, mixed_declarations)
     if absolute_declarations is not None:
         return extract_absolute_leaf(obj, symbol, absolute_declarations)
     if declarations is not None:
@@ -52,6 +54,7 @@ def main():
     external = parser.add_mutually_exclusive_group()
     external.add_argument("--rel32", type=Path, help="explicit JSON declarations for qualified relative binding")
     external.add_argument("--abs32", type=Path, help="explicit JSON declarations for qualified absolute binding")
+    external.add_argument("--mixed32", type=Path, help="explicit mixed scanner external declarations")
     args = parser.parse_args()
     candidate, assembly = args.candidate.resolve(strict=True), args.assembly.resolve(strict=True)
     if candidate.suffix != ".c" or assembly.suffix != ".asm" or not assembly.is_relative_to(ROOT / "src"):
@@ -78,13 +81,14 @@ def main():
                         str(assembly), "-o", str(expected_path)], check=True)
         expected = expected_path.read_bytes()
         report.update(expected_size=len(expected), expected_sha256=digest(expected_path))
-        declaration_path = args.abs32 or args.rel32
-        binding_mode = "abs32" if args.abs32 else "rel32"
+        declaration_path = args.mixed32 or args.abs32 or args.rel32
+        binding_mode = "mixed32" if args.mixed32 else "abs32" if args.abs32 else "rel32"
         declarations = json.loads(declaration_path.read_text(encoding="utf-8")) if declaration_path else None
         template = bytearray(expected)
         if declarations is not None:
             report[binding_mode] = declarations
-            for binding in (abs32_bindings(declarations) if args.abs32 else rel32_bindings(declarations)):
+            for binding in (mixed32_bindings(declarations) if args.mixed32 else
+                            abs32_bindings(declarations) if args.abs32 else rel32_bindings(declarations)):
                 if binding.offset+4 > len(template):
                     raise ValueError("Declared external operand exceeds expected assembly")
                 template[binding.offset:binding.offset+4] = bytes(4)
@@ -117,7 +121,8 @@ def main():
                 declarations = report.get("rel32")
                 fragment = diagnostic_fragment(obj.read_bytes(), args.symbol, args.storage,
                                                report["expected_size"], declarations,
-                                               absolute_declarations=report.get("abs32"))
+                                               absolute_declarations=report.get("abs32"),
+                                               mixed_declarations=report.get("mixed32"))
                 actual = bind_replacement(fragment, ["-D"+value for value in args.define])
                 (work / "ACTUAL.BIN").write_bytes(actual)
                 report.update(actual_size=len(actual), actual_sha256=hashlib.sha256(actual).hexdigest())
