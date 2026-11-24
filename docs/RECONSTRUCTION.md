@@ -938,3 +938,20 @@ coverage is now 57.02%, 66.04%, 55.79%, and 64.25%. Payload-only contributions
 are 27.81%, 37.21%, 27.31%, and 36.29% of the original file sizes. Complete
 standalone game images and their whole-file SHA-256 matches remain incomplete;
 C conversion has not started.
+
+The following file-handle block is now restored across all four editions:
+shared DOS open/create and access/translation flags, raw device mode, reads,
+closes, writes, file length, and seek. Read and write helpers preserve DOS carry
+packing, error paths, CRLF/control-Z translation, append seeking, dynamic
+stack buffering, and short-write results. The block also includes interrupt
+vector retrieval, software interrupt wrappers with default or explicit segment
+registers, word port output, substring search, and three zero alignment bytes.
+Substring search retains the overlapping TEST/DEC and TEST/MOV instruction
+entries used by its single-byte and scanning paths.
+
+These thirteen blocks add 1,747 unique bytes per edition and four LE fixup
+sites each, preserving source positions, objects, targets, and record widths.
+Source coverage rises to 57.49%, 66.57%, 56.25%, and 64.78%; payload-only
+contributions are 28.28%, 37.75%, 27.77%, and 36.81% of original file sizes.
+The launcher remains complete. Standalone whole-game builds and their full
+SHA-256 matches are still incomplete, so C conversion remains unstarted.
