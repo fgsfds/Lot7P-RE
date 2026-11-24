@@ -67,7 +67,9 @@ production registry, and `production_qualified` remains false even on an exact
 match. A fresh scratch directory is required; lease, budget, reference qualification
 and complete-build requirements still apply.
 
-The opt-in relative binder currently qualifies only a five-byte external tail jump.
+The opt-in relative binder qualifies the five-byte external tail jump and the
+16-byte random-seed leaf with one external call operand at byte four. Each form
+has an exact zero-addend instruction template; other call shapes remain rejected.
 An explicit `--rel32 <json-file>` probe argument uses the same declaration list as
 the production entry, for example:
 
@@ -78,7 +80,10 @@ the production entry, for example:
 Supply the corresponding NASM definition with `--define FUNCTION_3BAC2=650`.
 The probe compares the fully bound bytes; production binds each manifest invocation
 and reference qualification checks the named destination in every edition. The
-default extractor still rejects all external/fixup records. Other relocation
+default extractor still rejects all external/fixup records. For the seed entry,
+use offset 4, symbol `lot7p_random_state_address_`, definition
+`RANDOM_STATE_ADDRESS=-42`, and target source `src/game/random_state_address.asm`.
+Other relocation
 shapes require their own compiler evidence, tests, and whole-image acceptance.
 
 ## Checkpoints and evidence

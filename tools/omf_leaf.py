@@ -80,11 +80,13 @@ def extract_leaf(blob, symbol):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
-    if len(bindings) != 1 or bindings[0].offset != 1:
-        raise ValueError("Only the single operand of a five-byte tail jump is qualified")
+    if len(bindings) != 1 or bindings[0].offset not in (1, 4):
+        raise ValueError("Only one observed tail-jump or seed-call operand is qualified")
     data = _read_leaf(blob, symbol, bindings)
-    if data != b"\xe9"+bytes(4):
-        raise ValueError("Only the zero-addend five-byte tail jump is qualified")
+    shapes = {1: b"\xe9"+bytes(4),
+              4: bytes.fromhex("5289c2e80000000085c0740289105ac3")}
+    if data != shapes[bindings[0].offset]:
+        raise ValueError("Only observed zero-addend tail-jump and seed-call leaves are qualified")
     return Rel32Fragment(data, bindings)
 
 
@@ -250,7 +252,7 @@ def _read_leaf(blob, symbol, bindings):
             if (len(chunks) != 1 or len(groups) != 3 or len(externals) != 2 or
                     public_groups != [2] or chunks[0][:2] != (code_index, 0) or
                     any(count != 1 for count in declarations.values())):
-                raise ValueError("Unexpected qualified tail-jump module shape")
+                raise ValueError("Unexpected qualified relative module shape")
             expected = sorted((code_index, item.offset, item.symbol) for item in bindings)
             if sorted(fixups) != expected or set(externals[1:]) != {item.symbol for item in bindings}:
                 raise ValueError("OMF relative sites/symbols differ from declarations")

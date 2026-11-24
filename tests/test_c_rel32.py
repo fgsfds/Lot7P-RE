@@ -30,6 +30,27 @@ class RelativeTailJumpTests(unittest.TestCase):
         self.assertEqual(fragment.bind({"TARGET": -1}), bytes.fromhex("e9faffffff"))
         self.assertEqual(fragment.data, b"\xe9\0\0\0\0")
 
+    def test_qualified_seed_call_and_rejected_variants(self):
+        code = bytes.fromhex("5289c2e80000000085c0740289105ac3")
+        binding = [dict(BINDING[0], offset=4)]
+        blob = forward(code=code, fixup=bytes.fromhex("a404160201"))
+        fragment = extract_relocatable_leaf(blob, "forward_", binding)
+        self.assertEqual(fragment.bind({"TARGET": -42}),
+                         bytes.fromhex("5289c2e8ceffffff85c0740289105ac3"))
+        with self.assertRaises(ValueError):
+            extract_leaf(blob, "forward_")
+        for fixup in ("a405160201", "e404160201", "a404160202", "a404160201a404160201"):
+            with self.subTest(fixup=fixup), self.assertRaises(ValueError):
+                extract_relocatable_leaf(forward(code=code, fixup=bytes.fromhex(fixup)),
+                                         "forward_", binding)
+        for changed in (code[:4]+b"\x01"+code[5:], code[:3]+b"\xe9"+code[4:],
+                        code[:-1], code+b"\x90"):
+            with self.subTest(code=changed), self.assertRaises(ValueError):
+                extract_relocatable_leaf(forward(code=changed, fixup=bytes.fromhex("a404160201")),
+                                         "forward_", binding)
+        with self.assertRaises(ValueError):
+            extract_relocatable_leaf(blob, "forward_", BINDING)
+
     def test_default_leaf_still_rejects_external_fixups(self):
         with self.assertRaises(ValueError):
             extract_leaf(forward(), "forward_")

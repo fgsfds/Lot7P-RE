@@ -84,6 +84,20 @@ REPLACEMENTS = {
         "rel32": [{"offset": 1, "symbol": "lot7p_runtime_zero_result_",
                    "define": "FUNCTION_3BAC2", "target_source": "src/game/runtime_zero_result.asm"}],
     },
+    "src/game/random_seed.asm": {
+        "source": "src/c/random_seed.c",
+        "symbol": "lot7p_random_seed_",
+        "size": 16,
+        "sha256": "9936fb066128a4b5137b50626da1316e61b83f836781726b700955f39d377beb",
+        "rel32": [
+            {
+                "offset": 4,
+                "symbol": "lot7p_random_state_address_",
+                "define": "RANDOM_STATE_ADDRESS",
+                "target_source": "src/game/random_state_address.asm"
+            }
+        ]
+    },
 }
 
 
