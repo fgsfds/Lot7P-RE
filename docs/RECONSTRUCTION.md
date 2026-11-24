@@ -1224,3 +1224,24 @@ target, and record width matches in the full verifier. Coverage-union tests pass
 Source coverage is 81.98%, 94.70%, 80.25%, 92.22%; payload-only contributions are
 52.77%, 65.88%, 51.77%, 64.26% of original file sizes. Full standalone game images and
 pinned whole-file SHA-256 matches remain incomplete; C conversion has not started.
+
+
+The remaining early code is now explicit edition-selected assembly: palette and
+video-port operations, picture/resource loading, interface callbacks, input/UI
+controls, and the additional prologue control paths. Inline switch tables are
+symbolic code pointers; zero alignment and shared entries remain explicit.
+The code-object origin contains the trap loop and thirteen NOPs. An 80-space
+NUL-terminated text scratch buffer is present in both retail images and patched
+prologue, and omitted in patched campaign. Five campaign row dwords and ten
+tile-number words complement the already restored prologue interface tables.
+The final one-to-three zero bytes before each LE runtime entry are declared.
+
+These seven blocks add 7,512, 10,667, 7,396, 10,669 unique bytes in retail campaign/prologue
+and patched campaign/prologue order, with 375, 660, 380, 666 LE sites respectively.
+All current-source bytes and LE source/object/target/record-width tuples match
+in the full verifier; coverage-union tests pass. No unknown code-object gaps
+remain in either prologue executable. The campaign-specific large game-logic
+region and initialized-data gaps remain unfinished.
+Source coverage is 83.99%, 97.98%, 82.19%, 95.42%; payload-only contributions are
+54.78%, 69.16%, 53.71%, 67.46% of original file sizes. Complete standalone game images
+and their pinned whole-file SHA-256 matches remain incomplete; C has not started.
