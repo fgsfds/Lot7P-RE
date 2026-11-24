@@ -1057,3 +1057,26 @@ contributions are
 34.35%, 44.72%, 33.72%, 43.62% of original file sizes. Complete standalone
 game images and their pinned whole-file SHA-256 matches remain incomplete;
 C conversion has not started.
+
+The remaining music-driver block now extends through retail campaign offset
+355DCh. It preserves channel/voice record operations, callback state, interrupt
+flags, port writes, shared returns, and explicit zero alignment. Adjacent runtime
+helpers restore signed decimal parsing, standard-stream initialization and close
+entries, DOS file deletion, fatal memory reporting, and base-36 integer output.
+The digit alphabet is declared as a 37-byte string. The prologues place the
+fatal/conversion group before the stream helpers; edition offsets preserve that
+ordering without duplicating comparison ranges.
+
+The formatted-input engine and its conversion, pushback, scanset and assignment
+helpers now match, along with bounded/unbounded ASCII case-insensitive compares.
+Six decoded instructions explicitly retain original operand/segment or repeat/
+operand prefix ordering that NASM otherwise reverses. Those instruction forms
+contain no LE operands, and their complete bytes match all four editions.
+
+These 35 source blocks add 7,628 unique bytes and 237 LE relocation sites per
+edition. Every byte and LE source/object/target/record-width check passes.
+Source coverage is now 65.60%, 75.89%, 64.20%, and 73.87%; payload-only
+contributions are
+36.39%, 47.07%, 35.73%, 45.91% of original file sizes. Complete standalone
+game builds and their pinned whole-file SHA-256 matches remain incomplete;
+C conversion has not started.
