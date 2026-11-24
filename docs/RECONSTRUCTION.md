@@ -1097,3 +1097,27 @@ contributions are
 37.56%, 48.41%, 36.87%, 47.22% of original file sizes. Complete standalone
 game builds and their pinned whole-file SHA-256 matches remain incomplete;
 C conversion has not started.
+
+The runtime/library block now extends through retail campaign offset 37AD5h.
+It restores floating-format callback setup, x87 detection and initialization,
+context save/restore, extender-specific interrupt/exception handling, exponential
+calculation and power-error dispatch. The two exponential comparison limits are
+explicit IEEE binary64 bit patterns. File open/read/close/seek wrappers, vector
+helpers, PIC acknowledgement, word-scanning string comparison, port routines,
+floating-format/input callbacks, and bit-level double-to-float conversion retain
+their original instructions and contracts.
+
+The two adjacent interrupt entries retain register/segment saves and IRETD.
+Their trailing zero region and the leading alignment before the port helper are
+separate data declarations, preserving actual callable boundaries. Shared stack
+entries, WAIT/control-word operations, machine-control instructions, saved
+vectors, and failure paths remain explicit assembly. Unclassified helper
+contracts retain address-based names.
+
+These 62 source blocks add 5,095 unique bytes and 149 LE relocation sites per
+edition. Every byte and LE source/object/target/record-width tuple matches in
+the full verifier. Source coverage is 68.14%, 78.80%, 66.69%, and 76.71%;
+payload-only contributions are
+38.93%, 49.98%, 38.21%, 48.75% of original file sizes. Complete standalone
+game images and their pinned whole-file SHA-256 matches remain incomplete;
+C conversion has not started.
