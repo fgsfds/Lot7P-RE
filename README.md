@@ -2,19 +2,21 @@
 
 Matching reconstruction of Legend of the Seven Paladins 3D for DOS.
 
-| Release | Program | Restoration |
-| --- | --- | ---: |
-| Retail 1.00 | `LAART000.DAT` | 27.59% |
-| Retail 1.00 | `LTART000.DAT` | 36.99% |
-| 1994-11-04 patch | `LAART000.DAT` | 27.09% |
-| 1994-11-04 patch | `LTART000.DAT` | 36.06% |
-| Both releases | `75.EXE` | 100.00% |
+| Release | Program | Source coverage | Code/data only |
+| --- | --- | ---: | ---: |
+| Retail 1.00 | `LAART000.DAT` | 54.01% | 27.59% |
+| Retail 1.00 | `LTART000.DAT` | 62.60% | 36.99% |
+| 1994-11-04 patch | `LAART000.DAT` | 52.83% | 27.09% |
+| 1994-11-04 patch | `LTART000.DAT` | 60.90% | 36.06% |
+| Both releases | `75.EXE` | 100.00% | N/A |
 
-Restoration is the fraction of each original file independently reproduced
-and checked byte for byte, including reproducible padding. Shared ranges
-checked by multiple routines count once. The verifier
-reports LE loader bytes separately because it still reads their relocation
-records from the originals.
+Source coverage is the fraction of each original file independently assembled
+from tracked declarations and checked byte for byte, including reproducible
+padding. Shared ranges count once. It now includes the independently built
+LE header, tables, fixup records, and loader padding. Code/data-only coverage
+excludes those loader bytes, making the earlier payload progress comparable.
+Complete standalone game executables remain unfinished; C conversion has not
+started.
 
 ## Build the launcher
 
@@ -27,6 +29,17 @@ python tools/build_launcher.py 75.EXE --nasm /path/to/nasm
 This builds the shared launcher from source and checks its SHA-256 before
 writing the executable.
 
+## Build an LE loader fragment
+
+```text
+python tools/build_le_loader.py retail-1.00 LAART000.DAT retail-LA.le-loader.bin --nasm /path/to/nasm
+```
+
+Choose either release and either game program. This builds and hash-checks
+only the LE loader fragment from assembly declarations, without original
+files. It excludes the DOS extender stub and object payloads and is not a
+runnable game executable.
+
 ## Verify
 
 Run with Python 3.10 or later and NASM. Use the archive's `binaries/lot7p`
@@ -38,8 +51,9 @@ python tools/verify.py /path/to/archive/binaries/lot7p --nasm /path/to/nasm
 
 The verifier checks the complete launcher and the reconstructed game
 spans byte for byte against both releases. The four game executables
-remain in progress. Their LE loaders are re-encoded from metadata and
-fixups read from the originals.
+remain in progress. LE loader fragments are assembled from tracked source
+and hash-checked. Reference metadata is still parsed to locate payload spans
+and check their fixups; it is not a loader-build input.
 
 [Executable layout and launcher findings](docs/RECONSTRUCTION.md)
 
@@ -48,3 +62,7 @@ Coverage accounting tests:
 ```text
 python -m unittest discover -s tests
 ```
+
+Set `LOT7P_TEST_NASM` to the NASM executable to enable the isolated loader
+build test. It copies only loader source and its builder into a fresh tree,
+without the archive, `le.py`, or `verify.py`, and builds all four variants.

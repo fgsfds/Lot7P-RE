@@ -12,7 +12,7 @@ Read repository `AGENTS.md` and `docs/RESTORATION-WORKFLOW.md` once per task. Lo
 - Restore instruction source and explicit code/data/layout symbols. Reference files may guide analysis and verification; no production fallback may copy unknown spans or load original relocation records.
 - Compare the entire proposed span and every LE relocation site, object, target, and record width in all affected builds. Integrate serially into the real source/verifier. A source or metadata change invalidates prior acceptance evidence.
 - Run the current verifier and appropriate tests from the workflow. Record source revision, commands, tool identities, output, and first mismatch in scratch. Report only verified comparison ranges, with shared ranges counted once.
-- The launcher already has a standalone hash-checked build. The game verifier still parses originals for loader metadata. Do not confuse a green span verifier with completed game images.
+- The launcher and LE loader fragments have standalone hash-checked builds. Game span verification still parses references to locate payloads and check fixups. Loader fragments emit tracked declarations without reading those references. Do not confuse a green span verifier with completed game images.
 - Before declaring stage one complete, build all four game images and the launcher from source without original files, then compare complete fresh outputs to every pinned whole-file SHA. Only after this passes may C conversion start.
 
 ## C stage

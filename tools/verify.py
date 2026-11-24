@@ -8,7 +8,8 @@ import subprocess
 from struct import pack
 from tempfile import TemporaryDirectory
 
-from le import LE_OFFSET, PAGE_SIZE, parse, serialize_loader
+from le import LE_OFFSET, PAGE_SIZE, parse
+from build_le_loader import build_le_loader
 
 ROOT = Path(__file__).resolve().parents[1]
 RETAIL = "retail-1.00"
@@ -4281,12 +4282,11 @@ def verify(reference, nasm):
             layout, pages, data_at = parse(blob)
             if hashlib.sha256(blob[:LE_OFFSET]).hexdigest() != STUB_HASH:
                 raise ValueError(f"{label}: unexpected DOS extender stub")
-            loader = serialize_loader(layout, pages)
+            loader = build_le_loader(nasm, work, version, name)
             if len(loader) != data_at - LE_OFFSET:
                 raise ValueError(f"{label}: loader size differs")
-            compare(blob, LE_OFFSET, loader, f"{label} LE loader")
-            # Loader records still depend on the originals and stay outside restoration.
             blob = VerifiedImage(blob)
+            compare(blob, LE_OFFSET, loader, f"{label} source-only LE loader")
             stack_base, env_block, bss_start, bss_end = RUNTIME_GLOBALS[(version, name)]
             init, main_wrapper = STARTUP_CALLS[(version, name)]
             runtime = assemble(nasm, work, "game/runtime_entry",
@@ -4462,7 +4462,7 @@ def verify(reference, nasm):
             music_playback = verify_music_playback(blob, data_at, pages, nasm, work, version, name)
             matched = blob.restored_bytes()
             print(f"{label}: {matched}/{len(blob)} restored bytes ({matched / len(blob):.2%}), "
-                  f"{len(loader)} loader bytes checked separately")
+                  f"{len(loader)} source-only loader bytes included")
 
 
 def main():

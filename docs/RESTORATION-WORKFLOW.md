@@ -9,19 +9,20 @@ From the repository root, with Python 3.10+ and NASM:
 ```text
 python tools/verify.py <archive/binaries/lot7p> --nasm <nasm-executable>
 python tools/build_launcher.py <fresh-output/75.EXE> --nasm <nasm-executable>
+python tools/build_le_loader.py retail-1.00 LAART000.DAT <fresh-output/retail-LA.le-loader.bin> --nasm <nasm-executable>
 python -m unittest discover -s tests
 git diff --check
 ```
 
 Keep scratch and generated outputs in ignored `work/` when working within the repository. The archive path is supplied by the operator and may be outside this checkout; it must contain both `retail-1.00` and `patched-1994-11-04`. Check reference identities against `TARGETS` in `tools/verify.py`. Run checks appropriate to the changed code; broader testing is warranted for verifier/tooling changes, not every documentation edit.
 
-The verifier assembles source spans, compares exact bytes and LE sites/objects/targets/record widths, and counts the union of successfully reproduced ranges. Its LE loader checks still parse original metadata and are reported separately. It does not build complete standalone game images. The launcher builder rebuilds and hash-checks the full launcher. An old output hash is not current-source acceptance.
+The verifier assembles source spans, compares exact bytes and LE sites/objects/targets/record widths, and counts the union of successfully reproduced ranges. LE loader fragments are independently assembled from tracked typed declarations, hash-checked, and included in the source-coverage union. The verifier still parses reference metadata to locate/check payload spans. It does not build complete standalone game images. The launcher builder rebuilds and hash-checks the full launcher. An old output hash is not current-source acceptance.
 
 ## Stage-one completion gate
 
 Reconstruct every required DOS stub, loader/header/fixup record, code/data region, and padding span. Add a real source-only whole-image builder; do not document a hypothetical command as implemented. Build all four game executables and the launcher in fresh output paths with the originals absent from the build environment. Verify every full SHA-256 against the pinned targets, and optionally compare with separately verified originals afterward. Missing or copied unknown bytes do not qualify.
 
-Until that gate passes, report assembly restoration percentages as span coverage, loader verification separately, full game-image completion as incomplete, and C conversion as not started. Do not count generated files or line counts as progress.
+Until that gate passes, report assembly restoration percentages as span coverage, loader contribution and code/data coverage separately, full game-image completion as incomplete, and C conversion as not started. Do not count generated files or line counts as progress.
 
 ## Stage two
 
@@ -30,3 +31,5 @@ After stage one, establish and pin compiler/tool identities, flags, ABI and obje
 ## Checkpoints and evidence
 
 Freeze tracked inputs during builds. Save long diagnostics, source snapshots/hashes, tool identities, commands, and first mismatches in ignored scratch. Update `README.md` and `docs/RECONSTRUCTION.md` from current measured evidence. The integrator stages only the intended files, checks that the commit tree equals the verified source tree, and creates an unsigned commit. Use a normal fast-forward push; with a connector, require `force=false` and the freshly inspected expected head. Do not use force pushes or force-with-lease. Stop and reconcile unexpected remote advancement or a non-fast-forward rejection. Verify the remote SHA and signature status afterward. Hand an active restoration push's exact SHA to a bounded CI monitor; absence of workflows does not prove CI success. A configuration-only change does not start restoration or a CI watch by itself.
+
+The isolated loader integration test requires `LOT7P_TEST_NASM` (or NASM on PATH). It builds all four fragments from a minimal copied source tree containing neither the archive nor the parser/verifier. Fragment SHA-256 checks do not qualify complete game images.

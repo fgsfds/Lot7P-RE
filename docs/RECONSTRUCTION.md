@@ -14,9 +14,10 @@ version number remains unidentified. [Pinned archive](https://github.com/fgsfds/
 All four game executables share a DOS extender stub ending at file offset
 `0x28b8`. Their LE headers describe 4 KiB pages, a code object at logical
 `0x10000`, and a data object at logical `0x50000`. The startup code
-contains a Watcom runtime banner with a 1993 copyright. The verifier
-regenerates the LE tables and alignment from parsed metadata and checks the
-zero-filled gap after the code object. NASM independently assembles the
+contains a Watcom runtime banner with a 1993 copyright. The source-only LE builder
+assembles headers, tables, typed fixup declarations, and alignment without
+reference files. The verifier compares that fragment and checks the zero-filled
+gap after the code object. NASM independently assembles the
 616-byte entry and exit sequence and 130 bytes of callback dispatch for
 each build. Verification checks 31 LE relocations in those spans. The shared
 code copies the DOS command tail, scans for the `no87` environment setting,
@@ -689,8 +690,9 @@ relocation sites per executable across both releases.
 Restoration totals count the union of successfully compared file ranges.
 Shared helper tails and strings checked by multiple routines contribute
 once. This corrects 102 bytes of duplicate counts per game executable in
-the earlier arithmetic totals. LE loader checks remain separate because
-their fixup records still come from the originals.
+the earlier arithmetic totals. At that checkpoint, LE loader checks remained separate because
+their fixup records still came from the originals. The source-only loader
+checkpoint below removes that build dependency.
 
 The masked texture-column drawer shares the solid-wall drawer's texture
 wrapping, clip intersection, and palette/shade setup, while preserving
@@ -883,3 +885,24 @@ campaign build, or 2,620 unique bytes and 105 sites per prologue build. The
 prologue-only callback binding accounts for the extra relocation. Comparison
 ranges remain counted once. Standalone whole-game assembly is incomplete,
 and C conversion has not started.
+
+The four LE loader fragments now assemble independently from a common header/
+object/page/name/fixup encoder and four explicit declaration files. The files
+specify page-relative signed source offsets, target objects and offsets, and
+the original two- or four-byte target-record widths. Record order, cross-page
+entries, page offsets, module names, and final 512-byte alignment are retained.
+The fragments contain 11,815 / 9,906 / 11,801 / 9,906 fixup records in retail
+campaign/prologue and patched campaign/prologue respectively. Their exact
+sizes are 98,632 / 83,272 / 98,120 / 82,760 bytes. All four pinned fragment
+SHA-256 checks and complete comparisons with separately identified references
+pass. An isolated test copies only the builder and loader assembly files into
+a fresh tree and rebuilds all variants without the archive, parser, or verifier.
+
+Those loader bytes now qualify for independently restored source coverage and
+are counted once. The source-coverage totals therefore rise to 54.01%, 62.60%,
+52.83%, and 60.90%; code/data-only coverage remains 27.59%, 36.99%, 27.09%,
+and 36.06%. No new payload instruction bytes are claimed in this checkpoint.
+The fragments begin at file offset 28B8h and exclude the DOS extender stub and
+both object payloads. They are not complete game executables, and these
+fragment hashes are distinct from the pinned whole-game hashes. Source-only
+whole-game assembly and the subsequent C conversion remain incomplete.
