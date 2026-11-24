@@ -39,15 +39,15 @@ The accepted complete assembly baseline remains commit `95d1638e7067c37d363ccc94
 After stage one, establish and pin compiler/tool identities, flags, ABI and object-binding rules. Convert complete routines to C with defined semantics, retaining assembly until each replacement qualifies. Link replacements into the same production build and require fresh complete SHA matches. Distinguish assembly-free C, mixed C/inline assembly, remaining assembly, and unknown bytes through measured attribution. Consult the compiler-research skill only for a concrete question.
 
 The optional C production path uses `build_game.py --wcc386 <watcom/binw/wcc386.exe>
---dosbox <dosbox.exe>` in addition to the existing output and NASM arguments.
+--wcc386-95b <watcom-9.5b/binw/wcc386.exe> --dosbox <dosbox.exe>` in addition to the existing output and NASM arguments.
 `tools/build_c.py` pins tool hashes and flags and rejects unsupported OMF binding.
-`tools/qualify_c.py <references> <fresh-scratch> --wcc386 <compiler> --dosbox <emulator>`
+`tools/qualify_c.py <references> <fresh-scratch> --wcc386 <compiler> --wcc386-95b <legacy-compiler> --dosbox <emulator>`
 separately compares complete C routines/constants and LE tuples against the pinned originals.
-Set `LOT7P_TEST_WCC386` and `LOT7P_TEST_DOSBOX` to enable the additional isolated
+Set `LOT7P_TEST_WCC386`, `LOT7P_TEST_WCC386_95B`, and `LOT7P_TEST_DOSBOX` to enable the additional isolated
 C-mode whole-image test. A passing private probe is not production attribution.
 
 The CLI writes `C-ATTRIBUTION.JSON` after every complete image hash passes.
-It reports the actual build mode, C instruction bytes, C data bytes, and their
+It reports the actual build mode, compiler profile names, C instruction bytes, C data bytes, and their
 share of complete file sizes. Overlapping placements count once; conflicting
 code/data claims fail. An assembly-mode build overwrites the report with zero
 C bytes. Typed constants require confirmed readers/layouts and actual compiler
@@ -96,3 +96,36 @@ Freeze tracked inputs during builds. Save long diagnostics, source snapshots/has
 The isolated prefix integration test requires `LOT7P_TEST_NASM` (or NASM on PATH). It builds all four MZ-plus-LE prefixes from a minimal copied source tree containing neither the archive nor the parser/verifier. Fragment SHA-256 checks do not qualify complete game images.
 
 The shared DOS stub and full MZ-plus-LE prefixes also build without references. The isolated integration test now builds all four prefixes. Prefixes still exclude the object payloads and do not qualify whole-game hashes.
+
+## Qualified compiler profiles
+
+The default `watcom-10.5` profile retains `-3r -mf -s -os` and checks the
+compiler and W32RUN hashes. The `watcom-9.5b` profile uses `-4r -mf -s -ot -or`
+and checks the compiler and DOS/4GW hashes instead. Both use the pinned emulator.
+Each registry entry selects its profile; all required profiles validate before any
+compilation. Each profile stages only its verified compiler/runtime bytes in a
+fresh private tool root, checking the copied buffers again before mounting them.
+DOS filename aliases or later changes to the input tools cannot select a different
+executable. No profile shares mutable flags or runtime metadata with another.
+
+For a legacy-profile probe, use the regular probe CLI with
+`--profile watcom-9.5b --wcc386 <watcom-9.5b/binw/wcc386.exe>`; no second compiler
+is needed for that single-entry probe. Full C production and qualification use
+both `--wcc386 <10.5-compiler>` and `--wcc386-95b <9.5b-compiler>`.
+
+The 9.5b compiler SHA-256 is
+`5e6a7b26b2016eb979ead2d6874100aed9da1ddee1047a7a104824f8afbd19dc`;
+its DOS/4GW runtime is
+`580f164bd05b438262267a7e03984529b56e3096ee158d5d2b0e6f159520d4c3`.
+Place these as `binw/wcc386.exe` and `binw/dos4gw.exe` under the supplied legacy
+tool root. W32RUN is neither required nor validated for this profile.
+
+The input media is the preservation archive
+[Sybase - Watcom C++ 9.5b.zip](https://archive.org/download/watcom-c-cpp-compilers-collection/watcom-9.5/discmaster/Sybase%20-%20Watcom%20C++%209.5b.zip),
+SHA-256 `7844d74f6f6f3ce95c7a0c92f7393c5d8fa200ecf26e5069ba7e93051e21672f`.
+It contains base packs plus A/B patches. Original WPACK unpacks `WCC386.DOS`,
+`DOS4GW.WPK`, and `BPATCH.WPK`; BPATCH applies the available A/B compiler/runtime
+patches in their original order. Check the resulting file hashes above, rather
+than trusting the ZIP label. See the [preservation project](https://github.com/second-impressions/watcom-compilers)
+for media checksums and original-driver extraction details. No compiler media
+or extracted binaries are tracked in this repository.

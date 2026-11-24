@@ -32,6 +32,14 @@ class CAttributionTests(unittest.TestCase):
         self.assertEqual(report["mode"], "assembly")
         self.assertEqual(report["c_total_bytes"], 0)
 
+    def test_only_compiled_profiles_are_reported(self):
+        legacy = "src/game/compare_strings_ignore_case.asm"
+        fixture = manifest()
+        fixture["assemblies"][0]["source"] = legacy
+        report = c_attribution(fixture, {legacy: b"abc"})
+        self.assertEqual(report["compiler_profiles"], ["watcom-9.5b"])
+        self.assertEqual(c_attribution(fixture, {})["compiler_profiles"], [])
+
     def test_conflicting_instruction_and_data_claims_fail(self):
         with self.assertRaises(ValueError):
             c_attribution(manifest(data_offset=2), {CODE: b"abc", DATA: b"xy"})

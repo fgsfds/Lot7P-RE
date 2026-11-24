@@ -17,6 +17,11 @@ TOOL_HASHES = {
     "w32run.exe": "f3b2864d171319728baaf95c1188e7b98d5b9ce2bb13768b5272e3ec5c94f4f4",
     "dosbox.exe": "c519d2bea066a11fae2c3c5baab4ec7c08db5b92200aa7dd7bc348682262e59e",
 }
+LEGACY_FLAGS = ("-4r", "-mf", "-s", "-ot", "-or")
+LEGACY_TOOL_HASHES = {
+    "wcc386.exe": "5e6a7b26b2016eb979ead2d6874100aed9da1ddee1047a7a104824f8afbd19dc",
+    "dos4gw.exe": "580f164bd05b438262267a7e03984529b56e3096ee158d5d2b0e6f159520d4c3",
+}
 REPLACEMENTS = {
     "src/game/runtime_zero_result.asm": {
         "source": "src/c/runtime_zero_result.c",
@@ -106,6 +111,13 @@ REPLACEMENTS = {
         "rel32": [{"offset": 2, "symbol": "lot7p_random_state_address_",
                    "define": "RANDOM_STATE_ADDRESS", "target_source": "src/game/random_state_address.asm"}],
     },
+    "src/game/compare_strings_ignore_case.asm": {
+        "source": "src/c/compare_strings_ignore_case.c",
+        "symbol": "lot7p_compare_strings_ignore_case_",
+        "profile": "watcom-9.5b",
+        "size": 55,
+        "sha256": "08f06f39dc0a31255acc90c2a2398fefc8815c97b5975818746aaf694546cb44",
+    },
 }
 
 
@@ -139,31 +151,74 @@ def c_attribution(manifest, compiled):
     code = sum(image["c_code_bytes"] for image in images)
     data = sum(image["c_data_bytes"] for image in images)
     return dict(format=1, mode="mixed-c-assembly" if compiled else "assembly",
+                compiler_profiles=sorted({REPLACEMENTS[name].get("profile", "watcom-10.5")
+                                          for name in compiled}),
                 images=images, total_file_bytes=total, c_code_bytes=code,
                 c_data_bytes=data, c_total_bytes=code+data,
                 c_percent=100*(code+data)/total)
 
 
 
-def compile_replacements(wcc386, dosbox, work, entries=None):
-    """Compile pinned sources windowlessly; retain logs/object/code/evidence."""
-    wcc386, dosbox = Path(wcc386).resolve(strict=True), Path(dosbox).resolve(strict=True)
-    tools = {"wcc386.exe": wcc386, "w32run.exe": wcc386.with_name("w32run.exe"),
-             "dosbox.exe": dosbox}
-    for name, path in tools.items():
-        if hashlib.sha256(path.read_bytes()).hexdigest() != TOOL_HASHES[name]:
-            raise ValueError(f"Unqualified tool identity: {name}")
-    if wcc386.name.lower() != "wcc386.exe" or wcc386.parent.name.lower() != "binw":
+def compiler_profile(profile, wcc386, wcc386_95b=None):
+    """Resolve only the compiler/runtime pair qualified for this entry."""
+    if profile == "watcom-10.5":
+        compiler, flags = Path(wcc386), FLAGS
+        hashes = {name: TOOL_HASHES[name] for name in ("wcc386.exe", "w32run.exe")}
+    elif profile == "watcom-9.5b":
+        if wcc386_95b is None:
+            raise ValueError("watcom-9.5b replacements require --wcc386-95b")
+        compiler, flags, hashes = Path(wcc386_95b), LEGACY_FLAGS, LEGACY_TOOL_HASHES
+    else:
+        raise ValueError(f"Unknown qualified compiler profile: {profile}")
+    compiler = compiler.resolve(strict=True)
+    if compiler.name.lower() != "wcc386.exe" or compiler.parent.name.lower() != "binw":
         raise ValueError("Expected Watcom root/binw/wcc386.exe")
-    results = {}
+    for name, expected in hashes.items():
+        tool = compiler if name == "wcc386.exe" else compiler.with_name(name)
+        if hashlib.sha256(tool.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Unqualified {profile} tool identity: {name}")
+    return compiler, flags, dict(hashes)
+
+
+def stage_compiler(compiler, hashes, destination):
+    """Mount only verified tool bytes, with unambiguous DOS filenames."""
+    binw = Path(destination) / "binw"
+    binw.mkdir(parents=True, exist_ok=False)
+    for name, expected in hashes.items():
+        source = compiler if name == "wcc386.exe" else compiler.with_name(name)
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise ValueError(f"Compiler tool changed after validation: {name}")
+        (binw / name).write_bytes(data)
+    return binw.parent
+
+
+def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None):
+    """Compile each leaf with its pinned profile; never fall back to assembly."""
     entries = REPLACEMENTS if entries is None else entries
+    requested = {entry.get("profile", "watcom-10.5") for entry in entries.values()}
+    if requested - {"watcom-10.5", "watcom-9.5b"}:
+        raise ValueError("Unknown qualified compiler profile")
+    if "watcom-9.5b" in requested and wcc386_95b is None:
+        raise ValueError("watcom-9.5b replacements require --wcc386-95b")
+    dosbox = Path(dosbox).resolve(strict=True)
+    dosbox_hash = hashlib.sha256(dosbox.read_bytes()).hexdigest()
+    if dosbox_hash != TOOL_HASHES["dosbox.exe"]:
+        raise ValueError("Unqualified tool identity: dosbox.exe")
+    profiles = {name: compiler_profile(name, wcc386, wcc386_95b)
+                for name in sorted(requested)}
+    mounts = {name: stage_compiler(compiler, hashes, Path(work)/"toolchains"/name)
+              for name, (compiler, _, hashes) in profiles.items()}
+    results = {}
     for number, (assembly, entry) in enumerate(entries.items()):
+        profile = entry.get("profile", "watcom-10.5")
+        compiler, flags, tools = profiles[profile]
         directory = (Path(work) / f"c{number:03}").resolve()
         directory.mkdir(parents=True, exist_ok=False)
         source = ROOT / entry["source"]
         shutil.copyfile(source, directory / "LEAF.C")
         batch = ("@echo off\nset PATH=W:\\BINW\nset WATCOM=W:\\\nc:\n"
-                 "W:\\BINW\\WCC386.EXE LEAF.C " + " ".join(FLAGS) +
+                 "W:\\BINW\\WCC386.EXE LEAF.C " + " ".join(flags) +
                  " -fo=LEAF.OBJ >COMPILE.LOG\nif errorlevel 1 goto failed\n"
                  "echo OK>STATUS.TXT\ngoto done\n:failed\necho FAILED>STATUS.TXT\n:done\nexit\n")
         (directory / "BUILD.BAT").write_text(batch, encoding="ascii", newline="\r\n")
@@ -172,7 +227,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None):
         environment = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
         command = [str(dosbox), "-conf", str(directory / "DOSBOX.CONF"), "-noautoexec",
                    "-noconsole", "-c", f'mount c "{directory}"', "-c",
-                   f'mount w "{wcc386.parent.parent}"', "-c", "c:", "-c", "call build.bat"]
+                   f'mount w "{mounts[profile]}"', "-c", "c:", "-c", "call build.bat"]
         with (directory / "HOST.LOG").open("wb") as log:
             subprocess.run(command, env=environment, stdout=log, stderr=subprocess.STDOUT,
                            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
@@ -186,7 +241,8 @@ def compile_replacements(wcc386, dosbox, work, entries=None):
         if len(code) != entry["size"] or hashlib.sha256(code).hexdigest() != entry["sha256"]:
             raise ValueError(f"{entry['source']}: unqualified compiler bytes")
         (directory / "LEAF.BIN").write_bytes(code)
-        evidence = dict(entry, flags=FLAGS, tools=TOOL_HASHES, assembly=assembly,
+        evidence = dict(entry, profile=profile, flags=flags,
+                        tools=dict(tools, **{"dosbox.exe": dosbox_hash}), assembly=assembly,
                         source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                         object_sha256=hashlib.sha256(obj).hexdigest(),
                         omf_fixups=len(fragment.bindings) if isinstance(fragment, Rel32Fragment) else 0)
