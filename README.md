@@ -2,7 +2,7 @@
 
 Matching reconstruction of Legend of the Seven Paladins 3D for DOS.
 
-| Release | Program | Source coverage | Object payload only |
+| Release | Program | Source coverage | Payload share of file |
 | --- | --- | ---: | ---: |
 | Retail 1.00 | `LAART000.DAT` | 100.00% | 70.79% |
 | Retail 1.00 | `LTART000.DAT` | 100.00% | 71.18% |
@@ -13,12 +13,15 @@ Matching reconstruction of Legend of the Seven Paladins 3D for DOS.
 Source coverage is the fraction of each original file independently assembled
 from tracked declarations and checked byte for byte, including reproducible
 padding. Shared ranges count once. It includes the independently built DOS stub and
-LE header, tables, fixup records, and loader padding. Object-payload-only coverage
-excludes the DOS stub and LE loader bytes, making the earlier payload progress comparable.
+LE header, tables, fixup records, and loader padding. The payload-share column is
+the fraction of each whole file occupied by reconstructed object payloads. It excludes DOS stub and LE loader bytes; values below 100% do not
+mean those bytes are missing. Complete source coverage is 100%.
 All four complete game images and the shared launcher now build without originals
 and match their pinned SHA-256 values. An isolated integration test repeats the
 build with neither the archive nor the verifier/parser present. Production C
 attribution is currently 0.00%; C replacements must retain these exact outputs.
+
+[Human-readable retail-to-patch changelog](docs/PATCH-1994-11-04.md)
 
 ## Build all complete images
 
@@ -73,8 +76,8 @@ python tools/verify.py /path/to/archive/binaries/lot7p --nasm /path/to/nasm
 ```
 
 The verifier checks the complete launcher and the reconstructed game
-spans byte for byte against both releases. The four game executables
-remain in progress. LE loader fragments are assembled from tracked source
+spans byte for byte against both releases. The four complete game executables also
+pass the standalone production build. LE loader fragments are assembled from tracked source
 and hash-checked. Reference metadata is still parsed to locate payload spans
 and check their fixups; it is not a loader-build input.
 
