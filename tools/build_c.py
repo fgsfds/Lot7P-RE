@@ -52,6 +52,27 @@ REPLACEMENTS = {
         "size": 128,
         "sha256": "a350af5fb595cd9c22368e259dc2c12186bd1c60341ee48acc8bc72c26089f05",
     },
+    "src/game/integer_digits.asm": {
+        "source": "src/c/integer_digits.c",
+        "symbol": "_lot7p_integer_digits",
+        "kind": "data",
+        "size": 37,
+        "sha256": "be149e90794daca621037591f18f882d29a217dee550adbd1a9ed33080a7e664",
+    },
+    "src/game/scan_integer_digits.asm": {
+        "source": "src/c/integer_digits.c",
+        "symbol": "_lot7p_integer_digits",
+        "kind": "data",
+        "size": 37,
+        "sha256": "be149e90794daca621037591f18f882d29a217dee550adbd1a9ed33080a7e664",
+    },
+    "src/game/dma_channel_descriptors.asm": {
+        "source": "src/c/dma_channel_descriptors.c",
+        "symbol": "_lot7p_dma_channels",
+        "kind": "data",
+        "size": 256,
+        "sha256": "e0831cc677e720e64523893974b6c63d036b186bfe403464bd2d7aba932916a2",
+    },
 }
 
 
@@ -185,7 +206,7 @@ def extract_leaf(blob, symbol):
         raise ValueError("Malformed OMF index or name") from error
 
 
-def compile_replacements(wcc386, dosbox, work):
+def compile_replacements(wcc386, dosbox, work, entries=None):
     """Compile pinned sources windowlessly; retain logs/object/code/evidence."""
     wcc386, dosbox = Path(wcc386).resolve(strict=True), Path(dosbox).resolve(strict=True)
     tools = {"wcc386.exe": wcc386, "w32run.exe": wcc386.with_name("w32run.exe"),
@@ -196,7 +217,8 @@ def compile_replacements(wcc386, dosbox, work):
     if wcc386.name.lower() != "wcc386.exe" or wcc386.parent.name.lower() != "binw":
         raise ValueError("Expected Watcom root/binw/wcc386.exe")
     results = {}
-    for number, (assembly, entry) in enumerate(REPLACEMENTS.items()):
+    entries = REPLACEMENTS if entries is None else entries
+    for number, (assembly, entry) in enumerate(entries.items()):
         directory = (Path(work) / f"c{number:03}").resolve()
         directory.mkdir(parents=True, exist_ok=False)
         source = ROOT / entry["source"]

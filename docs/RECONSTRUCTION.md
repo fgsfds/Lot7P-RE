@@ -1315,9 +1315,9 @@ about the original compiler or other routines.
 
 The production builder optionally substitutes the extracted C object code for
 that assembly manifest entry. All four complete game SHA-256 values and the
-shared launcher hash remain exact. C attribution is now 171 bytes per game,
-684 bytes across all five complete images: 0.047630% of combined file sizes.
-This includes 172 instruction bytes and 512 readonly data bytes across the four
+shared launcher hash remain exact. C attribution is now 501 bytes per game,
+2,004 bytes across all five complete images: 0.139548% of combined file sizes.
+This includes 172 instruction bytes and 1,832 readonly data bytes across the four
 games. No inline assembly is present in the C source. Remaining fragments retain
 their accepted assembly sources. The isolated
 complete-build tests exercise both the assembly baseline and C mode without
@@ -1354,7 +1354,25 @@ it without adding support for separate data segments or relocations. The roundin
 routine retains its two CS-relative dword mask reads and both code-object LE
 references at the original offsets and widths in every game.
 
-All 24 current C span/LE qualifications pass, as do all 16 tests. Fresh isolated
+Both 37-byte base-36 digit alphabets now compile from a C character-array
+initializer, including their final NUL. They retain distinct historical placements
+for the earlier and later unsigned integer-formatting routines. Both consumers
+read single characters through their original CS-relative table relocations.
+
+The DMA channel table now compiles from eight typed C records. Its eight dword
+fields are availability, byte/word channel selection, and the mask, mode,
+flip-flop, page, address, and count ports. A compile-time size check fixes each
+record at 32 bytes. The four DMA consumers read these fields at the original
+offsets and never modify the descriptor array. All 28 incoming reader relocations
+for the new tables retain object one, their original target addresses, and
+four-byte record widths across the four games.
+
+`tools/probe_c.py` now runs a single candidate with the pinned tools and current
+flags without changing the production registry. It preserves object and byte
+comparisons in fresh scratch. An intentional alphabet mismatch is rejected at
+zero-based byte 34, and even a matching probe reports `production_qualified=false`.
+
+All 36 current C span/LE qualifications pass, as do all 16 tests. Fresh isolated
 and production builds retain all five complete pinned hashes. The production CLI
 now writes `C-ATTRIBUTION.JSON` only after complete-image acceptance. It records
 the actual build mode, C instructions, C data, and complete-file denominators;

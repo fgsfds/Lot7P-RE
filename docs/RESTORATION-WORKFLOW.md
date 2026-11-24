@@ -53,6 +53,20 @@ code/data claims fail. An assembly-mode build overwrites the report with zero
 C bytes. Typed constants require confirmed readers/layouts and actual compiler
 object evidence, as described in the exact-restoration skill's C stage.
 
+For a single candidate under the current pinned compiler flags, run:
+
+```text
+python tools/probe_c.py src/c/dma_channel_descriptors.c src/game/dma_channel_descriptors.asm _lot7p_dma_channels <fresh-scratch> --kind data --nasm <nasm> --wcc386 <compiler> --dosbox <emulator>
+```
+
+The command performs one windowless compile, preserving source copies, batch and
+compiler logs, object bytes, and `PROBE.JSON`. The report includes expected/actual
+sizes and hashes and the first differing byte. Optional `--define NAME=VALUE`
+arguments affect the NASM reference assembly. Probe entries never alter the
+production registry, and `production_qualified` remains false even on an exact
+match. A fresh scratch directory is required; lease, budget, reference qualification
+and complete-build requirements still apply.
+
 ## Checkpoints and evidence
 
 Freeze tracked inputs during builds. Save long diagnostics, source snapshots/hashes, tool identities, commands, and first mismatches in ignored scratch. Update `README.md` and `docs/RECONSTRUCTION.md` from current measured evidence. The integrator stages only the intended files, checks that the commit tree equals the verified source tree, and creates an unsigned commit. Use a normal fast-forward push; with a connector, require `force=false` and the freshly inspected expected head. Do not use force pushes or force-with-lease. Stop and reconcile unexpected remote advancement or a non-fast-forward rejection. Verify the remote SHA and signature status afterward. Hand an active restoration push's exact SHA to a bounded CI monitor; absence of workflows does not prove CI success. A configuration-only change does not start restoration or a CI watch by itself.
