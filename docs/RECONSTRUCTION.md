@@ -1245,3 +1245,24 @@ region and initialized-data gaps remain unfinished.
 Source coverage is 83.99%, 97.98%, 82.19%, 95.42%; payload-only contributions are
 54.78%, 69.16%, 53.71%, 67.46% of original file sizes. Complete standalone game images
 and their pinned whole-file SHA-256 matches remain incomplete; C has not started.
+
+
+The remaining campaign game-logic region is now edition-selected assembly:
+retail 24D4h through F420h and patched 2452h through F2C3h. All instructions,
+state operands, direct-call continuations, branches, and zero alignment match.
+Nine switch tables contain 110 symbolic code pointers per campaign build.
+The adjacent descending case-value array is 29 explicit words; its REPNE SCASW
+consumer retains its original count of 30 and the exact adjacency to the first
+word of the following 30-entry pointer table. That layout is preserved without
+substituting a different lookup algorithm.
+
+The new block adds 53,068 retail and 52,849 patched campaign bytes, with 3,463
+and 3,450 LE sites respectively. It emits no prologue bytes. Every current-source
+byte and LE source/object/target/record-width tuple matches in the full verifier;
+coverage-union tests pass. All four code objects now have complete verified
+source coverage, including their alignment/data declarations. Initialized data
+still has six uncovered regions per executable; this is not yet a standalone
+whole-game build or a complete output-SHA result.
+Source coverage is 98.21%, 97.98%, 96.05%, 95.42%; payload-only contributions are
+69.00%, 69.16%, 67.57%, 67.46% of original file sizes. Complete standalone game images
+and their pinned whole-file SHA-256 matches remain incomplete; C has not started.

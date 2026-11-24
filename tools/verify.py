@@ -3448,6 +3448,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/runtime_final_layouts.json").read_text())
     + json.loads((ROOT / "tools/shared_audio_layouts.json").read_text())
     + json.loads((ROOT / "tools/boot_variant_layouts.json").read_text())
+    + json.loads((ROOT / "tools/campaign_logic_layouts.json").read_text())
 )
 
 
