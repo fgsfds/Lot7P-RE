@@ -976,3 +976,22 @@ Source coverage is 58.05%, 67.22%, 56.81%, and 65.42%; payload-only contribution
 are 28.84%, 38.40%, 28.33%, and 37.45% of original file sizes. Complete standalone
 game images and their pinned whole-file SHA-256 matches remain incomplete;
 C conversion remains gated on that assembly-stage result.
+
+The DOS runtime tail now includes two-pass command-line argument construction,
+quoted/backslash-aware token splitting, terminal detection and lazy standard
+handle flags, DOS-to-errno translation, and stack availability. Both register-
+record software-interrupt wrappers preserve segment handling, input/output
+register layouts, carry results, and their dispatch through 256 three-byte
+INT/RET slots. Slot 3 retains INT3/NOP/RET. The table is emitted by assembly
+iteration and contains no original-file dependency.
+
+Delay calibration and millisecond delay, page-aligned extender allocation,
+program-break resizing with its shared outer epilogue, raw append-aware writes,
+masked/all-stream flushing, and echoed console input are also restored. The
+argument-copy loop retains its original F2-prefixed MOVSD/MOVSB instructions.
+These 25 blocks add 2,284 unique bytes and 37 LE fixup sites per edition; every
+code byte and fixup site/object/target/record width matches. Coverage is now
+58.67%, 67.92%, 57.41%, and 66.10%. Payload-only contributions are
+29.45%, 39.10%, 28.93%, 38.14% of original file sizes. Standalone
+whole-game images and their pinned SHA-256 matches remain incomplete, and
+C conversion has not started.
