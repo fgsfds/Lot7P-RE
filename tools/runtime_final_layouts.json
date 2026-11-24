@@ -1,0 +1,3348 @@
+[
+  {
+    "source": "probe_fpu_generation",
+    "offset": 149333,
+    "size": 45,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "math_error_stack_entry",
+    "offset": 149378,
+    "size": 120,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3AD21": 120
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3AD21": 120
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3AD21": 120
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3AD21": 120
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "math_error_dispatch",
+    "offset": 149498,
+    "size": 224,
+    "fields": [
+      {
+        "symbol": "STATE_3778",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          120
+        ]
+      },
+      {
+        "symbol": "STATE_15AC",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          137,
+          187
+        ]
+      },
+      {
+        "symbol": "STATE_15B0",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          195
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_3778": 14200,
+          "STATE_15AC": 5548,
+          "STATE_15B0": 5552
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B362": 1601
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_3778": 14088,
+          "STATE_15AC": 5404,
+          "STATE_15B0": 5408
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B362": 1601
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_3778": 22568,
+          "STATE_15AC": 4972,
+          "STATE_15B0": 4976
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B362": 1601
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_3778": 22788,
+          "STATE_15AC": 5160,
+          "STATE_15B0": 5164
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B362": 1601
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_padding_38",
+    "offset": 149722,
+    "size": 3,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "dos_buffer_read_write",
+    "offset": 149725,
+    "size": 49,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3C8": 1476
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3C8": 1476
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3C8": 1476
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3C8": 1476
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_padding_39",
+    "offset": 149774,
+    "size": 3,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "dos_close_open_helpers",
+    "offset": 149777,
+    "size": 36,
+    "fields": [
+      {
+        "symbol": "STATE_37D4",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          31
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_37D4": 14292
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3C8": 1424
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_37D4": 14180
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3C8": 1424
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_37D4": 22660
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3C8": 1424
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_37D4": 22880
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3C8": 1424
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_float_3ae5c",
+    "offset": 149813,
+    "size": 162,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_float_3aefe",
+    "offset": 149975,
+    "size": 103,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3AEFC": -2
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3AEFC": -2
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3AEFC": -2
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3AEFC": -2
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_float_3af65",
+    "offset": 150078,
+    "size": 1021,
+    "fields": [
+      {
+        "symbol": "STATE_15AC",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          916,
+          923
+        ]
+      },
+      {
+        "symbol": "STATE_15B0",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          931
+        ]
+      },
+      {
+        "symbol": "STATE_37D8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          1016
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_15AC": 5548,
+          "STATE_15B0": 5552,
+          "STATE_37D8": 14296
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_236C3": -96418,
+          "FUNCTION_3B3DB": 1142,
+          "FUNCTION_309D0": -42389,
+          "FUNCTION_3B48A": 1317,
+          "FUNCTION_3B55D": 1528,
+          "FUNCTION_3AEFE": -103,
+          "FUNCTION_3AE5C": -265,
+          "FUNCTION_3B778": 2067,
+          "FUNCTION_3B81D": 2232
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_15AC": 5404,
+          "STATE_15B0": 5408,
+          "STATE_37D8": 14184
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_236C3": -96386,
+          "FUNCTION_3B3DB": 1142,
+          "FUNCTION_309D0": -42389,
+          "FUNCTION_3B48A": 1317,
+          "FUNCTION_3B55D": 1528,
+          "FUNCTION_3AEFE": -103,
+          "FUNCTION_3AE5C": -265,
+          "FUNCTION_3B778": 2067,
+          "FUNCTION_3B81D": 2232
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_15AC": 4972,
+          "STATE_15B0": 4976,
+          "STATE_37D8": 22664
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_236C3": -96482,
+          "FUNCTION_3B3DB": 1142,
+          "FUNCTION_309D0": -42389,
+          "FUNCTION_3B48A": 1317,
+          "FUNCTION_3B55D": 1528,
+          "FUNCTION_3AEFE": -103,
+          "FUNCTION_3AE5C": -265,
+          "FUNCTION_3B778": 2067,
+          "FUNCTION_3B81D": 2232
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_15AC": 5160,
+          "STATE_15B0": 5164,
+          "STATE_37D8": 22884
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_236C3": -96434,
+          "FUNCTION_3B3DB": 1142,
+          "FUNCTION_309D0": -42389,
+          "FUNCTION_3B48A": 1317,
+          "FUNCTION_3B55D": 1528,
+          "FUNCTION_3AEFE": -103,
+          "FUNCTION_3AE5C": -265,
+          "FUNCTION_3B778": 2067,
+          "FUNCTION_3B81D": 2232
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_math_error_callback",
+    "offset": 151099,
+    "size": 99,
+    "fields": [
+      {
+        "symbol": "STATE_37D8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          6
+        ]
+      },
+      {
+        "symbol": "STATE_1CB8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          17,
+          39,
+          49,
+          67
+        ]
+      },
+      {
+        "symbol": "STATE_15B4",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          24
+        ]
+      },
+      {
+        "symbol": "STATE_1491",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          34
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_37D8": 14296,
+          "STATE_1CB8": 7352,
+          "STATE_15B4": 5556,
+          "STATE_1491": 5265
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B83D": 1243,
+          "FUNCTION_2E64E": -52500,
+          "FUNCTION_3B816": 1204,
+          "FUNCTION_3B81D": 1211
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_37D8": 14184,
+          "STATE_1CB8": 7252,
+          "STATE_15B4": 5412,
+          "STATE_1491": 5121
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B83D": 1243,
+          "FUNCTION_2E64E": -52500,
+          "FUNCTION_3B816": 1204,
+          "FUNCTION_3B81D": 1211
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_37D8": 22664,
+          "STATE_1CB8": 15720,
+          "STATE_15B4": 4980,
+          "STATE_1491": 4689
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B83D": 1243,
+          "FUNCTION_2E64E": -52499,
+          "FUNCTION_3B816": 1204,
+          "FUNCTION_3B81D": 1211
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_37D8": 22884,
+          "STATE_1CB8": 15952,
+          "STATE_15B4": 5168,
+          "STATE_1491": 4877
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B83D": 1243,
+          "FUNCTION_2E64E": -52499,
+          "FUNCTION_3B816": 1204,
+          "FUNCTION_3B81D": 1211
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_padding_40",
+    "offset": 151198,
+    "size": 3,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "dos_carry_to_errno",
+    "offset": 151201,
+    "size": 19,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_2E97F": -51785
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_2E97F": -51785
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_2E97F": -51785
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_2E97F": -51785
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_binary64_helpers",
+    "offset": 151220,
+    "size": 386,
+    "fields": [
+      {
+        "symbol": "STATE_1498",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          85
+        ]
+      },
+      {
+        "symbol": "STATE_149C",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          93
+        ]
+      },
+      {
+        "symbol": "STATE_15D0",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          193
+        ]
+      },
+      {
+        "symbol": "STATE_15E0",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          203
+        ]
+      },
+      {
+        "symbol": "STATE_15E4",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          211
+        ]
+      },
+      {
+        "symbol": "STATE_15D8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          222
+        ]
+      },
+      {
+        "symbol": "STATE_15E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          232
+        ]
+      },
+      {
+        "symbol": "STATE_15EC",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          240
+        ]
+      },
+      {
+        "symbol": "STATE_15F0",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          248
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_1498": 5272,
+          "STATE_149C": 5276,
+          "STATE_15D0": 5584,
+          "STATE_15E0": 5600,
+          "STATE_15E4": 5604,
+          "STATE_15D8": 5592,
+          "STATE_15E8": 5608,
+          "STATE_15EC": 5612,
+          "STATE_15F0": 5616
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B8DA": 1279,
+          "FUNCTION_3B8A0": 1221
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_1498": 5128,
+          "STATE_149C": 5132,
+          "STATE_15D0": 5440,
+          "STATE_15E0": 5456,
+          "STATE_15E4": 5460,
+          "STATE_15D8": 5448,
+          "STATE_15E8": 5464,
+          "STATE_15EC": 5468,
+          "STATE_15F0": 5472
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B8DA": 1279,
+          "FUNCTION_3B8A0": 1221
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_1498": 4696,
+          "STATE_149C": 4700,
+          "STATE_15D0": 5008,
+          "STATE_15E0": 5024,
+          "STATE_15E4": 5028,
+          "STATE_15D8": 5016,
+          "STATE_15E8": 5032,
+          "STATE_15EC": 5036,
+          "STATE_15F0": 5040
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B8DA": 1279,
+          "FUNCTION_3B8A0": 1221
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_1498": 4884,
+          "STATE_149C": 4888,
+          "STATE_15D0": 5196,
+          "STATE_15E0": 5212,
+          "STATE_15E4": 5216,
+          "STATE_15D8": 5204,
+          "STATE_15E8": 5220,
+          "STATE_15EC": 5224,
+          "STATE_15F0": 5228
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3B8DA": 1279,
+          "FUNCTION_3B8A0": 1221
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "format_float_decimal",
+    "offset": 151606,
+    "size": 539,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3DB": -386,
+          "FUNCTION_3BA73": 1302,
+          "FUNCTION_3B44D": -272,
+          "FUNCTION_3B94A": 1005,
+          "FUNCTION_3B7C3": 614
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3DB": -386,
+          "FUNCTION_3BA73": 1302,
+          "FUNCTION_3B44D": -272,
+          "FUNCTION_3B94A": 1005,
+          "FUNCTION_3B7C3": 614
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3DB": -386,
+          "FUNCTION_3BA73": 1302,
+          "FUNCTION_3B44D": -272,
+          "FUNCTION_3B94A": 1005,
+          "FUNCTION_3B7C3": 614
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3B3DB": -386,
+          "FUNCTION_3BA73": 1302,
+          "FUNCTION_3B44D": -272,
+          "FUNCTION_3B94A": 1005,
+          "FUNCTION_3B7C3": 614
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_decimal_digits",
+    "offset": 152145,
+    "size": 189,
+    "fields": [
+      {
+        "symbol": "STATE_276C",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          184
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_276C": 10092
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_26546": -86578
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_276C": 9992
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_26546": -86586
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_276C": 18460
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_26546": -86590
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_276C": 18692
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_26546": -86582
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_padding_41",
+    "offset": 152334,
+    "size": 3,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_zero_forward",
+    "offset": 152337,
+    "size": 5,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3BAC2": 650
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3BAC2": 650
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3BAC2": 650
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3BAC2": 650
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_output_and_digits",
+    "offset": 152342,
+    "size": 383,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_26552": -86763,
+          "FUNCTION_2E64E": -53743,
+          "FUNCTION_2649B": -86946,
+          "FUNCTION_3B9BC": 383
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_26552": -86771,
+          "FUNCTION_2E64E": -53743,
+          "FUNCTION_2649B": -86954,
+          "FUNCTION_3B9BC": 383
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_26552": -86775,
+          "FUNCTION_2E64E": -53742,
+          "FUNCTION_2649B": -86958,
+          "FUNCTION_3B9BC": 383
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_26552": -86767,
+          "FUNCTION_2E64E": -53742,
+          "FUNCTION_2649B": -86950,
+          "FUNCTION_3B9BC": 383
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "get_decimal_power_table",
+    "offset": 152725,
+    "size": 183,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "binary64_split_exponent",
+    "offset": 152908,
+    "size": 79,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "runtime_zero_result",
+    "offset": 152987,
+    "size": 3,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "renderer_patch_setup",
+    "offset": 152990,
+    "size": 309,
+    "fields": [
+      {
+        "symbol": "CODE_3BC51",
+        "target": 1,
+        "width": 4,
+        "delta": 396,
+        "sites": [
+          5
+        ]
+      },
+      {
+        "symbol": "CODE_3BC79",
+        "target": 1,
+        "width": 4,
+        "delta": 436,
+        "sites": [
+          10
+        ]
+      },
+      {
+        "symbol": "CODE_3BC9A",
+        "target": 1,
+        "width": 4,
+        "delta": 469,
+        "sites": [
+          15
+        ]
+      },
+      {
+        "symbol": "CODE_3BCCD",
+        "target": 1,
+        "width": 4,
+        "delta": 520,
+        "sites": [
+          20
+        ]
+      },
+      {
+        "symbol": "CODE_3BCEC",
+        "target": 1,
+        "width": 4,
+        "delta": 551,
+        "sites": [
+          25
+        ]
+      },
+      {
+        "symbol": "CODE_3BD0E",
+        "target": 1,
+        "width": 4,
+        "delta": 585,
+        "sites": [
+          30
+        ]
+      },
+      {
+        "symbol": "CODE_3BD2D",
+        "target": 1,
+        "width": 4,
+        "delta": 616,
+        "sites": [
+          35
+        ]
+      },
+      {
+        "symbol": "CODE_3BC55",
+        "target": 1,
+        "width": 4,
+        "delta": 400,
+        "sites": [
+          42
+        ]
+      },
+      {
+        "symbol": "CODE_3BC7D",
+        "target": 1,
+        "width": 4,
+        "delta": 440,
+        "sites": [
+          47
+        ]
+      },
+      {
+        "symbol": "CODE_3BC9E",
+        "target": 1,
+        "width": 4,
+        "delta": 473,
+        "sites": [
+          52
+        ]
+      },
+      {
+        "symbol": "CODE_3BCD1",
+        "target": 1,
+        "width": 4,
+        "delta": 524,
+        "sites": [
+          57
+        ]
+      },
+      {
+        "symbol": "CODE_3BCF0",
+        "target": 1,
+        "width": 4,
+        "delta": 555,
+        "sites": [
+          62
+        ]
+      },
+      {
+        "symbol": "CODE_3BD12",
+        "target": 1,
+        "width": 4,
+        "delta": 589,
+        "sites": [
+          67
+        ]
+      },
+      {
+        "symbol": "CODE_3BD31",
+        "target": 1,
+        "width": 4,
+        "delta": 620,
+        "sites": [
+          72
+        ]
+      },
+      {
+        "symbol": "CODE_3BC58",
+        "target": 1,
+        "width": 4,
+        "delta": 403,
+        "sites": [
+          78
+        ]
+      },
+      {
+        "symbol": "CODE_3BC80",
+        "target": 1,
+        "width": 4,
+        "delta": 443,
+        "sites": [
+          84
+        ]
+      },
+      {
+        "symbol": "CODE_3BCA1",
+        "target": 1,
+        "width": 4,
+        "delta": 476,
+        "sites": [
+          90
+        ]
+      },
+      {
+        "symbol": "CODE_3BCDA",
+        "target": 1,
+        "width": 4,
+        "delta": 533,
+        "sites": [
+          96
+        ]
+      },
+      {
+        "symbol": "CODE_3BCF9",
+        "target": 1,
+        "width": 4,
+        "delta": 564,
+        "sites": [
+          102
+        ]
+      },
+      {
+        "symbol": "CODE_3BD1B",
+        "target": 1,
+        "width": 4,
+        "delta": 598,
+        "sites": [
+          108
+        ]
+      },
+      {
+        "symbol": "CODE_3BD37",
+        "target": 1,
+        "width": 4,
+        "delta": 626,
+        "sites": [
+          114
+        ]
+      },
+      {
+        "symbol": "CODE_3BE24",
+        "target": 1,
+        "width": 4,
+        "delta": 863,
+        "sites": [
+          124
+        ]
+      },
+      {
+        "symbol": "CODE_3BE4C",
+        "target": 1,
+        "width": 4,
+        "delta": 903,
+        "sites": [
+          129
+        ]
+      },
+      {
+        "symbol": "CODE_3BE6D",
+        "target": 1,
+        "width": 4,
+        "delta": 936,
+        "sites": [
+          134
+        ]
+      },
+      {
+        "symbol": "CODE_3BEA0",
+        "target": 1,
+        "width": 4,
+        "delta": 987,
+        "sites": [
+          139
+        ]
+      },
+      {
+        "symbol": "CODE_3BEBF",
+        "target": 1,
+        "width": 4,
+        "delta": 1018,
+        "sites": [
+          144
+        ]
+      },
+      {
+        "symbol": "CODE_3BEE1",
+        "target": 1,
+        "width": 4,
+        "delta": 1052,
+        "sites": [
+          149
+        ]
+      },
+      {
+        "symbol": "CODE_3BF00",
+        "target": 1,
+        "width": 4,
+        "delta": 1083,
+        "sites": [
+          154
+        ]
+      },
+      {
+        "symbol": "CODE_3BE28",
+        "target": 1,
+        "width": 4,
+        "delta": 867,
+        "sites": [
+          161
+        ]
+      },
+      {
+        "symbol": "CODE_3BE50",
+        "target": 1,
+        "width": 4,
+        "delta": 907,
+        "sites": [
+          166
+        ]
+      },
+      {
+        "symbol": "CODE_3BE71",
+        "target": 1,
+        "width": 4,
+        "delta": 940,
+        "sites": [
+          171
+        ]
+      },
+      {
+        "symbol": "CODE_3BEA4",
+        "target": 1,
+        "width": 4,
+        "delta": 991,
+        "sites": [
+          176
+        ]
+      },
+      {
+        "symbol": "CODE_3BEC3",
+        "target": 1,
+        "width": 4,
+        "delta": 1022,
+        "sites": [
+          181
+        ]
+      },
+      {
+        "symbol": "CODE_3BEE5",
+        "target": 1,
+        "width": 4,
+        "delta": 1056,
+        "sites": [
+          186
+        ]
+      },
+      {
+        "symbol": "CODE_3BF04",
+        "target": 1,
+        "width": 4,
+        "delta": 1087,
+        "sites": [
+          191
+        ]
+      },
+      {
+        "symbol": "CODE_3BE31",
+        "target": 1,
+        "width": 4,
+        "delta": 876,
+        "sites": [
+          197
+        ]
+      },
+      {
+        "symbol": "CODE_3BE59",
+        "target": 1,
+        "width": 4,
+        "delta": 916,
+        "sites": [
+          203
+        ]
+      },
+      {
+        "symbol": "CODE_3BE7A",
+        "target": 1,
+        "width": 4,
+        "delta": 949,
+        "sites": [
+          209
+        ]
+      },
+      {
+        "symbol": "CODE_3BEAD",
+        "target": 1,
+        "width": 4,
+        "delta": 1000,
+        "sites": [
+          215
+        ]
+      },
+      {
+        "symbol": "CODE_3BECC",
+        "target": 1,
+        "width": 4,
+        "delta": 1031,
+        "sites": [
+          221
+        ]
+      },
+      {
+        "symbol": "CODE_3BEEE",
+        "target": 1,
+        "width": 4,
+        "delta": 1065,
+        "sites": [
+          227
+        ]
+      },
+      {
+        "symbol": "CODE_3BF07",
+        "target": 1,
+        "width": 4,
+        "delta": 1090,
+        "sites": [
+          233
+        ]
+      },
+      {
+        "symbol": "CODE_3BC5E",
+        "target": 1,
+        "width": 4,
+        "delta": 409,
+        "sites": [
+          239
+        ]
+      },
+      {
+        "symbol": "CODE_3BC86",
+        "target": 1,
+        "width": 4,
+        "delta": 449,
+        "sites": [
+          244
+        ]
+      },
+      {
+        "symbol": "CODE_3BCA7",
+        "target": 1,
+        "width": 4,
+        "delta": 482,
+        "sites": [
+          249
+        ]
+      },
+      {
+        "symbol": "CODE_3BCE6",
+        "target": 1,
+        "width": 4,
+        "delta": 545,
+        "sites": [
+          254
+        ]
+      },
+      {
+        "symbol": "CODE_3BD05",
+        "target": 1,
+        "width": 4,
+        "delta": 576,
+        "sites": [
+          259
+        ]
+      },
+      {
+        "symbol": "CODE_3BD27",
+        "target": 1,
+        "width": 4,
+        "delta": 610,
+        "sites": [
+          264
+        ]
+      },
+      {
+        "symbol": "CODE_3BD43",
+        "target": 1,
+        "width": 4,
+        "delta": 638,
+        "sites": [
+          269
+        ]
+      },
+      {
+        "symbol": "CODE_3BE3D",
+        "target": 1,
+        "width": 4,
+        "delta": 888,
+        "sites": [
+          274
+        ]
+      },
+      {
+        "symbol": "CODE_3BE65",
+        "target": 1,
+        "width": 4,
+        "delta": 928,
+        "sites": [
+          279
+        ]
+      },
+      {
+        "symbol": "CODE_3BE86",
+        "target": 1,
+        "width": 4,
+        "delta": 961,
+        "sites": [
+          284
+        ]
+      },
+      {
+        "symbol": "CODE_3BEB9",
+        "target": 1,
+        "width": 4,
+        "delta": 1012,
+        "sites": [
+          289
+        ]
+      },
+      {
+        "symbol": "CODE_3BED8",
+        "target": 1,
+        "width": 4,
+        "delta": 1043,
+        "sites": [
+          294
+        ]
+      },
+      {
+        "symbol": "CODE_3BEFA",
+        "target": 1,
+        "width": 4,
+        "delta": 1077,
+        "sites": [
+          299
+        ]
+      },
+      {
+        "symbol": "CODE_3BF13",
+        "target": 1,
+        "width": 4,
+        "delta": 1102,
+        "sites": [
+          304
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "renderer_span_3bbfa",
+    "offset": 153299,
+    "size": 349,
+    "fields": [
+      {
+        "symbol": "STATE_EAF7C",
+        "target": 2,
+        "width": 4,
+        "delta": -1364,
+        "sites": [
+          2,
+          106,
+          146,
+          179
+        ]
+      },
+      {
+        "symbol": "CODE_3BCC7",
+        "target": 1,
+        "width": 4,
+        "delta": 205,
+        "sites": [
+          7
+        ]
+      },
+      {
+        "symbol": "CODE_3BCE0",
+        "target": 1,
+        "width": 4,
+        "delta": 230,
+        "sites": [
+          12
+        ]
+      },
+      {
+        "symbol": "CODE_3BCFF",
+        "target": 1,
+        "width": 4,
+        "delta": 261,
+        "sites": [
+          17
+        ]
+      },
+      {
+        "symbol": "CODE_3BD21",
+        "target": 1,
+        "width": 4,
+        "delta": 295,
+        "sites": [
+          22
+        ]
+      },
+      {
+        "symbol": "STATE_EAF80",
+        "target": 2,
+        "width": 4,
+        "delta": -1360,
+        "sites": [
+          34,
+          43,
+          112,
+          152,
+          185
+        ]
+      },
+      {
+        "symbol": "CODE_3BCD4",
+        "target": 1,
+        "width": 4,
+        "delta": 218,
+        "sites": [
+          48
+        ]
+      },
+      {
+        "symbol": "CODE_3BCF3",
+        "target": 1,
+        "width": 4,
+        "delta": 249,
+        "sites": [
+          53
+        ]
+      },
+      {
+        "symbol": "CODE_3BD15",
+        "target": 1,
+        "width": 4,
+        "delta": 283,
+        "sites": [
+          58
+        ]
+      },
+      {
+        "symbol": "CODE_3BD3D",
+        "target": 1,
+        "width": 4,
+        "delta": 323,
+        "sites": [
+          63
+        ]
+      },
+      {
+        "symbol": "STATE_EAF84",
+        "target": 2,
+        "width": 4,
+        "delta": -1356,
+        "sites": [
+          71,
+          77
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "renderer_span_state",
+    "offset": 153648,
+    "size": 21,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "renderer_span_3bd6c",
+    "offset": 153669,
+    "size": 503,
+    "fields": [
+      {
+        "symbol": "CODE_3BD6B",
+        "target": 1,
+        "width": 4,
+        "delta": -1,
+        "sites": [
+          8,
+          141,
+          472,
+          491
+        ]
+      },
+      {
+        "symbol": "STATE_EAF84",
+        "target": 2,
+        "width": 4,
+        "delta": -1356,
+        "sites": [
+          14,
+          165,
+          467
+        ]
+      },
+      {
+        "symbol": "CODE_3BF55",
+        "target": 1,
+        "width": 4,
+        "delta": 489,
+        "sites": [
+          28
+        ]
+      },
+      {
+        "symbol": "CODE_3BD57",
+        "target": 1,
+        "width": 4,
+        "delta": -21,
+        "sites": [
+          40,
+          148,
+          450
+        ]
+      },
+      {
+        "symbol": "CODE_3BD5B",
+        "target": 1,
+        "width": 4,
+        "delta": -17,
+        "sites": [
+          46,
+          154,
+          461
+        ]
+      },
+      {
+        "symbol": "CODE_3BD5F",
+        "target": 1,
+        "width": 4,
+        "delta": -13,
+        "sites": [
+          52,
+          160,
+          484
+        ]
+      },
+      {
+        "symbol": "STATE_EAF7C",
+        "target": 2,
+        "width": 4,
+        "delta": -1364,
+        "sites": [
+          57,
+          444
+        ]
+      },
+      {
+        "symbol": "CODE_3BD63",
+        "target": 1,
+        "width": 4,
+        "delta": -9,
+        "sites": [
+          65,
+          191,
+          231,
+          264
+        ]
+      },
+      {
+        "symbol": "CODE_3BE9A",
+        "target": 1,
+        "width": 4,
+        "delta": 302,
+        "sites": [
+          70
+        ]
+      },
+      {
+        "symbol": "CODE_3BEB3",
+        "target": 1,
+        "width": 4,
+        "delta": 327,
+        "sites": [
+          75
+        ]
+      },
+      {
+        "symbol": "CODE_3BED2",
+        "target": 1,
+        "width": 4,
+        "delta": 358,
+        "sites": [
+          80
+        ]
+      },
+      {
+        "symbol": "CODE_3BEF4",
+        "target": 1,
+        "width": 4,
+        "delta": 392,
+        "sites": [
+          85
+        ]
+      },
+      {
+        "symbol": "STATE_EAF80",
+        "target": 2,
+        "width": 4,
+        "delta": -1360,
+        "sites": [
+          90,
+          455
+        ]
+      },
+      {
+        "symbol": "CODE_3BD67",
+        "target": 1,
+        "width": 4,
+        "delta": -5,
+        "sites": [
+          103,
+          203,
+          243,
+          276
+        ]
+      },
+      {
+        "symbol": "CODE_3BEA7",
+        "target": 1,
+        "width": 4,
+        "delta": 315,
+        "sites": [
+          108
+        ]
+      },
+      {
+        "symbol": "CODE_3BEC6",
+        "target": 1,
+        "width": 4,
+        "delta": 346,
+        "sites": [
+          113
+        ]
+      },
+      {
+        "symbol": "CODE_3BEE8",
+        "target": 1,
+        "width": 4,
+        "delta": 380,
+        "sites": [
+          118
+        ]
+      },
+      {
+        "symbol": "CODE_3BF0D",
+        "target": 1,
+        "width": 4,
+        "delta": 417,
+        "sites": [
+          123
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "renderer_patch_modes",
+    "offset": 154172,
+    "size": 325,
+    "fields": [
+      {
+        "symbol": "CODE_3C0B8",
+        "target": 1,
+        "width": 4,
+        "delta": 341,
+        "sites": [
+          2
+        ]
+      },
+      {
+        "symbol": "CODE_3C0C6",
+        "target": 1,
+        "width": 4,
+        "delta": 355,
+        "sites": [
+          12
+        ]
+      },
+      {
+        "symbol": "CODE_3C0F4",
+        "target": 1,
+        "width": 4,
+        "delta": 401,
+        "sites": [
+          22
+        ]
+      },
+      {
+        "symbol": "CODE_3C135",
+        "target": 1,
+        "width": 4,
+        "delta": 466,
+        "sites": [
+          32
+        ]
+      },
+      {
+        "symbol": "CODE_3C20B",
+        "target": 1,
+        "width": 4,
+        "delta": 680,
+        "sites": [
+          42
+        ]
+      },
+      {
+        "symbol": "CODE_3C24A",
+        "target": 1,
+        "width": 4,
+        "delta": 743,
+        "sites": [
+          52
+        ]
+      },
+      {
+        "symbol": "CODE_3C37D",
+        "target": 1,
+        "width": 4,
+        "delta": 1050,
+        "sites": [
+          62
+        ]
+      },
+      {
+        "symbol": "CODE_3C3C3",
+        "target": 1,
+        "width": 4,
+        "delta": 1120,
+        "sites": [
+          72,
+          85
+        ]
+      },
+      {
+        "symbol": "CODE_3C3E3",
+        "target": 1,
+        "width": 4,
+        "delta": 1152,
+        "sites": [
+          95
+        ]
+      },
+      {
+        "symbol": "CODE_3C404",
+        "target": 1,
+        "width": 4,
+        "delta": 1185,
+        "sites": [
+          105
+        ]
+      },
+      {
+        "symbol": "CODE_3C426",
+        "target": 1,
+        "width": 4,
+        "delta": 1219,
+        "sites": [
+          115
+        ]
+      },
+      {
+        "symbol": "CODE_3C443",
+        "target": 1,
+        "width": 4,
+        "delta": 1248,
+        "sites": [
+          125
+        ]
+      },
+      {
+        "symbol": "CODE_3C44C",
+        "target": 1,
+        "width": 4,
+        "delta": 1257,
+        "sites": [
+          135
+        ]
+      },
+      {
+        "symbol": "CODE_3C467",
+        "target": 1,
+        "width": 4,
+        "delta": 1284,
+        "sites": [
+          145
+        ]
+      },
+      {
+        "symbol": "CODE_3C484",
+        "target": 1,
+        "width": 4,
+        "delta": 1313,
+        "sites": [
+          155
+        ]
+      },
+      {
+        "symbol": "CODE_3C48D",
+        "target": 1,
+        "width": 4,
+        "delta": 1322,
+        "sites": [
+          165
+        ]
+      },
+      {
+        "symbol": "CODE_3C4A6",
+        "target": 1,
+        "width": 4,
+        "delta": 1347,
+        "sites": [
+          175
+        ]
+      },
+      {
+        "symbol": "CODE_3C4C3",
+        "target": 1,
+        "width": 4,
+        "delta": 1376,
+        "sites": [
+          185
+        ]
+      },
+      {
+        "symbol": "CODE_3C4CC",
+        "target": 1,
+        "width": 4,
+        "delta": 1385,
+        "sites": [
+          195
+        ]
+      },
+      {
+        "symbol": "CODE_3C4E3",
+        "target": 1,
+        "width": 4,
+        "delta": 1408,
+        "sites": [
+          205
+        ]
+      },
+      {
+        "symbol": "CODE_3C4EC",
+        "target": 1,
+        "width": 4,
+        "delta": 1417,
+        "sites": [
+          215
+        ]
+      },
+      {
+        "symbol": "CODE_3C504",
+        "target": 1,
+        "width": 4,
+        "delta": 1441,
+        "sites": [
+          225
+        ]
+      },
+      {
+        "symbol": "CODE_3C50D",
+        "target": 1,
+        "width": 4,
+        "delta": 1450,
+        "sites": [
+          235
+        ]
+      },
+      {
+        "symbol": "CODE_3C527",
+        "target": 1,
+        "width": 4,
+        "delta": 1476,
+        "sites": [
+          245
+        ]
+      },
+      {
+        "symbol": "CODE_3C543",
+        "target": 1,
+        "width": 4,
+        "delta": 1504,
+        "sites": [
+          255
+        ]
+      },
+      {
+        "symbol": "CODE_3C54D",
+        "target": 1,
+        "width": 4,
+        "delta": 1514,
+        "sites": [
+          265
+        ]
+      },
+      {
+        "symbol": "CODE_3C563",
+        "target": 1,
+        "width": 4,
+        "delta": 1536,
+        "sites": [
+          275
+        ]
+      },
+      {
+        "symbol": "CODE_3C56D",
+        "target": 1,
+        "width": 4,
+        "delta": 1546,
+        "sites": [
+          285
+        ]
+      },
+      {
+        "symbol": "CODE_3C583",
+        "target": 1,
+        "width": 4,
+        "delta": 1568,
+        "sites": [
+          295
+        ]
+      },
+      {
+        "symbol": "CODE_3C0AC",
+        "target": 1,
+        "width": 4,
+        "delta": 329,
+        "sites": [
+          306
+        ]
+      },
+      {
+        "symbol": "CODE_3C0AF",
+        "target": 1,
+        "width": 4,
+        "delta": 332,
+        "sites": [
+          311
+        ]
+      },
+      {
+        "symbol": "CODE_3C0BE",
+        "target": 1,
+        "width": 4,
+        "delta": 347,
+        "sites": [
+          317
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3C0A8": 325
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3C0A8": 325
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3C0A8": 325
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_3C0A8": 325
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "renderer_columns",
+    "offset": 154497,
+    "size": 1260,
+    "fields": [
+      {
+        "symbol": "CODE_3C0EA",
+        "target": 1,
+        "width": 4,
+        "delta": 66,
+        "sites": [
+          46
+        ]
+      },
+      {
+        "symbol": "CODE_3C12B",
+        "target": 1,
+        "width": 4,
+        "delta": 131,
+        "sites": [
+          89
+        ]
+      },
+      {
+        "symbol": "CODE_3C123",
+        "target": 1,
+        "width": 4,
+        "delta": 123,
+        "sites": [
+          103
+        ]
+      },
+      {
+        "symbol": "CODE_3C1FC",
+        "target": 1,
+        "width": 4,
+        "delta": 340,
+        "sites": [
+          156
+        ]
+      },
+      {
+        "symbol": "CODE_3C1E5",
+        "target": 1,
+        "width": 4,
+        "delta": 317,
+        "sites": [
+          162
+        ]
+      },
+      {
+        "symbol": "CODE_3C233",
+        "target": 1,
+        "width": 4,
+        "delta": 395,
+        "sites": [
+          168
+        ]
+      },
+      {
+        "symbol": "CODE_3C219",
+        "target": 1,
+        "width": 4,
+        "delta": 369,
+        "sites": [
+          174
+        ]
+      },
+      {
+        "symbol": "CODE_3C23C",
+        "target": 1,
+        "width": 4,
+        "delta": 404,
+        "sites": [
+          182
+        ]
+      },
+      {
+        "symbol": "CODE_3C21F",
+        "target": 1,
+        "width": 4,
+        "delta": 375,
+        "sites": [
+          191
+        ]
+      },
+      {
+        "symbol": "CODE_3C205",
+        "target": 1,
+        "width": 4,
+        "delta": 349,
+        "sites": [
+          200
+        ]
+      },
+      {
+        "symbol": "CODE_3C1EE",
+        "target": 1,
+        "width": 4,
+        "delta": 326,
+        "sites": [
+          209
+        ]
+      },
+      {
+        "symbol": "CODE_3C244",
+        "target": 1,
+        "width": 4,
+        "delta": 412,
+        "sites": [
+          217
+        ]
+      },
+      {
+        "symbol": "CODE_3C22B",
+        "target": 1,
+        "width": 4,
+        "delta": 387,
+        "sites": [
+          226
+        ]
+      },
+      {
+        "symbol": "CODE_3C211",
+        "target": 1,
+        "width": 4,
+        "delta": 361,
+        "sites": [
+          235
+        ]
+      },
+      {
+        "symbol": "CODE_3C1F4",
+        "target": 1,
+        "width": 4,
+        "delta": 332,
+        "sites": [
+          244
+        ]
+      },
+      {
+        "symbol": "CODE_3C236",
+        "target": 1,
+        "width": 4,
+        "delta": 398,
+        "sites": [
+          252
+        ]
+      },
+      {
+        "symbol": "CODE_3C225",
+        "target": 1,
+        "width": 4,
+        "delta": 381,
+        "sites": [
+          261
+        ]
+      },
+      {
+        "symbol": "CODE_3C1FF",
+        "target": 1,
+        "width": 4,
+        "delta": 343,
+        "sites": [
+          270
+        ]
+      },
+      {
+        "symbol": "CODE_3C1E8",
+        "target": 1,
+        "width": 4,
+        "delta": 320,
+        "sites": [
+          285
+        ]
+      },
+      {
+        "symbol": "STATE_EAF80",
+        "target": 2,
+        "width": 4,
+        "delta": -1360,
+        "sites": [
+          292,
+          425,
+          589,
+          742
+        ]
+      },
+      {
+        "symbol": "CODE_3C364",
+        "target": 1,
+        "width": 4,
+        "delta": 700,
+        "sites": [
+          447
+        ]
+      },
+      {
+        "symbol": "CODE_3C346",
+        "target": 1,
+        "width": 4,
+        "delta": 670,
+        "sites": [
+          453
+        ]
+      },
+      {
+        "symbol": "CODE_3C32B",
+        "target": 1,
+        "width": 4,
+        "delta": 643,
+        "sites": [
+          459
+        ]
+      },
+      {
+        "symbol": "CODE_3C310",
+        "target": 1,
+        "width": 4,
+        "delta": 616,
+        "sites": [
+          465
+        ]
+      },
+      {
+        "symbol": "CODE_3C36D",
+        "target": 1,
+        "width": 4,
+        "delta": 709,
+        "sites": [
+          473
+        ]
+      },
+      {
+        "symbol": "CODE_3C34C",
+        "target": 1,
+        "width": 4,
+        "delta": 676,
+        "sites": [
+          482
+        ]
+      },
+      {
+        "symbol": "CODE_3C334",
+        "target": 1,
+        "width": 4,
+        "delta": 652,
+        "sites": [
+          491
+        ]
+      },
+      {
+        "symbol": "CODE_3C319",
+        "target": 1,
+        "width": 4,
+        "delta": 625,
+        "sites": [
+          500
+        ]
+      },
+      {
+        "symbol": "CODE_3C377",
+        "target": 1,
+        "width": 4,
+        "delta": 719,
+        "sites": [
+          508
+        ]
+      },
+      {
+        "symbol": "CODE_3C35C",
+        "target": 1,
+        "width": 4,
+        "delta": 692,
+        "sites": [
+          517
+        ]
+      },
+      {
+        "symbol": "CODE_3C33E",
+        "target": 1,
+        "width": 4,
+        "delta": 662,
+        "sites": [
+          526
+        ]
+      },
+      {
+        "symbol": "CODE_3C323",
+        "target": 1,
+        "width": 4,
+        "delta": 635,
+        "sites": [
+          535
+        ]
+      },
+      {
+        "symbol": "CODE_3C367",
+        "target": 1,
+        "width": 4,
+        "delta": 703,
+        "sites": [
+          549
+        ]
+      },
+      {
+        "symbol": "CODE_3C356",
+        "target": 1,
+        "width": 4,
+        "delta": 686,
+        "sites": [
+          558
+        ]
+      },
+      {
+        "symbol": "CODE_3C32E",
+        "target": 1,
+        "width": 4,
+        "delta": 646,
+        "sites": [
+          567
+        ]
+      },
+      {
+        "symbol": "CODE_3C313",
+        "target": 1,
+        "width": 4,
+        "delta": 619,
+        "sites": [
+          582
+        ]
+      },
+      {
+        "symbol": "CODE_3C3A1",
+        "target": 1,
+        "width": 4,
+        "delta": 761,
+        "sites": [
+          735
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  }
+]

@@ -1169,3 +1169,30 @@ target, and record width. Coverage-union tests pass. Source coverage is
 71.55%, 82.71%, 70.02%, 80.53%; payload-only contributions are
 42.33%, 53.89%, 41.54%, 52.57% of original file sizes. The full standalone game builds and
 pinned whole-file SHA-256 matches remain incomplete; C conversion has not started.
+
+
+The late runtime and renderer source now reaches retail campaign offset 3C594h,
+joining the already restored final drawer. This closes the remaining tail of
+the code object. The new source retains the x87 generation probe, math-error
+callback/default-result handling, DOS read/write/open/close wrappers, exponent
+formatting, decimal conversion, binary64 classification, and digit arithmetic.
+
+The decimal power table is a typed high-dword/low-dword record sequence: zero,
+10^0 through 10^19, and an all-ones upper sentinel. Its CALL/POP address getter
+remains explicit. Four three-byte zero alignment regions are data declarations;
+the overlapping TEST-AL/STOSB entry in digit copying is preserved as a shared
+instruction stream. The renderer state is five dwords plus one rotation byte.
+
+Renderer setup, span loops, and column write variants preserve writable
+instruction fields, original 88888888h placeholders, shift operands, lookup
+bases, framebuffer strides, and NOP alignment. These patch locations remain
+code-object symbols with exact LE relocation evidence, including references
+into instruction operands. No production build path reads the original files.
+The current verifier still uses those files as comparison oracles.
+
+These 28 blocks add 6,424 unique bytes and 211 LE relocation sites per edition.
+Every byte and LE source/object/target/record-width tuple matches in all four
+integrated verifier runs; coverage-union tests pass. Source coverage is
+73.27%, 84.69%, 71.71%, 82.46%; payload-only contributions are
+44.05%, 55.87%, 43.23%, 54.49% of original file sizes. Full standalone game images and
+pinned whole-file SHA-256 matches remain incomplete; C conversion has not started.

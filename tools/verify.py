@@ -3445,6 +3445,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/runtime_platform_layouts.json").read_text())
     + json.loads((ROOT / "tools/fpu_emulator_layouts.json").read_text())
     + json.loads((ROOT / "tools/fpu_register_layouts.json").read_text())
+    + json.loads((ROOT / "tools/runtime_final_layouts.json").read_text())
 )
 
 
