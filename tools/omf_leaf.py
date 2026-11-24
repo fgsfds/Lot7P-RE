@@ -64,8 +64,53 @@ class Rel32Fragment:
         return bytes(code)
 
 
+@dataclass(frozen=True)
+class Abs32Binding:
+    offset: int
+    symbol: str
+    define: str
+    target_source: str
+
+
+def abs32_bindings(records):
+    bindings = tuple(Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
+                     for item in rel32_bindings(records))
+    if len(bindings) != 1 or bindings[0].offset != 36:
+        raise ValueError("Only the observed integer digit-table absolute operand is qualified")
+    return bindings
+
+
+@dataclass(frozen=True)
+class Abs32Fragment:
+    data: bytes
+    bindings: tuple
+
+    def __len__(self):
+        return len(self.data)
+
+    def bind(self, defines):
+        code = bytearray(self.data)
+        for binding in self.bindings:
+            if type(binding.offset) is not int or binding.offset < 0 or binding.offset+4 > len(code):
+                raise ValueError("Absolute operand lies outside the fragment")
+            if isinstance(defines, dict):
+                target = defines.get(binding.define)
+                if type(target) is not int:
+                    raise ValueError(f"Missing integer binding {binding.define}")
+            else:
+                prefix = "-D"+binding.define+"="
+                values = [value[len(prefix):] for value in defines if value.startswith(prefix)]
+                if len(values) != 1:
+                    raise ValueError(f"Missing or ambiguous binding {binding.define}")
+                target = int(values[0], 0)
+            if not 0 <= target < (1 << 32):
+                raise ValueError("Absolute target is outside unsigned 32-bit reach")
+            code[binding.offset:binding.offset+4] = target.to_bytes(4, "little")
+        return bytes(code)
+
+
 def bind_replacement(fragment, defines):
-    if isinstance(fragment, Rel32Fragment):
+    if isinstance(fragment, (Rel32Fragment, Abs32Fragment)):
         return fragment.bind(defines)
     if isinstance(fragment, bytes):
         return fragment
@@ -73,7 +118,7 @@ def bind_replacement(fragment, defines):
 
 
 def template_bytes(fragment):
-    return fragment.data if isinstance(fragment, Rel32Fragment) else fragment
+    return fragment.data if isinstance(fragment, (Rel32Fragment, Abs32Fragment)) else fragment
 
 
 def extract_leaf(blob, symbol):
@@ -98,7 +143,21 @@ def extract_relocatable_leaf(blob, symbol, declarations):
     return Rel32Fragment(data, bindings)
 
 
-def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_size=None):
+UNSIGNED_TEXT_TEMPLATE = bytes.fromhex(
+    "5156575589e583ec2889c18955fc89dfc645d800bb0100000089d689c831d2f7f7"
+    "2e8a920000000089c888541dd831d2f7f74389c185c075e24b8a541dd8881646"
+    "84d275f48b45fc89ec5d5f5e59c3")
+
+
+def extract_absolute_leaf(blob, symbol, declarations):
+    bindings = abs32_bindings(declarations)
+    data = _read_leaf(blob, symbol, bindings, absolute=True)
+    if data != UNSIGNED_TEXT_TEMPLATE:
+        raise ValueError("Only the observed zero-addend CS digit lookup leaf is qualified")
+    return Abs32Fragment(data, bindings)
+
+
+def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_size=None, *, absolute=False):
     """Allow one public contiguous leaf in an explicitly selected storage segment.
 
     Relocation-free callers retain the original rejection of EXTDEF/FIXUPP.
@@ -237,22 +296,30 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
             elif tag == 0x9d and bindings is not None:  # qualified FIXUPP32 form
                 if context is None or previous_tag != 0xa1:
                     raise ValueError("FIXUPP32 has no LEDATA context")
-                at = 0
-                while at < len(data):
-                    op = data[at]
-                    # 0xa4..0xa7: FIXUP, self-relative, 32-bit offset location9.
-                    if op & 0xfc != 0xa4 or at+3 > len(data) or data[at+2] != 0x16:
-                        raise ValueError("Unsupported rel32 FIXUPP32 form")
-                    local = ((op & 3) << 8) | data[at+1]
-                    frame, at = index(data, at+3)
-                    target, at = index(data, at)
-                    if (frame != 2 or frame >= len(groups) or groups[frame] != ("FLAT", ()) or
-                            target != 1 or target >= len(externals)):
-                        raise ValueError("Unknown or non-FLAT external frame/target")
+                if absolute:
+                    if data != bytes.fromhex("e4245601") or len(externals) != 2:
+                        raise ValueError("Unsupported absolute FIXUPP32 form")
                     segment, offset, count = context
-                    if local+4 > count:
-                        raise ValueError("Relative operand lies outside LEDATA")
-                    fixups.append((segment, offset+local, externals[target]))
+                    if 36+4 > count:
+                        raise ValueError("Absolute operand lies outside LEDATA")
+                    fixups.append((segment, offset+36, externals[1]))
+                else:
+                    at = 0
+                    while at < len(data):
+                        op = data[at]
+                        # 0xa4..0xa7: FIXUP, self-relative, 32-bit offset location9.
+                        if op & 0xfc != 0xa4 or at+3 > len(data) or data[at+2] != 0x16:
+                            raise ValueError("Unsupported rel32 FIXUPP32 form")
+                        local = ((op & 3) << 8) | data[at+1]
+                        frame, at = index(data, at+3)
+                        target, at = index(data, at)
+                        if (frame != 2 or frame >= len(groups) or groups[frame] != ("FLAT", ()) or
+                                target != 1 or target >= len(externals)):
+                            raise ValueError("Unknown or non-FLAT external frame/target")
+                        segment, offset, count = context
+                        if local+4 > count:
+                            raise ValueError("Relative operand lies outside LEDATA")
+                        fixups.append((segment, offset+local, externals[target]))
             elif tag == 0x8a:
                 if data != b"\0":
                     raise ValueError("Unexpected OMF entry point")
@@ -284,9 +351,17 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
         if not length or not all(written):
             raise ValueError(f"Uninitialized {leaf_segment[1]} bytes")
         if bindings is not None:
-            if (len(chunks) != 1 or len(groups) != 3 or len(externals) != 2 or
-                    public_groups != [2] or chunks[0][:2] != (code_index, 0) or
+            if (len(chunks) != 1 or len(externals) != 2 or
+                    chunks[0][:2] != (code_index, 0) or
                     any(count != 1 for count in declarations.values())):
+                raise ValueError("Unexpected qualified external module shape")
+            if absolute:
+                if (code_index != 1 or public_groups != [0] or
+                        groups != [None, ("DGROUP", (2, 3, 4, 5))] or
+                        segments[1:] != [(0, "CONST", "DATA", ""), (0, "CONST2", "DATA", ""),
+                                         (0, "_DATA", "DATA", ""), (0, "_BSS", "BSS", "")]):
+                    raise ValueError("Unexpected qualified absolute module shape")
+            elif len(groups) != 3 or public_groups != [2]:
                 raise ValueError("Unexpected qualified relative module shape")
             expected = sorted((code_index, item.offset, item.symbol) for item in bindings)
             if sorted(fixups) != expected or set(externals[1:]) != {item.symbol for item in bindings}:

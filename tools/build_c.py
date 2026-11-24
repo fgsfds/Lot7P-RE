@@ -7,8 +7,8 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf,
-                      template_bytes, Rel32Fragment, DATA_LEAF_LIMIT)
+from omf_leaf import (bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf, extract_absolute_leaf, abs32_bindings,
+                      template_bytes, Rel32Fragment, Abs32Fragment, DATA_LEAF_LIMIT)
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ("-3r", "-mf", "-s", "-os")
@@ -162,6 +162,15 @@ REPLACEMENTS = {
         "size": 66,
         "sha256": "5f3bbe2e0c2e8db5222e53f7db332da55db22219292b9d531643c7103ec51fc8",
     },
+    "src/game/unsigned_integer_to_string_late.asm": {
+        "source": "src/c/unsigned_integer_to_string.c",
+        "symbol": "lot7p_unsigned_integer_to_string_",
+        "profile": "watcom-9.01",
+        "size": 79,
+        "sha256": "ea284874e6a4ab22d0358ea1f25a17e4d75c8811a08baa91289705cd45d2ccf3",
+        "abs32": [{"offset": 36, "symbol": "_lot7p_integer_digits",
+                   "define": "INTEGER_DIGITS", "target_source": "src/game/scan_integer_digits.asm"}],
+    },
     "src/game/copy_string_padded.asm": {
         "source": "src/c/copy_string_padded.c",
         "symbol": "lot7p_copy_string_padded_",
@@ -286,6 +295,12 @@ def header_inputs(entry):
 
 
 def leaf_storage(entry):
+    if "rel32" in entry and "abs32" in entry:
+        raise ValueError("C leaf cannot mix relative and absolute binding modes")
+    if "abs32" in entry:
+        abs32_bindings(entry["abs32"])
+        if entry.get("kind", "code") != "code" or entry.get("storage", "code") != "code":
+            raise ValueError("Absolute lookup binding requires a CODE routine")
     storage = entry.get("storage", "code")
     if storage not in ("code", "data") or (storage == "data" and
             (entry.get("kind") != "data" or entry.get("rel32"))):
@@ -349,6 +364,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         obj = (directory / "LEAF.OBJ").read_bytes()
         fragment = (extract_relocatable_leaf(obj, entry["symbol"], entry["rel32"])
                     if entry.get("rel32") else
+                    extract_absolute_leaf(obj, entry["symbol"], entry["abs32"]) if entry.get("abs32") else
                     extract_data_leaf(obj, entry["symbol"], expected_size=entry["size"]) if storage[assembly] == "data" else
                     extract_leaf(obj, entry["symbol"]))
         code = template_bytes(fragment)
@@ -360,7 +376,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
                         source_sha256=hashlib.sha256(source_data).hexdigest(),
                         header_sha256=header_evidence,
                         object_sha256=hashlib.sha256(obj).hexdigest(),
-                        omf_fixups=len(fragment.bindings) if isinstance(fragment, Rel32Fragment) else 0)
+                        omf_fixups=len(fragment.bindings) if isinstance(fragment, (Rel32Fragment, Abs32Fragment)) else 0)
         (directory / "EVIDENCE.JSON").write_text(json.dumps(evidence, indent=2)+"\n",
                                                   encoding="utf-8", newline="\n")
         results[assembly] = fragment

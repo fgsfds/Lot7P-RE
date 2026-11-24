@@ -1627,3 +1627,37 @@ retain every pinned whole-image SHA-256. C instruction attribution stays at
 1.968436% of the five complete files. Each campaign uses 292 instruction and
 6,794 data bytes, and each prologue 254 instruction and 6,794 data bytes. The
 launcher remains assembly. Full exact C conversion is still incomplete.
+
+Unsigned integer-to-text conversion now compiles as the complete 79-byte
+original under Watcom 9.01. Its unsigned divide/remainder loop reverses digits
+through a 36-byte local array, then copies the text and terminating NUL to the
+caller buffer and returns the original destination. The observed caller paths
+use bases 8, 10, and 16 with a 40-byte scratch buffer. The C contract permits
+bases 2 through 36 with sufficient capacity; the largest reverse-array index
+is 32. ECX remains preserved, as required by both the formatter and signed
+wrapper. Explicit C width assertions fix the 32-bit argument/pointer model.
+
+The `_CODE` based-array qualifier generates the original CS override without
+an extra segment-selector setup. Source ordering places the temporary NUL store
+before counter initialization. The resulting object has one zero-addend
+absolute operand at byte 36, with exact FIXUPP32 record `E4 24 56 01`.
+The new opt-in absolute binder retains one complete CODE public and rejects
+other instruction templates, fixup forms, module layouts, addends, and symbols.
+Default no-external extraction and qualified relative binding remain separate.
+
+Reference qualification resolves the late alphabet in `scan_integer_digits.asm`,
+37 bytes before this routine in each build. The earlier alphabet has identical
+contents but a different address and is explicitly rejected as a substitute.
+The four target offsets are 215,454, 183,262, 215,150, and 183,230. Every LE
+record must retain source offset 36, target object 1, the edition-specific
+target, and four-byte target width. A separate intersection check rejects
+writes beginning before the span and conflicting duplicated page entries,
+which a dictionary-only relocation comparison could hide.
+
+All 86 complete span/LE qualifications and 82 tests pass at this checkpoint,
+including isolated source-only assembly and C builds. Fresh production outputs
+match all five pinned whole-file SHA-256 values. C instruction attribution
+rises to 1,408 bytes; C data remains 27,176 bytes. Their total is 28,584 bytes,
+or 1.990441% of complete file sizes. Each campaign uses 371 instruction and
+6,794 data bytes; each prologue uses 333 instruction and 6,794 data bytes.
+The launcher remains assembly, and complete C restoration is still in progress.

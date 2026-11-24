@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment
+from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment
 from le import parse
 from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups
 
@@ -76,6 +76,50 @@ def qualify_data_object(reference, assembly, fragment, manifest):
     return results
 
 
+def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines):
+    """Resolve the observed CS alphabet load and require its exact LE declaration."""
+    binding, = fragment.bindings
+    targets = [item for item in ENGINE_HELPER_LAYOUTS
+               if item["source"] == Path(binding.target_source).stem]
+    if len(targets) != 1:
+        raise ValueError("Unknown or ambiguous C absolute target")
+    target_row = targets[0]
+    editions = [item for item in target_row["editions"]
+                if (item["version"], item["name"]) == (version, name)]
+    target_entry = REPLACEMENTS.get(binding.target_source)
+    if (len(editions) != 1 or target_row["fields"] or target_row["size"] != 37 or
+            not target_entry or target_entry.get("kind") != "data" or
+            target_entry.get("le_object", 1) != 1 or target_entry["symbol"] != binding.symbol):
+        raise ValueError("Absolute lookup must select the qualified code-object digit alphabet")
+    if editions[0].get("size", target_row["size"]) != 37 or editions[0].get("fields"):
+        raise ValueError("Unsupported absolute target edition layout")
+    target = (mapping[0] + mapping[3] - 0x40c4 + target_row["offset"] +
+              editions[0].get("offset_delta", 0))
+    fields = edition.get("fields", row["fields"])
+    expected_field = dict(symbol=binding.define, target=1, width=4,
+                          delta=target-start, sites=[binding.offset])
+    if fields != [expected_field]:
+        raise ValueError("Absolute target differs from the complete declared LE field")
+    if binding.define in defines and defines[binding.define] != target:
+        raise ValueError("Conflicting C absolute target definition")
+    defines[binding.define] = target
+    expected = {binding.offset: (1, target, 4)}
+    evidence = [dict(offset=binding.offset, symbol=binding.symbol,
+                     target_source=binding.target_source, target_object=1,
+                     target_offset=target, record_width=4)]
+    return expected, evidence
+
+
+def require_expected_intersecting_fixups(pages, start, size, expected):
+    """Every write touching the span must match a declared dword relocation."""
+    for page_index, page in enumerate(pages):
+        for source, target, operand, width in page:
+            address = page_index*4096 + source
+            if address < start+size and address+4 > start:
+                if expected.get(address-start) != (target, operand, width):
+                    raise ValueError(f"Unexpected LE write intersects C leaf at {address:#x}")
+
+
 def qualify(reference, replacements):
     results = []
     for assembly, fragment in replacements.items():
@@ -89,7 +133,7 @@ def qualify(reference, replacements):
         if len(matches) != 1:
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
-        if row["fields"] or row["size"] != len(fragment):
+        if (row["fields"] and not isinstance(fragment, Abs32Fragment)) or row["size"] != len(fragment):
             raise ValueError("C leaf must cover a complete declared span without relocations")
         for edition in row["editions"]:
             if edition.get("size", row["size"]) == 0:
@@ -106,13 +150,17 @@ def qualify(reference, replacements):
             start = mapping[0] + mapping[3] - 0x40c4 + row["offset"] + edition.get("offset_delta", 0)
             defines = dict(edition["calls"], CODE_BASE=start)
             defines.update(edition.get("defines", {}))
+            expected_fixups, absolute_targets = {}, []
+            if isinstance(fragment, Abs32Fragment):
+                expected_fixups, absolute_targets = absolute_leaf_targets(
+                    fragment, row, edition, mapping, start, version, name, defines)
             code = bind_replacement(fragment, defines)
-            if edition.get("fields") or edition.get("size", row["size"]) != len(code):
+            if (edition.get("fields") and not isinstance(fragment, Abs32Fragment)) or edition.get("size", row["size"]) != len(code):
                 raise ValueError("Edition-specific C leaf layout is unsupported")
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
-            compare_fixups(pages, start, len(code), {}, f"{version}/{name} C leaf")
-            require_no_intersecting_fixups(pages, start, len(code))
+            compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
+            require_expected_intersecting_fixups(pages, start, len(code), expected_fixups)
             relative_targets = []
             if isinstance(fragment, Rel32Fragment):
                 for binding in fragment.bindings:
@@ -138,7 +186,10 @@ def qualify(reference, replacements):
                                 code_offset=start, file_offset=data_at+start,
                                 size=len(code), kind=REPLACEMENTS[assembly].get("kind", "code"),
                                 sha256=hashlib.sha256(code).hexdigest(),
-                                omf_rel32_targets=relative_targets, le_fixups=[]))
+                                omf_rel32_targets=relative_targets, omf_abs32_targets=absolute_targets,
+                                le_fixups=[dict(offset=offset, target_object=target[0],
+                                                target_offset=target[1], record_width=target[2])
+                                           for offset, target in sorted(expected_fixups.items())]))
     return results
 
 
@@ -159,7 +210,7 @@ def main():
                                                 encoding="utf-8", newline="\n")
     for result in results:
         print(f"{result['version']}/{result['program']}: {result['size']} exact C "
-              f"{result['kind']} bytes, zero LE fixups")
+              f"{result['kind']} bytes, {len(result['le_fixups'])} LE fixups")
 
 
 if __name__ == "__main__":

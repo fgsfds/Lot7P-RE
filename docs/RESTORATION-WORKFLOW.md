@@ -184,3 +184,26 @@ Production and probe DATA calls pass the pinned leaf size, which is validated
 before compiler jobs. Compressed object size no longer limits an explicitly
 bounded DATA segment; every expanded output byte must still be initialized
 and reproduce the registered hash before reference/whole-image acceptance.
+
+## CS digit-table absolute binding
+
+The opt-in `abs32` entry uses the same four declaration keys as `rel32`
+(`offset`, `symbol`, `define`, `target_source`). The modes cannot be mixed. It
+currently accepts the complete 79-byte unsigned-conversion leaf with one
+zero-addend CS load at offset 36. OMF must supply the exact `E4 24 56 01`
+FIXUPP32 record, one declared external, the observed public/group layout, and
+no additional linker work. Default extraction still rejects that external form.
+
+The binder writes the NASM definition as an unsigned absolute dword. Reference
+qualification independently resolves the named alphabet in each edition,
+requires the matching complete field declaration, and compares the LE source
+site, target object, target offset, and record width. The late routine targets
+`src/game/scan_integer_digits.asm`, not the earlier identical alphabet. Writes
+intersecting the span, including conflicting page-duplicate entries and writes
+starting before it, must agree with the declared relocation.
+
+A single probe accepts `--abs32 <declarations.json>` and a real-width NASM
+definition, for example `--define INTEGER_DIGITS=215454` for the retail campaign.
+A zero address can shorten the NASM instruction and is not the declared full
+span. Probe success still grants no production attribution; all four references
+and all five current whole-image hashes remain required.

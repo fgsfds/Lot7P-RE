@@ -7,16 +7,20 @@ from pathlib import Path
 import subprocess
 
 from build_c import (ROOT, FLAGS, TOOL_HASHES, LEGACY_FLAGS, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_TOOL_HASHES, compile_replacements, extract_leaf, extract_data_leaf,
-                     extract_relocatable_leaf, bind_replacement)
-from omf_leaf import rel32_bindings
+                     extract_relocatable_leaf, extract_absolute_leaf, bind_replacement)
+from omf_leaf import rel32_bindings, abs32_bindings
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def diagnostic_fragment(obj, symbol, storage, expected_size, declarations=None):
+def diagnostic_fragment(obj, symbol, storage, expected_size, declarations=None, *, absolute_declarations=None):
     """Keep raw LEDATA-only size-mismatch diagnostics; never grant acceptance."""
+    if declarations is not None and absolute_declarations is not None:
+        raise ValueError("Probe cannot mix external binding modes")
+    if absolute_declarations is not None:
+        return extract_absolute_leaf(obj, symbol, absolute_declarations)
     if declarations is not None:
         return extract_relocatable_leaf(obj, symbol, declarations)
     if storage == "data":
@@ -45,7 +49,9 @@ def main():
     parser.add_argument("--storage", choices=("code", "data"), default="code", help="OMF CODE or writable DATA leaf")
     parser.add_argument("--header", type=Path, action="append", default=[], help="declared src/ header staged with the candidate")
     parser.add_argument("--define", action="append", default=[], metavar="NAME=VALUE")
-    parser.add_argument("--rel32", type=Path, help="explicit JSON declarations for qualified relative binding")
+    external = parser.add_mutually_exclusive_group()
+    external.add_argument("--rel32", type=Path, help="explicit JSON declarations for qualified relative binding")
+    external.add_argument("--abs32", type=Path, help="explicit JSON declarations for qualified absolute binding")
     args = parser.parse_args()
     candidate, assembly = args.candidate.resolve(strict=True), args.assembly.resolve(strict=True)
     if candidate.suffix != ".c" or assembly.suffix != ".asm" or not assembly.is_relative_to(ROOT / "src"):
@@ -72,20 +78,22 @@ def main():
                         str(assembly), "-o", str(expected_path)], check=True)
         expected = expected_path.read_bytes()
         report.update(expected_size=len(expected), expected_sha256=digest(expected_path))
-        declarations = json.loads(args.rel32.read_text(encoding="utf-8")) if args.rel32 else None
+        declaration_path = args.abs32 or args.rel32
+        binding_mode = "abs32" if args.abs32 else "rel32"
+        declarations = json.loads(declaration_path.read_text(encoding="utf-8")) if declaration_path else None
         template = bytearray(expected)
         if declarations is not None:
-            report["rel32"] = declarations
-            for binding in rel32_bindings(declarations):
+            report[binding_mode] = declarations
+            for binding in (abs32_bindings(declarations) if args.abs32 else rel32_bindings(declarations)):
                 if binding.offset+4 > len(template):
-                    raise ValueError("Declared relative operand exceeds expected assembly")
+                    raise ValueError("Declared external operand exceeds expected assembly")
                 template[binding.offset:binding.offset+4] = bytes(4)
         report["expected_template_sha256"] = hashlib.sha256(template).hexdigest()
         entries = {name: dict(source=str(candidate), symbol=args.symbol, kind=args.kind, profile=args.profile,
                               size=len(expected), sha256=report["expected_template_sha256"],
                               headers=report["headers"], storage=args.storage)}
         if declarations is not None:
-            entries[name]["rel32"] = declarations
+            entries[name][binding_mode] = declarations
         compiled = compile_replacements(args.wcc386, args.dosbox, work, entries,
                                         wcc386_95b=args.wcc386 if args.profile == "watcom-9.5b" else None,
                                         wcc386_901=args.wcc386 if args.profile == "watcom-9.01" else None)
@@ -108,7 +116,8 @@ def main():
             try:
                 declarations = report.get("rel32")
                 fragment = diagnostic_fragment(obj.read_bytes(), args.symbol, args.storage,
-                                               report["expected_size"], declarations)
+                                               report["expected_size"], declarations,
+                                               absolute_declarations=report.get("abs32"))
                 actual = bind_replacement(fragment, ["-D"+value for value in args.define])
                 (work / "ACTUAL.BIN").write_bytes(actual)
                 report.update(actual_size=len(actual), actual_sha256=hashlib.sha256(actual).hexdigest())
