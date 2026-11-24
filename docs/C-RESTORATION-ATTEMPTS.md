@@ -1,6 +1,6 @@
 # Current C restoration attempts
 
-The string-comparison experiments are resolved. Both complete routines now
+The string-comparison and scanner callback experiments are resolved. These routines now
 qualify with the pinned Watcom 9.01 frontend and code generator. Their accepted
 findings are recorded in [Reconstruction notes](RECONSTRUCTION.md). No unresolved
 probe from this batch is carried forward.

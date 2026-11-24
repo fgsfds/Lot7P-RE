@@ -3,8 +3,8 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
-import shutil
 import subprocess
 
 from omf_leaf import (bind_replacement, extract_leaf, extract_relocatable_leaf,
@@ -130,6 +130,22 @@ REPLACEMENTS = {
         "size": 66,
         "sha256": "5f3bbe2e0c2e8db5222e53f7db332da55db22219292b9d531643c7103ec51fc8",
     },
+    "src/game/scan_string_read_byte.asm": {
+        "source": "src/c/scan_string_read_byte.c",
+        "symbol": "lot7p_scan_string_read_byte_",
+        "profile": "watcom-9.01",
+        "headers": ["src/c/scanctx.h"],
+        "size": 29,
+        "sha256": "59a949ec954e112b3946e095aeae7acc8716ae23391ccd958465a9efc90403e9",
+    },
+    "src/game/scan_string_unread_byte.asm": {
+        "source": "src/c/scan_string_unread_byte.c",
+        "symbol": "lot7p_scan_string_unread_byte_",
+        "profile": "watcom-9.01",
+        "headers": ["src/c/scanctx.h"],
+        "size": 4,
+        "sha256": "7b45794b251d1f851cb7fc0557c6e98d5b2ccef84c8af4eddfbea128fb72f545",
+    },
 }
 
 
@@ -209,6 +225,27 @@ def stage_compiler(compiler, hashes, destination):
     return binw.parent
 
 
+def header_inputs(entry):
+    """Read explicitly declared source headers under unambiguous DOS names."""
+    values = entry.get("headers", [])
+    if not isinstance(values, list):
+        raise ValueError("C headers must be a declared list")
+    result, names = [], set()
+    for value in values:
+        if not isinstance(value, str):
+            raise ValueError("C header paths must be strings")
+        declared = Path(value)
+        name = declared.name.upper()
+        if not re.fullmatch(r"[A-Z0-9_]{1,8}\.H", name) or name in names:
+            raise ValueError("C headers require unique DOS 8.3 header names")
+        path = (ROOT / declared).resolve(strict=True)
+        if not path.is_relative_to((ROOT / "src").resolve(strict=True)):
+            raise ValueError("C headers must be under src/")
+        names.add(name)
+        result.append((name, path.relative_to(ROOT).as_posix(), path.read_bytes()))
+    return result
+
+
 def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wcc386_901=None):
     """Compile each leaf with its pinned profile; never fall back to assembly."""
     entries = REPLACEMENTS if entries is None else entries
@@ -219,6 +256,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         raise ValueError("watcom-9.5b replacements require --wcc386-95b")
     if "watcom-9.01" in requested and wcc386_901 is None:
         raise ValueError("watcom-9.01 replacements require --wcc386-901")
+    headers = {name: header_inputs(entry) for name, entry in entries.items()}
     dosbox = Path(dosbox).resolve(strict=True)
     dosbox_hash = hashlib.sha256(dosbox.read_bytes()).hexdigest()
     if dosbox_hash != TOOL_HASHES["dosbox.exe"]:
@@ -234,7 +272,12 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         directory = (Path(work) / f"c{number:03}").resolve()
         directory.mkdir(parents=True, exist_ok=False)
         source = ROOT / entry["source"]
-        shutil.copyfile(source, directory / "LEAF.C")
+        source_data = source.read_bytes()
+        (directory / "LEAF.C").write_bytes(source_data)
+        header_evidence = []
+        for name, path, data in headers[assembly]:
+            (directory / name).write_bytes(data)
+            header_evidence.append(dict(source=path, name=name, sha256=hashlib.sha256(data).hexdigest()))
         batch = ("@echo off\nset PATH=W:\\BINW\nset WATCOM=W:\\\nc:\n"
                  "W:\\BINW\\WCC386.EXE LEAF.C " + " ".join(flags) +
                  " -fo=LEAF.OBJ >COMPILE.LOG\nif errorlevel 1 goto failed\n"
@@ -261,7 +304,8 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         (directory / "LEAF.BIN").write_bytes(code)
         evidence = dict(entry, profile=profile, flags=flags,
                         tools=dict(tools, **{"dosbox.exe": dosbox_hash}), assembly=assembly,
-                        source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                        source_sha256=hashlib.sha256(source_data).hexdigest(),
+                        header_sha256=header_evidence,
                         object_sha256=hashlib.sha256(obj).hexdigest(),
                         omf_fixups=len(fragment.bindings) if isinstance(fragment, Rel32Fragment) else 0)
         (directory / "EVIDENCE.JSON").write_text(json.dumps(evidence, indent=2)+"\n",

@@ -100,7 +100,7 @@ The shared DOS stub and full MZ-plus-LE prefixes also build without references. 
 ## Qualified compiler profiles
 
 The default `watcom-10.5` profile retains `-3r -mf -s -os` and checks the
-compiler and W32RUN hashes. Both string comparisons select `watcom-9.01`,
+compiler and W32RUN hashes. The string comparisons and scanner callbacks select `watcom-9.01`,
 using `-4r -ms -fpc -s -or`, its compiler frontend, and its separate code
 generator. Both profiles use the pinned emulator. All required tool identities
 validate before compilation, then only verified bytes are staged under canonical
@@ -127,3 +127,13 @@ Original WPACK unpacks `01/WCC386.DOS` and `01/386WCGL.WPK`. The actual compiler
 banner reports 9.01; the complete file hashes, rather than the media label,
 define the qualified profile. The [preservation project](https://github.com/second-impressions/watcom-compilers)
 documents media checksums and extraction. Tools and media stay outside Git.
+
+## Declared C headers
+
+A replacement may declare a `headers` list of source paths. Headers must resolve
+inside `src/`, have unique case-insensitive DOS 8.3 `.H` names, and validate before
+any compiler job starts. Each job receives only its declared headers, copied from
+captured bytes alongside `LEAF.C`; source and header hashes describe those staged
+bytes. A single-source probe accepts repeated `--header <path>` arguments and
+records the actual staged source/header hashes in `PROBE.JSON`. This keeps the
+scanner callback layout shared without mounting an ambient SDK include tree.
