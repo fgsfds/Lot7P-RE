@@ -1042,3 +1042,18 @@ widths match in the full verifier. Source coverage is 62.06%, 71.82%, 60.73%, an
 32.84%, 42.99%, 32.25%, 41.94% of original file sizes. Complete
 standalone game images and their pinned whole-file SHA-256 matches remain
 incomplete; C conversion has not started.
+
+Thirteen further music-engine routines now cover retail campaign offsets
+3221Ch through 33810h, with explicit layouts for all four editions. The source
+retains 33-byte channel and 18-byte note record accesses, voice selection and
+register port I/O, callback binding, nested critical-section calls, 16-bit
+PUSHF/POPF, and all shared returns and alignment instructions. Operations whose
+complete contracts are still unclassified retain their original-address names.
+
+The block adds 5,620 unique bytes and 187 LE relocation sites per edition.
+The full verifier matches every byte and relocation source/object/target/record
+width. Source coverage is now 63.56%, 73.54%, 62.20%, and 71.58%; payload-only
+contributions are
+34.35%, 44.72%, 33.72%, 43.62% of original file sizes. Complete standalone
+game images and their pinned whole-file SHA-256 matches remain incomplete;
+C conversion has not started.

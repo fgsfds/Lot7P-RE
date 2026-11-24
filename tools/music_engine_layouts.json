@@ -1,0 +1,1820 @@
+[
+  {
+    "source": "music_operation_3221c",
+    "offset": 113909,
+    "size": 296,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          18
+        ]
+      },
+      {
+        "symbol": "MUSIC_NOTE_RECORDS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          36
+        ]
+      },
+      {
+        "symbol": "STATE_F5DA0",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          190
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "MUSIC_NOTE_RECORDS": 1006396,
+          "STATE_F5DA0": 1007008
+        },
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "MUSIC_NOTE_RECORDS": 1008076,
+          "STATE_F5DA0": 1008688
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "MUSIC_NOTE_RECORDS": 1016396,
+          "STATE_F5DA0": 1017008
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "MUSIC_NOTE_RECORDS": 1016824,
+          "STATE_F5DA0": 1017436
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_32344",
+    "offset": 114205,
+    "size": 64,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14519,
+          "VOICE_LEAVE_CRITICAL": 14558
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14519,
+          "VOICE_LEAVE_CRITICAL": 14558
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14519,
+          "VOICE_LEAVE_CRITICAL": 14558
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14519,
+          "VOICE_LEAVE_CRITICAL": 14558
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_32384",
+    "offset": 114269,
+    "size": 120,
+    "fields": [
+      {
+        "symbol": "STATE_36E4",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          53
+        ]
+      },
+      {
+        "symbol": "STATE_34E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          62
+        ]
+      },
+      {
+        "symbol": "STATE_34EC",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          69
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_36E4": 14052,
+          "STATE_34E8": 13544,
+          "STATE_34EC": 13548
+        },
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_36E4": 13940,
+          "STATE_34E8": 13432,
+          "STATE_34EC": 13436
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_36E4": 22420,
+          "STATE_34E8": 21912,
+          "STATE_34EC": 21916
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_36E4": 22640,
+          "STATE_34E8": 22132,
+          "STATE_34EC": 22136
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_323fc",
+    "offset": 114389,
+    "size": 324,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          27
+        ]
+      },
+      {
+        "symbol": "VOICE_SELECT_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          60
+        ]
+      },
+      {
+        "symbol": "VOICE_REGISTER_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          81,
+          140,
+          183,
+          223,
+          259
+        ]
+      },
+      {
+        "symbol": "VOICE_DATA_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          99,
+          122,
+          205,
+          241,
+          274,
+          297
+        ]
+      },
+      {
+        "symbol": "STATE_32E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          153
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "VOICE_SELECT_PORT": 13028,
+          "VOICE_REGISTER_PORT": 13030,
+          "VOICE_DATA_PORT": 13034,
+          "STATE_32E8": 13032
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14335,
+          "WRITE_PORT_BYTE": -60858,
+          "VOICE_IO_DELAY": 14221,
+          "READ_PORT_WORD": 14428,
+          "VOICE_LEAVE_CRITICAL": 14374
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "VOICE_SELECT_PORT": 12928,
+          "VOICE_REGISTER_PORT": 12930,
+          "VOICE_DATA_PORT": 12934,
+          "STATE_32E8": 12932
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14335,
+          "WRITE_PORT_BYTE": -60826,
+          "VOICE_IO_DELAY": 14221,
+          "READ_PORT_WORD": 14428,
+          "VOICE_LEAVE_CRITICAL": 14374
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "VOICE_SELECT_PORT": 21396,
+          "VOICE_REGISTER_PORT": 21398,
+          "VOICE_DATA_PORT": 21402,
+          "STATE_32E8": 21400
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14335,
+          "WRITE_PORT_BYTE": -60922,
+          "VOICE_IO_DELAY": 14221,
+          "READ_PORT_WORD": 14428,
+          "VOICE_LEAVE_CRITICAL": 14374
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "VOICE_SELECT_PORT": 21628,
+          "VOICE_REGISTER_PORT": 21630,
+          "VOICE_DATA_PORT": 21634,
+          "STATE_32E8": 21632
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14335,
+          "WRITE_PORT_BYTE": -60874,
+          "VOICE_IO_DELAY": 14221,
+          "READ_PORT_WORD": 14428,
+          "VOICE_LEAVE_CRITICAL": 14374
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_32540",
+    "offset": 114713,
+    "size": 160,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          11
+        ]
+      },
+      {
+        "symbol": "VOICE_SELECT_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          37
+        ]
+      },
+      {
+        "symbol": "VOICE_REGISTER_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          55,
+          104
+        ]
+      },
+      {
+        "symbol": "VOICE_DATA_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          68,
+          117
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "VOICE_SELECT_PORT": 13028,
+          "VOICE_REGISTER_PORT": 13030,
+          "VOICE_DATA_PORT": 13034
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14011,
+          "WRITE_PORT_BYTE": -61182,
+          "FUNCTION_23650": -61168,
+          "VOICE_LEAVE_CRITICAL": 14050
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "VOICE_SELECT_PORT": 12928,
+          "VOICE_REGISTER_PORT": 12930,
+          "VOICE_DATA_PORT": 12934
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14011,
+          "WRITE_PORT_BYTE": -61150,
+          "FUNCTION_23650": -61136,
+          "VOICE_LEAVE_CRITICAL": 14050
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "VOICE_SELECT_PORT": 21396,
+          "VOICE_REGISTER_PORT": 21398,
+          "VOICE_DATA_PORT": 21402
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14011,
+          "WRITE_PORT_BYTE": -61246,
+          "FUNCTION_23650": -61232,
+          "VOICE_LEAVE_CRITICAL": 14050
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "VOICE_SELECT_PORT": 21628,
+          "VOICE_REGISTER_PORT": 21630,
+          "VOICE_DATA_PORT": 21634
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 14011,
+          "WRITE_PORT_BYTE": -61198,
+          "FUNCTION_23650": -61184,
+          "VOICE_LEAVE_CRITICAL": 14050
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_325e0",
+    "offset": 114873,
+    "size": 80,
+    "fields": [
+      {
+        "symbol": "STATE_F59BA",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          27
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_F59BA": 1006010
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13851,
+          "MUSIC_OPERATION_32540": -160,
+          "VOICE_LEAVE_CRITICAL": 13890
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_F59BA": 1007690
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13851,
+          "MUSIC_OPERATION_32540": -160,
+          "VOICE_LEAVE_CRITICAL": 13890
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_F59BA": 1016010
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13851,
+          "MUSIC_OPERATION_32540": -160,
+          "VOICE_LEAVE_CRITICAL": 13890
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_F59BA": 1016438
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13851,
+          "MUSIC_OPERATION_32540": -160,
+          "VOICE_LEAVE_CRITICAL": 13890
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_32630",
+    "offset": 114953,
+    "size": 252,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          27
+        ]
+      },
+      {
+        "symbol": "VOICE_SELECT_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          47
+        ]
+      },
+      {
+        "symbol": "VOICE_REGISTER_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          65,
+          97
+        ]
+      },
+      {
+        "symbol": "VOICE_DATA_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          78,
+          115,
+          138
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABC",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          167
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          174
+        ]
+      },
+      {
+        "symbol": "STATE_F5B47",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          207
+        ]
+      },
+      {
+        "symbol": "STATE_F5D80",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          217,
+          226
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "VOICE_SELECT_PORT": 13028,
+          "VOICE_REGISTER_PORT": 13030,
+          "VOICE_DATA_PORT": 13034,
+          "STATE_F5ABC": 1006268,
+          "STATE_F5ABD": 1006269,
+          "STATE_F5B47": 1006407,
+          "STATE_F5D80": 1006976
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13771,
+          "WRITE_PORT_BYTE": -61422,
+          "FUNCTION_23650": -61408,
+          "VOICE_IO_DELAY": 13657,
+          "FUNCTION_362FC": 15564,
+          "FUNCTION_320A8": -1416,
+          "VOICE_LEAVE_CRITICAL": 13810
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "VOICE_SELECT_PORT": 12928,
+          "VOICE_REGISTER_PORT": 12930,
+          "VOICE_DATA_PORT": 12934,
+          "STATE_F5ABC": 1007948,
+          "STATE_F5ABD": 1007949,
+          "STATE_F5B47": 1008087,
+          "STATE_F5D80": 1008656
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13771,
+          "WRITE_PORT_BYTE": -61390,
+          "FUNCTION_23650": -61376,
+          "VOICE_IO_DELAY": 13657,
+          "FUNCTION_362FC": 15564,
+          "FUNCTION_320A8": -1416,
+          "VOICE_LEAVE_CRITICAL": 13810
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "VOICE_SELECT_PORT": 21396,
+          "VOICE_REGISTER_PORT": 21398,
+          "VOICE_DATA_PORT": 21402,
+          "STATE_F5ABC": 1016268,
+          "STATE_F5ABD": 1016269,
+          "STATE_F5B47": 1016407,
+          "STATE_F5D80": 1016976
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13771,
+          "WRITE_PORT_BYTE": -61486,
+          "FUNCTION_23650": -61472,
+          "VOICE_IO_DELAY": 13657,
+          "FUNCTION_362FC": 15564,
+          "FUNCTION_320A8": -1416,
+          "VOICE_LEAVE_CRITICAL": 13810
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "VOICE_SELECT_PORT": 21628,
+          "VOICE_REGISTER_PORT": 21630,
+          "VOICE_DATA_PORT": 21634,
+          "STATE_F5ABC": 1016696,
+          "STATE_F5ABD": 1016697,
+          "STATE_F5B47": 1016835,
+          "STATE_F5D80": 1017404
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13771,
+          "WRITE_PORT_BYTE": -61438,
+          "FUNCTION_23650": -61424,
+          "VOICE_IO_DELAY": 13657,
+          "FUNCTION_362FC": 15564,
+          "FUNCTION_320A8": -1416,
+          "VOICE_LEAVE_CRITICAL": 13810
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_3272c",
+    "offset": 115205,
+    "size": 124,
+    "fields": [
+      {
+        "symbol": "STATE_F59BA",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          29,
+          64
+        ]
+      },
+      {
+        "symbol": "STATE_F55AF",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          86
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_F59BA": 1006010,
+          "STATE_F55AF": 1004975
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13519,
+          "MUSIC_OPERATION_323FC": -816,
+          "MUSIC_OPERATION_32630": -252,
+          "VOICE_LEAVE_CRITICAL": 13558
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_F59BA": 1007690,
+          "STATE_F55AF": 1006655
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13519,
+          "MUSIC_OPERATION_323FC": -816,
+          "MUSIC_OPERATION_32630": -252,
+          "VOICE_LEAVE_CRITICAL": 13558
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "STATE_F59BA": 1016010,
+          "STATE_F55AF": 1014975
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13519,
+          "MUSIC_OPERATION_323FC": -816,
+          "MUSIC_OPERATION_32630": -252,
+          "VOICE_LEAVE_CRITICAL": 13558
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "STATE_F59BA": 1016438,
+          "STATE_F55AF": 1015403
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 13519,
+          "MUSIC_OPERATION_323FC": -816,
+          "MUSIC_OPERATION_32630": -252,
+          "VOICE_LEAVE_CRITICAL": 13558
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_327a8",
+    "offset": 115329,
+    "size": 1576,
+    "fields": [
+      {
+        "symbol": "MUSIC_NOTE_RECORDS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          52
+        ]
+      },
+      {
+        "symbol": "STATE_34E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          176
+        ]
+      },
+      {
+        "symbol": "MUSIC_CALLBACK_3272C",
+        "target": 1,
+        "width": 4,
+        "delta": -124,
+        "sites": [
+          335
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          372
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABE",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          384
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABC",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          391
+        ]
+      },
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          401
+        ]
+      },
+      {
+        "symbol": "STATE_30E0",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          449
+        ]
+      },
+      {
+        "symbol": "STATE_F5D7A",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          469,
+          538
+        ]
+      },
+      {
+        "symbol": "STATE_3468",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          486,
+          512
+        ]
+      },
+      {
+        "symbol": "VOICE_SELECT_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          649
+        ]
+      },
+      {
+        "symbol": "VOICE_REGISTER_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          667,
+          706,
+          812,
+          849,
+          883,
+          920,
+          957,
+          994,
+          1031,
+          1068,
+          1105,
+          1145,
+          1181,
+          1346,
+          1406
+        ]
+      },
+      {
+        "symbol": "STATE_32E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          686,
+          827,
+          864,
+          898,
+          935,
+          972,
+          1009,
+          1046,
+          1083
+        ]
+      },
+      {
+        "symbol": "VOICE_DATA_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          729,
+          743,
+          1124,
+          1163,
+          1234,
+          1365,
+          1388,
+          1421,
+          1444
+        ]
+      },
+      {
+        "symbol": "STATE_F5D80",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          1287,
+          1295
+        ]
+      },
+      {
+        "symbol": "STATE_F59BC",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          1511,
+          1543
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1006396,
+          "STATE_34E8": 13544,
+          "STATE_F5ABD": 1006269,
+          "STATE_F5ABE": 1006270,
+          "STATE_F5ABC": 1006268,
+          "MUSIC_CHANNELS": 1004956,
+          "STATE_30E0": 12512,
+          "STATE_F5D7A": 1006970,
+          "STATE_3468": 13416,
+          "VOICE_SELECT_PORT": 13028,
+          "VOICE_REGISTER_PORT": 13030,
+          "STATE_32E8": 13032,
+          "VOICE_DATA_PORT": 13034,
+          "STATE_F5D80": 1006976,
+          "STATE_F59BC": 1006012
+        },
+        "types": {},
+        "calls": {
+          "MUSIC_OPERATION_32DD0": 1576,
+          "VOICE_ENTER_CRITICAL": 13395,
+          "MUSIC_OPERATION_32384": -1060,
+          "FUNCTION_3618C": 14820,
+          "MUSIC_OPERATION_32344": -1124,
+          "WRITE_PORT_BYTE": -61798,
+          "FUNCTION_25F7E": -51242,
+          "FUNCTION_320B4": -1780,
+          "FUNCTION_3208C": -1820,
+          "MUSIC_OPERATION_3221C": -1420,
+          "VOICE_IO_DELAY": 13281,
+          "VOICE_LEAVE_CRITICAL": 13434
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1008076,
+          "STATE_34E8": 13432,
+          "STATE_F5ABD": 1007949,
+          "STATE_F5ABE": 1007950,
+          "STATE_F5ABC": 1007948,
+          "MUSIC_CHANNELS": 1006636,
+          "STATE_30E0": 12412,
+          "STATE_F5D7A": 1008650,
+          "STATE_3468": 13304,
+          "VOICE_SELECT_PORT": 12928,
+          "VOICE_REGISTER_PORT": 12930,
+          "STATE_32E8": 12932,
+          "VOICE_DATA_PORT": 12934,
+          "STATE_F5D80": 1008656,
+          "STATE_F59BC": 1007692
+        },
+        "types": {},
+        "calls": {
+          "MUSIC_OPERATION_32DD0": 1576,
+          "VOICE_ENTER_CRITICAL": 13395,
+          "MUSIC_OPERATION_32384": -1060,
+          "FUNCTION_3618C": 14820,
+          "MUSIC_OPERATION_32344": -1124,
+          "WRITE_PORT_BYTE": -61766,
+          "FUNCTION_25F7E": -51250,
+          "FUNCTION_320B4": -1780,
+          "FUNCTION_3208C": -1820,
+          "MUSIC_OPERATION_3221C": -1420,
+          "VOICE_IO_DELAY": 13281,
+          "VOICE_LEAVE_CRITICAL": 13434
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1016396,
+          "STATE_34E8": 21912,
+          "STATE_F5ABD": 1016269,
+          "STATE_F5ABE": 1016270,
+          "STATE_F5ABC": 1016268,
+          "MUSIC_CHANNELS": 1014956,
+          "STATE_30E0": 20880,
+          "STATE_F5D7A": 1016970,
+          "STATE_3468": 21784,
+          "VOICE_SELECT_PORT": 21396,
+          "VOICE_REGISTER_PORT": 21398,
+          "STATE_32E8": 21400,
+          "VOICE_DATA_PORT": 21402,
+          "STATE_F5D80": 1016976,
+          "STATE_F59BC": 1016012
+        },
+        "types": {},
+        "calls": {
+          "MUSIC_OPERATION_32DD0": 1576,
+          "VOICE_ENTER_CRITICAL": 13395,
+          "MUSIC_OPERATION_32384": -1060,
+          "FUNCTION_3618C": 14820,
+          "MUSIC_OPERATION_32344": -1124,
+          "WRITE_PORT_BYTE": -61862,
+          "FUNCTION_25F7E": -51278,
+          "FUNCTION_320B4": -1780,
+          "FUNCTION_3208C": -1820,
+          "MUSIC_OPERATION_3221C": -1420,
+          "VOICE_IO_DELAY": 13281,
+          "VOICE_LEAVE_CRITICAL": 13434
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1016824,
+          "STATE_34E8": 22132,
+          "STATE_F5ABD": 1016697,
+          "STATE_F5ABE": 1016698,
+          "STATE_F5ABC": 1016696,
+          "MUSIC_CHANNELS": 1015384,
+          "STATE_30E0": 21112,
+          "STATE_F5D7A": 1017398,
+          "STATE_3468": 22004,
+          "VOICE_SELECT_PORT": 21628,
+          "VOICE_REGISTER_PORT": 21630,
+          "STATE_32E8": 21632,
+          "VOICE_DATA_PORT": 21634,
+          "STATE_F5D80": 1017404,
+          "STATE_F59BC": 1016440
+        },
+        "types": {},
+        "calls": {
+          "MUSIC_OPERATION_32DD0": 1576,
+          "VOICE_ENTER_CRITICAL": 13395,
+          "MUSIC_OPERATION_32384": -1060,
+          "FUNCTION_3618C": 14820,
+          "MUSIC_OPERATION_32344": -1124,
+          "WRITE_PORT_BYTE": -61814,
+          "FUNCTION_25F7E": -51270,
+          "FUNCTION_320B4": -1780,
+          "FUNCTION_3208C": -1820,
+          "MUSIC_OPERATION_3221C": -1420,
+          "VOICE_IO_DELAY": 13281,
+          "VOICE_LEAVE_CRITICAL": 13434
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_32dd0",
+    "offset": 116905,
+    "size": 1328,
+    "fields": [
+      {
+        "symbol": "MUSIC_NOTE_RECORDS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          33
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          51,
+          97,
+          215
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABE",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          62,
+          108
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABC",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          70,
+          205
+        ]
+      },
+      {
+        "symbol": "STATE_F59BA",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          141
+        ]
+      },
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          163
+        ]
+      },
+      {
+        "symbol": "VOICE_SELECT_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          250,
+          790
+        ]
+      },
+      {
+        "symbol": "VOICE_REGISTER_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          289,
+          337,
+          363,
+          411,
+          456,
+          534,
+          598,
+          703,
+          748,
+          808,
+          891,
+          936,
+          1090,
+          1126,
+          1165,
+          1214,
+          1250
+        ]
+      },
+      {
+        "symbol": "STATE_32E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          319,
+          393,
+          441,
+          624,
+          949
+        ]
+      },
+      {
+        "symbol": "VOICE_DATA_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          471,
+          494,
+          552,
+          575,
+          730,
+          766,
+          826,
+          849,
+          918,
+          1105,
+          1149,
+          1196,
+          1229,
+          1265,
+          1288
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1006396,
+          "STATE_F5ABD": 1006269,
+          "STATE_F5ABE": 1006270,
+          "STATE_F5ABC": 1006268,
+          "STATE_F59BA": 1006010,
+          "MUSIC_CHANNELS": 1004956,
+          "VOICE_SELECT_PORT": 13028,
+          "VOICE_REGISTER_PORT": 13030,
+          "STATE_32E8": 13032,
+          "VOICE_DATA_PORT": 13034
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 11819,
+          "FUNCTION_36334": 13668,
+          "WRITE_PORT_BYTE": -63374,
+          "FUNCTION_25F7E": -52818,
+          "VOICE_IO_DELAY": 11705,
+          "READ_PORT_WORD": 11912,
+          "VOICE_LEAVE_CRITICAL": 11858
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1008076,
+          "STATE_F5ABD": 1007949,
+          "STATE_F5ABE": 1007950,
+          "STATE_F5ABC": 1007948,
+          "STATE_F59BA": 1007690,
+          "MUSIC_CHANNELS": 1006636,
+          "VOICE_SELECT_PORT": 12928,
+          "VOICE_REGISTER_PORT": 12930,
+          "STATE_32E8": 12932,
+          "VOICE_DATA_PORT": 12934
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 11819,
+          "FUNCTION_36334": 13668,
+          "WRITE_PORT_BYTE": -63342,
+          "FUNCTION_25F7E": -52826,
+          "VOICE_IO_DELAY": 11705,
+          "READ_PORT_WORD": 11912,
+          "VOICE_LEAVE_CRITICAL": 11858
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1016396,
+          "STATE_F5ABD": 1016269,
+          "STATE_F5ABE": 1016270,
+          "STATE_F5ABC": 1016268,
+          "STATE_F59BA": 1016010,
+          "MUSIC_CHANNELS": 1014956,
+          "VOICE_SELECT_PORT": 21396,
+          "VOICE_REGISTER_PORT": 21398,
+          "STATE_32E8": 21400,
+          "VOICE_DATA_PORT": 21402
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 11819,
+          "FUNCTION_36334": 13668,
+          "WRITE_PORT_BYTE": -63438,
+          "FUNCTION_25F7E": -52854,
+          "VOICE_IO_DELAY": 11705,
+          "READ_PORT_WORD": 11912,
+          "VOICE_LEAVE_CRITICAL": 11858
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1016824,
+          "STATE_F5ABD": 1016697,
+          "STATE_F5ABE": 1016698,
+          "STATE_F5ABC": 1016696,
+          "STATE_F59BA": 1016438,
+          "MUSIC_CHANNELS": 1015384,
+          "VOICE_SELECT_PORT": 21628,
+          "VOICE_REGISTER_PORT": 21630,
+          "STATE_32E8": 21632,
+          "VOICE_DATA_PORT": 21634
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 11819,
+          "FUNCTION_36334": 13668,
+          "WRITE_PORT_BYTE": -63390,
+          "FUNCTION_25F7E": -52846,
+          "VOICE_IO_DELAY": 11705,
+          "READ_PORT_WORD": 11912,
+          "VOICE_LEAVE_CRITICAL": 11858
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_33300",
+    "offset": 118233,
+    "size": 140,
+    "fields": [
+      {
+        "symbol": "MUSIC_NOTE_RECORDS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          34,
+          43,
+          54
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABE",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          69
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABC",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          77
+        ]
+      },
+      {
+        "symbol": "STATE_F5ABD",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          86,
+          97
+        ]
+      },
+      {
+        "symbol": "STATE_F5DA0",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          118
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1006396,
+          "STATE_F5ABE": 1006270,
+          "STATE_F5ABC": 1006268,
+          "STATE_F5ABD": 1006269,
+          "STATE_F5DA0": 1007008
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 10491,
+          "MUSIC_OPERATION_32DD0": -1328,
+          "VOICE_LEAVE_CRITICAL": 10530
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1008076,
+          "STATE_F5ABE": 1007950,
+          "STATE_F5ABC": 1007948,
+          "STATE_F5ABD": 1007949,
+          "STATE_F5DA0": 1008688
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 10491,
+          "MUSIC_OPERATION_32DD0": -1328,
+          "VOICE_LEAVE_CRITICAL": 10530
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1016396,
+          "STATE_F5ABE": 1016270,
+          "STATE_F5ABC": 1016268,
+          "STATE_F5ABD": 1016269,
+          "STATE_F5DA0": 1017008
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 10491,
+          "MUSIC_OPERATION_32DD0": -1328,
+          "VOICE_LEAVE_CRITICAL": 10530
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_NOTE_RECORDS": 1016824,
+          "STATE_F5ABE": 1016698,
+          "STATE_F5ABC": 1016696,
+          "STATE_F5ABD": 1016697,
+          "STATE_F5DA0": 1017436
+        },
+        "types": {},
+        "calls": {
+          "VOICE_ENTER_CRITICAL": 10491,
+          "MUSIC_OPERATION_32DD0": -1328,
+          "VOICE_LEAVE_CRITICAL": 10530
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_3338c",
+    "offset": 118373,
+    "size": 152,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          17
+        ]
+      },
+      {
+        "symbol": "VOICE_SELECT_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          37
+        ]
+      },
+      {
+        "symbol": "VOICE_REGISTER_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          57
+        ]
+      },
+      {
+        "symbol": "VOICE_DATA_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          72,
+          95
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "VOICE_SELECT_PORT": 13028,
+          "VOICE_REGISTER_PORT": 13030,
+          "VOICE_DATA_PORT": 13034
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_BYTE": -64842,
+          "VOICE_IO_DELAY": 10237,
+          "MUSIC_OPERATION_323FC": -3984,
+          "MUSIC_OPERATION_32630": -3420
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "VOICE_SELECT_PORT": 12928,
+          "VOICE_REGISTER_PORT": 12930,
+          "VOICE_DATA_PORT": 12934
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_BYTE": -64810,
+          "VOICE_IO_DELAY": 10237,
+          "MUSIC_OPERATION_323FC": -3984,
+          "MUSIC_OPERATION_32630": -3420
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "VOICE_SELECT_PORT": 21396,
+          "VOICE_REGISTER_PORT": 21398,
+          "VOICE_DATA_PORT": 21402
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_BYTE": -64906,
+          "VOICE_IO_DELAY": 10237,
+          "MUSIC_OPERATION_323FC": -3984,
+          "MUSIC_OPERATION_32630": -3420
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "VOICE_SELECT_PORT": 21628,
+          "VOICE_REGISTER_PORT": 21630,
+          "VOICE_DATA_PORT": 21634
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_BYTE": -64858,
+          "VOICE_IO_DELAY": 10237,
+          "MUSIC_OPERATION_323FC": -3984,
+          "MUSIC_OPERATION_32630": -3420
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "music_operation_33424",
+    "offset": 118525,
+    "size": 1004,
+    "fields": [
+      {
+        "symbol": "MUSIC_CHANNELS",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          15
+        ]
+      },
+      {
+        "symbol": "VOICE_SELECT_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          43
+        ]
+      },
+      {
+        "symbol": "VOICE_REGISTER_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          64,
+          123,
+          268,
+          311,
+          337,
+          380,
+          420,
+          576,
+          639,
+          675,
+          711,
+          757,
+          896,
+          931
+        ]
+      },
+      {
+        "symbol": "VOICE_DATA_PORT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          82,
+          105,
+          435,
+          458,
+          654,
+          690,
+          726,
+          790,
+          911,
+          946,
+          969
+        ]
+      },
+      {
+        "symbol": "STATE_32E8",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          136,
+          293,
+          362,
+          405,
+          589
+        ]
+      },
+      {
+        "symbol": "STATE_F5B4A",
+        "target": 2,
+        "width": 4,
+        "delta": null,
+        "sites": [
+          556
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1004956,
+          "VOICE_SELECT_PORT": 13028,
+          "VOICE_REGISTER_PORT": 13030,
+          "VOICE_DATA_PORT": 13034,
+          "STATE_32E8": 13032,
+          "STATE_F5B4A": 1006410
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_BYTE": -64994,
+          "VOICE_IO_DELAY": 10085,
+          "READ_PORT_WORD": 10292,
+          "FUNCTION_25F7E": -54438
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1006636,
+          "VOICE_SELECT_PORT": 12928,
+          "VOICE_REGISTER_PORT": 12930,
+          "VOICE_DATA_PORT": 12934,
+          "STATE_32E8": 12932,
+          "STATE_F5B4A": 1008090
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_BYTE": -64962,
+          "VOICE_IO_DELAY": 10085,
+          "READ_PORT_WORD": 10292,
+          "FUNCTION_25F7E": -54446
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1014956,
+          "VOICE_SELECT_PORT": 21396,
+          "VOICE_REGISTER_PORT": 21398,
+          "VOICE_DATA_PORT": 21402,
+          "STATE_32E8": 21400,
+          "STATE_F5B4A": 1016410
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_BYTE": -65058,
+          "VOICE_IO_DELAY": 10085,
+          "READ_PORT_WORD": 10292,
+          "FUNCTION_25F7E": -54474
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "MUSIC_CHANNELS": 1015384,
+          "VOICE_SELECT_PORT": 21628,
+          "VOICE_REGISTER_PORT": 21630,
+          "VOICE_DATA_PORT": 21634,
+          "STATE_32E8": 21632,
+          "STATE_F5B4A": 1016838
+        },
+        "types": {},
+        "calls": {
+          "WRITE_PORT_BYTE": -65010,
+          "VOICE_IO_DELAY": 10085,
+          "READ_PORT_WORD": 10292,
+          "FUNCTION_25F7E": -54466
+        },
+        "offset_delta": -7
+      }
+    ]
+  }
+]
