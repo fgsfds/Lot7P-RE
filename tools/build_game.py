@@ -35,7 +35,8 @@ def build_all(nasm, work, destination, c_replacements=None):
             if not all(isinstance(value, str) and value.startswith("-D") for value in defines):
                 raise ValueError("Invalid assembly definitions")
             if entry["source"] in c_replacements:
-                code = c_replacements[entry["source"]]
+                from build_c import bind_replacement
+                code = bind_replacement(c_replacements[entry["source"]], defines)
                 used_c.add(entry["source"])
             else:
                 output = work / f"assembly-{index:05}.bin"

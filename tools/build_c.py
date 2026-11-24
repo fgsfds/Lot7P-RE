@@ -7,6 +7,9 @@ from pathlib import Path
 import shutil
 import subprocess
 
+from omf_leaf import (bind_replacement, extract_leaf, extract_relocatable_leaf,
+                      template_bytes, Rel32Fragment)
+
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ("-3r", "-mf", "-s", "-os")
 TOOL_HASHES = {
@@ -73,6 +76,14 @@ REPLACEMENTS = {
         "size": 256,
         "sha256": "e0831cc677e720e64523893974b6c63d036b186bfe403464bd2d7aba932916a2",
     },
+    "src/game/runtime_zero_forward.asm": {
+        "source": "src/c/runtime_zero_forward.c",
+        "symbol": "lot7p_runtime_zero_forward_",
+        "size": 5,
+        "sha256": "e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449",
+        "rel32": [{"offset": 1, "symbol": "lot7p_runtime_zero_result_",
+                   "define": "FUNCTION_3BAC2", "target_source": "src/game/runtime_zero_result.asm"}],
+    },
 }
 
 
@@ -111,100 +122,6 @@ def c_attribution(manifest, compiled):
                 c_percent=100*(code+data)/total)
 
 
-def extract_leaf(blob, symbol):
-    """Read checksummed OMF32, allowing only one public, contiguous CODE leaf.
-
-    CODE may hold instructions or readonly constants. This is not a general
-    linker: relocations, externals, nonempty separate data/BSS segments,
-    iterated/communal data, and unsupported records require new qualification.
-    """
-    names, segments, publics, chunks = [""], [], [], []
-    cursor, ended = 0, False
-
-    def index(data, at):
-        value = data[at]
-        if value & 0x80:
-            return ((value & 0x7f) << 8) | data[at+1], at+2
-        return value, at+1
-
-    try:
-        while cursor < len(blob):
-            if ended or cursor+3 > len(blob):
-                raise ValueError("Truncated OMF or bytes after MODEND")
-            tag = blob[cursor]
-            size = int.from_bytes(blob[cursor+1:cursor+3], "little")
-            end = cursor+3+size
-            if size < 1 or end > len(blob) or sum(blob[cursor:end]) & 255:
-                raise ValueError("Invalid OMF record length/checksum")
-            data = blob[cursor+3:end-1]
-            cursor = end
-            if tag == 0x96:  # LNAMES
-                at = 0
-                while at < len(data):
-                    count = data[at]
-                    if at+1+count > len(data):
-                        raise ValueError("Truncated OMF name")
-                    names.append(data[at+1:at+1+count].decode("ascii"))
-                    at += 1+count
-            elif tag == 0x99:  # SEGDEF32; relocatable, use32
-                if data[0] >> 5 == 0 or not data[0] & 1 or data[0] & 2:
-                    raise ValueError("Unsupported segment attributes")
-                length = int.from_bytes(data[1:5], "little")
-                name, at = index(data, 5)
-                kind, at = index(data, at)
-                overlay, at = index(data, at)
-                if at != len(data):
-                    raise ValueError("Unexpected SEGDEF32 payload")
-                segments.append((length, names[name], names[kind], names[overlay]))
-            elif tag == 0x91:  # PUBDEF32
-                group, at = index(data, 0)
-                segment, at = index(data, at)
-                if segment == 0:
-                    raise ValueError("Absolute public is not a leaf")
-                while at < len(data):
-                    count = data[at]
-                    name = data[at+1:at+1+count].decode("ascii")
-                    at += 1+count
-                    if at+4 > len(data):
-                        raise ValueError("Truncated public offset")
-                    offset = int.from_bytes(data[at:at+4], "little")
-                    type_index, at = index(data, at+4)
-                    publics.append((name, segment, offset))
-            elif tag == 0xa1:  # LEDATA32
-                segment, at = index(data, 0)
-                if at+4 > len(data):
-                    raise ValueError("Truncated LEDATA32 offset")
-                offset = int.from_bytes(data[at:at+4], "little")
-                chunks.append((segment, offset, data[at+4:]))
-            elif tag == 0x8a:  # MODEND, no explicit entry
-                if data != b"\0":
-                    raise ValueError("Unexpected OMF entry point")
-                ended = True
-            elif tag not in (0x80, 0x88, 0x9a):  # THEADR, COMENT, GRPDEF
-                raise ValueError(f"Unsupported OMF record {tag:#x}; no fixup binder")
-        code_segments = [i+1 for i, (_, name, kind, _) in enumerate(segments)
-                         if name == "_TEXT" and kind == "CODE"]
-        if not ended or len(code_segments) != 1:
-            raise ValueError("Expected one complete CODE leaf")
-        code_index = code_segments[0]
-        length = segments[code_index-1][0]
-        if publics != [(symbol, code_index, 0)] or any(
-                size for i, (size, _, _, _) in enumerate(segments, 1) if i != code_index):
-            raise ValueError("Unexpected public, nonzero entry offset, or data segment")
-        code, written = bytearray(length), bytearray(length)
-        for segment, offset, payload in chunks:
-            if segment != code_index or offset+len(payload) > length:
-                raise ValueError("LEDATA outside the CODE leaf")
-            if any(written[offset:offset+len(payload)]):
-                raise ValueError("Overlapping LEDATA")
-            code[offset:offset+len(payload)] = payload
-            written[offset:offset+len(payload)] = b"\1" * len(payload)
-        if not length or not all(written):
-            raise ValueError("Uninitialized CODE bytes")
-        return bytes(code)
-    except (IndexError, UnicodeDecodeError) as error:
-        raise ValueError("Malformed OMF index or name") from error
-
 
 def compile_replacements(wcc386, dosbox, work, entries=None):
     """Compile pinned sources windowlessly; retain logs/object/code/evidence."""
@@ -241,14 +158,17 @@ def compile_replacements(wcc386, dosbox, work, entries=None):
         if (directory / "STATUS.TXT").read_text(encoding="ascii").strip() != "OK":
             raise ValueError(f"C compilation failed; see {directory / 'COMPILE.LOG'}")
         obj = (directory / "LEAF.OBJ").read_bytes()
-        code = extract_leaf(obj, entry["symbol"])
+        fragment = (extract_relocatable_leaf(obj, entry["symbol"], entry["rel32"])
+                    if entry.get("rel32") else extract_leaf(obj, entry["symbol"]))
+        code = template_bytes(fragment)
         if len(code) != entry["size"] or hashlib.sha256(code).hexdigest() != entry["sha256"]:
             raise ValueError(f"{entry['source']}: unqualified compiler bytes")
         (directory / "LEAF.BIN").write_bytes(code)
         evidence = dict(entry, flags=FLAGS, tools=TOOL_HASHES, assembly=assembly,
                         source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
-                        object_sha256=hashlib.sha256(obj).hexdigest(), omf_fixups=0)
+                        object_sha256=hashlib.sha256(obj).hexdigest(),
+                        omf_fixups=len(fragment.bindings) if isinstance(fragment, Rel32Fragment) else 0)
         (directory / "EVIDENCE.JSON").write_text(json.dumps(evidence, indent=2)+"\n",
                                                   encoding="utf-8", newline="\n")
-        results[assembly] = code
+        results[assembly] = fragment
     return results

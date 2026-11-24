@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 import subprocess
 
-from build_c import ROOT, FLAGS, TOOL_HASHES, compile_replacements, extract_leaf
+from build_c import (ROOT, FLAGS, TOOL_HASHES, compile_replacements, extract_leaf,
+                     extract_relocatable_leaf, bind_replacement)
+from omf_leaf import rel32_bindings
 
 
 def digest(path):
@@ -24,6 +26,7 @@ def main():
     parser.add_argument("--dosbox", type=Path, required=True)
     parser.add_argument("--kind", choices=("code", "data"), default="code")
     parser.add_argument("--define", action="append", default=[], metavar="NAME=VALUE")
+    parser.add_argument("--rel32", type=Path, help="explicit JSON declarations for qualified relative binding")
     args = parser.parse_args()
     candidate, assembly = args.candidate.resolve(strict=True), args.assembly.resolve(strict=True)
     if candidate.suffix != ".c" or assembly.suffix != ".asm" or not assembly.is_relative_to(ROOT / "src"):
@@ -44,9 +47,23 @@ def main():
                         str(assembly), "-o", str(expected_path)], check=True)
         expected = expected_path.read_bytes()
         report.update(expected_size=len(expected), expected_sha256=digest(expected_path))
+        declarations = json.loads(args.rel32.read_text(encoding="utf-8")) if args.rel32 else None
+        template = bytearray(expected)
+        if declarations is not None:
+            report["rel32"] = declarations
+            for binding in rel32_bindings(declarations):
+                if binding.offset+4 > len(template):
+                    raise ValueError("Declared relative operand exceeds expected assembly")
+                template[binding.offset:binding.offset+4] = bytes(4)
+        report["expected_template_sha256"] = hashlib.sha256(template).hexdigest()
         entries = {name: dict(source=str(candidate), symbol=args.symbol, kind=args.kind,
-                              size=len(expected), sha256=report["expected_sha256"])}
-        compile_replacements(args.wcc386, args.dosbox, work, entries)
+                              size=len(expected), sha256=report["expected_template_sha256"])}
+        if declarations is not None:
+            entries[name]["rel32"] = declarations
+        compiled = compile_replacements(args.wcc386, args.dosbox, work, entries)
+        actual = bind_replacement(compiled[name], ["-D"+value for value in args.define])
+        if actual != expected:
+            raise ValueError("Bound compiler bytes differ from assembly")
         report["status"], result = "probe-exact", 0
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         report["error"] = str(error)
@@ -55,7 +72,10 @@ def main():
         if obj.exists():
             report["object_sha256"] = digest(obj)
             try:
-                actual = extract_leaf(obj.read_bytes(), args.symbol)
+                declarations = report.get("rel32")
+                fragment = (extract_relocatable_leaf(obj.read_bytes(), args.symbol, declarations)
+                            if declarations is not None else extract_leaf(obj.read_bytes(), args.symbol))
+                actual = bind_replacement(fragment, ["-D"+value for value in args.define])
                 (work / "ACTUAL.BIN").write_bytes(actual)
                 report.update(actual_size=len(actual), actual_sha256=hashlib.sha256(actual).hexdigest())
                 if (work / "EXPECTED.BIN").exists():

@@ -1,0 +1,262 @@
+"""Strict OMF32 leaves and the qualified FLAT external rel32 binding form."""
+
+from dataclasses import dataclass
+import re
+
+
+@dataclass(frozen=True)
+class Rel32Binding:
+    offset: int
+    symbol: str
+    define: str
+    target_source: str
+
+
+def rel32_bindings(records):
+    if not isinstance(records, list):
+        raise ValueError("Relative declarations must be a list")
+    result = []
+    for record in records:
+        if not isinstance(record, dict) or set(record) != {"offset", "symbol", "define", "target_source"}:
+            raise ValueError("Unexpected rel32 declaration fields")
+        binding = Rel32Binding(**record)
+        if (type(binding.offset) is not int or binding.offset < 0 or
+                not isinstance(binding.symbol, str) or not binding.symbol or
+                not isinstance(binding.define, str) or
+                not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", binding.define) or
+                not isinstance(binding.target_source, str) or not binding.target_source):
+            raise ValueError("Invalid rel32 declaration")
+        result.append(binding)
+    result.sort(key=lambda item: item.offset)
+    if not result or any(a.offset+4 > b.offset for a, b in zip(result, result[1:])):
+        raise ValueError("Missing or overlapping rel32 declarations")
+    return tuple(result)
+
+
+@dataclass(frozen=True)
+class Rel32Fragment:
+    data: bytes
+    bindings: tuple
+
+    def __len__(self):
+        return len(self.data)
+
+    def bind(self, defines):
+        """NASM call definitions are target offsets relative to the fragment."""
+        code = bytearray(self.data)
+        for binding in self.bindings:
+            if isinstance(defines, dict):
+                target = defines.get(binding.define)
+                if type(target) is not int:
+                    raise ValueError(f"Missing integer binding {binding.define}")
+            else:
+                prefix = "-D"+binding.define+"="
+                values = [value[len(prefix):] for value in defines if value.startswith(prefix)]
+                if len(values) != 1:
+                    raise ValueError(f"Missing or ambiguous binding {binding.define}")
+                target = int(values[0], 0)
+            displacement = target - (binding.offset+4)
+            if not -(1 << 31) <= displacement < (1 << 31):
+                raise ValueError("Relative target is outside signed 32-bit reach")
+            code[binding.offset:binding.offset+4] = displacement.to_bytes(4, "little", signed=True)
+        return bytes(code)
+
+
+def bind_replacement(fragment, defines):
+    if isinstance(fragment, Rel32Fragment):
+        return fragment.bind(defines)
+    if isinstance(fragment, bytes):
+        return fragment
+    raise TypeError("Unsupported compiled C fragment")
+
+
+def template_bytes(fragment):
+    return fragment.data if isinstance(fragment, Rel32Fragment) else fragment
+
+
+def extract_leaf(blob, symbol):
+    return _read_leaf(blob, symbol, None)
+
+
+def extract_relocatable_leaf(blob, symbol, declarations):
+    bindings = rel32_bindings(declarations)
+    if len(bindings) != 1 or bindings[0].offset != 1:
+        raise ValueError("Only the single operand of a five-byte tail jump is qualified")
+    data = _read_leaf(blob, symbol, bindings)
+    if data != b"\xe9"+bytes(4):
+        raise ValueError("Only the zero-addend five-byte tail jump is qualified")
+    return Rel32Fragment(data, bindings)
+
+
+def _read_leaf(blob, symbol, bindings):
+    """Allow one public contiguous CODE leaf, optionally with declared rel32s.
+
+    Relocation-free callers retain the original rejection of EXTDEF/FIXUPP.
+    Opt-in callers accept only the observed OMF32 location9, self-relative,
+    FLAT-group frame, external target, no displacement/thread/addend form.
+    """
+    names, segments, publics, chunks = [""], [], [], []
+    public_groups = []
+    groups, externals, fixups = [None], [None], []
+    declarations = {0x80: 0, 0x8c: 0, 0x91: 0}
+    cursor, ended, context, previous_tag = 0, False, None, None
+
+    def index(data, at):
+        value = data[at]
+        if value & 0x80:
+            return ((value & 0x7f) << 8) | data[at+1], at+2
+        return value, at+1
+
+    def name(data, at):
+        count = data[at]
+        if at+1+count > len(data):
+            raise ValueError("Truncated OMF name")
+        return data[at+1:at+1+count].decode("ascii"), at+1+count
+
+    try:
+        while cursor < len(blob):
+            if ended or cursor+3 > len(blob):
+                raise ValueError("Truncated OMF or bytes after MODEND")
+            record_start, tag = cursor, blob[cursor]
+            size = int.from_bytes(blob[cursor+1:cursor+3], "little")
+            end = cursor+3+size
+            if size < 1 or end > len(blob) or sum(blob[cursor:end]) & 255:
+                raise ValueError("Invalid OMF record length/checksum")
+            data = blob[cursor+3:end-1]
+            cursor = end
+            if bindings is not None:
+                if record_start == 0 and tag != 0x80:
+                    raise ValueError("Qualified module must start with THEADR")
+                if tag in declarations:
+                    declarations[tag] += 1
+                    if declarations[tag] != 1:
+                        raise ValueError("Duplicate qualified module declaration record")
+            if tag == 0x80:  # THEADR
+                if bindings is not None:
+                    value, at = name(data, 0)
+                    if not value or at != len(data):
+                        raise ValueError("Invalid qualified THEADR name")
+            elif tag == 0x88:  # COMENT attributes and class
+                if bindings is not None and len(data) < 2:
+                    raise ValueError("Truncated qualified COMENT header")
+            elif tag == 0x96:  # LNAMES
+                at = 0
+                while at < len(data):
+                    value, at = name(data, at)
+                    names.append(value)
+            elif tag == 0x99:  # SEGDEF32
+                if data[0] >> 5 == 0 or not data[0] & 1 or data[0] & 2:
+                    raise ValueError("Unsupported segment attributes")
+                length = int.from_bytes(data[1:5], "little")
+                segment_name, at = index(data, 5)
+                kind, at = index(data, at)
+                overlay, at = index(data, at)
+                if at != len(data):
+                    raise ValueError("Unexpected SEGDEF32 payload")
+                segments.append((length, names[segment_name], names[kind], names[overlay]))
+            elif tag == 0x91:  # PUBDEF32
+                group, at = index(data, 0)
+                segment, at = index(data, at)
+                if segment == 0:
+                    raise ValueError("Absolute public is not a leaf")
+                while at < len(data):
+                    value, at = name(data, at)
+                    if at+4 > len(data):
+                        raise ValueError("Truncated public offset")
+                    offset = int.from_bytes(data[at:at+4], "little")
+                    _, at = index(data, at+4)
+                    publics.append((value, segment, offset))
+                    public_groups.append(group)
+                if bindings is not None and len(publics) != 1:
+                    raise ValueError("Expected one nonempty qualified PUBDEF32")
+            elif tag == 0xa1:  # LEDATA32
+                segment, at = index(data, 0)
+                if at+4 > len(data):
+                    raise ValueError("Truncated LEDATA32 offset")
+                offset = int.from_bytes(data[at:at+4], "little")
+                payload = data[at+4:]
+                chunks.append((segment, offset, payload))
+                context = segment, offset, len(payload)
+            elif tag == 0x9a:  # GRPDEF; only binding mode needs its frame semantics
+                if bindings is not None:
+                    group_name, at = index(data, 0)
+                    members = []
+                    while at < len(data):
+                        if data[at] != 0xff:
+                            raise ValueError("Unsupported group member")
+                        member, at = index(data, at+1)
+                        if not 1 <= member <= len(segments):
+                            raise ValueError("Unknown group segment")
+                        members.append(member)
+                    groups.append((names[group_name], tuple(members)))
+            elif tag == 0x8c and bindings is not None:  # EXTDEF
+                if not data:
+                    raise ValueError("Expected a nonempty qualified EXTDEF")
+                at = 0
+                while at < len(data):
+                    value, at = name(data, at)
+                    type_index, at = index(data, at)
+                    if not value or type_index != 0 or value in externals:
+                        raise ValueError("Unsupported external declaration")
+                    externals.append(value)
+            elif tag == 0x9d and bindings is not None:  # qualified FIXUPP32 form
+                if context is None or previous_tag != 0xa1:
+                    raise ValueError("FIXUPP32 has no LEDATA context")
+                at = 0
+                while at < len(data):
+                    op = data[at]
+                    # 0xa4..0xa7: FIXUP, self-relative, 32-bit offset location9.
+                    if op & 0xfc != 0xa4 or at+3 > len(data) or data[at+2] != 0x16:
+                        raise ValueError("Unsupported rel32 FIXUPP32 form")
+                    local = ((op & 3) << 8) | data[at+1]
+                    frame, at = index(data, at+3)
+                    target, at = index(data, at)
+                    if (frame != 2 or frame >= len(groups) or groups[frame] != ("FLAT", ()) or
+                            target != 1 or target >= len(externals)):
+                        raise ValueError("Unknown or non-FLAT external frame/target")
+                    segment, offset, count = context
+                    if local+4 > count:
+                        raise ValueError("Relative operand lies outside LEDATA")
+                    fixups.append((segment, offset+local, externals[target]))
+            elif tag == 0x8a:
+                if data != b"\0":
+                    raise ValueError("Unexpected OMF entry point")
+                ended = True
+            elif tag not in (0x80, 0x88):
+                raise ValueError(f"Unsupported OMF record {tag:#x}; no declared binder")
+            previous_tag = tag
+        code_segments = [i+1 for i, (_, value, kind, _) in enumerate(segments)
+                         if value == "_TEXT" and kind == "CODE"]
+        if not ended or len(code_segments) != 1:
+            raise ValueError("Expected one complete CODE leaf")
+        code_index = code_segments[0]
+        length = segments[code_index-1][0]
+        if length > len(blob):
+            raise ValueError("Initialized CODE size exceeds object payload")
+        if publics != [(symbol, code_index, 0)] or any(
+                size for i, (size, _, _, _) in enumerate(segments, 1) if i != code_index):
+            raise ValueError("Unexpected public, nonzero entry offset, or data segment")
+        code, written = bytearray(length), bytearray(length)
+        for segment, offset, payload in chunks:
+            if segment != code_index or offset+len(payload) > length:
+                raise ValueError("LEDATA outside the CODE leaf")
+            if any(written[offset:offset+len(payload)]):
+                raise ValueError("Overlapping LEDATA")
+            code[offset:offset+len(payload)] = payload
+            written[offset:offset+len(payload)] = b"\1" * len(payload)
+        if not length or not all(written):
+            raise ValueError("Uninitialized CODE bytes")
+        if bindings is not None:
+            if (len(chunks) != 1 or len(groups) != 3 or len(externals) != 2 or
+                    public_groups != [2] or chunks[0][:2] != (code_index, 0) or
+                    any(count != 1 for count in declarations.values())):
+                raise ValueError("Unexpected qualified tail-jump module shape")
+            expected = sorted((code_index, item.offset, item.symbol) for item in bindings)
+            if sorted(fixups) != expected or set(externals[1:]) != {item.symbol for item in bindings}:
+                raise ValueError("OMF relative sites/symbols differ from declarations")
+            for item in bindings:
+                if item.offset+4 > length or code[item.offset:item.offset+4] != bytes(4):
+                    raise ValueError("Unsupported rel32 operand bounds/addend")
+        return bytes(code)
+    except (IndexError, UnicodeDecodeError) as error:
+        raise ValueError("Malformed OMF index or name") from error

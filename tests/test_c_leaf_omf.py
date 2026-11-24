@@ -14,9 +14,9 @@ def record(tag, data):
     return header + data + bytes([(-sum(header+data)) & 255])
 
 
-def leaf(extra=b"", payload=b"\x31\xc0\xc3", offset=0, attributes=0x29):
+def leaf(extra=b"", payload=b"\x31\xc0\xc3", offset=0, attributes=0x29, declared_size=3):
     names = b"\0\x05_TEXT\x04CODE"
-    segment = bytes([attributes])+b"\x03\0\0\0\x02\x03\x01"
+    segment = bytes([attributes])+declared_size.to_bytes(4, "little")+b"\x02\x03\x01"
     public = b"\0\x01\x05leaf_\0\0\0\0\0"
     data = b"\x01" + offset.to_bytes(4, "little") + payload
     return (record(0x80, b"\x06LEAF.C") + record(0x96, names) +
@@ -27,6 +27,10 @@ def leaf(extra=b"", payload=b"\x31\xc0\xc3", offset=0, attributes=0x29):
 class LeafObjectTests(unittest.TestCase):
     def test_checked_complete_code(self):
         self.assertEqual(extract_leaf(leaf(), "leaf_"), b"\x31\xc0\xc3")
+
+    def test_reject_oversized_initialized_segment_before_allocation(self):
+        with self.assertRaises(ValueError):
+            extract_leaf(leaf(declared_size=1 << 30), "leaf_")
 
     def test_reject_big_segment(self):
         # B denotes 4 GiB, not the explicit SEGDEF32 length field.

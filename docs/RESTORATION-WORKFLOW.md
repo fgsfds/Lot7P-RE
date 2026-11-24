@@ -27,7 +27,7 @@ Until that gate passes, report assembly restoration percentages as span coverage
 
 The assembly-stage gate has now passed: all four game images and the shared
 launcher match the pinned full SHA-256 values. `test_complete_source_build.py`
-repeats the build from only `src/`, the manifest, and four builder modules,
+repeats the build from only `src/`, the manifest, and the required builder modules,
 without the archive, `le.py`, or `verify.py`. The manifest recorder requires
 pinned references for qualification; the production builder never calls it.
 
@@ -66,6 +66,20 @@ arguments affect the NASM reference assembly. Probe entries never alter the
 production registry, and `production_qualified` remains false even on an exact
 match. A fresh scratch directory is required; lease, budget, reference qualification
 and complete-build requirements still apply.
+
+The opt-in relative binder currently qualifies only a five-byte external tail jump.
+An explicit `--rel32 <json-file>` probe argument uses the same declaration list as
+the production entry, for example:
+
+```json
+[{"offset":1,"symbol":"lot7p_runtime_zero_result_","define":"FUNCTION_3BAC2","target_source":"src/game/runtime_zero_result.asm"}]
+```
+
+Supply the corresponding NASM definition with `--define FUNCTION_3BAC2=650`.
+The probe compares the fully bound bytes; production binds each manifest invocation
+and reference qualification checks the named destination in every edition. The
+default extractor still rejects all external/fixup records. Other relocation
+shapes require their own compiler evidence, tests, and whole-image acceptance.
 
 ## Checkpoints and evidence
 

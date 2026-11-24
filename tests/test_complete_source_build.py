@@ -39,7 +39,7 @@ class CompleteSourceBuildTests(unittest.TestCase):
             shutil.copytree(ROOT / "src", isolated / "src")
             (isolated / "tools").mkdir()
             for name in ("build_game.py", "game_build_manifest.json", "build_game_prefix.py",
-                         "build_dos_stub.py", "build_le_loader.py", "build_c.py"):
+                         "build_dos_stub.py", "build_le_loader.py", "build_c.py", "omf_leaf.py"):
                 shutil.copy2(ROOT / "tools" / name, isolated / "tools")
             # No archive, le.py, verify.py, or analysis scripts are available here.
             subprocess.run([sys.executable, str(isolated / "tools/build_game.py"),

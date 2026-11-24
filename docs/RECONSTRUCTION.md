@@ -1315,15 +1315,15 @@ about the original compiler or other routines.
 
 The production builder optionally substitutes the extracted C object code for
 that assembly manifest entry. All four complete game SHA-256 values and the
-shared launcher hash remain exact. C attribution is now 501 bytes per game,
-2,004 bytes across all five complete images: 0.139548% of combined file sizes.
-This includes 172 instruction bytes and 1,832 readonly data bytes across the four
+shared launcher hash remain exact. C attribution is now 506 bytes per game,
+2,024 bytes across all five complete images: 0.140941% of combined file sizes.
+This includes 192 instruction bytes and 1,832 readonly data bytes across the four
 games. No inline assembly is present in the C source. Remaining fragments retain
 their accepted assembly sources. The isolated
 complete-build tests exercise both the assembly baseline and C mode without
 originals, the LE parser, or the reference verifier. The object binder currently
-supports only complete relocation-free leaves; larger C replacements will need
-separately qualified binding for their actual object records and LE tuples.
+supports complete relocation-free leaves and the qualified external tail jump;
+further C replacements need qualified binding for their actual records and LE tuples.
 
 The two 32-bit absolute-value entries now also use defined C. A signed `long`
 argument arrives in EAX; negative values are converted to unsigned and subtracted
@@ -1372,7 +1372,23 @@ flags without changing the production registry. It preserves object and byte
 comparisons in fresh scratch. An intentional alphabet mismatch is rejected at
 zero-based byte 34, and even a matching probe reports `production_qualified=false`.
 
-All 36 current C span/LE qualifications pass, as do all 16 tests. Fresh isolated
+The runtime zero-result forwarding entry now compiles from a normal C return of
+the external helper's result. Watcom emits `E9` and a zero dword operand, with one
+`FIXUPP32` record `A4 01 16 02 01`. This is a self-relative location-nine dword at
+byte one, using empty FLAT group two and external target one. All four manifests
+give the callee a caller-relative offset of 650, producing displacement 645 and
+the original bytes `E9 85 02 00 00`. No LE loader relocation is needed.
+
+The OMF parser is now a separate module. Its opt-in binding accepts only this
+five-byte tail-jump shape, one immediately following fixup, its declared symbol
+and site, and a zero addend. It validates module/declaration headers, rejects
+duplicate empty declarations and malformed records, and preserves the default
+no-fixup extraction path. Qualification also resolves the named helper's actual
+address in each edition. The production builder binds against static source
+definitions without importing the reference parser. The probe command accepts
+explicit `--rel32` declarations for this same qualified form.
+
+All 40 current C span/LE qualifications pass, as do all 27 tests. Fresh isolated
 and production builds retain all five complete pinned hashes. The production CLI
 now writes `C-ATTRIBUTION.JSON` only after complete-image acceptance. It records
 the actual build mode, C instructions, C data, and complete-file denominators;
