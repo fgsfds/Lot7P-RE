@@ -103,8 +103,14 @@ def main():
             from build_c import compile_replacements
             replacements = compile_replacements(args.wcc386, args.dosbox, Path(temporary))
         results = build_all(args.nasm.resolve(strict=True), Path(temporary), args.output, replacements)
+        from build_c import c_attribution
+        report = c_attribution(json.loads(MANIFEST.read_text(encoding="utf-8")), replacements or {})
+        (args.output / "C-ATTRIBUTION.JSON").write_text(json.dumps(report, indent=2)+"\n",
+                                                      encoding="utf-8", newline="\n")
     for path, digest in results:
         print(f"{path}: {digest}")
+    print(f"C attribution: {report['c_percent']:.6f}% of complete file sizes "
+          f"({report['c_code_bytes']} instruction bytes, {report['c_data_bytes']} data bytes)")
 
 
 if __name__ == "__main__":

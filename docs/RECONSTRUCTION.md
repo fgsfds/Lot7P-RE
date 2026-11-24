@@ -1315,10 +1315,11 @@ about the original compiler or other routines.
 
 The production builder optionally substitutes the extracted C object code for
 that assembly manifest entry. All four complete game SHA-256 values and the
-shared launcher hash remain exact. C attribution is now 17 bytes per game,
-68 bytes across all five complete images: 0.004735% of combined file sizes.
-No inline assembly is present in the C source. Remaining instructions and all
-image/data declarations retain their accepted assembly sources. The isolated
+shared launcher hash remain exact. C attribution is now 171 bytes per game,
+684 bytes across all five complete images: 0.047630% of combined file sizes.
+This includes 172 instruction bytes and 512 readonly data bytes across the four
+games. No inline assembly is present in the C source. Remaining fragments retain
+their accepted assembly sources. The isolated
 complete-build tests exercise both the assembly baseline and C mode without
 originals, the LE parser, or the reference verifier. The object binder currently
 supports only complete relocation-free leaves; larger C replacements will need
@@ -1334,5 +1335,28 @@ entries and placed at their distinct original addresses. The campaign code calls
 both entries through EAX and consumes the original result bits. All eight complete
 seven-byte spans match their pinned references and have no intersecting LE fixups.
 Qualification now uses the existing unified helper-layout catalog, covering both
-the final runtime helpers and these earlier suffix helpers. All 13 tests pass,
-including isolated assembly and mixed C/assembly whole-image builds.
+the final runtime helpers and these earlier suffix helpers. That checkpoint passed
+13 tests, including isolated assembly and mixed C/assembly whole-image builds.
+
+The hexadecimal-digit helper and ASCII uppercase helper now also compile to
+their full original twelve and fourteen bytes. Hexadecimal conversion performs
+unsigned modular addition, then uses the pinned 32-bit target's signed conversion
+for the comparison. Each game's three direct callers mask EAX to a nibble;
+no LE pointer targets the helper. ASCII uppercase subtracts only for values
+between `a` and `z`, preserving all other input values without signed overflow.
+The emitted instructions preserve the original register, flag, and stack effects.
+
+The first C data replacement is the 32-entry unsigned mantissa-mask array.
+Each initializer shifts `0x7fffffffUL` by an index from zero through 31. Watcom
+places the 128-byte readonly array in `_TEXT`/`CODE`, using the leading-underscore
+public `_lot7p_extended_rounding_masks`. The existing strict object gate accepts
+it without adding support for separate data segments or relocations. The rounding
+routine retains its two CS-relative dword mask reads and both code-object LE
+references at the original offsets and widths in every game.
+
+All 24 current C span/LE qualifications pass, as do all 16 tests. Fresh isolated
+and production builds retain all five complete pinned hashes. The production CLI
+now writes `C-ATTRIBUTION.JSON` only after complete-image acceptance. It records
+the actual build mode, C instructions, C data, and complete-file denominators;
+overlaps count once and conflicting code/data labels fail. The restoration skill
+now covers typed data conversion and this split attribution.

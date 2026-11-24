@@ -33,14 +33,69 @@ REPLACEMENTS = {
         "size": 7,
         "sha256": "64ff6e3457e66ec82aabbfe015aa2e6166907a0acd3c382470201d975765e1eb",
     },
+    "src/game/hex_digit.asm": {
+        "source": "src/c/hex_digit.c",
+        "symbol": "lot7p_hex_digit_",
+        "size": 12,
+        "sha256": "d23d267fbffd6753e152a0183bb527fbe18f93292e4fe7bf3ca7a63c88fbf95a",
+    },
+    "src/game/ascii_uppercase.asm": {
+        "source": "src/c/ascii_uppercase.c",
+        "symbol": "lot7p_ascii_uppercase_",
+        "size": 14,
+        "sha256": "b4d460be978b80eba17160f338372e375c48b5d328c230be2f6ad16f320b5e40",
+    },
+    "src/game/extended_rounding_masks.asm": {
+        "source": "src/c/extended_rounding_masks.c",
+        "symbol": "_lot7p_extended_rounding_masks",
+        "kind": "data",
+        "size": 128,
+        "sha256": "a350af5fb595cd9c22368e259dc2c12186bd1c60341ee48acc8bc72c26089f05",
+    },
 }
+
+
+def c_attribution(manifest, compiled):
+    """Count actual C placements once, separating instructions and constants.
+
+    Call only after build_all has accepted every complete image hash. A declared
+    replacement that was not compiled/used contributes no C bytes.
+    """
+    images = []
+    for image in manifest["images"]:
+        labels = bytearray(image["size"])
+        for piece in image["pieces"]:
+            source = manifest["assemblies"][piece["assembly"]]["source"]
+            if source not in compiled:
+                continue
+            kind = REPLACEMENTS[source].get("kind", "code")
+            if kind not in ("code", "data"):
+                raise ValueError("Unsupported C attribution kind")
+            tag = 1 if kind == "code" else 2
+            for offset in range(piece["offset"], piece["offset"]+piece["size"]):
+                if labels[offset] not in (0, tag):
+                    raise ValueError("Conflicting C code/data attribution")
+                labels[offset] = tag
+        code, data = labels.count(1), labels.count(2)
+        images.append(dict(version=image["version"], program=image["program"],
+                           size=image["size"], sha256=image["sha256"],
+                           c_code_bytes=code, c_data_bytes=data, c_total_bytes=code+data,
+                           c_percent=100*(code+data)/image["size"]))
+    total = sum(image["size"] for image in images)
+    code = sum(image["c_code_bytes"] for image in images)
+    data = sum(image["c_data_bytes"] for image in images)
+    return dict(format=1, mode="mixed-c-assembly" if compiled else "assembly",
+                images=images, total_file_bytes=total, c_code_bytes=code,
+                c_data_bytes=data, c_total_bytes=code+data,
+                c_percent=100*(code+data)/total)
 
 
 def extract_leaf(blob, symbol):
     """Read checksummed OMF32, allowing only one public, contiguous CODE leaf.
 
-    This is deliberately not a general linker. Relocations, externals, nonempty
-    data, iterated/communal data, and unsupported records require new qualification.
+    CODE may hold instructions or readonly constants. This is not a general
+    linker: relocations, externals, nonempty separate data/BSS segments,
+    iterated/communal data, and unsupported records require new qualification.
     """
     names, segments, publics, chunks = [""], [], [], []
     cursor, ended = 0, False

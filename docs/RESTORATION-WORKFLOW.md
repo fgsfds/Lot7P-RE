@@ -42,9 +42,16 @@ The optional C production path uses `build_game.py --wcc386 <watcom/binw/wcc386.
 --dosbox <dosbox.exe>` in addition to the existing output and NASM arguments.
 `tools/build_c.py` pins tool hashes and flags and rejects unsupported OMF binding.
 `tools/qualify_c.py <references> <fresh-scratch> --wcc386 <compiler> --dosbox <emulator>`
-separately compares complete C routines and LE tuples against the pinned originals.
+separately compares complete C routines/constants and LE tuples against the pinned originals.
 Set `LOT7P_TEST_WCC386` and `LOT7P_TEST_DOSBOX` to enable the additional isolated
 C-mode whole-image test. A passing private probe is not production attribution.
+
+The CLI writes `C-ATTRIBUTION.JSON` after every complete image hash passes.
+It reports the actual build mode, C instruction bytes, C data bytes, and their
+share of complete file sizes. Overlapping placements count once; conflicting
+code/data claims fail. An assembly-mode build overwrites the report with zero
+C bytes. Typed constants require confirmed readers/layouts and actual compiler
+object evidence, as described in the exact-restoration skill's C stage.
 
 ## Checkpoints and evidence
 

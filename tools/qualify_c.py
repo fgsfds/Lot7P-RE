@@ -1,4 +1,4 @@
-"""Qualify complete C leaves and LE tuples against pinned reference images.
+"""Qualify complete C routines/constant arrays and their pinned LE tuples.
 
 This is an analysis command. The source-only production build does not import it.
 """
@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from build_c import ROOT, compile_replacements
+from build_c import REPLACEMENTS, compile_replacements
 from le import parse
 from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups
 
@@ -31,7 +31,7 @@ def qualify(reference, replacements):
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
         if row["fields"] or row["size"] != len(code):
-            raise ValueError("C leaf must cover a complete routine without relocations")
+            raise ValueError("C leaf must cover a complete declared span without relocations")
         for edition in row["editions"]:
             version, name = edition["version"], edition["name"]
             blob = (Path(reference) / version / name).read_bytes()
@@ -48,7 +48,8 @@ def qualify(reference, replacements):
             require_no_intersecting_fixups(pages, start, len(code))
             results.append(dict(source=assembly, version=version, program=name,
                                 code_offset=start, file_offset=data_at+start,
-                                size=len(code), le_fixups=[]))
+                                size=len(code), kind=REPLACEMENTS[assembly].get("kind", "code"),
+                                le_fixups=[]))
     return results
 
 
@@ -65,7 +66,8 @@ def main():
     (args.work / "qualification.json").write_text(json.dumps(results, indent=2)+"\n",
                                                 encoding="utf-8", newline="\n")
     for result in results:
-        print(f"{result['version']}/{result['program']}: {result['size']} exact C bytes, zero LE fixups")
+        print(f"{result['version']}/{result['program']}: {result['size']} exact C "
+              f"{result['kind']} bytes, zero LE fixups")
 
 
 if __name__ == "__main__":

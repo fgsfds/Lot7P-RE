@@ -1,6 +1,7 @@
 """Require complete pinned images from an isolated tree with no references/verifier."""
 
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -47,6 +48,14 @@ class CompleteSourceBuildTests(unittest.TestCase):
             for name, digest in TARGETS.items():
                 with self.subTest(image=name):
                     self.assertEqual(hashlib.sha256((isolated / "images" / name).read_bytes()).hexdigest(), digest)
+            report = json.loads((isolated / "images/C-ATTRIBUTION.JSON").read_text(encoding="utf-8"))
+            if compiler_arguments:
+                self.assertEqual(report["mode"], "mixed-c-assembly")
+                self.assertGreater(report["c_code_bytes"], 0)
+                self.assertGreater(report["c_data_bytes"], 0)
+            else:
+                self.assertEqual(report["mode"], "assembly")
+                self.assertEqual(report["c_total_bytes"], 0)
 
 
 if __name__ == "__main__":
