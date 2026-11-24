@@ -1,9 +1,10 @@
-"""Strict OMF32 CODE/DATA leaves and the qualified FLAT external rel32 form."""
+"""Strict OMF32 CODE/DATA leaves and qualified external binding forms."""
 
 from dataclasses import dataclass
 
-DATA_LEAF_LIMIT = 1 << 20
 import re
+
+DATA_LEAF_LIMIT = 1 << 20
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,8 @@ class Rel32Fragment:
         """NASM call definitions are target offsets relative to the fragment."""
         code = bytearray(self.data)
         for binding in self.bindings:
+            if type(binding.offset) is not int or binding.offset < 0 or binding.offset+4 > len(code):
+                raise ValueError("Relative operand lies outside the fragment")
             if isinstance(defines, dict):
                 target = defines.get(binding.define)
                 if type(target) is not int:
@@ -132,14 +135,15 @@ def extract_data_leaf(blob, symbol, *, expected_size=None):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
-    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4):
-        raise ValueError("Only one observed tail-jump or random-state call operand is qualified")
-    data = _read_leaf(blob, symbol, bindings)
+    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4, 19):
+        raise ValueError("Only one observed relative operand is qualified")
+    data = _read_leaf(blob, symbol, bindings, target_relative=bindings[0].offset == 19)
     shapes = {1: b"\xe9"+bytes(4),
               2: bytes.fromhex("52e80000000085c0741869106d4ec64181c239300000891089d0c1e81025ff7f00005ac3"),
-              4: bytes.fromhex("5289c2e80000000085c0740289105ac3")}
+              4: bytes.fromhex("5289c2e80000000085c0740289105ac3"),
+              19: bytes.fromhex("5189d183fb0a750a85c07d06f7d8c6022d42e80000000089c859c3")}
     if data != shapes[bindings[0].offset]:
-        raise ValueError("Only observed zero-addend tail-jump and random-state call leaves are qualified")
+        raise ValueError("Only observed zero-addend relative instruction templates are qualified")
     return Rel32Fragment(data, bindings)
 
 
@@ -157,13 +161,16 @@ def extract_absolute_leaf(blob, symbol, declarations):
     return Abs32Fragment(data, bindings)
 
 
-def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_size=None, *, absolute=False):
+def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_size=None, *, absolute=False, target_relative=False):
     """Allow one public contiguous leaf in an explicitly selected storage segment.
 
     Relocation-free callers retain the original rejection of EXTDEF/FIXUPP.
-    Opt-in callers accept only the observed OMF32 location9, self-relative,
-    FLAT-group frame, external target, no displacement/thread/addend form.
+    Qualified callers accept only observed OMF32 location9 external forms:
+    FLAT-relative calls or TARGET-frame absolute/relative operands, with no
+    extra displacement, thread, or addend.
     """
+    if absolute and target_relative:
+        raise ValueError("Cannot mix absolute and relative TARGET-frame modes")
     if expected_size is not None and (leaf_segment != ("_DATA", "DATA") or
             type(expected_size) is not int or not 1 <= expected_size <= DATA_LEAF_LIMIT):
         raise ValueError("Expected DATA size must be a positive bounded integer")
@@ -296,13 +303,15 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
             elif tag == 0x9d and bindings is not None:  # qualified FIXUPP32 form
                 if context is None or previous_tag != 0xa1:
                     raise ValueError("FIXUPP32 has no LEDATA context")
-                if absolute:
-                    if data != bytes.fromhex("e4245601") or len(externals) != 2:
-                        raise ValueError("Unsupported absolute FIXUPP32 form")
+                if absolute or target_relative:
+                    encoded = "e4245601" if absolute else "a4135601"
+                    operand = 36 if absolute else 19
+                    if data != bytes.fromhex(encoded) or len(externals) != 2:
+                        raise ValueError("Unsupported TARGET-frame FIXUPP32 form")
                     segment, offset, count = context
-                    if 36+4 > count:
-                        raise ValueError("Absolute operand lies outside LEDATA")
-                    fixups.append((segment, offset+36, externals[1]))
+                    if operand+4 > count:
+                        raise ValueError("External operand lies outside LEDATA")
+                    fixups.append((segment, offset+operand, externals[1]))
                 else:
                     at = 0
                     while at < len(data):
@@ -355,20 +364,20 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                     chunks[0][:2] != (code_index, 0) or
                     any(count != 1 for count in declarations.values())):
                 raise ValueError("Unexpected qualified external module shape")
-            if absolute:
+            if absolute or target_relative:
                 if (code_index != 1 or public_groups != [0] or
                         groups != [None, ("DGROUP", (2, 3, 4, 5))] or
                         segments[1:] != [(0, "CONST", "DATA", ""), (0, "CONST2", "DATA", ""),
                                          (0, "_DATA", "DATA", ""), (0, "_BSS", "BSS", "")]):
-                    raise ValueError("Unexpected qualified absolute module shape")
+                    raise ValueError("Unexpected qualified TARGET-frame module shape")
             elif len(groups) != 3 or public_groups != [2]:
                 raise ValueError("Unexpected qualified relative module shape")
             expected = sorted((code_index, item.offset, item.symbol) for item in bindings)
             if sorted(fixups) != expected or set(externals[1:]) != {item.symbol for item in bindings}:
-                raise ValueError("OMF relative sites/symbols differ from declarations")
+                raise ValueError("OMF external sites/symbols differ from declarations")
             for item in bindings:
                 if item.offset+4 > length or code[item.offset:item.offset+4] != bytes(4):
-                    raise ValueError("Unsupported rel32 operand bounds/addend")
+                    raise ValueError("Unsupported external operand bounds/addend")
         return bytes(code)
     except (IndexError, UnicodeDecodeError) as error:
         raise ValueError("Malformed OMF index or name") from error

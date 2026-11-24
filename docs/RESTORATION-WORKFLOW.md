@@ -207,3 +207,23 @@ definition, for example `--define INTEGER_DIGITS=215454` for the retail campaign
 A zero address can shorten the NASM instruction and is not the declared full
 span. Probe success still grants no production attribution; all four references
 and all five current whole-image hashes remain required.
+
+## Watcom 9.01 relative call wrapper
+
+The `rel32` binder also qualifies the 27-byte signed conversion wrapper, with
+one zero-addend call operand at offset 19 and exact OMF record `A4 13 56 01`.
+This observed TARGET-frame form has the same Watcom 9.01 module/group layout
+as the absolute digit lookup. The older FLAT-frame forms at offsets 1, 2 and
+4 retain their existing validation. Other sites, modes, frames, templates,
+addends and additional fixups fail. Relative operand bounds are checked before
+patching. No loader fixup belongs to this call: its encoded displacement is
+-102, reaching the unsigned entry 79 bytes before the wrapper in every edition.
+Reference qualification independently resolves the named callee and rejects
+intersecting loader writes.
+
+The wrapper treats its EAX argument as an unsigned 32-bit word and uses the
+pinned compiler signed-view conversion only for the decimal sign test. A
+compile-time assertion pins the INT32_MIN view. Magnitude negation uses unsigned
+subtraction; the minimum signed value therefore introduces no signed overflow.
+An empty register-only `modify [eax ebx edx]` declaration states the accepted
+unsigned callee's ECX preservation; it contains no handwritten instructions.

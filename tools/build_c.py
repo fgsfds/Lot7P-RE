@@ -162,6 +162,15 @@ REPLACEMENTS = {
         "size": 66,
         "sha256": "5f3bbe2e0c2e8db5222e53f7db332da55db22219292b9d531643c7103ec51fc8",
     },
+    "src/game/signed_integer_to_string_late.asm": {
+        "source": "src/c/signed_integer_to_string.c",
+        "symbol": "lot7p_signed_integer_to_string_",
+        "profile": "watcom-9.01",
+        "size": 27,
+        "sha256": "bddc3155bbc998cfbe855c8081b1e698a28db7f5966655a3cce521b60329f8b3",
+        "rel32": [{"offset": 19, "symbol": "lot7p_unsigned_integer_to_string_",
+                   "define": "FUNCTION_349C3", "target_source": "src/game/unsigned_integer_to_string_late.asm"}],
+    },
     "src/game/unsigned_integer_to_string_late.asm": {
         "source": "src/c/unsigned_integer_to_string.c",
         "symbol": "lot7p_unsigned_integer_to_string_",
