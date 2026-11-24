@@ -1143,3 +1143,29 @@ Source coverage is 69.17%, 79.98%, 67.69%, and 77.86%; payload-only contribution
 are 39.95%, 51.16%, 39.22%, and 49.90% of original file sizes. Complete source-only
 game images and their pinned whole-file SHA-256 matches remain incomplete;
 C conversion has not started.
+
+
+The x87 register-operation tables, handlers, and arithmetic/math helpers now
+extend the contiguous restored runtime through retail campaign offset 3AC7Ch.
+Nine inline subdispatch tables have eight symbolic code pointers apiece.
+The register handlers preserve emulated stack/TOP/tag updates, condition codes,
+shared continuations, segment overrides, and original register-width operations.
+
+The arithmetic core retains extended-precision add/subtract, multiply/divide,
+normalization, integer/binary32 conversion, and alternate stack/register entries.
+The remaining math helpers preserve their rounding modes, argument reduction,
+classification, and shared Horner evaluators. Thirty-two mantissa masks are
+computed declarations. Thirty-eight extended-precision constants are explicit
+64-bit integer significands plus 16-bit sign/biased-exponent fields, matching
+the ten-byte loads and coefficient strides in their consumers. The coefficient
+sets and four fractional powers of two retain their exact bit patterns; decimal
+comments are approximations only. Nine word-sized coefficient-start indexes and
+all alignment instructions/bytes are declared separately from instruction code.
+Address-based helper names remain where the precise public contract is uncertain.
+
+These 21 source blocks add 8,875 unique bytes and 187 LE relocation sites per
+edition. All four integrated builds match every byte and LE source, object,
+target, and record width. Coverage-union tests pass. Source coverage is
+71.55%, 82.71%, 70.02%, 80.53%; payload-only contributions are
+42.33%, 53.89%, 41.54%, 52.57% of original file sizes. The full standalone game builds and
+pinned whole-file SHA-256 matches remain incomplete; C conversion has not started.

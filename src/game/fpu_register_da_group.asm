@@ -1,0 +1,33 @@
+bits 32
+
+; x87 register dispatch and operation handlers; retain tag, TOP, condition-code, and shared continuation contracts.
+fpu_register_da_group:
+; Eight register-operation subdispatch code pointers
+    dd TABLE_TARGET_0
+    dd CODE_BASE + .branch_20
+    dd TABLE_TARGET_2
+    dd TABLE_TARGET_3
+    dd TABLE_TARGET_4
+    dd TABLE_TARGET_5
+    dd TABLE_TARGET_6
+    dd TABLE_TARGET_7
+.branch_20:
+    mov eax, dword [edi + ebp + 0x1c]
+    mov dword ds:[ebp + 0x6c], eax
+    mov eax, dword [edi + ebp + 0x20]
+    mov dword ds:[ebp + 0x70], eax
+    mov ax, word [edi + ebp + 0x24]
+    mov word ds:[ebp + 0x74], ax
+    mov bx, word cs:[edi + TAG_MASKS]
+    and word ds:[ebp + 8], bx
+    mov bx, word cs:[edi + EMPTY_TAG_MASKS]
+    or word ds:[ebp + 8], bx
+    movzx edi, word cs:[edi + STACK_NEXT_OFFSETS]
+    mov bx, word cs:[edi + STACK_TOP_BITS]
+    and word ds:[ebp + 4], 0xc7ff
+    or word ds:[ebp + 4], bx
+    lea eax, [ebp + 0x6c]
+    lea edx, [edi + ebp + 0x1c]
+    call FUNCTION_3977A
+    jmp near FUNCTION_38032
+    jmp dword cs:[ebx*4 + CODE_39057]
