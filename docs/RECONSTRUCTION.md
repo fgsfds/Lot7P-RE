@@ -1121,3 +1121,25 @@ payload-only contributions are
 38.93%, 49.98%, 38.21%, 48.75% of original file sizes. Complete standalone
 game images and their pinned whole-file SHA-256 matches remain incomplete;
 C conversion has not started.
+
+
+The x87 emulator reconstruction now extends through retail campaign offset
+389D1h. Its 80-bit zero constant, eight stack-transition records, eight tag-mask
+records, and condition-code lookup bytes are explicit typed declarations.
+The four leading dispatch tables contain 24, 24, 64, and 64 code pointers;
+every pointer is symbolic and its LE record is checked independently.
+
+Both exception entries, the prefix and ModR/M dispatcher, effective-address
+handlers, emulated stack/tag updates, and memory-operation handlers retain their
+segment overrides, shared continuations, register saves, and IRETD contracts.
+Eight segment-register loads explicitly request their original operand-size
+prefixes. The next inline register-operation dispatch table remains outside
+this checkpoint.
+
+These four source blocks add 3,836 unique bytes and 213 LE relocation sites
+per edition. The integrated verifier matches every byte and LE source, object,
+target, and record width in all four editions. Coverage-union tests pass.
+Source coverage is 69.17%, 79.98%, 67.69%, and 77.86%; payload-only contributions
+are 39.95%, 51.16%, 39.22%, and 49.90% of original file sizes. Complete source-only
+game images and their pinned whole-file SHA-256 matches remain incomplete;
+C conversion has not started.

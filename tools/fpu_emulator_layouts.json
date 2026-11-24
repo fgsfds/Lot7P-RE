@@ -1,0 +1,2045 @@
+[
+  {
+    "source": "fpu_emulator_constants",
+    "offset": 136622,
+    "size": 187,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "fpu_emulator_dispatch_tables",
+    "offset": 136809,
+    "size": 704,
+    "fields": [
+      {
+        "symbol": "TABLE_TARGET_0",
+        "target": 1,
+        "width": 4,
+        "delta": 1374,
+        "sites": [
+          0
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_1",
+        "target": 1,
+        "width": 4,
+        "delta": 1380,
+        "sites": [
+          4
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_2",
+        "target": 1,
+        "width": 4,
+        "delta": 1386,
+        "sites": [
+          8
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_3",
+        "target": 1,
+        "width": 4,
+        "delta": 1392,
+        "sites": [
+          12
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_4",
+        "target": 1,
+        "width": 4,
+        "delta": 1568,
+        "sites": [
+          16
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_5",
+        "target": 1,
+        "width": 4,
+        "delta": 1406,
+        "sites": [
+          20
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_6",
+        "target": 1,
+        "width": 4,
+        "delta": 1412,
+        "sites": [
+          24
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_7",
+        "target": 1,
+        "width": 4,
+        "delta": 1418,
+        "sites": [
+          28
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_8",
+        "target": 1,
+        "width": 4,
+        "delta": 1424,
+        "sites": [
+          32
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_9",
+        "target": 1,
+        "width": 4,
+        "delta": 1432,
+        "sites": [
+          36
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_10",
+        "target": 1,
+        "width": 4,
+        "delta": 1440,
+        "sites": [
+          40
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_11",
+        "target": 1,
+        "width": 4,
+        "delta": 1448,
+        "sites": [
+          44
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_12",
+        "target": 1,
+        "width": 4,
+        "delta": 1568,
+        "sites": [
+          48
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_13",
+        "target": 1,
+        "width": 4,
+        "delta": 1466,
+        "sites": [
+          52
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_14",
+        "target": 1,
+        "width": 4,
+        "delta": 1476,
+        "sites": [
+          56
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_15",
+        "target": 1,
+        "width": 4,
+        "delta": 1484,
+        "sites": [
+          60
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_16",
+        "target": 1,
+        "width": 4,
+        "delta": 1492,
+        "sites": [
+          64
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_17",
+        "target": 1,
+        "width": 4,
+        "delta": 1501,
+        "sites": [
+          68
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_18",
+        "target": 1,
+        "width": 4,
+        "delta": 1510,
+        "sites": [
+          72
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_19",
+        "target": 1,
+        "width": 4,
+        "delta": 1519,
+        "sites": [
+          76
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_20",
+        "target": 1,
+        "width": 4,
+        "delta": 1568,
+        "sites": [
+          80
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_21",
+        "target": 1,
+        "width": 4,
+        "delta": 1539,
+        "sites": [
+          84
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_22",
+        "target": 1,
+        "width": 4,
+        "delta": 1550,
+        "sites": [
+          88
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_23",
+        "target": 1,
+        "width": 4,
+        "delta": 1559,
+        "sites": [
+          92
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_24",
+        "target": 1,
+        "width": 4,
+        "delta": 1374,
+        "sites": [
+          96
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_25",
+        "target": 1,
+        "width": 4,
+        "delta": 1380,
+        "sites": [
+          100
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_26",
+        "target": 1,
+        "width": 4,
+        "delta": 1386,
+        "sites": [
+          104
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_27",
+        "target": 1,
+        "width": 4,
+        "delta": 1392,
+        "sites": [
+          108
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_28",
+        "target": 1,
+        "width": 4,
+        "delta": 1398,
+        "sites": [
+          112
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_29",
+        "target": 1,
+        "width": 4,
+        "delta": 1406,
+        "sites": [
+          116
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_30",
+        "target": 1,
+        "width": 4,
+        "delta": 1412,
+        "sites": [
+          120
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_31",
+        "target": 1,
+        "width": 4,
+        "delta": 1418,
+        "sites": [
+          124
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_32",
+        "target": 1,
+        "width": 4,
+        "delta": 1424,
+        "sites": [
+          128
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_33",
+        "target": 1,
+        "width": 4,
+        "delta": 1432,
+        "sites": [
+          132
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_34",
+        "target": 1,
+        "width": 4,
+        "delta": 1440,
+        "sites": [
+          136
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_35",
+        "target": 1,
+        "width": 4,
+        "delta": 1448,
+        "sites": [
+          140
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_36",
+        "target": 1,
+        "width": 4,
+        "delta": 1456,
+        "sites": [
+          144
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_37",
+        "target": 1,
+        "width": 4,
+        "delta": 1466,
+        "sites": [
+          148
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_38",
+        "target": 1,
+        "width": 4,
+        "delta": 1476,
+        "sites": [
+          152
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_39",
+        "target": 1,
+        "width": 4,
+        "delta": 1484,
+        "sites": [
+          156
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_40",
+        "target": 1,
+        "width": 4,
+        "delta": 1492,
+        "sites": [
+          160
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_41",
+        "target": 1,
+        "width": 4,
+        "delta": 1501,
+        "sites": [
+          164
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_42",
+        "target": 1,
+        "width": 4,
+        "delta": 1510,
+        "sites": [
+          168
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_43",
+        "target": 1,
+        "width": 4,
+        "delta": 1519,
+        "sites": [
+          172
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_44",
+        "target": 1,
+        "width": 4,
+        "delta": 1528,
+        "sites": [
+          176
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_45",
+        "target": 1,
+        "width": 4,
+        "delta": 1539,
+        "sites": [
+          180
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_46",
+        "target": 1,
+        "width": 4,
+        "delta": 1550,
+        "sites": [
+          184
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_47",
+        "target": 1,
+        "width": 4,
+        "delta": 1559,
+        "sites": [
+          188
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_48",
+        "target": 1,
+        "width": 4,
+        "delta": 1629,
+        "sites": [
+          192
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_49",
+        "target": 1,
+        "width": 4,
+        "delta": 1871,
+        "sites": [
+          196
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_50",
+        "target": 1,
+        "width": 4,
+        "delta": 2091,
+        "sites": [
+          200
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_51",
+        "target": 1,
+        "width": 4,
+        "delta": 2333,
+        "sites": [
+          204
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_52",
+        "target": 1,
+        "width": 4,
+        "delta": 2487,
+        "sites": [
+          208
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_53",
+        "target": 1,
+        "width": 4,
+        "delta": 2832,
+        "sites": [
+          212
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_54",
+        "target": 1,
+        "width": 4,
+        "delta": 3094,
+        "sites": [
+          216
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_55",
+        "target": 1,
+        "width": 4,
+        "delta": 3352,
+        "sites": [
+          220
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_56",
+        "target": 1,
+        "width": 4,
+        "delta": 1660,
+        "sites": [
+          224
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_57",
+        "target": 1,
+        "width": 4,
+        "delta": 1624,
+        "sites": [
+          228
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_58",
+        "target": 1,
+        "width": 4,
+        "delta": 2122,
+        "sites": [
+          232
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_59",
+        "target": 1,
+        "width": 4,
+        "delta": 1624,
+        "sites": [
+          236
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_60",
+        "target": 1,
+        "width": 4,
+        "delta": 2522,
+        "sites": [
+          240
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_61",
+        "target": 1,
+        "width": 4,
+        "delta": 1624,
+        "sites": [
+          244
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_62",
+        "target": 1,
+        "width": 4,
+        "delta": 3127,
+        "sites": [
+          248
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_63",
+        "target": 1,
+        "width": 4,
+        "delta": 1624,
+        "sites": [
+          252
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_64",
+        "target": 1,
+        "width": 4,
+        "delta": 1691,
+        "sites": [
+          256
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_65",
+        "target": 1,
+        "width": 4,
+        "delta": 1929,
+        "sites": [
+          260
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_66",
+        "target": 1,
+        "width": 4,
+        "delta": 2153,
+        "sites": [
+          264
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_67",
+        "target": 1,
+        "width": 4,
+        "delta": 2391,
+        "sites": [
+          268
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_68",
+        "target": 1,
+        "width": 4,
+        "delta": 2557,
+        "sites": [
+          272
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_69",
+        "target": 1,
+        "width": 4,
+        "delta": 2894,
+        "sites": [
+          276
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_70",
+        "target": 1,
+        "width": 4,
+        "delta": 3160,
+        "sites": [
+          280
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_71",
+        "target": 1,
+        "width": 4,
+        "delta": 3412,
+        "sites": [
+          284
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_72",
+        "target": 1,
+        "width": 4,
+        "delta": 1719,
+        "sites": [
+          288
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_73",
+        "target": 1,
+        "width": 4,
+        "delta": 1946,
+        "sites": [
+          292
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_74",
+        "target": 1,
+        "width": 4,
+        "delta": 2181,
+        "sites": [
+          296
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_75",
+        "target": 1,
+        "width": 4,
+        "delta": 2451,
+        "sites": [
+          300
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_76",
+        "target": 1,
+        "width": 4,
+        "delta": 2589,
+        "sites": [
+          304
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_77",
+        "target": 1,
+        "width": 4,
+        "delta": 2945,
+        "sites": [
+          308
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_78",
+        "target": 1,
+        "width": 4,
+        "delta": 3190,
+        "sites": [
+          312
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_79",
+        "target": 1,
+        "width": 4,
+        "delta": 3484,
+        "sites": [
+          316
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_80",
+        "target": 1,
+        "width": 4,
+        "delta": 1747,
+        "sites": [
+          320
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_81",
+        "target": 1,
+        "width": 4,
+        "delta": 1963,
+        "sites": [
+          324
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_82",
+        "target": 1,
+        "width": 4,
+        "delta": 2209,
+        "sites": [
+          328
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_83",
+        "target": 1,
+        "width": 4,
+        "delta": 1624,
+        "sites": [
+          332
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_84",
+        "target": 1,
+        "width": 4,
+        "delta": 2621,
+        "sites": [
+          336
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_85",
+        "target": 1,
+        "width": 4,
+        "delta": 2966,
+        "sites": [
+          340
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_86",
+        "target": 1,
+        "width": 4,
+        "delta": 3220,
+        "sites": [
+          344
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_87",
+        "target": 1,
+        "width": 4,
+        "delta": 3532,
+        "sites": [
+          348
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_88",
+        "target": 1,
+        "width": 4,
+        "delta": 1778,
+        "sites": [
+          352
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_89",
+        "target": 1,
+        "width": 4,
+        "delta": 1993,
+        "sites": [
+          356
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_90",
+        "target": 1,
+        "width": 4,
+        "delta": 2240,
+        "sites": [
+          360
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_91",
+        "target": 1,
+        "width": 4,
+        "delta": 2761,
+        "sites": [
+          364
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_92",
+        "target": 1,
+        "width": 4,
+        "delta": 2656,
+        "sites": [
+          368
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_93",
+        "target": 1,
+        "width": 4,
+        "delta": 1624,
+        "sites": [
+          372
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_94",
+        "target": 1,
+        "width": 4,
+        "delta": 3253,
+        "sites": [
+          376
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_95",
+        "target": 1,
+        "width": 4,
+        "delta": 3537,
+        "sites": [
+          380
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_96",
+        "target": 1,
+        "width": 4,
+        "delta": 1809,
+        "sites": [
+          384
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_97",
+        "target": 1,
+        "width": 4,
+        "delta": 2057,
+        "sites": [
+          388
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_98",
+        "target": 1,
+        "width": 4,
+        "delta": 2271,
+        "sites": [
+          392
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_99",
+        "target": 1,
+        "width": 4,
+        "delta": 1624,
+        "sites": [
+          396
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_100",
+        "target": 1,
+        "width": 4,
+        "delta": 2691,
+        "sites": [
+          400
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_101",
+        "target": 1,
+        "width": 4,
+        "delta": 3037,
+        "sites": [
+          404
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_102",
+        "target": 1,
+        "width": 4,
+        "delta": 3286,
+        "sites": [
+          408
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_103",
+        "target": 1,
+        "width": 4,
+        "delta": 3595,
+        "sites": [
+          412
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_104",
+        "target": 1,
+        "width": 4,
+        "delta": 1840,
+        "sites": [
+          416
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_105",
+        "target": 1,
+        "width": 4,
+        "delta": 2077,
+        "sites": [
+          420
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_106",
+        "target": 1,
+        "width": 4,
+        "delta": 2302,
+        "sites": [
+          424
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_107",
+        "target": 1,
+        "width": 4,
+        "delta": 2915,
+        "sites": [
+          428
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_108",
+        "target": 1,
+        "width": 4,
+        "delta": 2726,
+        "sites": [
+          432
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_109",
+        "target": 1,
+        "width": 4,
+        "delta": 3080,
+        "sites": [
+          436
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_110",
+        "target": 1,
+        "width": 4,
+        "delta": 3319,
+        "sites": [
+          440
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_111",
+        "target": 1,
+        "width": 4,
+        "delta": 3600,
+        "sites": [
+          444
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_112",
+        "target": 1,
+        "width": 4,
+        "delta": 3686,
+        "sites": [
+          448
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_113",
+        "target": 1,
+        "width": 4,
+        "delta": 3848,
+        "sites": [
+          452
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_114",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          456
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_115",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          460
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_116",
+        "target": 1,
+        "width": 4,
+        "delta": 5401,
+        "sites": [
+          464
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_117",
+        "target": 1,
+        "width": 4,
+        "delta": 5527,
+        "sites": [
+          468
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_118",
+        "target": 1,
+        "width": 4,
+        "delta": 5682,
+        "sites": [
+          472
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_119",
+        "target": 1,
+        "width": 4,
+        "delta": 5527,
+        "sites": [
+          476
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_120",
+        "target": 1,
+        "width": 4,
+        "delta": 3707,
+        "sites": [
+          480
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_121",
+        "target": 1,
+        "width": 4,
+        "delta": 3920,
+        "sites": [
+          484
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_122",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          488
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_123",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          492
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_124",
+        "target": 1,
+        "width": 4,
+        "delta": 5422,
+        "sites": [
+          496
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_125",
+        "target": 1,
+        "width": 4,
+        "delta": 3920,
+        "sites": [
+          500
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_126",
+        "target": 1,
+        "width": 4,
+        "delta": 5757,
+        "sites": [
+          504
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_127",
+        "target": 1,
+        "width": 4,
+        "delta": 3920,
+        "sites": [
+          508
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_128",
+        "target": 1,
+        "width": 4,
+        "delta": 3728,
+        "sites": [
+          512
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_129",
+        "target": 1,
+        "width": 4,
+        "delta": 3641,
+        "sites": [
+          516
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_130",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          520
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_131",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          524
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_132",
+        "target": 1,
+        "width": 4,
+        "delta": 3728,
+        "sites": [
+          528
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_133",
+        "target": 1,
+        "width": 4,
+        "delta": 5558,
+        "sites": [
+          532
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_134",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          536
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_135",
+        "target": 1,
+        "width": 4,
+        "delta": 5558,
+        "sites": [
+          540
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_136",
+        "target": 1,
+        "width": 4,
+        "delta": 3746,
+        "sites": [
+          544
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_137",
+        "target": 1,
+        "width": 4,
+        "delta": 5638,
+        "sites": [
+          548
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_138",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          552
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_139",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          556
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_140",
+        "target": 1,
+        "width": 4,
+        "delta": 3746,
+        "sites": [
+          560
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_141",
+        "target": 1,
+        "width": 4,
+        "delta": 5638,
+        "sites": [
+          564
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_142",
+        "target": 1,
+        "width": 4,
+        "delta": 5832,
+        "sites": [
+          568
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_143",
+        "target": 1,
+        "width": 4,
+        "delta": 5638,
+        "sites": [
+          572
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_144",
+        "target": 1,
+        "width": 4,
+        "delta": 3764,
+        "sites": [
+          576
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_145",
+        "target": 1,
+        "width": 4,
+        "delta": 3960,
+        "sites": [
+          580
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_146",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          584
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_147",
+        "target": 1,
+        "width": 4,
+        "delta": 5311,
+        "sites": [
+          588
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_148",
+        "target": 1,
+        "width": 4,
+        "delta": 5443,
+        "sites": [
+          592
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_149",
+        "target": 1,
+        "width": 4,
+        "delta": 5602,
+        "sites": [
+          596
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_150",
+        "target": 1,
+        "width": 4,
+        "delta": 5969,
+        "sites": [
+          600
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_151",
+        "target": 1,
+        "width": 4,
+        "delta": 6269,
+        "sites": [
+          604
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_152",
+        "target": 1,
+        "width": 4,
+        "delta": 3785,
+        "sites": [
+          608
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_153",
+        "target": 1,
+        "width": 4,
+        "delta": 4089,
+        "sites": [
+          612
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_154",
+        "target": 1,
+        "width": 4,
+        "delta": 5174,
+        "sites": [
+          616
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_155",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          620
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_156",
+        "target": 1,
+        "width": 4,
+        "delta": 5464,
+        "sites": [
+          624
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_157",
+        "target": 1,
+        "width": 4,
+        "delta": 5620,
+        "sites": [
+          628
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_158",
+        "target": 1,
+        "width": 4,
+        "delta": 6044,
+        "sites": [
+          632
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_159",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          636
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_160",
+        "target": 1,
+        "width": 4,
+        "delta": 3806,
+        "sites": [
+          640
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_161",
+        "target": 1,
+        "width": 4,
+        "delta": 4628,
+        "sites": [
+          644
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_162",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          648
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_163",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          652
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_164",
+        "target": 1,
+        "width": 4,
+        "delta": 5485,
+        "sites": [
+          656
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_165",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          660
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_166",
+        "target": 1,
+        "width": 4,
+        "delta": 6119,
+        "sites": [
+          664
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_167",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          668
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_168",
+        "target": 1,
+        "width": 4,
+        "delta": 3827,
+        "sites": [
+          672
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_169",
+        "target": 1,
+        "width": 4,
+        "delta": 4894,
+        "sites": [
+          676
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_170",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          680
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_171",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          684
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_172",
+        "target": 1,
+        "width": 4,
+        "delta": 5506,
+        "sites": [
+          688
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_173",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          692
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_174",
+        "target": 1,
+        "width": 4,
+        "delta": 6194,
+        "sites": [
+          696
+        ]
+      },
+      {
+        "symbol": "TABLE_TARGET_175",
+        "target": 1,
+        "width": 4,
+        "delta": 3636,
+        "sites": [
+          700
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {},
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "fpu_emulator_exception_entry",
+    "offset": 137513,
+    "size": 36,
+    "fields": [],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37E90": 64
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37E90": 64
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37E90": 64
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {},
+        "types": {},
+        "calls": {
+          "FUNCTION_37E90": 64
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  },
+  {
+    "source": "fpu_emulator_dispatch",
+    "offset": 137549,
+    "size": 2909,
+    "fields": [
+      {
+        "symbol": "ADDRESS_MODE_TABLE",
+        "target": 1,
+        "width": 4,
+        "delta": -740,
+        "sites": [
+          106
+        ]
+      },
+      {
+        "symbol": "EMULATOR_CONTEXT",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          132,
+          271
+        ]
+      },
+      {
+        "symbol": "MEMORY_OPERATION_TABLE",
+        "target": 1,
+        "width": 4,
+        "delta": -548,
+        "sites": [
+          158
+        ]
+      },
+      {
+        "symbol": "REGISTER_OPERATION_TABLE",
+        "target": 1,
+        "width": 4,
+        "delta": -292,
+        "sites": [
+          331
+        ]
+      },
+      {
+        "symbol": "COMPARISON_FLAGS",
+        "target": 1,
+        "width": 4,
+        "delta": -754,
+        "sites": [
+          460,
+          542
+        ]
+      },
+      {
+        "symbol": "TAG_MASKS",
+        "target": 1,
+        "width": 4,
+        "delta": -834,
+        "sites": [
+          473,
+          1163,
+          1625,
+          2053,
+          2124,
+          2644,
+          2829
+        ]
+      },
+      {
+        "symbol": "EMPTY_TAG_MASKS",
+        "target": 1,
+        "width": 4,
+        "delta": -826,
+        "sites": [
+          486
+        ]
+      },
+      {
+        "symbol": "STACK_NEXT_OFFSETS",
+        "target": 1,
+        "width": 4,
+        "delta": -914,
+        "sites": [
+          499,
+          2284,
+          2327
+        ]
+      },
+      {
+        "symbol": "STACK_TOP_BITS",
+        "target": 1,
+        "width": 4,
+        "delta": -910,
+        "sites": [
+          507,
+          1143,
+          1605,
+          2033,
+          2104,
+          2624,
+          2809
+        ]
+      },
+      {
+        "symbol": "STATE_276C",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          597
+        ]
+      },
+      {
+        "symbol": "STACK_ADDRESS_MODE_TABLE",
+        "target": 1,
+        "width": 4,
+        "delta": -644,
+        "sites": [
+          851
+        ]
+      },
+      {
+        "symbol": "STACK_PREVIOUS_OFFSETS",
+        "target": 1,
+        "width": 4,
+        "delta": -912,
+        "sites": [
+          1135,
+          1597,
+          2025,
+          2096,
+          2616,
+          2801
+        ]
+      },
+      {
+        "symbol": "EMULATOR_DISPATCH",
+        "target": 1,
+        "width": 4,
+        "delta": 28,
+        "sites": [
+          1274
+        ]
+      },
+      {
+        "symbol": "ROUND_MANTISSA_64",
+        "target": 1,
+        "width": 4,
+        "delta": 396,
+        "sites": [
+          1292
+        ]
+      },
+      {
+        "symbol": "ROUND_MANTISSA_32",
+        "target": 1,
+        "width": 4,
+        "delta": 336,
+        "sites": [
+          1304
+        ]
+      },
+      {
+        "symbol": "REGISTER_D9_SUBDISPATCH",
+        "target": 1,
+        "width": 4,
+        "delta": 2909,
+        "sites": [
+          2905
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "EMULATOR_CONTEXT": 14072,
+          "STATE_276C": 10092
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_25848": -75308,
+          "FUNCTION_39DC2": 8014,
+          "FUNCTION_395B4": 5952,
+          "FUNCTION_399E8": 7028,
+          "FUNCTION_3977A": 6406,
+          "FUNCTION_395A6": 5938,
+          "FUNCTION_39813": 6559,
+          "FUNCTION_39C94": 7712,
+          "FUNCTION_39BD2": 7518,
+          "FUNCTION_39E72": 8190,
+          "FUNCTION_39B63": 7407,
+          "FUNCTION_39C18": 7588,
+          "FUNCTION_39CFB": 7815,
+          "FUNCTION_39083": 4623,
+          "FUNCTION_39BE3": 7535,
+          "FUNCTION_39B68": 7412
+        },
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "EMULATOR_CONTEXT": 13960,
+          "STATE_276C": 9992
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_25848": -75316,
+          "FUNCTION_39DC2": 8014,
+          "FUNCTION_395B4": 5952,
+          "FUNCTION_399E8": 7028,
+          "FUNCTION_3977A": 6406,
+          "FUNCTION_395A6": 5938,
+          "FUNCTION_39813": 6559,
+          "FUNCTION_39C94": 7712,
+          "FUNCTION_39BD2": 7518,
+          "FUNCTION_39E72": 8190,
+          "FUNCTION_39B63": 7407,
+          "FUNCTION_39C18": 7588,
+          "FUNCTION_39CFB": 7815,
+          "FUNCTION_39083": 4623,
+          "FUNCTION_39BE3": 7535,
+          "FUNCTION_39B68": 7412
+        },
+        "offset_delta": -33,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "EMULATOR_CONTEXT": 22440,
+          "STATE_276C": 18460
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_25848": -75344,
+          "FUNCTION_39DC2": 8014,
+          "FUNCTION_395B4": 5952,
+          "FUNCTION_399E8": 7028,
+          "FUNCTION_3977A": 6406,
+          "FUNCTION_395A6": 5938,
+          "FUNCTION_39813": 6559,
+          "FUNCTION_39C94": 7712,
+          "FUNCTION_39BD2": 7518,
+          "FUNCTION_39E72": 8190,
+          "FUNCTION_39B63": 7407,
+          "FUNCTION_39C18": 7588,
+          "FUNCTION_39CFB": 7815,
+          "FUNCTION_39083": 4623,
+          "FUNCTION_39BE3": 7535,
+          "FUNCTION_39B68": 7412
+        },
+        "offset_delta": 45,
+        "defines": {
+          "PROLOGUE": 0
+        }
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "EMULATOR_CONTEXT": 22660,
+          "STATE_276C": 18692
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_25848": -75336,
+          "FUNCTION_39DC2": 8014,
+          "FUNCTION_395B4": 5952,
+          "FUNCTION_399E8": 7028,
+          "FUNCTION_3977A": 6406,
+          "FUNCTION_395A6": 5938,
+          "FUNCTION_39813": 6559,
+          "FUNCTION_39C94": 7712,
+          "FUNCTION_39BD2": 7518,
+          "FUNCTION_39E72": 8190,
+          "FUNCTION_39B63": 7407,
+          "FUNCTION_39C18": 7588,
+          "FUNCTION_39CFB": 7815,
+          "FUNCTION_39083": 4623,
+          "FUNCTION_39BE3": 7535,
+          "FUNCTION_39B68": 7412
+        },
+        "offset_delta": -7,
+        "defines": {
+          "PROLOGUE": 1
+        }
+      }
+    ]
+  }
+]
