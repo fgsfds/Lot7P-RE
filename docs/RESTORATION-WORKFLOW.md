@@ -35,6 +35,14 @@ pinned references for qualification; the production builder never calls it.
 
 After stage one, establish and pin compiler/tool identities, flags, ABI and object-binding rules. Convert complete routines to C with defined semantics, retaining assembly until each replacement qualifies. Link replacements into the same production build and require fresh complete SHA matches. Distinguish assembly-free C, mixed C/inline assembly, remaining assembly, and unknown bytes through measured attribution. Consult the compiler-research skill only for a concrete question.
 
+The optional C production path uses `build_game.py --wcc386 <watcom/binw/wcc386.exe>
+--dosbox <dosbox.exe>` in addition to the existing output and NASM arguments.
+`tools/build_c.py` pins tool hashes and flags and rejects unsupported OMF binding.
+`tools/qualify_c.py <references> <fresh-scratch> --wcc386 <compiler> --dosbox <emulator>`
+separately compares complete C routines and LE tuples against the pinned originals.
+Set `LOT7P_TEST_WCC386` and `LOT7P_TEST_DOSBOX` to enable the additional isolated
+C-mode whole-image test. A passing private probe is not production attribution.
+
 ## Checkpoints and evidence
 
 Freeze tracked inputs during builds. Save long diagnostics, source snapshots/hashes, tool identities, commands, and first mismatches in ignored scratch. Update `README.md` and `docs/RECONSTRUCTION.md` from current measured evidence. The integrator stages only the intended files, checks that the commit tree equals the verified source tree, and creates an unsigned commit. Use a normal fast-forward push; with a connector, require `force=false` and the freshly inspected expected head. Do not use force pushes or force-with-lease. Stop and reconcile unexpected remote advancement or a non-fast-forward rejection. Verify the remote SHA and signature status afterward. Hand an active restoration push's exact SHA to a bounded CI monitor; absence of workflows does not prove CI success. A configuration-only change does not start restoration or a CI watch by itself.

@@ -12,6 +12,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 NASM_COMMAND = os.environ.get("LOT7P_TEST_NASM") or shutil.which("nasm")
 NASM = str(Path(NASM_COMMAND).resolve(strict=True)) if NASM_COMMAND else None
+WCC386 = os.environ.get("LOT7P_TEST_WCC386")
+DOSBOX = os.environ.get("LOT7P_TEST_DOSBOX")
 TARGETS = {
     "retail-1.00/LAART000.DAT": "1ce17c96ea042173c9629cfd461e144cdeee20786997678a1f802be1b1f0d0cc",
     "retail-1.00/LTART000.DAT": "4f9983acf4f653590ca7658e5f89d0bbb29c6895bceeafdc3936c1a050044bc5",
@@ -24,16 +26,23 @@ TARGETS = {
 @unittest.skipUnless(NASM, "set LOT7P_TEST_NASM to run complete isolated builds")
 class CompleteSourceBuildTests(unittest.TestCase):
     def test_all_complete_images_without_archive_or_verifier(self):
+        self.build_isolated([])
+
+    @unittest.skipUnless(WCC386 and DOSBOX, "set LOT7P_TEST_WCC386 and LOT7P_TEST_DOSBOX for C mode")
+    def test_c_replacements_without_archive_or_verifier(self):
+        self.build_isolated(["--wcc386", WCC386, "--dosbox", DOSBOX])
+
+    def build_isolated(self, compiler_arguments):
         with TemporaryDirectory(prefix="lot7p-complete-isolated-") as temporary:
             isolated = Path(temporary)
             shutil.copytree(ROOT / "src", isolated / "src")
             (isolated / "tools").mkdir()
             for name in ("build_game.py", "game_build_manifest.json", "build_game_prefix.py",
-                         "build_dos_stub.py", "build_le_loader.py"):
+                         "build_dos_stub.py", "build_le_loader.py", "build_c.py"):
                 shutil.copy2(ROOT / "tools" / name, isolated / "tools")
             # No archive, le.py, verify.py, or analysis scripts are available here.
             subprocess.run([sys.executable, str(isolated / "tools/build_game.py"),
-                            str(isolated / "images"), "--nasm", NASM], cwd=isolated,
+                            str(isolated / "images"), "--nasm", NASM, *compiler_arguments], cwd=isolated,
                            check=True, capture_output=True, text=True)
             for name, digest in TARGETS.items():
                 with self.subTest(image=name):

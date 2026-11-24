@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "tools/game_build_manifest.json"
 
 
-def build_all(nasm, work, destination):
+def build_all(nasm, work, destination, c_replacements=None):
     """Assemble declared fragments, reject holes/conflicts, and check full SHA-256s."""
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if manifest.get("format") != 1:
@@ -22,6 +22,8 @@ def build_all(nasm, work, destination):
     work.mkdir(parents=True, exist_ok=True)
     destination.mkdir(parents=True, exist_ok=True)
     cache = {}
+    c_replacements = c_replacements or {}
+    used_c = set()
 
     def assemble(index):
         if index not in cache:
@@ -32,10 +34,14 @@ def build_all(nasm, work, destination):
             defines = entry["defines"]
             if not all(isinstance(value, str) and value.startswith("-D") for value in defines):
                 raise ValueError("Invalid assembly definitions")
-            output = work / f"assembly-{index:05}.bin"
-            subprocess.run([str(nasm), "-f", "bin", "-I", source.parent.as_posix()+"/",
-                            *defines, str(source), "-o", str(output)], check=True)
-            code = output.read_bytes()
+            if entry["source"] in c_replacements:
+                code = c_replacements[entry["source"]]
+                used_c.add(entry["source"])
+            else:
+                output = work / f"assembly-{index:05}.bin"
+                subprocess.run([str(nasm), "-f", "bin", "-I", source.parent.as_posix()+"/",
+                                *defines, str(source), "-o", str(output)], check=True)
+                code = output.read_bytes()
             if len(code) != entry["size"]:
                 raise ValueError(f"{entry['source']}: assembled size differs")
             cache[index] = code
@@ -77,6 +83,8 @@ def build_all(nasm, work, destination):
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_bytes(data)
         results.append((output, digest))
+    if used_c != set(c_replacements):
+        raise ValueError("C replacement was not used by the production manifest")
     return results
 
 
@@ -84,9 +92,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="directory for four games and shared 75.EXE")
     parser.add_argument("--nasm", type=Path, required=True)
+    parser.add_argument("--wcc386", type=Path, help="enable qualified C replacements with this compiler")
+    parser.add_argument("--dosbox", type=Path, help="pinned DOSBox Staging executable for C builds")
     args = parser.parse_args()
+    if bool(args.wcc386) != bool(args.dosbox):
+        parser.error("C builds require both --wcc386 and --dosbox")
     with TemporaryDirectory(prefix="lot7p-complete-source-") as temporary:
-        results = build_all(args.nasm.resolve(strict=True), Path(temporary), args.output)
+        replacements = None
+        if args.wcc386:
+            from build_c import compile_replacements
+            replacements = compile_replacements(args.wcc386, args.dosbox, Path(temporary))
+        results = build_all(args.nasm.resolve(strict=True), Path(temporary), args.output, replacements)
     for path, digest in results:
         print(f"{path}: {digest}")
 

@@ -1,0 +1,70 @@
+"""Qualify complete C leaves and LE tuples against pinned reference images.
+
+This is an analysis command. The source-only production build does not import it.
+"""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from build_c import ROOT, compile_replacements
+from le import parse
+from verify import MAP_LOAD_LAYOUT, TARGETS, compare_fixups
+
+
+def require_no_intersecting_fixups(pages, start, size):
+    # le.parse accepts only source kind 7: each relocation writes a dword.
+    # Target-record width (2/4) does not change that source operand width.
+    for page_index, page in enumerate(pages):
+        for source, _, _, _ in page:
+            address = page_index * 4096 + source
+            if address < start+size and address+4 > start:
+                raise ValueError(f"LE relocation intersects C leaf at {address:#x}")
+
+
+def qualify(reference, replacements):
+    layouts = json.loads((ROOT / "tools/runtime_final_layouts.json").read_text(encoding="utf-8"))
+    results = []
+    for assembly, code in replacements.items():
+        row = next(item for item in layouts if item["source"] == Path(assembly).stem)
+        if row["fields"] or row["size"] != len(code):
+            raise ValueError("C leaf must cover a complete routine without relocations")
+        for edition in row["editions"]:
+            version, name = edition["version"], edition["name"]
+            blob = (Path(reference) / version / name).read_bytes()
+            if hashlib.sha256(blob).hexdigest() != TARGETS[version, name]:
+                raise ValueError(f"Unpinned reference: {version}/{name}")
+            _, pages, data_at = parse(blob)
+            mapping = MAP_LOAD_LAYOUT[version, name]
+            start = mapping[0] + mapping[3] - 0x40c4 + row["offset"] + edition.get("offset_delta", 0)
+            if edition.get("fields") or edition.get("size", row["size"]) != len(code):
+                raise ValueError("Edition-specific C leaf layout is unsupported")
+            if blob[data_at+start:data_at+start+len(code)] != code:
+                raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
+            compare_fixups(pages, start, len(code), {}, f"{version}/{name} C leaf")
+            require_no_intersecting_fixups(pages, start, len(code))
+            results.append(dict(source=assembly, version=version, program=name,
+                                code_offset=start, file_offset=data_at+start,
+                                size=len(code), le_fixups=[]))
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reference", type=Path)
+    parser.add_argument("work", type=Path, help="fresh scratch directory retaining compiler evidence")
+    parser.add_argument("--wcc386", type=Path, required=True)
+    parser.add_argument("--dosbox", type=Path, required=True)
+    args = parser.parse_args()
+    args.work.mkdir(parents=True, exist_ok=False)
+    replacements = compile_replacements(args.wcc386, args.dosbox, args.work)
+    results = qualify(args.reference, replacements)
+    (args.work / "qualification.json").write_text(json.dumps(results, indent=2)+"\n",
+                                                encoding="utf-8", newline="\n")
+    for result in results:
+        print(f"{result['version']}/{result['program']}: {result['size']} exact C bytes, zero LE fixups")
+
+
+if __name__ == "__main__":
+    main()

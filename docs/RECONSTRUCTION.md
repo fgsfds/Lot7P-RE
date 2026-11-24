@@ -1302,5 +1302,24 @@ Fresh complete outputs match all four pinned game SHA-256 values and the shared
 launcher SHA-256. The isolated integration test copies only source, manifest,
 and builder modules, excluding all originals, the parser, and the verifier;
 all five fresh output hashes match there as well. All six tests pass. Assembly
-restoration and standalone whole-image completion are now 100%. Production C
-attribution is 0%; C replacement work follows this accepted assembly baseline.
+restoration and standalone whole-image completion are now 100%.
+
+The first production C replacement is `runtime_zero_result`: defined C returning
+zero through Watcom's EAX result convention. Watcom 10.5 with `-3r -mf -s -os`
+emits exactly `31 C0 C3`, preserving the original register and flag effects.
+The four code-object offsets are 0x3BAC2, 0x33DA2, 0x3B992, and 0x33D82
+(retail LA/LT, patched LA/LT). Every complete three-byte span matches and
+has no LE fixups. Its forwarding callback keeps the accepted assembly jump.
+This establishes the compiler/ABI contract for this leaf, not a general claim
+about the original compiler or other routines.
+
+The production builder optionally substitutes the extracted C object code for
+that assembly manifest entry. All four complete game SHA-256 values and the
+shared launcher hash remain exact. C attribution is three bytes per game,
+12 bytes across all five complete images: 0.000836% of combined file sizes.
+No inline assembly is present in the C source. Remaining instructions and all
+image/data declarations retain their accepted assembly sources. The isolated
+complete-build tests exercise both the assembly baseline and C mode without
+originals, the LE parser, or the reference verifier. The object binder currently
+supports only complete relocation-free leaves; larger C replacements will need
+separately qualified binding for their actual object records and LE tuples.
