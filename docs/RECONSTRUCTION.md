@@ -4013,3 +4013,50 @@ profile, packing and corrected-verifier work plus all gates. The conservative
 rate is the smaller of that and 140/1,316 seconds, 0.106383 bytes/sec. Known ASM
 at the broad rate gives the lower estimate; known ASM plus unclassified bytes
 at the conservative rate gives the upper. These are extrapolations, not deadlines.
+
+
+The complete 32-byte conditional platform caller at original retail entry
+0x34000 is now restored in C using the existing forced-frame profile. The first
+clean probe matches the full normalized routine. Equal arguments call the helper
+once; unequal arguments pass the second value first, then the first. The helper
+restores EBX, ECX and EDX. Independent review traced its nested DOS vector path
+to runtime_entry.asm's set_interrupt_vector at +0x283; CL changes on one path
+are restored by the outer helper. Neither nested path explicitly modifies ESI
+or EDI. The serviced DOS vector call uses AX and DS:DX.
+
+The full compiler object has 41 code bytes, 27 checksummed records, five segments,
+one external, two FLAT relative fixups and exact publics at zero and 32. The
+nine-byte companion is a framed return-zero function and is never placed or
+counted. The extractor pins all code, records, ordinals, frames and the companion
+before returning the entire 32-byte caller. Both binding declarations must have
+the same symbol, definition and source. Mutation tests reject a second external
+ordinal or changed declaration, altered public/companion, missing/extra/duplicate
+records and checksum corruption. Both call targets must identify the canonical
+runtime_platform_36ea4 entry. Five new regression tests cover these boundaries;
+independent review accepted the source, ABI and verifier.
+
+All 346 fresh qualification rows and 89 C/header/object snapshots pass. A fresh
+minimal current-source C build without originals, verifier or LE parser matches
+all five complete pinned hashes with the same seven compiler profiles. The
+NASM-enabled suite runs 286 tests with one optional C integration skip, covered
+by the separate C production build. The full audit reassembles 2,658 manifest
+invocations and checks every placement. Production has 81 complete C routine
+registrations and eight C data registrations: 22,396 instruction bytes plus
+27,176 data bytes, 49,572 total (3.451935% of 1,436,064 complete-file
+bytes). Campaigns have 5,618 C instruction bytes each and prologues 5,580 each.
+Known remaining ASM is 885,948 bytes and unclassified bytes total 500,544. The
+eight original DB-spelled alignment bytes now have verified compiler attribution:
+known ASM falls by 120 and unclassified bytes by eight while C code rises by 128.
+Remaining assembly including inline and launcher is bounded by
+97.534414% to 98.410378%; handwritten C inline instruction bytes remain zero.
+DOSBox Staging compilation was windowless and every owned process was reaped
+before the next launch. Gameplay smoke tests were skipped as requested.
+
+At 2026-12-01T23:44:14+01:00, whole-goal extrapolation is 22.5 to 150.8 continuous
+work days, versus 22.2 to 150.9 at 2026-12-01T23:28:58+01:00. The broad rate is
+(22,396 - 1,668) placed instruction bytes over elapsed seconds since 6698ad4 at
+2026-12-01T11:06:55+01:00, 0.456172 bytes/sec. The latest 128 bytes since
+60dfce5 at 2026-12-01T23:29:23+01:00 give 0.143659 bytes/sec. The conservative
+rate is the smaller of that and 140/1,316 seconds, 0.106383 bytes/sec. Known ASM
+at the broad rate gives the lower bound; known ASM plus unclassified bytes at
+the conservative rate gives the upper bound. These remain measured-rate estimates.

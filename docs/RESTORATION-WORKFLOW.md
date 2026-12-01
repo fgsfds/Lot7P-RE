@@ -661,3 +661,14 @@ DGROUP(2,3,4), FLAT ordinal two, one external, one exact relative FIXUPP and one
 public at zero. All code and records are pinned. The five-segment sibling is
 explicitly rejected. Qualification checks every edition's complete span,
 canonical runtime destination and absence of any intersecting LE write.
+
+## Complete conditional platform caller
+
+The 32-byte conditional caller uses the existing forced-frame profile. Equal
+arguments invoke the platform helper once; unequal arguments invoke it for the
+second argument, then the first. Both relative operands must identify the same
+canonical helper. The complete 41-byte object has 27 records, five segments,
+one external, two FLAT fixups and publics at zero and 32. Its nine-byte framed
+return-zero companion is pinned in full and remains unplaced/unattributed.
+The entire 32-byte routine, including two original alignment bytes, is extracted.
+Every edition qualifies both canonical call targets and absence of any LE write.

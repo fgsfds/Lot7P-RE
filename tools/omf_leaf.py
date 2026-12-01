@@ -133,6 +133,10 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('rel32',13),('rel32',20)]:
+        if len({(b.symbol,b.define,b.target_source) for b in bindings})!=1:
+            raise ValueError('Voice pair requires two identical runtime helper bindings')
+        return bindings
     if operands == [('abs32',9),('rel32',24),('abs32',30),('abs32',58),
                     ('rel32',74),('abs32',97),('abs32',115),('abs32',121),
                     ('abs32',132),('abs32',147),('abs32',152),('rel32',157),
@@ -536,6 +540,22 @@ def voice_frame_call_record_shape(symbol, external):
     return shape
 
 
+VOICE_PAIR_TEMPLATE=bytes.fromhex('5589e55389c389d039d37405e80000000089d8e8000000008d65fc5b5dc38bc0')
+VOICE_PAIR_END_PUBLIC='lot7p_voice_pair_code_end_'
+VOICE_PAIR_END_CODE=bytes.fromhex('5589e531c089ec5dc3')
+
+
+def voice_pair_record_shape(symbol, external):
+    """Pin the complete 41-byte module before excluding its framed companion."""
+    shape=fade_record_shape(symbol,external)
+    shape[8]=(0x99,bytes.fromhex('6929000000070201'))
+    shape[21]=(0xa1,b'\1'+bytes(4)+VOICE_PAIR_TEMPLATE+VOICE_PAIR_END_CODE)
+    shape[22]=(0x9d,bytes.fromhex('a40d160201a414160201'))
+    raw=VOICE_PAIR_END_PUBLIC.encode('ascii')
+    shape[23]=(0x91,shape[23][1]+bytes([len(raw)])+raw+(32).to_bytes(4,'little')+b'\0')
+    return shape
+
+
 def cancel_fade_record_shape(symbol, pointer, remover):
     shape = fade_record_shape(symbol, pointer)
     raw = remover.encode('ascii')
@@ -661,6 +681,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if tuple((b.kind,b.offset) for b in bindings)==(('rel32',13),('rel32',20)):
+        check_legacy_flat_records(blob,voice_pair_record_shape(symbol,bindings[0].symbol))
+        return Mixed32Fragment(VOICE_PAIR_TEMPLATE,bindings)
     if symbol==VOICE_FRAME_CALL_PUBLIC and tuple((b.kind,b.offset) for b in bindings)==(('rel32',4),):
         check_legacy_flat_records(blob,voice_frame_call_record_shape(symbol,bindings[0].symbol))
         return Mixed32Fragment(VOICE_FRAME_CALL_TEMPLATE,bindings)
