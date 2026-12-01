@@ -1,16 +1,13 @@
 ---
 name: lot7p-restoration-coordination
-description: Coordinate bounded Lot7P-RE restoration probes, reviews, evidence checks, writing, and exact-SHA CI watching with disjoint ownership.
+description: Coordinate independent Lot7P-RE compiler research and C/ABI review while running ready probes and CI observation directly.
 ---
 
-Read `docs/RESTORATION-AGENTS.md` for profiles and task packets. Configuration work does not advance the restoration phase or resume an explicit pause.
+Use the two profiles in [RESTORATION-AGENTS.md](../../../docs/RESTORATION-AGENTS.md) when independent judgment or useful overlap justifies a child. Read the selected TOML once. The integrator runs triage, ready probes, deterministic checks, and CI observation directly.
 
-- Default to 0-2 useful children; do not fill a quota. Use `fork_turns="none"`, the selected profile's supported model/effort, and a fresh worker when changing roles or tiers. Follow its tool restrictions.
-- Send at most 150 words plus paths: active/paused status, one objective, owned paths, frozen inputs, scratch, runtime paths, hypothesis, budget, acceptance, and forbidden actions. Supply bounded excerpts if a role cannot read files. Never send full inventories/history by default.
-- Scouts, probes, verifiers, writers, and CI monitors use the Luna routes in profiles. Research uses Sol-high; independent review uses Sol-medium. Escalate a concrete ambiguity, not the entire task. Report unavailable routes; do not silently upgrade.
-- Separate scratch does not isolate shared source. Workers edit only assigned scratch or explicitly isolated paths. The integrator owns shared sources/registrations/layouts, builds, acceptance, coverage, commits, and unsigned pushes.
-- Default to one specified probe; at most three explicitly budgeted variants. Stop at the first decisive result. Failed experiments need a new hypothesis before widening. Compiler and DOSBox runs require the integrator's exclusive lease and windowless operation; skip gameplay smoke.
-- Freeze sources during validation. The writer may change named docs/scripts/tests only from frozen evidence; it cannot accept code or invent coverage. Revalidate affected inputs after its edits.
-- Returns are at most 150 words (research/review 200), with decisive status, first meaningful mismatch, and artifact paths. Save long logs to scratch. Use notifications rather than unchanged status polling.
-- After active-work pushes, assign `lot7p-ci-monitor` the exact SHA and bounded watch budget. Parent fixes failures and verifies new SHAs. Missing/pending/skipped workflows are unverified, not passing. Configuration alone does not start a watch.
-- On pause, stop new assignments/hypotheses and all restoration workers/watchers; preserve a concise resume packet. Do not reinterpret a configuration request as permission to resume restoration.
+- Give each child fresh bounded context, one unresolved question, an absolute working directory and runtime, frozen inputs, owned scratch, a budget, required outputs, and a stop rule. Give reviewers raw evidence without the intended verdict. Verify the required outputs exist.
+- The integrator owns shared edits, acceptance, metrics, and publication. One exclusive windowless DOSBox lease applies to everyone. Freeze build inputs during gates and stop a probe at the first useful result.
+- Preserve complete span and LE evidence, exact whole-image acceptance, and separate code, data, and inline-assembly attribution. A focused review may finish while final integrator gates are pending.
+- Observe exact-SHA CI directly using the guide's paginated push-run and job routes. Retain live handles, use actual clock deadlines, and report required-check results and additional failures.
+- Compare complete outputs and end-to-end wall time, including integrator corrections. Separate saved-candidate requalification from fresh rewrites.
+- An explicit pause stops new assignments. Observe any live compiler job and release its lease after DOSBox exits. Configuration and explicitly requested bounded trials do not resume paused restoration.

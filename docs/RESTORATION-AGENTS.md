@@ -1,29 +1,33 @@
 # Restoration agents
 
-The profiles in [`.codex/agents/`](../.codex/agents/) are adapted from Fate-RE. Read a selected profile before spawning and apply its model, effort, instructions, and tool restrictions through the host's subagent API. These files are project role presets; they do not change global Codex settings or register a new tool provider.
+The integrator handles triage, ready probes, deterministic checks, evidence extraction, small documentation edits, and CI observation. Use a child for independent judgment or useful overlap.
 
-| Role | Model and effort | Bounded assignment |
+| Profile | Model and reasoning | Assignment |
 | --- | --- | --- |
-| lot7p-scout | gpt-6-luna, low | Read-only candidate triage |
-| lot7p-probe | gpt-6-luna, medium | Specified transformations and experiments |
-| lot7p-verify | gpt-6-luna, low | Frozen evidence and artifact checks |
-| lot7p-ci-monitor | gpt-6-luna, low | Exact-SHA CI observation |
-| lot7p-writer | gpt-6-luna, medium | Named docs/scripts/tests from frozen evidence |
-| lot7p-research | gpt-6.2-sol, high | Novel compiler/ABI questions in the C phase |
-| lot7p-review | gpt-6.2-sol, medium | Independent validity, ABI, and evidence review |
+| [lot7p-research](../.codex/agents/lot7p-research.toml) | GPT-6.2 Sol, high | One unresolved Watcom, ABI, or allocation hypothesis |
+| [lot7p-review](../.codex/agents/lot7p-review.toml) | GPT-6.2 Sol, medium | Independent C/ABI or verifier review. Use high reasoning only for a named hard ambiguity. |
 
-Default to zero to two useful children within the host limit. Use fresh context (`fork_turns="none"`), disjoint ownership, and unique ignored scratch directories. Changing a worker's task name does not clear its context or change its model. Do not silently substitute an unsupported or more expensive route.
+Use zero to two useful children within the host limit. Read the selected TOML and follow its scope and tool restrictions. Use the configured model and effort, and report unavailable routes.
 
-## Task packet
+## Assignment and ownership
 
-Send at most 150 words plus paths: active/paused status, role, one objective, owned paths, frozen evidence, scratch, discovered Python/runtime/PYTHONPATH, hypothesis, probe/watch budget, acceptance, and prohibited actions. Supply excerpts when a read-only role lacks file access. Returns are at most 150 words (review/research 200) plus decisive artifact paths. Use meaningful notifications; do not poll idle children for unchanged status.
+Start with fresh context (`fork_turns="none"`). Supply the active or paused state, an absolute working directory and runtime, one question, owned scratch, frozen input paths, a variant budget, and required evidence. Keep the packet within 150 words plus paths. Give reviewers the request and raw evidence without the intended verdict or a hint about a seeded fault. Reviewers use read-only file APIs or bounded excerpts from the integrator.
 
-The integrator owns shared source, verifier/layout registrations, inventories, production acceptance, coverage, commits, and unsigned pushes. Separate scratch is not isolation from shared tracked edits. Freeze sources during validation. Serialize compiler/DOSBox jobs under an exclusive lease, run windowlessly, and skip gameplay smoke. Writer output is reviewed before acceptance and cannot create evidence claims.
+The integrator owns production edits, registrations, inventories, coverage, acceptance, commits, and authorized pushes. Researchers write only to their assigned ignored scratch. One exclusive windowless DOSBox lease applies across the integrator and all children. Freeze source and tool inputs during gates. On pause, stop new launches and release any live compiler lease only after DOSBox exits. Return a live handle if observation cannot finish.
 
-## CI
+Stop at the first useful result and verify that required evidence exists. If an assignment fails, inspect the actual command and output, then repair the packet once or finish directly. Review can finish while integrator gates are pending. Keep complete span and LE evidence, context guards, and measured attribution as described in the [exact-restoration skill](../.agents/skills/lot7p-exact-restoration/SKILL.md).
 
-After each active-work push, assign the exact repository/branch/SHA and bounded watch budget to the CI monitor. Query push runs and checks for that SHA, including pagination. Failed runs produce a concise error and link; pending, skipped, missing, or absent workflows remain unverified. No retries, cancellations, workflow changes, public comments, or commits by the monitor. Parent fixes failures and verifies the correction SHA. Configuration alone does not start a watcher.
+## CI observation by the integrator
 
-An explicit pause stops restoration workers and watchers. Configuration requests remain allowed and do not resume a paused goal.
+Use the connected GitHub API or authenticated GitHub CLI for these paginated GET requests.
 
-Use the [coordination skill](../.agents/skills/lot7p-restoration-coordination/SKILL.md) and [workflow](RESTORATION-WORKFLOW.md). The repository currently has span verification and a standalone launcher builder, not Fate's `restore.py`/doctor/handoff/inventory suite.
+- `/repos/{owner}/{repo}/actions/runs?head_sha={sha}&event=push&per_page=100&page={page}`
+- `/repos/{owner}/{repo}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100&page={page}`
+
+Follow pagination using `total_count`. Verify the exact SHA and push event, identify expected workflows/jobs from repository configuration and required-check policy, and inspect additional commit checks and status contexts for that SHA. Lot7P-RE currently tracks no Actions workflow files. An empty run list gives no evidence of a passing workflow. The PR-only `fetch_commit_workflow_runs` wrapper cannot establish push status.
+
+Keep run, attempt, and job handles until terminal or until a stated deadline, poll every 30–60 seconds, and use actual clock timestamps for deadlines. Pending, absent, or skipped required checks remain unverified. An aggregate pending status with zero contexts identifies no specific pending check. Report additional failures and determine whether they are required before claiming overall CI success. Observation does not authorize retrying, canceling, or commenting on jobs. After a fix and an authorized push, check the correction SHA separately.
+
+## Scope and measurement
+
+Configuration work and explicitly requested bounded trials do not resume paused restoration. Record dispatch-to-observed-completion separately from compiler time, including integrator diagnosis and corrections. Compare frozen inputs, flags, and equivalent cache conditions. Count incomplete outputs as failures. Distinguish requalified candidates from fresh rewrites and report token savings only when measured.

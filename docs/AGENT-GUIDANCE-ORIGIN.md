@@ -1,13 +1,7 @@
 # Agent guidance origin
 
-Adapted at the user's request from:
+The current adaptation uses the Fate-RE checkout at `E:/MyGames/RE/Fate-RE`, observed at `9dd4423b3a8d3e52b331a05931a8610545725e67`. The latest change to its imported guidance was `519fcb028cbcccdab33e9f13a57eecb896babe4b`. Sources include its root instructions, three restoration skills, routing guide, and research and review profiles.
 
-```text
-C:/Users/Oleg/Documents/Codex/2026-11-23/https-github-com-fgsfds-fate-re/work/Fate-RE
-```
+The initial adaptation came from Fate-RE at `c3db608ecd2de1127259dc5db504b0cb85a4e4b7`. This refresh adopts the newer two-profile workflow, integrator-owned mechanical checks and CI observation, and bounded evidence packets.
 
-Sources: `AGENTS.md`, the three `.agents/skills/fate-*` entrypoints, `docs/RESTORATION-AGENTS.md`, and the seven `.codex/agents/fate-*.toml` profiles. The source checkout is left unchanged. Its observed HEAD was `c3db608ecd2de1127259dc5db504b0cb85a4e4b7`; adaptation used the working-tree files read during this task.
-
-Preserved: bounded fresh-context delegation, economical role routes, disjoint ownership, integrator-owned acceptance and commits, compiler leases, windowless emulation, exact byte and LE evidence, current-source freshness, honest attribution, focused blocker notes, writer restrictions, exact-SHA CI watching, pause behavior, and historical-source attribution.
-
-Adapted: Lot7P names and local commands; standalone matching assembly precedes C; unsigned pushes replace the source repository's signing rule; missing Fate-specific tools are explicitly identified rather than referenced as available. Full-game SHA acceptance is a future gate, not a claim made by the current span verifier. The role files are manually applied project presets, not global model/provider configuration.
+Lot7P-RE uses its own pinned compiler profiles, stage order, production builder, and per-edition verification. The accepted assembly baseline covers all four games and the shared launcher. Commit signing follows the current user instructions. The profile TOMLs apply to this repository.

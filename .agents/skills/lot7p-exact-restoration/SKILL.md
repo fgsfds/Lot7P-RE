@@ -26,4 +26,4 @@ Read repository `AGENTS.md` and `docs/RESTORATION-WORKFLOW.md` once per task. Lo
 
 ## Checkpoints
 
-Update current coverage in `README.md` and findings in `docs/RECONSTRUCTION.md` only from frozen evidence. Keep commits focused, unsigned, and on the requested branch. Preserve attribution/licenses for historical source references. Use an independent bounded review when ABI, coverage, or acceptance claims warrant it. After pushing, hand the exact SHA to the CI monitor; absent checks remain unverified.
+Update current coverage in `README.md` and findings in `docs/RECONSTRUCTION.md` only from frozen evidence. Keep commits focused, signed as specified in AGENTS.md, and on the requested branch. Preserve attribution/licenses for historical source references. Use an independent bounded review when ABI, coverage, or acceptance claims warrant it. After an authorized active-work push, the integrator observes CI for the exact SHA using the routing guide. Absent required checks remain unverified.
