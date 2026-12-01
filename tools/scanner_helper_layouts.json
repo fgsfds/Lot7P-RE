@@ -84,5 +84,168 @@
         "offset_delta": -7
       }
     ]
+  },
+  {
+    "source": "scan_conversion_helpers",
+    "offset": 125032,
+    "size": 1820,
+    "fields": [
+      {
+        "symbol": "CHARACTER_CLASS_TABLE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          195,
+          275,
+          703,
+          782,
+          816,
+          881,
+          929,
+          952,
+          1132,
+          1175,
+          1395
+        ]
+      },
+      {
+        "symbol": "STATE_15A4",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          439,
+          593
+        ]
+      },
+      {
+        "symbol": "STATE_32C0",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          1235
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 5280,
+          "STATE_15A4": 5540,
+          "STATE_32C0": 12992
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3782C": 10909,
+          "FUNCTION_2DCC0": -28879
+        }
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 5136,
+          "STATE_15A4": 5396,
+          "STATE_32C0": 12892
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3782C": 10909,
+          "FUNCTION_2DCC0": -26671
+        },
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 4704,
+          "STATE_15A4": 4964,
+          "STATE_32C0": 21360
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3782C": 10909,
+          "FUNCTION_2DCC0": -28879
+        },
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 4892,
+          "STATE_15A4": 5152,
+          "STATE_32C0": 21592
+        },
+        "types": {},
+        "calls": {
+          "FUNCTION_3782C": 10909,
+          "FUNCTION_2DCC0": -26671
+        },
+        "offset_delta": -7
+      }
+    ]
+  },
+  {
+    "source": "scan_skip_whitespace",
+    "offset": 124983,
+    "size": 49,
+    "fields": [
+      {
+        "symbol": "CHARACTER_CLASS_TABLE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          20
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 5280
+        },
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 5136
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 4704
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 4892
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
   }
 ]

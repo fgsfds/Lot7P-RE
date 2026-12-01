@@ -295,6 +295,16 @@ scan_formatted_input:
     pop ecx
     pop ebx
     ret
+%ifdef SCANNER_PREFIX_ONLY
+; Calls retain the entries in the disjoint scanner helper placements.
+.branch_2e4 equ 740
+.branch_315 equ 789
+.branch_382 equ 898
+.branch_459 equ 1113
+.branch_4e8 equ 1256
+.branch_5aa equ 1450
+.branch_85e equ 2142
+%else
 .branch_2e4:
     push ebx
     push ecx
@@ -1128,4 +1138,5 @@ scan_formatted_input:
 .branch_a74:
     pop edx
     ret
+%endif
 %endif

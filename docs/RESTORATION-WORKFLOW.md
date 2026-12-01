@@ -269,13 +269,15 @@ source-only C build now reports three profiles from two compiler versions.
 
 ## Scanner tail helper boundaries
 
-The original 2,678-byte scanner module contains two complete trailing helpers:
+The original 2,678-byte scanner module contains a 49-byte whitespace reader,
 a 39-byte hexadecimal digit decoder and a 30-byte width-limited reader. The
-production manifest places the 2,609-byte core with `SCANNER_CORE_ONLY=1`, then
-these two disjoint complete helpers. Default assembly still emits all 2,678
-original bytes. Core calls retain their original helper entry offsets; no
-interior entry or shared fallthrough is replaced. Both helpers use the explicit
-`watcom-9.01-386` profile.
+production manifest places the 740-byte prefix with `SCANNER_PREFIX_ONLY=1`,
+the whitespace reader, the 1,820-byte conversion helpers and the two trailing
+helpers as five contiguous disjoint pieces. Default assembly still emits all
+2,678 original bytes. Prefix calls retain original helper entry offsets; the
+conversion source rebases local and external calls by 789 bytes. No interior
+entry or shared fallthrough is replaced. The three C helpers use the explicit
+`watcom-9.01-386` profile; 2,560 scanner bytes remain assembly.
 
 The digit decoder's only relative operand is at offset 15. Its exact 39-byte
 zero-addend template, one ordered external, and TARGET-frame FIXUPP32 payload
@@ -283,3 +285,12 @@ zero-addend template, one ordered external, and TARGET-frame FIXUPP32 payload
 reference. Every relative target must use its canonical `src/game/<name>.asm`
 path; registered C targets must match the declared symbol and CODE/object-1
 identity. Path aliases cannot bypass those registry checks.
+
+The whitespace reader qualifies one absolute operand at offset 20 with the
+complete 49-byte zero-addend template and TARGET-frame FIXUPP32 payload
+`E4 14 56 01`. Its canonical external is `_lot7p_character_class`, from
+`src/game/shared_data.asm` source offset 3728. Qualification checks all 257
+stored table bytes and two independent uses in the complete 81-byte decimal
+reader, including both width-2 DATA relocations. Table and reader bounds,
+intersecting/duplicate writes, declared values and effective definitions must
+agree. The table declaration is external and adds no C data attribution.

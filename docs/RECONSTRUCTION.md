@@ -2759,3 +2759,73 @@ The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 These actual checkpoints include elapsed investigation and update the previous
 15.0 to 151.7 day estimate using the full instruction-byte uncertainty interval;
 future cases can change the rate.
+
+The complete 49-byte scanner whitespace reader now qualifies as C. It preserves
+the low-byte index `(unsigned char)((unsigned)value + 1)`, unsigned wrapping
+count, EOF flag check, callback ABI and pushback of the first non-whitespace
+value. The unsigned conversion before addition avoids signed overflow for any
+callback result. The formatted-input engine establishes the flags before use.
+Watcom 9.01 with the established 386 profile emits the exact complete routine.
+No register-only allocation constraints or handwritten instructions are needed.
+
+The original scanner module still assembles to all 2,678 bytes by default.
+Production selects a 740-byte prefix, the 49-byte whitespace reader, a separate
+1,820-byte conversion-helper span, and the existing 39/30-byte tail helpers.
+The conversion source preserves all original instructions with local/external
+calls rebased by 789 bytes. All four regenerated manifests give every scanner
+byte one owner. Default full assembly equals these five contiguous disjoint
+pieces in every edition. The remaining scanner assembly is 2,560 bytes; this
+change does not attribute the whole scanner to C.
+
+The only new OMF relocation is TARGET-frame `E4 14 56 01`, an absolute operand
+at offset 20 in the exact 49-byte zero-addend template. Qualification requires
+the canonical character-table external and `src/game/shared_data.asm` source
+offset 3728. All 257 stored table bytes and both table uses in the complete
+81-byte decimal-reader anchor must match. Stored DATA/CODE bounds, both reader
+relocations and the helper relocation retain object 2 and record width 2.
+Intersecting or duplicate writes, altered frames/addends/symbols, path aliases,
+partial placements and conflicting declared/effective definitions are rejected.
+The external table remains assembly data and adds no C data attribution.
+
+Independent review accepted the C/ABI, source boundaries and corrected binding
+checks. Regression fixtures exercise every helper instruction/fixup byte, all
+257 table bytes and all 81 anchor bytes, missing/duplicate/intersecting records,
+wrong objects/targets/widths, source placement/bounds and contradictory defines.
+OMF parsing is real; synthetic reference identities and stubbed LE parsing
+localize these fixtures. Actual all-edition reference qualification is separate.
+
+All 250 fresh reference qualifications pass. The NASM-enabled suite ran 174
+tests with one optional C integration skip. Separate production acceptance used
+a recorded minimal source copy without originals, verifier or LE parser, and
+matched all five complete hashes. All 65 C source/header/object snapshots and
+isolated source hashes match current inputs. Evidence is retained under ignored
+`work/scanner-whitespace-probe2/`, `work/scanner-whitespace-candidates/`,
+`work/scanner-whitespace-manifest.json`, `work/scanner-whitespace-manifest.log`,
+`work/scanner-whitespace-final-qualification/`,
+`work/scanner-whitespace-final-build/`, `work/scanner-whitespace-final-isolated/`,
+`work/scanner-whitespace-final-isolation.json`, `work/scanner-whitespace-tests.log`,
+and `work/scanner-whitespace-final-instruction-audit/`.
+
+Fifty-seven routine entries and eight data entries contribute 15,128 C instruction
+bytes plus 27,176 C data bytes: 42,304 bytes or 2.945830% of complete file sizes.
+The new helper adds 49 instruction bytes per game, 196 across four images.
+Campaigns contain 3,801 C instruction bytes and prologues 3,763. The fresh audit
+records 893,200 known assembly instruction bytes and 500,560 unclassified bytes,
+bounding remaining assembly at **98.334522 to 98.926245%** of emitted instruction
+bytes across all five outputs, including explicit NOPs. Accepted C contains zero
+handwritten inline instruction bytes. Compiler jobs ran serially and windowlessly;
+each owned DOSBox process exited before the next. No DOSBox process remained
+after acceptance. Gameplay smoke was skipped.
+
+The historical Open Watcom scanner reference identifies this helper as
+`scan_white`; its control flow agrees with the accepted assembly. The candidate
+was written from that assembly before this identification, with no upstream C
+copied. The parser and handle-setter blocker notes remain unchanged.
+
+At 2026-12-01T17:03:25+01:00, dated progress-rate extrapolation gives about
+16.4 to 151.6 continuous days remaining. Growth from 1,668 C instruction bytes
+at `6698ad4` (2026-12-01T11:06:55+01:00) to 15,128 gives 0.629 bytes/second.
+The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
+These actual checkpoints include elapsed investigation and update the previous
+16.0 to 151.7 day estimate using the full instruction-byte uncertainty interval;
+future cases can change the rate.

@@ -217,7 +217,7 @@ def mixed32_bindings(records):
                 bindings[0].define == bindings[1].define):
             raise ValueError("Checked-reader calls require errno then two identical reads")
         return bindings
-    if (operands not in ([('abs32', 9), ('abs32', 22), ('rel32', 27)],
+    if (operands not in ([('abs32', 20)], [('abs32', 9), ('abs32', 22), ('rel32', 27)],
                          [('abs32', 23), ('rel32', 33)],
                          [('abs32', 12), ('rel32', 26)],
                          [('rel32', 17), ('rel32', 61), ('rel32', 112), ('rel32', 171), ('rel32', 209), ('rel32', 231)],
@@ -306,6 +306,9 @@ def extract_absolute_leaf(blob, symbol, declarations):
     if data != UNSIGNED_TEXT_TEMPLATE:
         raise ValueError("Only the observed zero-addend CS digit lookup leaf is qualified")
     return Abs32Fragment(data, bindings)
+
+
+SCAN_WHITESPACE_TEMPLATE = bytes.fromhex("53515289c331c989d8ff1389c2fec00fb6c0f6800000000002740341ebe9f6431002750789d089daff530489c85a595bc3")
 
 
 SCAN_WRAPPER_TEMPLATE = bytes.fromhex(
@@ -401,7 +404,7 @@ SPLIT_MIXED_LAYOUTS = {
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
-    templates = {(23, 33): (FORMAT_BUFFER_TEMPLATE,), (9, 22, 27): (SCAN_WRAPPER_TEMPLATE,),
+    templates = {(20,): (SCAN_WHITESPACE_TEMPLATE,), (23, 33): (FORMAT_BUFFER_TEMPLATE,), (9, 22, 27): (SCAN_WRAPPER_TEMPLATE,),
                  (31, 57, 64, 85): (FORMAT_STREAM_TEMPLATE,), (12, 26): (PRINT_TEMPLATE,),
                  (4,): (OPEN_STREAM_TEMPLATE, UNBUFFERED_BYTE_TEMPLATE),
                  (9, 18): (CLOSE_STREAM_TEMPLATE,), (8,): (TELL_STREAM_TEMPLATE,),

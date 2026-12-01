@@ -367,6 +367,59 @@ def copy_bytes_target(blob, version, name):
     return target
 
 
+def runtime_character_class_target(blob, manifest, version, name):
+    """Tie the complete stored ctype table to two independent decimal-reader uses."""
+    identity = TARGETS.get((version, name))
+    if blob is None or identity is None or hashlib.sha256(blob).hexdigest() != identity:
+        raise ValueError("Character table requires a pinned reference")
+    images = [image for image in manifest.get("images", [])
+              if (image["version"], image["program"]) == (version, name)]
+    if (manifest.get("format") != 1 or len(images) != 1 or
+            images[0]["sha256"] != identity or images[0]["size"] != len(blob)):
+        raise ValueError("Character-table manifest identity differs")
+    placements = [piece for piece in images[0]["pieces"]
+                  if manifest["assemblies"][piece["assembly"]]["source"] == "src/game/shared_data.asm"
+                  and piece["start"] <= 3728 and 3985 <= piece["start"]+piece["size"]]
+    if len(placements) != 1:
+        raise ValueError("Expected one complete character-table source placement")
+    layout, pages, data_at = parse(blob)
+    if layout.data_pages < 1 or not 1 <= layout.final_page_size <= 4096:
+        raise ValueError("Invalid stored character-table DATA extent")
+    stored_size = (layout.data_pages-1)*4096+layout.final_page_size
+    data_start = data_at+layout.code_pages*4096
+    piece = placements[0]
+    address = piece["offset"]+3728-piece["start"]
+    target = address-data_start
+    if (stored_size > layout.data_size or data_start+stored_size > len(blob) or
+            not 0 <= target <= 0xffff or address+257 > data_start+stored_size):
+        raise ValueError("Character table lies outside stored DATA or its record width")
+    if hashlib.sha256(blob[address:address+257]).hexdigest() != "b82b50ac02333075690f9a8b85e8b817da47b71ca2b8dfb427e253dc9dc18523":
+        raise ValueError("Complete character table differs")
+    require_no_intersecting_fixups(pages, address-data_at, 257)
+    readers = [row for row in ENGINE_HELPER_LAYOUTS if row["source"] == "ascii_to_integer"]
+    if len(readers) != 1 or readers[0]["size"] != 81:
+        raise ValueError("Expected complete independent decimal-reader anchor")
+    row = readers[0]
+    editions = [e for e in row["editions"] if (e["version"], e["name"]) == (version, name)]
+    if len(editions) != 1:
+        raise ValueError("Expected one decimal-reader edition")
+    mapping = MAP_LOAD_LAYOUT[version, name]
+    start = mapping[0]+mapping[3]-0x40c4+row["offset"]+editions[0].get("offset_delta", 0)
+    if not 0 <= start <= min(layout.code_size, layout.code_pages*4096, len(blob)-data_at)-81:
+        raise ValueError("Decimal reader lies outside stored CODE")
+    code = bytearray(blob[data_at+start:data_at+start+81])
+    for site in (12, 46):
+        if int.from_bytes(code[site:site+4], "little") != target:
+            raise ValueError("Decimal reader selects a different character table")
+        code[site:site+4] = bytes(4)
+    if hashlib.sha256(code).hexdigest() != "5b51c1454152441b4b3075c80b7178da5617075fdaebbbb84f7e36d856f15c5b":
+        raise ValueError("Complete decimal-reader anchor differs")
+    expected = {12:(2, target, 2), 46:(2, target, 2)}
+    compare_fixups(pages, start, 81, expected, "character-table reader")
+    require_expected_intersecting_fixups(pages, start, 81, expected, unique=True)
+    return target
+
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -374,6 +427,23 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     handle_globals = None
     dos_error_globals = None
     for binding in fragment.bindings:
+        if binding.define == "CHARACTER_CLASS_TABLE":
+            if (binding.kind, binding.symbol, binding.target_source) != (
+                    "abs32", "_lot7p_character_class", "src/game/shared_data.asm"):
+                raise ValueError("Character table requires its canonical symbol and source")
+            manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+            target = runtime_character_class_target(blob, manifest, version, name)
+            if (edition.get("values", {}).get(binding.define) != target or
+                    (binding.define in defines and defines[binding.define] != target)):
+                raise ValueError("Character-table definition differs from its independent anchor")
+            fields.append(dict(symbol=binding.define, target=2, width=2, delta=None,
+                               sites=[binding.offset]))
+            defines[binding.define] = target
+            expected[binding.offset] = (2, target, 2)
+            absolute_targets.append(dict(offset=binding.offset, symbol=binding.symbol,
+                                         target_source=binding.target_source, target_object=2,
+                                         target_offset=target, record_width=2))
+            continue
         if binding.define in DOS_ERROR_ANCHORS:
             symbol, source = DOS_ERROR_ANCHORS[binding.define]
             if (binding.kind, binding.symbol, binding.target_source) != ("abs32", symbol, source):
