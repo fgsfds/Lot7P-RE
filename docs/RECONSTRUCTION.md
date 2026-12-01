@@ -2561,3 +2561,28 @@ bytes at `6698ad4` (2026-12-01T11:06:55+01:00) to 13,944 gives 0.791 bytes/secon
 The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 These real dated checkpoints and the instruction-byte uncertainty interval update
 the previous estimate; future compiler cases can change the rate.
+
+At 2026-12-01T15:43:06+01:00, bounded command-line parser research
+recovered the original 386-target LEAVE epilogue but no complete exact C leaf.
+The best candidate remains 220 bytes versus 218, with different cursor/vector
+allocation and a two-byte entry move. EAX cursor identities, flat memory model,
+and explicit time selection did not resolve it. Findings and the next isolated
+hypothesis are in [C restoration attempts](C-RESTORATION-ATTEMPTS.md). Canonical
+assembly matches all four original parser spans with zero intersecting LE writes;
+the research packet records source, object, tools, reference and caller evidence.
+[Open Watcom startup source](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib/startup/c/initargv.c)
+was used as an identification reference. No third-party implementation was
+integrated. The production registry and sources remain at the accepted
+`e9a1faf` checkpoint: 13,944 C instruction bytes and 27,176 C data bytes.
+No additional C bytes are attributed. Remaining emitted-instruction assembly
+stays **98.464872 to 99.010283%**, including the launcher and explicit NOPs;
+accepted C still has zero handwritten inline instruction bytes.
+
+Including this elapsed investigation in the cumulative dated rate gives about
+14.0 to 151.8 continuous days remaining. The current 13,944 C instruction bytes
+remain measured against 1,668 at `6698ad4` (2026-12-01T11:06:55+01:00), now
+0.741 bytes/second. The earlier 140 bytes in 1,316 seconds remains the slow
+anchor. This updates the previous estimate without attributing research probes
+as converted code. Compiler jobs ran serially and windowlessly, and each owned
+DOSBox process exited before the next; gameplay smoke was skipped. This is a
+documentation-only checkpoint, so no production acceptance run was repeated.
