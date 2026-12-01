@@ -125,8 +125,8 @@ MIXED_ASSEMBLY_TARGETS = {
     "src/game/allocate_memory.asm": "lot7p_allocate_memory_",
     "src/game/is_terminal.asm": "lot7p_is_terminal_",
     "src/game/tell_handle.asm": "lot7p_tell_handle_",
-    "src/game/open_shared_stream.asm": "lot7p_open_shared_stream_",
-    "src/game/shared_library_2dd5a.asm": "lot7p_release_stream_slot_",
+    "src/game/open_shared_handle.asm": "lot7p_open_shared_handle_",
+    "src/game/shared_library_2dcce.asm": "lot7p_allocate_stream_slot_",
     "src/game/allocate_stream_buffer.asm": "lot7p_allocate_stream_buffer_",
     "src/game/shared_library_2ddae.asm": "lot7p_format_output_",
     "src/game/scan_formatted_input.asm": "lot7p_scan_formatted_input_",
@@ -233,9 +233,10 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     stream_globals = None
     for binding in fragment.bindings:
         if (binding.target_source == "src/game/runtime_initialized_state.asm" and
-                binding.define in ("DEFAULT_STREAM_TRANSLATION", "STREAM_LIST")):
+                binding.define in ("DEFAULT_STREAM_TRANSLATION", "STREAM_LIST", "STATE_F3520")):
             symbol = {"DEFAULT_STREAM_TRANSLATION":"_lot7p_default_stream_translation",
-                      "STREAM_LIST":"_lot7p_stream_list"}[binding.define]
+                      "STREAM_LIST":"_lot7p_stream_list",
+                      "STATE_F3520":"_lot7p_stream_list"}[binding.define]
             group = [item for item in fragment.bindings if item.define == binding.define]
             if any((item.kind, item.symbol, item.target_source) != ("abs32", symbol,
                    "src/game/runtime_initialized_state.asm") for item in group):
@@ -243,7 +244,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             if stream_globals is None:
                 manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
                 stream_globals = runtime_stream_global_targets(blob, manifest, version, name)
-            target, width = stream_globals[binding.define]
+            target, width = stream_globals["STREAM_LIST" if binding.define == "STATE_F3520" else binding.define]
             if (edition.get("values", {}).get(binding.define) != target or
                     (binding.define in defines and defines[binding.define] != target)):
                 raise ValueError("Stream-global definition differs from its independent anchor")

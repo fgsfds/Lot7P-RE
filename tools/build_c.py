@@ -28,6 +28,118 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/open_stream_handle.asm": {
+        "source": "src/c/open_stream_handle.c",
+        "symbol": "lot7p_open_stream_handle_",
+        "profile": "watcom-9.01",
+        "size": 197,
+        "sha256": "1572e82ed2d51b50c5747fa217ae90319d08851fff014bbd60a78ed77d3004d6",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 10,
+                "symbol": "lot7p_parse_stream_mode_",
+                "define": "PARSE_STREAM_MODE",
+                "target_source": "src/game/parse_stream_mode.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 22,
+                "symbol": "lot7p_ascii_lowercase_",
+                "define": "LOWERCASE_BYTE",
+                "target_source": "src/game/shared_library_2dcc0.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 65,
+                "symbol": "lot7p_open_shared_handle_",
+                "define": "OPEN_SHARED_HANDLE",
+                "target_source": "src/game/open_shared_handle.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 124,
+                "symbol": "lot7p_open_shared_handle_",
+                "define": "OPEN_SHARED_HANDLE",
+                "target_source": "src/game/open_shared_handle.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 154,
+                "symbol": "lot7p_seek_stream_",
+                "define": "SEEK_STREAM",
+                "target_source": "src/game/seek_stream.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 167,
+                "symbol": "lot7p_release_stream_slot_",
+                "define": "RELEASE_STREAM_SLOT",
+                "target_source": "src/game/shared_library_2dd5a.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 189,
+                "symbol": "lot7p_initialize_stream_mode_",
+                "define": "LINK_STREAM_SLOT",
+                "target_source": "src/game/shared_library_2dd7e.asm"
+            }
+        ],
+        "headers": [
+            "src/c/stream.h"
+        ]
+    },
+    "src/game/open_shared_stream.asm": {
+        "source": "src/c/open_shared_stream.c",
+        "symbol": "lot7p_open_shared_stream_",
+        "profile": "watcom-9.01",
+        "size": 27,
+        "sha256": "155f71895f1306a19da482df8ff7bc50a4ce1c87ddb2f1a4c5fe8293b8cbc9c6",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 7,
+                "symbol": "lot7p_allocate_stream_slot_",
+                "define": "ALLOCATE_STREAM_SLOT",
+                "target_source": "src/game/shared_library_2dcce.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 20,
+                "symbol": "lot7p_open_stream_handle_",
+                "define": "OPEN_STREAM_HANDLE",
+                "target_source": "src/game/open_stream_handle.asm"
+            }
+        ]
+    },
+    "src/game/shared_library_2dd5a.asm": {
+        "source": "src/c/release_stream_slot.c",
+        "symbol": "lot7p_release_stream_slot_",
+        "profile": "watcom-9.01",
+        "size": 36,
+        "sha256": "b8cf9699bdff9e5e7e056cfd6664e5a1456234482eee56d7ead01be82b3c869d",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 5,
+                "symbol": "_lot7p_stream_list",
+                "define": "STATE_F3520",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 29,
+                "symbol": "lot7p_release_memory_",
+                "define": "FUNCTION_23A08",
+                "target_source": "src/game/release_memory.asm"
+            }
+        ],
+        "headers": [
+            "src/c/stream.h",
+            "src/c/strglob.h"
+        ]
+    },
+
     "src/game/make_temp_name.asm": {
         "source": "src/c/make_temp_name.c",
         "symbol": "lot7p_make_temp_name_",

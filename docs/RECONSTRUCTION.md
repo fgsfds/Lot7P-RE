@@ -2436,3 +2436,65 @@ bytes at `6698ad4` (2026-12-01T11:06:55+01:00) to 12,344 gives 0.761 bytes/secon
 The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 The actual dated checkpoints and instruction-byte uncertainty range update the
 previous estimate; future compiler cases can change the rate.
+
+Stream opening (197 bytes), its shared-open wrapper (27 bytes), and stream-list
+unlinking (36 bytes) now qualify as complete Watcom 9.01 C routines. Opening
+preserves mode parsing, read/write/append and text/binary flags, permission and
+sharing arguments, append seek, failed-open cleanup, and stream-field reset.
+The legacy LINK_STREAM_SLOT destination is the already accepted C terminal-mode
+initializer, not a new list-link operation. The wrapper preserves the zero EAX
+allocation argument and null path. Unlinking traverses actual packed head/next
+pointer members, updates the owning slot, then frees the node.
+
+The stack open/create helper saves every GPR except EAX and returns with plain
+RET. Its C declaration specifies stack arguments, caller cleanup and exact EAX
+clobber. Both call sites retain four dword pushes and ADD ESP,16. No handwritten
+instructions were added. Independent review accepted the ABI, helper signatures,
+aligned BSS/heap pointer-member addresses, and complete C behavior.
+The strict opening profile pins CODE chunks 171/26, external batches five/one,
+and call operands 10/22/65/124/154/167/189. The two open/create declarations must
+be identical; all six helper identities are distinct. The tail's initializer
+call fixup is mandatory. Single-record wrapper and unlink forms retain exact
+27/36-byte templates. Unlink's historical STATE_F3520 definition resolves through
+the same independently pinned initialized-DATA pointer and virtual DATA/BSS
+STREAM_LIST anchor as the other stream routines; its LE record width remains 4.
+Mutation fixtures cover every code/fixup byte, split boundaries, external order,
+call identities and the historical definition. They do not run DOS behavior.
+
+All 226 fresh reference qualifications and five complete C-mode image hashes
+pass. The NASM-enabled suite ran 147 tests successfully with one C integration
+skip; complete C production acceptance ran separately. All 59 registered C
+sources and declared headers match staged bytes and compiler snapshots. Evidence
+is retained under ignored `work/open-handle-probe3/`, `work/open-shared-probe1/`,
+`work/release-slot-probe1/`, `work/stream-open-final-qualification/`,
+`work/stream-open-final-build/`, `work/stream-open-tests.log`, and
+`work/stream-open-final-instruction-audit/`.
+Fifty-one routine entries and eight data entries contribute 13,384 C instruction
+bytes plus 27,176 C data bytes: 40,560 bytes, or 2.824387% of complete file sizes.
+Campaigns contain 3,365 C instruction bytes and prologues 3,327. The refreshed
+audit records 894,944 known assembly instruction bytes and 500,560 unclassified
+bytes, bounding remaining assembly at **98.526523 to 99.050031%** of instruction
+bytes across all five outputs. Explicit NOPs count; accepted C contains zero
+handwritten inline instruction bytes. DOSBox compiler jobs ran serially and
+windowlessly, each own process exited before the next. Gameplay smoke skipped.
+
+At 2026-12-01T15:12:17+01:00, dated progress-rate extrapolation gives
+about 13.0 to 151.8 continuous days remaining. Growth from 1,668 C instruction
+bytes at `6698ad4` (2026-12-01T11:06:55+01:00) to 13,384 gives 0.796 bytes/second.
+The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
+These real dated checkpoints and the instruction-byte uncertainty range update
+the previous estimate; future compiler cases can change the rate.
+
+After these C candidates were derived, shared-source triage inspected
+[Open Watcom fopen.c](https://github.com/open-watcom/open-watcom-v2/blob/master/bld/clib/streamio/c/fopen.c)
+and [freefp.c](https://github.com/open-watcom/open-watcom-v2/blob/master/bld/clib/streamio/c/freefp.c).
+The opening code provides structural counterparts for mode parsing, opening and
+terminal-mode initialization. Modern __freefp caches closed nodes rather than
+immediately freeing them as this Lot7P span does. These are identification
+references, not evidence of byte identity; no external source was copied into
+these restorations. The original-code notices and license remain with upstream.
+[JFDuke3D](https://github.com/jonof/jfduke3d) identifies its
+[JFBuild engine source](https://github.com/jonof/jfbuild) as another candidate
+reference for later engine work. No Duke-derived replacement or matching engine
+routine is claimed by this checkpoint. Future comparisons still require complete
+Lot7P span, ABI, relocation and whole-image acceptance.

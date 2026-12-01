@@ -108,6 +108,16 @@ class StreamGlobalTargetTests(unittest.TestCase):
             out=qualify_c.mixed_leaf_targets(Mixed32Fragment(bytes(47),(head,)),{"fields":fields},{"values":{"STREAM_LIST":996640}},None,0,*EDITION,{},b"reference")
             self.assertEqual(out[0],{7:(2,996640,4)})
 
+    def test_historical_list_definition_uses_the_same_independent_bss_anchor(self):
+        binding=Mixed32Binding(kind="abs32",offset=5,symbol="_lot7p_stream_list",define="STATE_F3520",target_source="src/game/runtime_initialized_state.asm")
+        field=dict(symbol="STATE_F3520",target=2,width=4,delta=None,sites=[5])
+        with patch.object(qualify_c,"runtime_stream_global_targets",return_value={"STREAM_LIST":(996640,4)}) as target:
+            out=qualify_c.mixed_leaf_targets(Mixed32Fragment(bytes(36),(binding,)),{"fields":[field]},{"values":{"STATE_F3520":996640}},None,0,*EDITION,{},b"reference")
+            self.assertEqual(out[0],{5:(2,996640,4)});self.assertEqual(target.call_count,1)
+            bad=Mixed32Binding(kind="abs32",offset=5,symbol="_wrong",define="STATE_F3520",target_source="src/game/runtime_initialized_state.asm")
+            with self.assertRaises(ValueError):
+                qualify_c.mixed_leaf_targets(Mixed32Fragment(bytes(36),(bad,)),{"fields":[field]},{"values":{"STATE_F3520":996640}},None,0,*EDITION,{},b"reference")
+
     def test_replacement_registry_does_not_shadow_source_keys(self):
         tree=ast.parse((Path(__file__).resolve().parents[1]/"tools/build_c.py").read_text())
         value=next(n.value for n in tree.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=="REPLACEMENTS"for t in n.targets))

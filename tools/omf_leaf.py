@@ -133,6 +133,14 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('rel32', site) for site in (10, 22, 65, 124, 154, 167, 189)]:
+        identities = [(item.symbol, item.define, item.target_source) for item in bindings]
+        unique = (0, 1, 2, 4, 5, 6)
+        if (identities[2] != identities[3] or
+                any(len({getattr(bindings[i], key) for i in unique}) != 6
+                    for key in ("symbol", "define", "target_source"))):
+            raise ValueError("Stream opening requires six distinct helpers and one repeated open call")
+        return bindings
     if operands == [('rel32', site) for site in (9, 38, 62, 75)]:
         identities = [(item.symbol, item.define, item.target_source) for item in bindings]
         if (identities[1] != identities[2] or identities[1] != identities[3] or
@@ -194,6 +202,7 @@ def mixed32_bindings(records):
                          [('rel32', 17), ('rel32', 61), ('rel32', 112), ('rel32', 171), ('rel32', 209), ('rel32', 231)],
                          [('rel32', 12), ('rel32', 34), ('rel32', 76), ('rel32', 120)],
                          [('abs32', 7), ('rel32', 31)],
+                         [('abs32', 5), ('rel32', 29)], [('rel32', 7), ('rel32', 20)],
                          [('abs32', 13), ('rel32', 57), ('rel32', 66), ('rel32', 83), ('rel32', 91), ('rel32', 107), ('rel32', 133), ('rel32', 141)],
                          [('rel32', 4)], [('rel32', 8)], [('rel32', 13)], [('rel32', 4), ('rel32', 55)], [('rel32', 9), ('rel32', 18)],
                          [('rel32', 31), ('abs32', 57), ('rel32', 64), ('rel32', 85)]) or
@@ -327,6 +336,15 @@ SEEK_STREAM_TEMPLATE = bytes.fromhex("5156575589e583ec0489c189def6400c020f846700
 
 
 
+OPEN_HANDLE_TEMPLATE = bytes.fromhex("5689c689d080610cfce80000000009410c31c08a02e80000000088c23c72752d31c0f6410c027405b802000000f6410c40740580cc02eb0380cc016a00535056e80000000083c410894110eb51f6410c010f95c00fb6c083c02180fa6175040c10eb020c40f6410c40740580cc02eb0380cc016880010000535056e80000000083c41089411080fa61751383f8ff740ebb0200000089c831d2e800000000837910ff750b89c8e80000000031c0eb1431c089410489410889411489c8e80000000089c85ec3")
+
+
+OPEN_SHARED_TEMPLATE = bytes.fromhex("515689c631c0e80000000089c185c0740789f0e8000000005e59c3")
+
+
+RELEASE_SLOT_TEMPLATE = bytes.fromhex("535289c3ba000000008b0285c074123b5804740489c2ebf18b18891ae8000000005a5bc3")
+
+
 TEMP_NAME_TEMPLATE = bytes.fromhex("5351565789c189d7e800000000ba0400000089c389cec6017401caeb1089d883e00fc1eb04e80000000088024a39f275ec89f8c1f80483e00fc641055fe80000000088410689f883e00fe800000000884107c641082ec6410974c6410a6dc6410b70c6410c005f5e595bc3")
 
 
@@ -340,6 +358,7 @@ CLOSE_INTERNAL_TEMPLATE = bytes.fromhex("535152565589e583ec1089c1a10000000085c07
 
 # Observed Watcom 9.01 records: CODE offset, payload size, declared externals.
 SPLIT_MIXED_LAYOUTS = {
+    (10, 22, 65, 124, 154, 167, 189): ((0, 171, 5), (171, 26, 6)),
     (18, 38, 83, 135): ((0, 172, 3), (172, 9, 3)),
     (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367): ((0, 171, 5), (171, 175, 7), (346, 39, 7)),
     (22, 66, 138, 147, 191, 221, 275, 309): ((0, 173, 3), (173, 171, 6), (344, 2, 6)),
@@ -363,6 +382,9 @@ def extract_mixed_leaf(blob, symbol, declarations):
                  (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367): (SEEK_STREAM_TEMPLATE,),
                  (18, 38, 83, 135): (PARSE_MODE_TEMPLATE,),
                  (7, 31): (FLUSH_MASKED_TEMPLATE,),
+                 (10, 22, 65, 124, 154, 167, 189): (OPEN_HANDLE_TEMPLATE,),
+                 (7, 20): (OPEN_SHARED_TEMPLATE,),
+                 (5, 29): (RELEASE_SLOT_TEMPLATE,),
                  (9, 38, 62, 75): (TEMP_NAME_TEMPLATE,),
                  (13, 57, 66, 83, 91, 107, 133, 141): (CLOSE_INTERNAL_TEMPLATE,)}
     if data not in templates[tuple(item.offset for item in bindings)]:
