@@ -133,6 +133,18 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('abs32', 3), ('rel32', 21), ('rel32', 30), ('abs32', 49),
+                    ('abs32', 56), ('abs32', 76), ('rel32', 88), ('abs32', 111),
+                    ('abs32', 118), ('rel32', 125)]:
+        identities = [(item.symbol, item.define, item.target_source) for item in bindings]
+        if (identities[1] != identities[6] or identities[2] != identities[9] or
+                any(identities[i] != identities[3] for i in (4, 7, 8)) or
+                any(len({getattr(bindings[i], key) for i in (0, 1, 2, 3, 5)}) != 5
+                    for key in ("symbol", "define")) or
+                len({bindings[i].target_source for i in (0, 3, 5)}) != 1 or
+                len({bindings[i].target_source for i in (0, 1, 2)}) != 3):
+            raise ValueError("Stream allocation requires array bounds, one repeated head, and allocation/errno helpers")
+        return bindings
     if operands == [('rel32', site) for site in (10, 22, 65, 124, 154, 167, 189)]:
         identities = [(item.symbol, item.define, item.target_source) for item in bindings]
         unique = (0, 1, 2, 4, 5, 6)
@@ -336,6 +348,9 @@ SEEK_STREAM_TEMPLATE = bytes.fromhex("5156575589e583ec0489c189def6400c020f846700
 
 
 
+ALLOCATE_SLOT_TEMPLATE = bytes.fromhex("5352ba00000000eb41f6420c037538b808000000e80000000085c0750fe800000000c7000500000031d2eb178950048b1d000000008918a300000000c7420c0300000089d0eb4283c21a81fa0000000072b7b822000000e80000000085c0741c8d5008c7420c034000008950048b1d000000008918a300000000ebc7e800000000c7000500000031c05a5bc3")
+
+
 OPEN_HANDLE_TEMPLATE = bytes.fromhex("5689c689d080610cfce80000000009410c31c08a02e80000000088c23c72752d31c0f6410c027405b802000000f6410c40740580cc02eb0380cc016a00535056e80000000083c410894110eb51f6410c010f95c00fb6c083c02180fa6175040c10eb020c40f6410c40740580cc02eb0380cc016880010000535056e80000000083c41089411080fa61751383f8ff740ebb0200000089c831d2e800000000837910ff750b89c8e80000000031c0eb1431c089410489410889411489c8e80000000089c85ec3")
 
 
@@ -382,6 +397,7 @@ def extract_mixed_leaf(blob, symbol, declarations):
                  (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367): (SEEK_STREAM_TEMPLATE,),
                  (18, 38, 83, 135): (PARSE_MODE_TEMPLATE,),
                  (7, 31): (FLUSH_MASKED_TEMPLATE,),
+                 (3, 21, 30, 49, 56, 76, 88, 111, 118, 125): (ALLOCATE_SLOT_TEMPLATE,),
                  (10, 22, 65, 124, 154, 167, 189): (OPEN_HANDLE_TEMPLATE,),
                  (7, 20): (OPEN_SHARED_TEMPLATE,),
                  (5, 29): (RELEASE_SLOT_TEMPLATE,),

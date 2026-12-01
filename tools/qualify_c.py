@@ -126,7 +126,6 @@ MIXED_ASSEMBLY_TARGETS = {
     "src/game/is_terminal.asm": "lot7p_is_terminal_",
     "src/game/tell_handle.asm": "lot7p_tell_handle_",
     "src/game/open_shared_handle.asm": "lot7p_open_shared_handle_",
-    "src/game/shared_library_2dcce.asm": "lot7p_allocate_stream_slot_",
     "src/game/allocate_stream_buffer.asm": "lot7p_allocate_stream_buffer_",
     "src/game/shared_library_2ddae.asm": "lot7p_format_output_",
     "src/game/scan_formatted_input.asm": "lot7p_scan_formatted_input_",
@@ -206,6 +205,37 @@ def runtime_stream_global_targets(blob, manifest, version, name):
     return {"DEFAULT_STREAM_TRANSLATION":(mode, 2), "STREAM_LIST":(head, 4)}
 
 
+def runtime_standard_stream_targets(blob, manifest, version, name):
+    """Resolve both ends of the twenty-slot array from its complete stored layout."""
+    globals_ = runtime_stream_global_targets(blob, manifest, version, name)
+    image = next(image for image in manifest["images"]
+                 if (image["version"], image["program"]) == (version, name))
+    pieces = [piece for piece in image["pieces"]
+              if manifest["assemblies"][piece["assembly"]]["source"] ==
+              "src/game/runtime_initialized_state.asm" and
+              piece["start"] <= 116 and 637 <= piece["start"]+piece["size"]]
+    if len(pieces) != 1:
+        raise ValueError("Expected one complete standard-stream array placement")
+    layout, pages, data_at = parse(blob)
+    data_start = data_at+layout.code_pages*4096
+    stored_size = (layout.data_pages-1)*4096+layout.final_page_size
+    piece = pieces[0]
+    address = piece["offset"]+116-piece["start"]
+    if address < data_start or address+521 > min(len(blob), data_start+stored_size,
+                                                data_start+layout.data_size):
+        raise ValueError("Standard-stream array lies outside stored DATA")
+    records = b"".join(b"".join(value.to_bytes(4, "little") for value in
+                       (0, 0, 0, flags, handle, 0))+bytes(2)
+                       for handle, flags in enumerate((1, 2, 2, 3, 2)))+bytes(390)
+    if blob[address:address+521] != records+b"a":
+        raise ValueError("Standard-stream array or its end marker differs")
+    require_no_intersecting_fixups(pages, address-data_at, 521)
+    begin, end = address-data_start, address-data_start+520
+    if end+1 != globals_["DEFAULT_STREAM_TRANSLATION"][0] or end > 0xffff:
+        raise ValueError("Standard-stream bounds disagree with their mode-word anchor or record width")
+    return {"STANDARD_STREAMS":(begin, 2), "STANDARD_STREAMS_END":(end, 2)}
+
+
 COPY_BYTES_SIZE = 37
 COPY_BYTES_SHA256 = "ec802c5948e3fadafa0f5604100444f53e64602c9f993c3b04336813b3f249f7"
 
@@ -233,10 +263,13 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     stream_globals = None
     for binding in fragment.bindings:
         if (binding.target_source == "src/game/runtime_initialized_state.asm" and
-                binding.define in ("DEFAULT_STREAM_TRANSLATION", "STREAM_LIST", "STATE_F3520")):
+                binding.define in ("DEFAULT_STREAM_TRANSLATION", "STREAM_LIST", "STATE_F3520",
+                                   "STATE_1C84", "STATE_1E8C")):
             symbol = {"DEFAULT_STREAM_TRANSLATION":"_lot7p_default_stream_translation",
                       "STREAM_LIST":"_lot7p_stream_list",
-                      "STATE_F3520":"_lot7p_stream_list"}[binding.define]
+                      "STATE_F3520":"_lot7p_stream_list",
+                      "STATE_1C84":"_lot7p_standard_streams",
+                      "STATE_1E8C":"_lot7p_standard_streams_end"}[binding.define]
             group = [item for item in fragment.bindings if item.define == binding.define]
             if any((item.kind, item.symbol, item.target_source) != ("abs32", symbol,
                    "src/game/runtime_initialized_state.asm") for item in group):
@@ -244,7 +277,11 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             if stream_globals is None:
                 manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
                 stream_globals = runtime_stream_global_targets(blob, manifest, version, name)
-            target, width = stream_globals["STREAM_LIST" if binding.define == "STATE_F3520" else binding.define]
+            target_name = {"STATE_F3520":"STREAM_LIST", "STATE_1C84":"STANDARD_STREAMS",
+                           "STATE_1E8C":"STANDARD_STREAMS_END"}.get(binding.define, binding.define)
+            if target_name not in stream_globals:
+                stream_globals.update(runtime_standard_stream_targets(blob, manifest, version, name))
+            target, width = stream_globals[target_name]
             if (edition.get("values", {}).get(binding.define) != target or
                     (binding.define in defines and defines[binding.define] != target)):
                 raise ValueError("Stream-global definition differs from its independent anchor")

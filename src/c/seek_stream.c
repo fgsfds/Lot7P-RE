@@ -29,7 +29,8 @@ invalid_seek:
         else {
             if (origin == 1)
                 offset -= stream->count;
-            stream->cursor = stream->buffer;
+            /* A newly allocated append stream can carry untouched buffer bits. */
+            stream->cursor_bytes = stream->buffer_bytes;
             stream->count = 0;
         }
         ((unsigned char *)&stream->flags)[0] &= 0xef;

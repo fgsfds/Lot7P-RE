@@ -1,12 +1,15 @@
 #ifndef LOT7P_STREAM_H
 #define LOT7P_STREAM_H
 
+/* Character-only representation permits copying an untouched pointer slot. */
+struct lot7p_stream_pointer_bytes { unsigned char bytes[4]; };
+
 /* Packed DOS stream fields observed in the runtime readers and writers. */
 #pragma pack(1)
 struct stream {
-    unsigned char *cursor;
+    union { unsigned char *cursor; struct lot7p_stream_pointer_bytes cursor_bytes; };
     unsigned long count;
-    void *buffer;
+    union { void *buffer; struct lot7p_stream_pointer_bytes buffer_bytes; };
     unsigned long flags;
     int handle;
     unsigned long capacity;

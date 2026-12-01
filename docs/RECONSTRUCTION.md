@@ -2498,3 +2498,66 @@ these restorations. The original-code notices and license remain with upstream.
 reference for later engine work. No Duke-derived replacement or matching engine
 routine is claimed by this checkpoint. Future comparisons still require complete
 Lot7P span, ABI, relocation and whole-image acceptance.
+
+The complete 140-byte stream-slot allocator now qualifies as Watcom 9.01 C.
+It scans twenty packed 26-byte initialized stream records, allocates an eight-byte
+list node for an inactive record, or falls back to a combined 34-byte link/stream
+allocation. It preserves flags 3/0x4003, both errno-5 failures and list-head
+updates. The dummy EAX input remains unused, matching the wrapper's zero argument.
+A layout assertion pins the combined allocation size. Address comparison uses
+the independently qualified one-past limit, with no pointer ordering across
+separate extern declarations. The character view is used only within the valid
+stream record; array iteration never dereferences the one-past pointer.
+
+A new reference-only resolver checks the complete stored 520-byte array, the
+following 0x61 marker, source placements, physical/virtual DATA bounds, and every
+intersecting LE write. It ties the array limit to the independently verified
+mode word one byte later. Both bounds keep record width 2; four repeated BSS
+list-head operands keep width 4. Extern declarations do not earn C data bytes.
+The strict OMF profile pins one 140-byte CODE record, five ordered externals,
+complete zero-addend bytes and all ten FIXUPP operands. Allocation/errno calls
+repeat at 21/88 and 30/125; list-head operands repeat at 49/56/111/118. The array
+bounds occupy 3/76. Tests mutate every code/fixup and array/marker byte, identity
+groups, source placements, boundaries, and intersecting relocations. Resolver
+fixtures stub LE parsing and pinned identities; actual four-edition qualification
+remains separate. Open Watcom's
+[allocfp.c](https://github.com/open-watcom/open-watcom-v2/blob/master/bld/clib/streamio/c/allocfp.c)
+was inspected after the first candidate as a structural reference. Modern
+closed-stream reuse and FILE back-links differ; no upstream code was copied.
+
+Independent integration review found a pre-existing defined-C issue: successful
+dynamic append opening calls seek before buffer initialization. The original
+machine code copies the untouched buffer dword into cursor. The early C seek
+path formerly evaluated it as a pointer. Packed anonymous unions now overlay
+cursor/buffer with character-only four-byte structures, and that early path
+copies the structure value without reading an indeterminate pointer value.
+No initialization was added. The packed 26-byte layout and the complete 385-byte
+seek template remain unchanged. The first memcpy experiment was nonexact and
+was discarded. Independent re-review accepted the representation-copy fix and
+cleared the allocator blocker. All shared-header consumers were freshly compiled.
+
+All 230 reference qualifications and five complete C-mode image hashes pass.
+The fresh NASM-enabled suite ran 153 tests successfully with one C integration
+skip; complete C production acceptance ran separately. All 60 registered sources
+and declared headers match staged bytes and compiler snapshots. Final evidence is
+in ignored `work/stream-allocate-production-probe/`,
+`work/seek-repr-production-probe/`, `work/stream-allocate-final-qualification/`,
+`work/stream-allocate-final-build/`, `work/stream-allocate-tests-final.log`, and
+`work/stream-allocate-final-instruction-audit/`. The initial raw allocator probe
+used guessed helper displacements and is diagnostic only; production probing
+and full qualification use the canonical helper destinations.
+Fifty-two routine entries and eight data entries contribute 13,944 C instruction
+bytes plus 27,176 C data bytes: 41,120 bytes or 2.863382% of complete sizes.
+Campaigns contain 3,505 C instruction bytes and prologues 3,467. The audit records
+894,384 known assembly instruction bytes and 500,560 unclassified bytes, bounding
+remaining assembly at **98.464872 to 99.010283%** of emitted instruction bytes
+across all five outputs, including explicit NOPs. Accepted C contains zero
+handwritten inline instruction bytes. Compiler jobs ran serially and windowlessly,
+with each own DOSBox process exited before the next. Gameplay smoke was skipped.
+
+At 2026-12-01T15:25:43+01:00, dated progress-rate extrapolation gives
+about 13.1 to 151.8 continuous days remaining. Growth from 1,668 C instruction
+bytes at `6698ad4` (2026-12-01T11:06:55+01:00) to 13,944 gives 0.791 bytes/second.
+The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
+These real dated checkpoints and the instruction-byte uncertainty interval update
+the previous estimate; future compiler cases can change the rate.

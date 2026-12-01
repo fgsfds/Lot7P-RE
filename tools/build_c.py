@@ -28,6 +28,89 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/shared_library_2dcce.asm": {
+        "source": "src/c/allocate_stream_slot.c",
+        "headers": [
+            "src/c/stream.h",
+            "src/c/strglob.h"
+        ],
+        "symbol": "lot7p_allocate_stream_slot_",
+        "profile": "watcom-9.01",
+        "size": 140,
+        "sha256": "4104345cbecd047983274375d57c079daa2986091fbfed77e48672a36c0fe2fe",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 3,
+                "symbol": "_lot7p_standard_streams",
+                "define": "STATE_1C84",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 21,
+                "symbol": "lot7p_allocate_memory_",
+                "define": "FUNCTION_23658",
+                "target_source": "src/game/allocate_memory.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 30,
+                "symbol": "lot7p_errno_address_",
+                "define": "FUNCTION_26546",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 49,
+                "symbol": "_lot7p_stream_list",
+                "define": "STATE_F3520",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 56,
+                "symbol": "_lot7p_stream_list",
+                "define": "STATE_F3520",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 76,
+                "symbol": "_lot7p_standard_streams_end",
+                "define": "STATE_1E8C",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 88,
+                "symbol": "lot7p_allocate_memory_",
+                "define": "FUNCTION_23658",
+                "target_source": "src/game/allocate_memory.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 111,
+                "symbol": "_lot7p_stream_list",
+                "define": "STATE_F3520",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 118,
+                "symbol": "_lot7p_stream_list",
+                "define": "STATE_F3520",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 125,
+                "symbol": "lot7p_errno_address_",
+                "define": "FUNCTION_26546",
+                "target_source": "src/game/errno_address.asm"
+            }
+        ]
+    },
     "src/game/open_stream_handle.asm": {
         "source": "src/c/open_stream_handle.c",
         "symbol": "lot7p_open_stream_handle_",
