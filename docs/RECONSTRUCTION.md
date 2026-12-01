@@ -1950,3 +1950,27 @@ totaling 30,540 bytes (2.126646% of complete output sizes). Campaigns contain
 860 C instruction bytes and prologues contain 822. Accepted C has no handwritten
 inline instructions. Windowless DOSBox jobs exited before subsequent jobs.
 Gameplay smoke was skipped.
+
+The logical stream-position routine now compiles to all 44 original bytes under
+Watcom 9.01. It reads the stream handle, preserves the all-ones error result,
+adds pending output or subtracts unread input, and preserves the original
+register contract. Unsigned arithmetic models the original 32-bit wrapping.
+Its single TARGET-frame call operand is at offset 8 with `A4 08 56 01`.
+The explicit complete-template profile remains distinct from the 17-byte stream
+emitter's offset-eight call form. Each edition's handle-position target is
+independently resolved, with no intersecting loader writes accepted.
+
+`stream.h` now holds the observed packed 26-byte stream layout shared by the
+position routine and formatter. Fields cover cursor, buffered count, buffer,
+flags, handle, capacity, inline byte, and temporary identifier. Compile-time
+checks pin pointer/integer widths, total size, and byte alignment. The formatter
+was recompiled against the shared definition with exact instruction bytes.
+
+All 154 reference qualifications and five fresh complete C-mode image hashes
+pass. The 110-test NASM-enabled suite passes with one C integration skip;
+complete C-mode production acceptance ran separately. Thirty-three routine
+entries and eight data entries contribute 3,540 C instruction bytes and 27,176
+C data bytes, totaling 30,716 bytes (2.138902% of complete output sizes).
+Campaigns contain 904 C instruction bytes and prologues contain 866. Accepted C
+has no handwritten inline instructions. Windowless DOSBox jobs exited before
+subsequent jobs. Gameplay smoke was skipped.

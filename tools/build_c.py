@@ -28,6 +28,25 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/tell_stream.asm": {
+        "source": "src/c/tell_stream.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_tell_stream_",
+        "profile": "watcom-9.01",
+        "size": 44,
+        "sha256": "3a38ca6a031b28ea35788d7f32c3c2241b7e42ba2f53c080e1976b9d59d21c69",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 8,
+                "symbol": "lot7p_tell_handle_",
+                "define": "TELL_HANDLE",
+                "target_source": "src/game/tell_handle.asm"
+            }
+        ]
+    },
     "src/game/open_stream.asm": {
         "source": "src/c/open_stream.c",
         "symbol": "lot7p_open_stream_",
@@ -92,7 +111,7 @@ REPLACEMENTS = {
     },
     "src/game/format_stream.asm": {
         "source": "src/c/format_stream.c",
-        "headers": ["src/c/formatcb.h"],
+        "headers": ["src/c/formatcb.h", "src/c/stream.h"],
         "symbol": "lot7p_format_stream_",
         "profile": "watcom-9.01",
         "size": 115,

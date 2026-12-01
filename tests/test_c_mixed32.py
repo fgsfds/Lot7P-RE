@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import qualify_c
 from build_c import compile_replacements
 from omf_leaf import (extract_mixed_leaf, extract_leaf, mixed32_bindings,
-                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, PRINT_TEMPLATE, OPEN_STREAM_TEMPLATE, CLOSE_STREAM_TEMPLATE, template_bytes)
+                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, PRINT_TEMPLATE, OPEN_STREAM_TEMPLATE, CLOSE_STREAM_TEMPLATE, TELL_STREAM_TEMPLATE, template_bytes)
 from test_c_abs32 import absolute
 from test_c_leaf_omf import record
 
@@ -109,7 +109,8 @@ class MixedReferenceTests(unittest.TestCase):
 
     def test_stream_open_close_call_groups_and_mutation_rejections(self):
         for code, sites, fixup in ((OPEN_STREAM_TEMPLATE, [4], bytes.fromhex("a4045601")),
-                                  (CLOSE_STREAM_TEMPLATE, [9,18], bytes.fromhex("a4095601a4125602"))):
+                                  (CLOSE_STREAM_TEMPLATE, [9,18], bytes.fromhex("a4095601a4125602")),
+                                  (TELL_STREAM_TEMPLATE, [8], bytes.fromhex("a4085601"))):
             symbols = tuple("call%d_" % index for index in range(len(sites)))
             bindings = [dict(kind="rel32", offset=site, symbol=symbols[index],
                              define="CALL%d" % index, target_source="src/game/call%d.asm" % index)

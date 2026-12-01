@@ -111,6 +111,7 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/tell_handle.asm": "lot7p_tell_handle_",
     "src/game/open_shared_stream.asm": "lot7p_open_shared_stream_",
     "src/game/close_stream_internal.asm": "lot7p_close_stream_internal_",
     "src/game/shared_library_2dd5a.asm": "lot7p_release_stream_slot_",

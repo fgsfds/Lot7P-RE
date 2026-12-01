@@ -1,19 +1,7 @@
 #include "formatcb.h"
 
-/* Stream status byte accesses preserve the observed memory update widths. */
-#pragma pack(1)
-struct stream {
-    unsigned char reserved[8];
-    void *buffer;
-    unsigned long flags;
-};
-#pragma pack()
-struct lot7p_stream_alignment {
-    unsigned char prefix;
-    struct stream value;
-};
-typedef char lot7p_stream_layout[(sizeof(struct stream) == 16 &&
-    sizeof(struct lot7p_stream_alignment) == 17) ? 1 : -1];
+#include "stream.h"
+
 extern void lot7p_allocate_stream_buffer(struct stream *);
 extern int lot7p_flush_stream(struct stream *);
 int lot7p_format_stream(struct stream *stream, const char *format, void *arguments)
