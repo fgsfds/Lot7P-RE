@@ -236,6 +236,7 @@ def fade_task_target(blob, version, name):
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/runtime_platform_37378.asm": "lot7p_runtime_platform_37378_",
     "src/game/create_task.asm": "lot7p_create_task_",
     "src/game/activate_tasks.asm": "lot7p_activate_tasks_",
     "src/game/remove_task.asm": "lot7p_remove_task_",

@@ -521,6 +521,21 @@ def music_tail_record_shape(symbol, external):
     return shape
 
 
+VOICE_FRAME_CALL_TEMPLATE=bytes.fromhex('5589e5e80000000089ec5dc3')
+VOICE_FRAME_CALL_PUBLIC='lot7p_music_operation_320a8_'
+
+
+def voice_frame_call_record_shape(symbol, external):
+    """Observed complete flat module for the framed runtime-call entry."""
+    shape=fade_record_shape(symbol,external)
+    shape[8]=(0x99,bytes.fromhex('690c000000070201'))
+    shape[21]=(0xa1,b'\1'+bytes(4)+VOICE_FRAME_CALL_TEMPLATE)
+    shape[22]=(0x9d,bytes.fromhex('a404160201'))
+    shape[18]=(0x9a,bytes.fromhex('06ff02ff03ff04'))
+    del shape[16:18]  # This module emits no _BSS name or segment.
+    return shape
+
+
 def cancel_fade_record_shape(symbol, pointer, remover):
     shape = fade_record_shape(symbol, pointer)
     raw = remover.encode('ascii')
@@ -646,6 +661,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol==VOICE_FRAME_CALL_PUBLIC and tuple((b.kind,b.offset) for b in bindings)==(('rel32',4),):
+        check_legacy_flat_records(blob,voice_frame_call_record_shape(symbol,bindings[0].symbol))
+        return Mixed32Fragment(VOICE_FRAME_CALL_TEMPLATE,bindings)
     if tuple((b.kind,b.offset) for b in bindings)==(('rel32',1),):
         check_legacy_flat_records(blob,music_tail_record_shape(symbol,bindings[0].symbol))
         return Mixed32Fragment(MUSIC_TAIL_TEMPLATE,bindings)

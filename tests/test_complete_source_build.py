@@ -55,7 +55,7 @@ class CompleteSourceBuildTests(unittest.TestCase):
             if compiler_arguments:
                 self.assertEqual(report["mode"], "mixed-c-assembly")
                 self.assertGreater(report["c_code_bytes"], 400)
-                self.assertEqual(report["compiler_profiles"], ["watcom-10.5", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops", "watcom-9.5b", "watcom-9.5b-386"])
+                self.assertEqual(report["compiler_profiles"], ["watcom-10.5", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame"])
                 self.assertGreater(report["c_data_bytes"], 0)
             else:
                 self.assertEqual(report["mode"], "assembly")

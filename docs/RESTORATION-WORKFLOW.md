@@ -636,3 +636,28 @@ record widths and every intersecting write. Operation 03's local call must
 select backend offset 0x328. Duplicate field declarations fail. The wrappers
 have no LE records. All sixteen public spans and destinations qualify before
 fresh source-only whole-image acceptance.
+
+## Explicit forced-frame profile
+
+`watcom-9.5b-386-frame` shares the pinned 9.5b frontend and DOS/4GW and uses
+`-3r -mf -s -ot -or -of+`. The actual compiler help identifies `-of+` as always
+generating traceable stack frames. The existing profiles retain their flags.
+The probe CLI accepts the new profile through the existing `--wcc386` argument;
+production builds still use the same `--wcc386-95b` path. Profile tests verify
+flag isolation, both tool hashes and missing-tool rejection before any job.
+
+The complete 11-byte shared-word setter uses a packed, byte-aligned prefix and
+one volatile unsigned-short field at 0x1a. Compile-time model assertions require
+int/pointer width four, short width two, prefix size 28 and outer alignment-test
+size 29. This preserves an unaligned word store from DX without requiring an
+aligned caller. No named direct caller or CODE LE target was found in the four
+pinned images; this does not exclude arbitrary computed calls. The original
+writable-record precondition remains. The existing plain-leaf extractor accepts
+the entire 25-record, five-segment, relocation-free object and all eleven bytes.
+
+The complete 12-byte no-argument runtime wrapper calls the canonical 106-byte
+platform entry. Its strict object form has 25 records, four segments, no _BSS,
+DGROUP(2,3,4), FLAT ordinal two, one external, one exact relative FIXUPP and one
+public at zero. All code and records are pinned. The five-segment sibling is
+explicitly rejected. Qualification checks every edition's complete span,
+canonical runtime destination and absence of any intersecting LE write.

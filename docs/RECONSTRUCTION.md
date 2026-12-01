@@ -3956,3 +3956,60 @@ conservative rate is the smaller of that rate and 140/1,316 seconds,
 0.106383 bytes/sec. Known ASM at the broad rate gives the lower bound; known
 ASM plus unclassified bytes at the conservative rate gives the upper bound.
 These are measured-rate estimates, not completion guarantees.
+
+
+An actual-compiler-help-backed probe establishes explicit forced stack frames
+for two more complete C routines. The help distinguishes traceable frames as
+needed (-of) from always (-of+). New profile watcom-9.5b-386-frame adds only -of+
+to the pinned 386 flat/time flags, sharing the existing 9.5b frontend and DOS/4GW.
+All prior profiles keep their flags. Both compiler and runtime remain separately
+hash-checked; a missing tool fails before staging. The probe CLI and isolated
+whole-image test recognize the seventh profile.
+
+The complete 11-byte word setter at original retail entry 0x316c4 matches with
+one volatile unsigned-short store from DX to record+0x1a. Its packed prefix has
+byte alignment, 28-byte size and a 29-byte outer alignment-test struct. Model
+assertions also require four-byte int/pointers and two-byte short. This avoids
+adding an alignment assumption to the original store. Named ENGINE callers and
+CODE LE targets were absent in all four images, but computed calls are not
+excluded. The entry retains its valid writable-record precondition. The full
+relocation-free object uses the existing plain extractor; no extra linker work
+or partial code slice is introduced.
+
+A second clean probe matches the complete 12-byte no-argument wrapper at 0x320a8.
+It reaches canonical runtime_platform_37378 in every edition and retains the
+original EBP prologue/epilogue. Independent review accepted the helper's actual
+register preservation and both C sources. The initial proposed object shape
+incorrectly reused a five-segment, 27-record sibling. Review rejected it before
+acceptance. The corrected strict shape matches the actual 25-record/four-segment
+module: DGROUP(2,3,4), FLAT ordinal two, one external, one relative fixup at four,
+one public at zero and all twelve instruction bytes. A regression reconstructs
+and rejects the earlier five-segment sibling. Record/code/frame/ordinal/public,
+missing/extra/duplicate record, checksum and target-identity mutations fail.
+Independent review accepted this correction. Five module/target tests plus one
+profile-isolation test are new.
+
+All 342 fresh reference qualification rows and 88 C/header/object snapshots pass.
+A fresh minimal current-source C build without originals, verifier or LE parser
+matches all five complete pinned hashes with seven explicit compiler profiles.
+The NASM-enabled suite runs 281 tests with one optional C integration skip,
+covered by the separate C production build. The full audit reassembles 2,658
+manifest invocations and checks every placement. Production now has 80 complete
+C routine registrations and eight C data registrations, 22,268 instruction bytes
+and 27,176 data bytes: 49,444 total (3.443022% of 1,436,064 complete-file
+bytes). Campaigns have 5,586 C instruction bytes each, prologues 5,548 each.
+Known remaining ASM is 886,068 instruction bytes; 500,552 bytes remain unclassified
+as code/data/padding. Remaining assembly including inline and launcher is bounded
+by 97.548484% to 98.419463%; handwritten C inline instruction bytes remain zero.
+DOSBox Staging compilation was windowless and each owned process was reaped
+before the next launch. Gameplay smoke tests were skipped as requested.
+
+At 2026-12-01T23:28:58+01:00, whole-goal extrapolation is 22.2 to 150.9 continuous
+work days, versus 21.8 to 150.9 at 2026-12-01T23:14:41+01:00. The broad rate is
+(22,268 - 1,668) instruction bytes divided by elapsed seconds since 6698ad4 at
+2026-12-01T11:06:55+01:00, 0.462682 bytes/sec. The latest 92 placed bytes
+since 14a1559 at 2026-12-01T23:14:56+01:00 give 0.109264 bytes/sec, including
+profile, packing and corrected-verifier work plus all gates. The conservative
+rate is the smaller of that and 140/1,316 seconds, 0.106383 bytes/sec. Known ASM
+at the broad rate gives the lower estimate; known ASM plus unclassified bytes
+at the conservative rate gives the upper. These are extrapolations, not deadlines.

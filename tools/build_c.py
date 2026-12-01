@@ -19,6 +19,7 @@ TOOL_HASHES = {
 }
 LEGACY_FLAGS = ("-4r", "-mf", "-s", "-ot", "-or")
 LEGACY_386_FLAGS = ("-3r", "-mf", "-s", "-ot", "-or")
+LEGACY_FRAME_FLAGS = LEGACY_386_FLAGS + ("-of+",)
 LEGACY_TOOL_HASHES = {
     "wcc386.exe": "5e6a7b26b2016eb979ead2d6874100aed9da1ddee1047a7a104824f8afbd19dc",
     "dos4gw.exe": "580f164bd05b438262267a7e03984529b56e3096ee158d5d2b0e6f159520d4c3",
@@ -31,6 +32,30 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/music_operation_316c4.asm": {
+        "source": "src/c/music_operation_316c4.c",
+        "symbol": "lot7p_music_operation_316c4_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 11,
+        "sha256": "5dd7932f992a4e195dedb89b1387add71abc2d2f105d7c7cca50a8693c791dad"
+    },
+    "src/game/music_operation_320a8.asm": {
+        "source": "src/c/music_operation_320a8.c",
+        "symbol": "lot7p_music_operation_320a8_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 12,
+        "sha256": "14d2627bd27d32ae6a50e5e74bf142ed5523a0e94ee4687b43d52aee8433dd6f",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 4,
+                "symbol": "lot7p_runtime_platform_37378_",
+                "define": "FUNCTION_37378",
+                "target_source": "src/game/runtime_platform_37378.asm"
+            }
+        ]
+    },
+
     "src/game/music_operation_00.asm": {
         "source": "src/c/music_operation_00.c",
         "symbol": "lot7p_music_operation_00_",
@@ -2022,11 +2047,12 @@ def compiler_profile(profile, wcc386, wcc386_95b=None, wcc386_901=None):
     if profile == "watcom-10.5":
         compiler, flags = Path(wcc386), FLAGS
         hashes = {name: TOOL_HASHES[name] for name in ("wcc386.exe", "w32run.exe")}
-    elif profile in ("watcom-9.5b", "watcom-9.5b-386"):
+    elif profile in ("watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame"):
         if wcc386_95b is None:
             raise ValueError("watcom-9.5b replacements require --wcc386-95b")
         compiler, hashes = Path(wcc386_95b), LEGACY_TOOL_HASHES
-        flags = LEGACY_386_FLAGS if profile == "watcom-9.5b-386" else LEGACY_FLAGS
+        flags = {"watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
+                 "watcom-9.5b-386-frame": LEGACY_FRAME_FLAGS}[profile]
     elif profile in ("watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"):
         if wcc386_901 is None:
             raise ValueError("watcom-9.01 replacements require --wcc386-901")
@@ -2105,9 +2131,9 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
     """Compile each leaf with its pinned profile; never fall back to assembly."""
     entries = REPLACEMENTS if entries is None else entries
     requested = {entry.get("profile", "watcom-10.5") for entry in entries.values()}
-    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"}:
+    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"}:
         raise ValueError("Unknown qualified compiler profile")
-    if requested & {"watcom-9.5b", "watcom-9.5b-386"} and wcc386_95b is None:
+    if requested & {"watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame"} and wcc386_95b is None:
         raise ValueError("watcom-9.5b replacements require --wcc386-95b")
     if requested & {"watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"} and wcc386_901 is None:
         raise ValueError("watcom-9.01 replacements require --wcc386-901")
