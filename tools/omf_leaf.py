@@ -255,7 +255,7 @@ def mixed32_bindings(records):
                 bindings[0].define == bindings[1].define):
             raise ValueError("Checked-reader calls require errno then two identical reads")
         return bindings
-    if (operands not in ([('abs32', 20),('rel32',27)], [('abs32',2),('rel32',9)], [('abs32', 20)], [('abs32', 9), ('abs32', 22), ('rel32', 27)],
+    if (operands not in ([('rel32',2),('abs32',12)], [('abs32', 20),('rel32',27)], [('abs32',2),('rel32',9)], [('abs32', 20)], [('abs32', 9), ('abs32', 22), ('rel32', 27)],
                          [('abs32', 23), ('rel32', 33)],
                          [('abs32', 12), ('rel32', 26)],
                          [('rel32', 17), ('rel32', 61), ('rel32', 112), ('rel32', 171), ('rel32', 209), ('rel32', 231)],
@@ -486,6 +486,26 @@ def music_control_record_shape(symbol, bindings):
     return shape
 
 
+RESET_MUSIC_TEMPLATE=bytes.fromhex('52e80000000031d231c08915000000005ac38bc0')
+RESET_MUSIC_END_PUBLIC='lot7p_music_reset_code_end_'
+
+
+def reset_music_record_shape(symbol, bindings):
+    """Pin all 23 compiler bytes before returning the complete 20-byte reset."""
+    shape=fade_record_shape(symbol,bindings[0].symbol)
+    shape[8]=(0x99,bytes.fromhex('6917000000070201'))
+    def named(value):
+        raw=value.encode('ascii')
+        if not 1<=len(raw)<=255:
+            raise ValueError('Invalid reset module symbol')
+        return bytes([len(raw)])+raw
+    shape[20]=(0x8c,b''.join(named(b.symbol)+b'\0' for b in bindings))
+    shape[21]=(0xa1,b'\1'+bytes(4)+RESET_MUSIC_TEMPLATE+bytes.fromhex('31c0c3'))
+    shape[22]=(0x9d,bytes.fromhex('a402160201e40c160202'))
+    shape[23]=(0x91,b'\2\1'+named(symbol)+bytes(5)+named(RESET_MUSIC_END_PUBLIC)+(20).to_bytes(4,'little')+b'\0')
+    return shape
+
+
 def cancel_fade_record_shape(symbol, pointer, remover):
     shape = fade_record_shape(symbol, pointer)
     raw = remover.encode('ascii')
@@ -611,6 +631,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if tuple((b.kind,b.offset) for b in bindings)==(('rel32',2),('abs32',12)):
+        check_legacy_flat_records(blob,reset_music_record_shape(symbol,bindings))
+        return Mixed32Fragment(RESET_MUSIC_TEMPLATE,bindings)
     if tuple((b.kind,b.offset) for b in bindings) in (
             (('abs32',20),('rel32',27)),(('abs32',2),('rel32',9))):
         check_legacy_flat_records(blob,music_control_record_shape(symbol,bindings))

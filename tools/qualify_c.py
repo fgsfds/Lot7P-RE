@@ -594,7 +594,7 @@ def music_backend_control_target(blob, version, name, *, return_device=False):
     compare_fixups(pages,start,32,expected,'music backend wrapper')
     require_expected_intersecting_fixups(pages,start,32,expected,unique=True)
     return device if return_device else target
-def music_query_or_error_target(blob, version, name, *, error=False, return_device=False):
+def music_query_or_error_target(blob, version, name, *, error=False, return_device=False, return_backend=False):
     """Validate a complete independent wrapper and its canonical backend entry."""
     if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
         raise ValueError('Music query/error requires a pinned reference')
@@ -636,7 +636,7 @@ def music_query_or_error_target(blob, version, name, *, error=False, return_devi
     expected={site:(2,slot,2)}
     compare_fixups(pages,start,size,expected,'music query/error anchor')
     require_expected_intersecting_fixups(pages,start,size,expected,unique=True)
-    return slot if error or return_device else target
+    return target if return_backend else (slot if error or return_device else target)
 
 
 START_FADE_FIELDS = [dict(symbol=s,target=t,width=w,delta=d,sites=sites)
@@ -648,7 +648,7 @@ START_FADE_FIELDS = [dict(symbol=s,target=t,width=w,delta=d,sites=sites)
         ('MUSIC_ERROR',2,2,None,[172]))]
 
 
-def fade_state_targets(blob, version, name):
+def fade_state_targets(blob, version, name, *, return_error=False):
     """Resolve callback state through the entire independent 200-byte producer."""
     if blob is None or hashlib.sha256(blob).hexdigest() != TARGETS.get((version,name)):
         raise ValueError('Fade state requires a pinned reference')
@@ -688,7 +688,7 @@ def fade_state_targets(blob, version, name):
     require_expected_intersecting_fixups(pages,start,200,expected,unique=True)
     if targets['MUSIC_FADE_TASK'][0]!=fade_task_target(blob,version,name):
         raise ValueError('Fade producer pointer differs from cancel writer')
-    return {key:targets[key] for key in FADE_STATE_SYMBOLS}
+    return targets['MUSIC_ERROR'][0] if return_error else {key:targets[key] for key in FADE_STATE_SYMBOLS}
 
 
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
@@ -701,6 +701,25 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     fade_pointer = None
     fade_state = None
     for binding in fragment.bindings:
+        if row.get('source')=='reset_music_error' and binding.define=='FUNCTION_2BB60':
+            if (binding.kind,binding.symbol,binding.target_source)!=('rel32','lot7p_backend_stop_music_','src/game/audio_backend_dispatch_2b608.asm'):
+                raise ValueError('Music reset requires its canonical backend stop entry')
+            target=music_query_or_error_target(blob,version,name,error=True,return_backend=True)
+            if defines.get(binding.define)!=target-start:
+                raise ValueError('Music reset call does not select the backend stop entry')
+            relative_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,code_offset=target))
+            continue
+        if row.get('source')=='reset_music_error' and binding.define=='MUSIC_ERROR':
+            if (binding.kind,binding.symbol,binding.target_source)!=('abs32','_lot7p_music_error','src/game/start_music_fade.asm'):
+                raise ValueError('Music reset error requires its independent fade producer')
+            target=fade_state_targets(blob,version,name,return_error=True)
+            if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
+                raise ValueError('Music reset error differs from independent producer')
+            fields.append(dict(symbol=binding.define,target=2,width=2,delta=None,sites=[binding.offset]))
+            defines[binding.define]=target;expected[binding.offset]=(2,target,2)
+            absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,
+                target_object=2,target_offset=target,record_width=2))
+            continue
         if binding.define in ('SET_MUSIC_CONTROL','GET_MUSIC_CONTROL','FUNCTION_2BA90','FUNCTION_2BAEC'):
             setter=binding.define in ('SET_MUSIC_CONTROL','FUNCTION_2BA90')
             canonical='lot7p_backend_set_music_control_' if setter else 'lot7p_backend_get_music_control_'

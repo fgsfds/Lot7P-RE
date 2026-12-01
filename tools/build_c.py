@@ -31,6 +31,29 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/reset_music_error.asm": {
+        "source": "src/c/reset_music_error.c",
+        "symbol": "lot7p_reset_music_error_",
+        "profile": "watcom-9.5b-386",
+        "size": 20,
+        "sha256": "8d9b18ae398c77527083c3e08c9ad553ec72d481b07d67aae1a09c600ee6e363",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 2,
+                "symbol": "lot7p_backend_stop_music_",
+                "define": "FUNCTION_2BB60",
+                "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 12,
+                "symbol": "_lot7p_music_error",
+                "define": "MUSIC_ERROR",
+                "target_source": "src/game/start_music_fade.asm"
+            }
+        ]
+    },
     "src/game/set_music_control.asm": {
         "source": "src/c/set_music_control.c",
         "symbol": "lot7p_set_music_control_",

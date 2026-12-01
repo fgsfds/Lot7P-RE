@@ -601,3 +601,19 @@ is tied to the opposite complete wrapper, and each tail destination is tied to
 the canonical backend interior: 0x488 for setter, 0x4e4 for getter. Qualification
 checks the sole DATA LE tuple, its two-byte target record width and every
 intersecting write in all four editions.
+
+## Complete music reset module
+
+The 20-byte reset uses `watcom-9.5b-386` and includes its original two compiler
+alignment bytes. Empty EDX/EAX register identities preserve the service call,
+zero/result setup and volatile error-clear order. The conservative backend
+contract permits EAX and EDX clobbers; the wrapper preserves incoming EDX.
+
+The full compiler module contains 23 code bytes with reset public at zero and
+a named zero-returning companion at 20. All 27 records, five segments, two
+externals, both FLAT fixups, exact public offsets and the companion's 31 C0 C3
+body are pinned before extraction returns the complete 20-byte reset. The
+companion remains unplaced and unattributed. The error slot resolves through
+the complete independent 200-byte fade starter. The service call must select
+backend container+0x558. All four spans, sole width-2 DATA LE records and
+canonical relative targets qualify separately before full source-only hashes.

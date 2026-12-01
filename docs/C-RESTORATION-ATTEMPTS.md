@@ -174,3 +174,26 @@ the loop family but has different instruction ordering. Next hypothesis:
 inspect the compiler's loop-motion controls or historical source sequencing
 before another identity variant. Evidence: work/mantissa-candidates/,
 work/mantissa-probe{1,2,3}/ and work/mantissa-loop-probe/.
+
+## Task creation compiler context
+
+The full 107-byte task creator remains assembly. A clean defined-C struct and
+callee-preservation model emits 106 bytes under pinned Watcom 9.01
+`-4r -ms -fpc -s -or`: its first mismatch at +3 is an EBP frame, followed by a
+stack home for priority and CDQ instead of the original MOV/SAR numerator setup.
+The same source under pinned 9.5b `-4r -mf -s -ot -or` removes the frame and
+emits 105 bytes, but +3 is MOV ESI,EAX (`89 C6`) instead of MOV EBP,EAX
+(`8B E8`). Register assignment, register-move encoding, field-store scheduling
+and the final three alignment bytes still differ. Neither probe qualifies.
+The newer Duke scheduler and task header corroborate the 32-byte layout under
+the pinned 32-bit model and the scheduling
+flow, but differs in startup-error handling and list representation; it is a
+semantic reference, not an exact source match. Stop source permutations until
+compiler/code-generation evidence explains the older encoding family; then
+retest one bounded register/layout hypothesis against the whole routine.
+
+The scheduler/header reference is `icculus/duke3d` commit
+`f5145b2a745853fede7635d1a1704e69578809ea`,
+[source/audiolib/task_man.c](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/task_man.c)
+and [task_man.h](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/task_man.h).
+Its copyright and GPL notices are retained with the ignored research copies.

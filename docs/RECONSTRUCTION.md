@@ -3847,3 +3847,57 @@ give 0.405063 bytes/sec. The conservative rate is the smaller of that and
 140/1,316 seconds, 0.106383 bytes/sec. Dividing known ASM by the broad rate and
 known ASM plus unclassified bytes by the conservative rate yields the bounds.
 These remain extrapolations; compiler and verification work affect the rate.
+
+
+The complete 20-byte music reset routine is now restored in C. The initial
+regular-9.5b probe hoisted the EDX zero before the service call and aligned its
+next public to 32, so it did not qualify. The final clean 9.5b-386 source uses
+empty EDX/EAX identities and a conservative backend EAX/EDX clobber contract.
+This recovers call-before-clear ordering, EAX zero before the volatile store,
+caller EDX preservation and the original two alignment bytes. Independent
+review accepted the source and actual backend routes.
+
+A named return-zero companion supplies compiler context at offset 20. The strict
+extractor validates all 23 code bytes, 27 records, five segments, two externals,
+two FLAT-frame fixups and both exact publics before returning the full 20-byte
+reset. The companion's three bytes are unplaced and earn no attribution. Record,
+code, external ordinal, public-offset, frame and companion mutations fail; the
+reviewed change of the companion public from 20 to 18 is rejected. The shared
+error slot resolves through the complete independent fade starter, including
+its full normalized template, eleven LE tuples, four calls and cancel-pointer
+cross-check. The service call is tied to the complete reset reference wrapper
+and fixed backend interior+0x558. Self error anchors, wrong symbols and wrong
+relative targets fail. Six new tests cover these boundaries and return modes.
+
+The task creator remains assembly after two clean bounded probes: 106 bytes
+under 9.01 small-model flags and 105 under regular 9.5b flat flags versus the
+original 107. The current mismatch and next evidence requirement are retained
+in C-RESTORATION-ATTEMPTS.md; neither candidate earns C attribution.
+
+All 318 fresh qualification rows and 82 C/header/object snapshots pass. A fresh
+isolated source-only C build, without originals, verifier or LE parser, matches
+all five pinned complete hashes. The NASM-enabled suite runs 267 tests with one
+optional C integration skip, covered by the separate C production build. The
+full instruction audit reassembles 2,658 manifest invocations and checks every
+placement. Production now has 74 complete C routine registrations and eight C
+data registrations, 22,048 instruction bytes plus 27,176 data bytes: 49,224 total
+(3.427702% of 1,436,064 complete-file bytes). Campaigns contain 5,531
+C instruction bytes each, prologues 5,493 each. Known remaining ASM is 886,288
+instruction bytes with 500,552 bytes still unclassified as code/data/padding.
+The eight original DB-spelled alignment bytes were previously unclassified;
+they are now verified compiler instruction bytes. Thus known ASM falls by 72
+and unclassified bytes by eight while C instructions rise by 80.
+Remaining assembly including inline and launcher is bounded by
+97.572704% to 98.435078%; handwritten C inline instruction bytes remain zero.
+DOSBox Staging compilation ran windowlessly, with each owned process reaped
+before launching the next. Gameplay smoke tests were skipped as requested.
+
+At 2026-12-01T23:03:44+01:00, whole-goal extrapolation is 21.6 to 166.7 continuous
+work days, versus 21.3 to 150.9 at 2026-12-01T22:49:38+01:00. The broad rate is
+(22,048 - 1,668) placed instruction bytes divided by elapsed seconds since
+6698ad4 at 2026-12-01T11:06:55+01:00, 0.473854 bytes/sec. The latest 80 bytes
+since ea4f011 at 2026-12-01T22:49:53+01:00 give 0.096270 bytes/sec, including
+task-creation investigation and all acceptance work. The conservative rate is
+the smaller of this rate and 140/1,316 seconds, 0.096270 bytes/sec. Known ASM
+at the broad rate and known ASM plus unclassified bytes at the conservative
+rate give the lower/upper bounds. These are estimates, not deadlines.
