@@ -4,7 +4,7 @@ extern void lot7p_allocate_stream_buffer(struct stream *);
 extern void *lot7p_copy_bytes(void *, const void *, unsigned long);
 extern unsigned long lot7p_write_handle(int, const void *, unsigned long);
 extern int lot7p_flush_stream(struct stream *);
-extern int lot7p_write_text_byte(int, void *);
+extern int lot7p_write_text_byte(int, struct stream *);
 /* Empty identities place the cursor/count and conservatively invalidate
    registers; no instructions are supplied by these declarations. */
 const unsigned char *block_cursor_only(const void *);

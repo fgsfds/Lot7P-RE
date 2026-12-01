@@ -3147,3 +3147,62 @@ assembly and the broad rate; the high includes unclassified bytes and the
 conservative rate. Elapsed failed FLI research and tool recovery remain in
 the timing; unaccepted probes earn no C bytes. This remains an extrapolation,
 not a completion guarantee for the unresolved engine/compiler cases.
+
+
+The complete 153-byte buffered character writer now qualifies as C in all four
+game images. The source preserves the full-int newline test, byte truncation,
+text CRLF insertion, buffer allocation, cursor/count updates, capacity checks,
+flush flags, error ordering and zero-extended successful result. Its shared
+failure label sits in the first flush branch so compiler-generated branches
+retain the original layout. The entry keeps the canonical lot7p_write_text_byte
+symbol; the two existing C callers now declare its compatible struct stream
+pointer parameter. All three helper clobber contracts match the assembly.
+Independent review accepted the C semantics, pointer accesses and register ABI.
+
+The OMF body has four relative operands at 11, 44, 94 and 138: errno, allocate,
+flush and flush. The extractor pins the complete template, three distinct
+external identities and the repeated flush, exact fixups, code attributes 0x29,
+four empty auxiliary segments with attributes 0xa9 and empty overlays. Review
+found that an otherwise ignored WKEXT comment could add a flush-to-errno
+fallback while leaving fixups unchanged. The final new path accepts only the
+five actual compiler COMENT payloads in their observed order. Five synthetic
+parser fixtures mutate every instruction/addend and fixup byte, repeated call
+identities, segment attributes/overlays, public/external records, weak/lazy
+externals, and missing/duplicate/reordered/changed comments. Review accepted
+the correction. These fixtures test record rejection, not emulated gameplay.
+
+The NASM-enabled suite passes 199 tests with one optional C integration skip.
+Fresh compilation and all 270 reference qualifications pass under the final
+binder, including all four complete writer spans, their four exact destinations
+and zero intersecting LE writes. Both changed caller declarations still emit
+their previously accepted code. A fresh minimal current-source C build without
+originals, verifier or LE parser matches all five complete pinned hashes.
+All 70 C/header/object snapshots and isolated source hashes/membership match.
+The fresh NASM-listing audit checks every placed byte across all 2,658 used
+assembly invocations. Evidence is under ignored
+`work/character-writer-probe4/`, `work/character-writer-accepted-qualification/`,
+`work/character-writer-accepted-build/`, `work/character-writer-accepted-isolated/`,
+`work/character-writer-accepted-isolation.json`, `work/character-writer-tests.log`,
+and `work/character-writer-accepted-instruction-audit/`. Earlier failed probes
+and the superseded qualification remain separate research evidence. DOSBox was
+used only for serialized windowless compiler jobs; no gameplay smoke was run.
+
+Sixty-two complete routine entries and eight data entries now contribute
+17,404 C instruction bytes and 27,176 C data bytes: 44,580 bytes, or 3.104318%
+of combined complete-file sizes. Campaigns use 4,370 C instruction bytes each;
+prologues use 4,332 each. The audit identifies 890,924 remaining assembly
+instruction bytes and 500,560 unclassified bytes. Assembly is
+**98.083952 to 98.764700%** of instruction bytes, including the launcher,
+explicit NOPs and zero handwritten inline instruction bytes in accepted C.
+
+At 2026-12-01T19:01:16+01:00, the dated-rate extrapolation gives approximately
+18.7 to 151.4 continuous days remaining, versus 18.8 to 151.5 days at
+2026-12-01T18:46:06+01:00. Growth from 1,668 instruction bytes at `6698ad4`
+(2026-12-01T11:06:55+01:00) to 17,404 gives 0.553 bytes/second.
+The latest 612 accepted bytes since `19cc54b`
+(2026-12-01T18:46:24+01:00) give 0.686 bytes/second. The slower
+of that interval and the real 140-byte/1,316-second `8f2be69` to `35806f2`
+interval is 0.106 bytes/second. The lower estimate uses known assembly
+and the broad rate; the upper includes unclassified bytes and the conservative
+rate. Failed probes, integration corrections and verification time remain in
+the elapsed timing. This is an extrapolation, not a completion guarantee.

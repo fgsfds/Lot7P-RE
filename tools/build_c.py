@@ -29,6 +29,46 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/shared_library_2e64e.asm": {
+        "source": "src/c/write_stream_character.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_write_text_byte_",
+        "profile": "watcom-9.01",
+        "size": 153,
+        "sha256": "e1b176cbf39f40ef290f7763880ae07cca552acf6aff2fb092629a093cc9f9ca",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 11,
+                "symbol": "lot7p_errno_address_",
+                "define": "FUNCTION_26546",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 44,
+                "symbol": "lot7p_allocate_stream_buffer_",
+                "define": "FUNCTION_26552",
+                "target_source": "src/game/allocate_stream_buffer.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 94,
+                "symbol": "lot7p_flush_stream_",
+                "define": "FUNCTION_2649B",
+                "target_source": "src/game/flush_stream.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 138,
+                "symbol": "lot7p_flush_stream_",
+                "define": "FUNCTION_2649B",
+                "target_source": "src/game/flush_stream.asm"
+            }
+        ]
+    },
     "src/game/read_stream_line.asm": {
         "source": "src/c/read_stream_line.c",
         "headers": [

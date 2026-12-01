@@ -371,3 +371,22 @@ fixup, `_TEXT` attributes 0x29, four empty auxiliary segments with attributes
 fixup site/class/frame/target/count, segment attributes and overlays. These
 record fixtures supplement real four-edition qualification of the complete
 span, exact byte-reader destination, and absence of intersecting LE writes.
+
+## Buffered character writer and repeated flush binding
+
+The complete 153-byte buffered character writer retains the established
+`lot7p_write_text_byte(int, struct stream *)` external symbol. Both current C
+callers use that compatible pointer declaration. The writer compares the full
+input integer with newline and truncates only for storage and successful return.
+It preserves text-mode CRLF insertion, count/cursor updates, buffer fallback,
+and both flush-error paths. Placing the shared C failure label inside the first
+flush branch recovers the original branch order without handwritten instructions.
+
+The strict mixed binder accepts the observed relative sites 11, 44, 94 and 138:
+errno, allocation, flush and the same flush again. The first three identities
+must differ in symbol, definition and target source; both flush identities must
+agree. The full zero-addend body, external order, fixup records, five segment
+attributes/overlays and the ordered five observed COMENT payloads are pinned.
+Unobserved weak/lazy-external directives are rejected rather than discarded.
+Synthetic parser fixtures cover those rejections; real four-edition qualification
+still proves the complete spans, every destination and intersecting LE writes.
