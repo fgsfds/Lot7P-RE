@@ -2296,3 +2296,58 @@ about 14.9–152.3 continuous days remaining. Growth from 1,668 C instruction byte
 bytes/second. The earlier `8f2be69` to `35806f2` interval remains 140 bytes in
 1,316 seconds. The estimate uses these real dated checkpoints and the complete
 instruction-byte uncertainty range; future compiler cases can change the rate.
+
+The complete 385-byte buffered stream seek routine now qualifies in C under
+Watcom 9.01. It preserves pending-output flushes, unread-count adjustment,
+allocation/refill, the fast current-relative buffer path, absolute/current/end
+origins, reusable input-buffer windows, end-seek handle restoration, and shared
+errno-9 error paths. Helper failure checks and deliberately ignored helper
+returns remain as in the original. File-position and flat-address updates use
+unsigned 32-bit words; signed comparisons use the pinned Watcom view. A
+compile-time assertion checks the all-ones and minimum signed conversions.
+Integer address subtraction avoids overflowing pointer-difference arithmetic.
+The existing width checks pin the flat pointer and integer representations.
+
+An empty EDI identity retains the original position-copy contract and emits no
+instructions. The explicit origin switch includes current-to-absolute
+fallthrough; the positive-position jump reaches the common buffer-reuse
+continuation. This reproduces the original short conditional/near error jump
+and shared return without handwritten instruction bytes. Independent C/ABI
+review accepted the wrapping, conversions, switch, helper contracts and buffer
+paths, and independently decoded the complete probe object.
+
+The strict seek profile pins CODE payloads 171/175/39 at offsets 0/171/346,
+with external batches of five then two. The eleven global call operands are
+38/43/72/108/133/152/195/258/275/321/367. The first record requires external
+indices 1/2/1/3/4/5, the second 6/3/7/3, and the third 3 at local offset 21.
+Repeated flush and seek calls must use identical declarations; all seven
+helpers have distinct canonical source/symbol/definition identities. The final
+record's relocation is mandatory. Full zero-addend template, segment/group,
+public, contiguity, external-batch and immediate FIXUPP-context guards remain.
+Mutation fixtures cover every code/fixup byte, boundaries, record order,
+missing/extra final fixups, and repeated-helper aliases. Synthetic tests
+exercise the object contracts, not DOS stream execution.
+
+All 198 fresh reference qualifications, five complete C-mode image hashes, and
+131 NASM-enabled tests pass (one C integration skip, with complete C production
+acceptance run separately). All 52 registered C sources and declared headers
+match the index and staged compiler evidence byte for byte. Final evidence is
+retained under ignored `work/seek-stream-final-qualification/`,
+`work/seek-stream-final-build/`, `work/seek-stream-tests.log`, and
+`work/seek-stream-final-instruction-audit/`. The matching raw-word probe is in
+`work/seek-stream-word-probe/`. Forty-four routine entries and eight data entries
+contribute 10,384 C instruction bytes plus 27,176 C data bytes: 37,560 bytes,
+or 2.615482% of complete file sizes. Campaigns contain 2,615 C instruction bytes
+and prologues contain 2,577. The refreshed listing audit records 897,944 known
+assembly instruction bytes and 500,560 unclassified bytes, bounding remaining
+emitted instruction assembly at **98.856801–99.262965%** across all five files.
+Explicit NOPs remain included; accepted C contains zero handwritten inline
+instruction bytes. Compiler jobs ran windowlessly and serially with each own
+DOSBox process exited before the next. Gameplay smoke was skipped.
+
+At 2026-12-01T14:15:34+01:00, dated progress-rate extrapolation gives
+about 13.5–152.2 continuous days remaining. Growth from 1,668 C instruction bytes at
+`6698ad4` (2026-12-01 11:06:55 +01:00) to 10,384 yields about 0.770
+bytes/second. The earlier `8f2be69` to `35806f2` interval remains 140 bytes in
+1,316 seconds. These measured rates and the full instruction-byte uncertainty
+range update the previous estimate; future compiler cases can change it.
