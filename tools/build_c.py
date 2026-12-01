@@ -23,11 +23,49 @@ LEGACY_TOOL_HASHES = {
     "dos4gw.exe": "580f164bd05b438262267a7e03984529b56e3096ee158d5d2b0e6f159520d4c3",
 }
 RUNTIME_FLAGS = ("-4r", "-ms", "-fpc", "-s", "-or")
+RUNTIME_386_FLAGS = ("-3r", "-ms", "-fpc", "-s", "-or")
 RUNTIME_TOOL_HASHES = {
     "wcc386.exe": "55c7fe3e85109317fc79bfb95f10305c98d94338ed18dbef2b95566cef416fac",
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/set_dos_error.asm": {
+        "source": "src/c/set_dos_error.c",
+        "symbol": "lot7p_set_dos_error_",
+        "profile": "watcom-9.01-386",
+        "size": 103,
+        "sha256": "05de7872cf24a218ea15d4b9c7ca18190c71ab63788075b14c3db267b3b86342",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 10,
+                "symbol": "_lot7p_dos_error_value",
+                "define": "DOS_ERROR_VALUE",
+                "target_source": "src/game/dos_error_address.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 24,
+                "symbol": "_lot7p_dos_major_version",
+                "define": "DOS_MAJOR_VERSION",
+                "target_source": "src/game/sound_driver_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 70,
+                "symbol": "_lot7p_dos_error_table",
+                "define": "DOS_ERROR_TABLE",
+                "target_source": "src/game/runtime_file_and_opl_data.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 89,
+                "symbol": "lot7p_errno_address_",
+                "define": "ERRNO_ADDRESS",
+                "target_source": "src/game/errno_address.asm"
+            }
+        ]
+    },
     "src/game/get_handle_flags.asm": {
         "source": "src/c/get_handle_flags.c",
         "symbol": "lot7p_get_handle_flags_",
@@ -1373,10 +1411,12 @@ def compiler_profile(profile, wcc386, wcc386_95b=None, wcc386_901=None):
         if wcc386_95b is None:
             raise ValueError("watcom-9.5b replacements require --wcc386-95b")
         compiler, flags, hashes = Path(wcc386_95b), LEGACY_FLAGS, LEGACY_TOOL_HASHES
-    elif profile == "watcom-9.01":
+    elif profile in ("watcom-9.01", "watcom-9.01-386"):
         if wcc386_901 is None:
             raise ValueError("watcom-9.01 replacements require --wcc386-901")
-        compiler, flags, hashes = Path(wcc386_901), RUNTIME_FLAGS, RUNTIME_TOOL_HASHES
+        compiler = Path(wcc386_901)
+        flags = RUNTIME_386_FLAGS if profile == "watcom-9.01-386" else RUNTIME_FLAGS
+        hashes = RUNTIME_TOOL_HASHES
     else:
         raise ValueError(f"Unknown qualified compiler profile: {profile}")
     compiler = compiler.resolve(strict=True)
@@ -1448,11 +1488,11 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
     """Compile each leaf with its pinned profile; never fall back to assembly."""
     entries = REPLACEMENTS if entries is None else entries
     requested = {entry.get("profile", "watcom-10.5") for entry in entries.values()}
-    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.01"}:
+    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.01", "watcom-9.01-386"}:
         raise ValueError("Unknown qualified compiler profile")
     if "watcom-9.5b" in requested and wcc386_95b is None:
         raise ValueError("watcom-9.5b replacements require --wcc386-95b")
-    if "watcom-9.01" in requested and wcc386_901 is None:
+    if requested & {"watcom-9.01", "watcom-9.01-386"} and wcc386_901 is None:
         raise ValueError("watcom-9.01 replacements require --wcc386-901")
     storage = {name: leaf_storage(entry) for name, entry in entries.items()}
     headers = {name: header_inputs(entry) for name, entry in entries.items()}

@@ -42,8 +42,8 @@ ESI but moves the cursor to EDI. Evidence is in ignored
 `work/command-parse-{late,vector,vector-init-fixed}-probe/`.
 Next hypothesis: identify the matching _SplitParms member in the preserved
 runtime library and inspect its compiler/debug metadata and variable types
-before adding more register constraints. No 386 profile has been added to
-production without an exact complete routine.
+before adding more register constraints. The 386 profile is now qualified for DOS error translation; the parser still
+requires an exact complete match.
 
 ## Handle-flag setter
 
@@ -55,3 +55,6 @@ and save. Evidence is in ignored `work/handle-flags-set-probe1/` through
 `work/handle-flags-set-probe4/`. Next hypothesis: inspect the matching runtime
 member's return/clobber declarations and index type before another register
 allocation variant. No setter bytes are counted as newly converted C.
+
+The explicit 386-target setter probe retained the same 19-byte mismatch;
+`work/handle-flags-set-386-probe/` preserves its source/object evidence.

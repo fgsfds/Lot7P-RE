@@ -277,6 +277,75 @@ def runtime_handle_targets(blob, manifest, version, name):
     return {"HANDLE_TABLE_COUNT":(count, 2), "HANDLE_FLAGS_POINTER":(pointer, 2)}
 
 
+DOS_ERROR_ANCHORS = {
+    "DOS_ERROR_VALUE":("_lot7p_dos_error_value", "src/game/dos_error_address.asm"),
+    "DOS_MAJOR_VERSION":("_lot7p_dos_major_version", "src/game/sound_driver_data.asm"),
+    "DOS_ERROR_TABLE":("_lot7p_dos_error_table", "src/game/runtime_file_and_opl_data.asm"),
+}
+
+
+def runtime_dos_error_targets(blob, manifest, version, name):
+    """Resolve version/table DATA and the BSS slot through independent writers/readers."""
+    handles = runtime_handle_targets(blob, manifest, version, name)
+    image = next(image for image in manifest["images"]
+                 if (image["version"], image["program"]) == (version, name))
+    layout, pages, data_at = parse(blob)
+    data_start = data_at+layout.code_pages*4096
+    stored_size = (layout.data_pages-1)*4096+layout.final_page_size
+
+    def locate(source, start, end, code=False):
+        pieces = [piece for piece in image["pieces"]
+                  if manifest["assemblies"][piece["assembly"]]["source"] == source and
+                  piece["start"] <= start and end <= piece["start"]+piece["size"]]
+        if len(pieces) != 1:
+            raise ValueError("Missing or duplicate complete DOS-error anchor placement")
+        piece = pieces[0]
+        address = piece["offset"]+start-piece["start"]
+        lower = data_at if code else data_start
+        upper = (min(len(blob), data_at+layout.code_size, data_start) if code else
+                 min(len(blob), data_start+stored_size, data_start+layout.data_size))
+        if address < lower or address+end-start > upper:
+            raise ValueError("DOS-error anchor outside its stored object")
+        return address
+
+    table = locate("src/game/runtime_file_and_opl_data.asm", 4, 24)
+    if blob[table:table+20] != bytes.fromhex("000901010b06040505050203ffff0708060801ff"):
+        raise ValueError("DOS error-to-errno table differs")
+    require_no_intersecting_fixups(pages, table-data_at, 20)
+    table_target = table-data_start
+    if table_target+24 != handles["HANDLE_TABLE_COUNT"][0]:
+        raise ValueError("DOS error table disagrees with independent handle-state anchor")
+    major = locate("src/game/sound_driver_data.asm", 2042, 2044)
+    if blob[major:major+2] != bytes(2):
+        raise ValueError("Initial DOS version bytes differ")
+    require_no_intersecting_fixups(pages, major-data_at, 2)
+    major_target = major-data_start
+    if max(major_target+1, table_target) > 0xffff:
+        raise ValueError("DOS DATA targets exceed their 16-bit record width")
+    writer = locate("src/game/runtime_entry.asm", 150, 174, code=True)
+    expected_writer = (bytes.fromhex("bb524148502bc0b430cd21a2")+
+                       major_target.to_bytes(4, "little")+bytes.fromhex("8825")+
+                       (major_target+1).to_bytes(4, "little")+bytes.fromhex("8bc8"))
+    if blob[writer:writer+24] != expected_writer:
+        raise ValueError("DOS version writer does not address its declared bytes")
+    expected = {12:(2, major_target, 2), 18:(2, major_target+1, 2)}
+    compare_fixups(pages, writer-data_at, 24, expected, "DOS version writer")
+    require_expected_intersecting_fixups(pages, writer-data_at, 24, expected, unique=True)
+    getter = locate("src/game/dos_error_address.asm", 0, 6, code=True)
+    raw = blob[getter:getter+6]
+    if raw[0] != 0xb8 or raw[5] != 0xc3:
+        raise ValueError("DOS-error address getter differs")
+    slot = int.from_bytes(raw[1:5], "little")
+    if slot % 4 or slot < stored_size or slot+4 > layout.data_size:
+        raise ValueError("DOS-error slot is not an aligned complete BSS dword")
+    expected = {1:(2, slot, 4)}
+    compare_fixups(pages, getter-data_at, 6, expected, "DOS-error getter")
+    require_expected_intersecting_fixups(pages, getter-data_at, 6, expected, unique=True)
+    require_no_intersecting_fixups(pages, layout.code_pages*4096+slot, 4)
+    return {"DOS_ERROR_VALUE":(slot, 4), "DOS_MAJOR_VERSION":(major_target, 2),
+            "DOS_ERROR_TABLE":(table_target, 2)}
+
+
 COPY_BYTES_SIZE = 37
 COPY_BYTES_SHA256 = "ec802c5948e3fadafa0f5604100444f53e64602c9f993c3b04336813b3f249f7"
 
@@ -303,7 +372,27 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
     stream_globals = None
     handle_globals = None
+    dos_error_globals = None
     for binding in fragment.bindings:
+        if binding.define in DOS_ERROR_ANCHORS:
+            symbol, source = DOS_ERROR_ANCHORS[binding.define]
+            if (binding.kind, binding.symbol, binding.target_source) != ("abs32", symbol, source):
+                raise ValueError("DOS-error global must use its canonical anchor and symbol")
+            if dos_error_globals is None:
+                manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+                dos_error_globals = runtime_dos_error_targets(blob, manifest, version, name)
+            target, width = dos_error_globals[binding.define]
+            if (edition.get("values", {}).get(binding.define) != target or
+                    (binding.define in defines and defines[binding.define] != target)):
+                raise ValueError("DOS-error definition differs from its independent anchor")
+            fields.append(dict(symbol=binding.define, target=2, width=width, delta=None,
+                               sites=[binding.offset]))
+            defines[binding.define] = target
+            expected[binding.offset] = (2, target, width)
+            absolute_targets.append(dict(offset=binding.offset, symbol=binding.symbol,
+                                         target_source=source, target_object=2,
+                                         target_offset=target, record_width=width))
+            continue
         if binding.target_source == "src/game/runtime_file_and_opl_data.asm":
             symbol = {"HANDLE_TABLE_COUNT":"_lot7p_handle_table_count",
                       "HANDLE_FLAGS_POINTER":"_lot7p_handle_flags"}.get(binding.define)

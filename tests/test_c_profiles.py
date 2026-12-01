@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from build_c import (compiler_profile, stage_compiler, compile_replacements, FLAGS, LEGACY_FLAGS,
-                     TOOL_HASHES, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_TOOL_HASHES)
+                     TOOL_HASHES, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_386_FLAGS, RUNTIME_TOOL_HASHES)
 
 
 class CompilerProfileTests(unittest.TestCase):
@@ -62,6 +62,22 @@ class CompilerProfileTests(unittest.TestCase):
         self.assertEqual(set(tools), {"wcc386.exe", "386wcgl.exe"})
         self.assertNotIn("-ot", flags)
 
+    def test_386_profile_is_explicit_and_shares_only_the_pinned_tool_pair(self):
+        compiler, flags, hashes = compiler_profile("watcom-9.01-386", self.default, wcc386_901=self.runtime)
+        self.assertEqual(compiler, self.runtime)
+        self.assertEqual(flags, ("-3r", "-ms", "-fpc", "-s", "-or"))
+        self.assertEqual(flags, RUNTIME_386_FLAGS)
+        self.assertEqual(hashes, RUNTIME_TOOL_HASHES)
+        self.assertEqual(compiler_profile("watcom-9.01", self.default, wcc386_901=self.runtime)[1], RUNTIME_FLAGS)
+        self.assertEqual(RUNTIME_FLAGS[0], "-4r")
+        for path in (self.runtime, self.runtime.with_name("386wcgl.exe")):
+            original = path.read_bytes(); path.write_bytes(b"changed")
+            with self.subTest(tool=path.name), self.assertRaisesRegex(ValueError,"tool identity"):
+                compiler_profile("watcom-9.01-386", self.default, wcc386_901=self.runtime)
+            path.write_bytes(original)
+        with self.assertRaisesRegex(ValueError,"wcc386-901"):
+            compiler_profile("watcom-9.01-386", self.default)
+
     def test_case_variant_compiler_hashes_the_supplied_executable(self):
         uppercase = self.legacy.with_name("WCC386.EXE")
         self.legacy.rename(uppercase)
@@ -103,7 +119,7 @@ class CompilerProfileTests(unittest.TestCase):
     def test_missing_profile_fails_before_any_job_or_source_copy(self):
         work = self.root / "jobs"
         with patch("build_c.subprocess.run") as run:
-            for profile in ("watcom-9.5b", "watcom-9.01", "unqualified"):
+            for profile in ("watcom-9.5b", "watcom-9.01", "watcom-9.01-386", "unqualified"):
                 with self.subTest(profile=profile), self.assertRaises(ValueError):
                     compile_replacements(self.default, self.root/"absent-dosbox.exe", work,
                                          {"leaf.asm": {"profile": profile}})

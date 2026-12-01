@@ -102,7 +102,7 @@ The shared DOS stub and full MZ-plus-LE prefixes also build without references. 
 The default `watcom-10.5` profile retains `-3r -mf -s -os` and checks the
 compiler and W32RUN hashes. The string comparisons and scanner callbacks select `watcom-9.01`,
 using `-4r -ms -fpc -s -or`, its compiler frontend, and its separate code
-generator. Both profiles use the pinned emulator. All required tool identities
+generator. All profiles use the pinned emulator. All required tool identities
 validate before compilation, then only verified bytes are staged under canonical
 DOS filenames and mounted. Unrelated input files and subsequent tool changes
 cannot alter the executed stage. Missing required profiles fail before any job.
@@ -252,3 +252,17 @@ engine establishes the EOF bit before callbacks, then conversion flags and
 width before conversion helpers. A future C engine must establish valid C flag
 values before any C read or read-modify-write; the wrapper does not claim to
 initialize every byte of its private state.
+
+## Watcom 9.01 386 target
+
+`watcom-9.01-386` uses `-3r -ms -fpc -s -or` and the same pinned frontend/code
+generator as `watcom-9.01`. The existing 486-target profile retains `-4r`.
+The 103-byte DOS-error translator requires the 386 instruction-cost choices
+for its exact zero extensions. This is an explicit per-entry profile, with no
+arbitrary flag overrides or changes to previously accepted leaves.
+
+Production and qualification continue to use `--wcc386-901`; no additional
+compiler is needed. A one-leaf probe selects `--profile watcom-9.01-386` and
+passes the pinned 9.01 frontend through `--wcc386`, as for other runtime probes.
+Profile names and flags are recorded in the compiler evidence. The complete
+source-only C build now reports three profiles from two compiler versions.

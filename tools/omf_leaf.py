@@ -223,6 +223,7 @@ def mixed32_bindings(records):
                          [('rel32', 17), ('rel32', 61), ('rel32', 112), ('rel32', 171), ('rel32', 209), ('rel32', 231)],
                          [('rel32', 12), ('rel32', 34), ('rel32', 76), ('rel32', 120)],
                          [('abs32', 7), ('rel32', 31)],
+                         [('abs32', 10), ('abs32', 24), ('abs32', 70), ('rel32', 89)],
                          [('abs32', 5), ('rel32', 29)], [('rel32', 7), ('rel32', 20)],
                          [('abs32', 13), ('rel32', 57), ('rel32', 66), ('rel32', 83), ('rel32', 91), ('rel32', 107), ('rel32', 133), ('rel32', 141)],
                          [('rel32', 4)], [('rel32', 8)], [('rel32', 13)], [('rel32', 4), ('rel32', 55)], [('rel32', 9), ('rel32', 18)],
@@ -357,6 +358,9 @@ SEEK_STREAM_TEMPLATE = bytes.fromhex("5156575589e583ec0489c189def6400c020f846700
 
 
 
+SET_DOS_ERROR_TEMPLATE = bytes.fromhex("535289c288c30fb6c0a30000000081fa000100007339803d0000000003721980fa507504b30eeb1080fa227204b313eb0780fa207202b30580fb137602b3130fb6c3660fbe80000000000fbfd0eb09c1ea0881e2ff000000e8000000008910b8ffffffff5a5bc3")
+
+
 GET_HANDLE_FLAGS_TEMPLATE = bytes.fromhex("535289c23b0500000000720431c0eb3883f8057f2b89c3a100000000c1e302f644030140751a804c03014089d0e80000000085c0740aa100000000804c180120a1000000008b04905a5bc3")
 
 
@@ -409,6 +413,7 @@ def extract_mixed_leaf(blob, symbol, declarations):
                  (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367): (SEEK_STREAM_TEMPLATE,),
                  (18, 38, 83, 135): (PARSE_MODE_TEMPLATE,),
                  (7, 31): (FLUSH_MASKED_TEMPLATE,),
+                 (10, 24, 70, 89): (SET_DOS_ERROR_TEMPLATE,),
                  (6, 24, 46, 55, 65): (GET_HANDLE_FLAGS_TEMPLATE,),
                  (3, 21, 30, 49, 56, 76, 88, 111, 118, 125): (ALLOCATE_SLOT_TEMPLATE,),
                  (10, 22, 65, 124, 154, 167, 189): (OPEN_HANDLE_TEMPLATE,),

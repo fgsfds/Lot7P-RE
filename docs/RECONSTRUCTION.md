@@ -2638,3 +2638,60 @@ The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 These real checkpoints include elapsed failed research and update the previous
 estimate using the full instruction-byte uncertainty range; future cases can
 change the rate.
+
+The complete 103-byte DOS-error translator now qualifies as C. It preserves the
+zero-extended low-byte DOS-error store, unsigned encoded-error decision, DOS 3+
+special mappings, clamped signed-byte lookup and errno update. All 32-bit inputs
+are handled without signed overflow. Watcom 9.01 targeting 386 emits the original
+MOVZX forms; the established 486-target profile emits longer XOR/MOV sequences.
+The explicit `watcom-9.01-386` profile uses `-3r -ms -fpc -s -or` with the same
+pinned frontend/code generator. Existing profiles and leaves retain their flags.
+Production and probe routing both support the opt-in variant; no arbitrary
+production flag overrides were introduced. Independent C/ABI and verifier review
+accepted the source, profile isolation and anchor checks.
+
+The version byte is resolved from sound-driver data source offset 2042 and tied
+to the actual INT21 version writer at runtime-entry source offsets 150-174. Both
+writer relocation sites must target the major/minor bytes with record width 2.
+The complete 20-byte errno table at file/OPL source offset 4 is checked and tied
+to the independent initialized handle-state anchor. The aligned BSS error slot
+is resolved through the canonical six-byte address getter and its unique width-4
+LE relocation. Stored CODE/DATA and virtual BSS bounds, full anchor bytes,
+canonical symbols, record widths, and all intersecting/duplicate writes are
+checked. The caller retains absolute operands at 10/24/70 with widths 4/2/2 and
+the errno helper call at 89. Its OMF form pins one 103-byte CODE record, four
+ordered externals, exact TARGET-frame fixups and the complete zero-addend
+instruction template. Fixtures stub LE parsing and reference identities; they
+exercise every table/writer/getter and instruction/fixup byte, relocation widths,
+source placements, canonical symbols and BSS limits separately from real
+all-edition qualification. Global declarations add no C data attribution.
+
+All 238 fresh reference qualifications pass. The 166-test NASM-enabled suite
+passes with one optional C integration skip. Complete C production acceptance
+instead ran from a recorded minimal copy of current `src/` and seven required
+builder modules, containing no originals, verifier or LE parser. All five
+complete hashes and the three-profile attribution report pass. The recorded
+copy hashes still match current source. All 62 registered C sources and declared
+headers match staged bytes and compiler snapshots. Evidence is retained under
+ignored `work/dos-error-production-probe/`, `work/dos-error-candidates/GLOBALS.JSON`,
+`work/dos-error-final-qualification/`, `work/dos-error-final-build/`,
+`work/dos-error-final-isolated/`, `work/dos-error-final-isolation.json`,
+`work/dos-error-tests.log`, and `work/dos-error-final-instruction-audit/`.
+Fifty-four routine entries and eight data entries contribute 14,656 C instruction
+bytes plus 27,176 C data bytes: 41,832 bytes or 2.912962% of complete sizes.
+Campaigns contain 3,683 C instruction bytes and prologues 3,645. The refreshed
+audit records 893,672 known assembly instruction bytes and 500,560 unclassified
+bytes, bounding remaining assembly at **98.386486 to 98.959747%** of emitted
+instruction bytes across all five outputs, including explicit NOPs. Accepted C
+contains zero handwritten inline instruction bytes. Compiler jobs ran serially
+and windowlessly; each own DOSBox process exited before the next. Gameplay
+smoke was skipped. A bounded 386-target setter check retained its earlier
+19-byte mismatch, so no setter or parser bytes are newly attributed.
+
+At 2026-12-01T16:20:08+01:00, dated progress-rate extrapolation gives
+about 15.0 to 151.7 continuous days remaining. Growth from 1,668 C instruction bytes
+at `6698ad4` (2026-12-01T11:06:55+01:00) to 14,656 gives 0.691 bytes/second.
+The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
+These real checkpoints include elapsed investigation and update the previous
+estimate using the full instruction-byte uncertainty interval; future cases can
+change the rate.
