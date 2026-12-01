@@ -188,7 +188,7 @@ def qualify(reference, replacements):
         if len(matches) != 1:
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
-        if (row["fields"] and not isinstance(fragment, (Abs32Fragment, Mixed32Fragment))) or row["size"] != len(fragment):
+        if (row["fields"] and not isinstance(fragment, (Abs32Fragment, Mixed32Fragment))) or row["size"] not in (0, len(fragment)):
             raise ValueError("C leaf must cover a complete declared span without relocations")
         for edition in row["editions"]:
             if edition.get("size", row["size"]) == 0:

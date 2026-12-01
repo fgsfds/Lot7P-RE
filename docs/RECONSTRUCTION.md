@@ -1732,3 +1732,28 @@ use 436 instruction bytes and prologues use 398. The launcher remains assembly.
 The missing Watcom 9.01 tools were recovered from checksum-pinned preservation
 media into ignored `work/toolchain-recovery/binw/`. Both executable identities
 match the existing profile without any toolchain configuration changes.
+
+The campaign and prologue buffer-emission callbacks now share one typed C
+implementation compiled with Watcom 9.01. Each complete 14-byte placement
+matches `push ebx; mov bl,dl; mov edx,[eax]; inc dword [eax]; mov [edx],bl;
+inc dword [eax+16]; pop ebx; ret`. The C state models the cursor and unsigned
+32-bit count at their observed offsets, retaining twelve uninterpreted bytes
+between them. Compile-time assertions pin pointer, word, and complete-state
+sizes. Cursor advancement precedes the byte store and count increment.
+
+These layouts use a zero default span and declare present edition sizes
+explicitly. C qualification now accepts that default while continuing to check
+every present edition's complete span, reference identity, bytes, and LE writes.
+The regression covers a valid zero-default layout and rejects a mismatched
+present edition. Absent editions retain their relocation-field rejection.
+
+All 102 reference qualifications and five current-source complete C-mode hashes
+pass. The production build uses nineteen routine entries and eight data entries,
+with 1,724 C instruction bytes and 27,176 C data bytes. The total is 28,900 bytes,
+or 2.012445% of complete output sizes. Campaigns use 450 C instruction bytes and
+prologues use 412. Accepted C contains no handwritten inline instructions.
+Windowless compiler jobs finished before subsequent jobs. Gameplay smoke was
+skipped.
+The 101-test suite also passes with NASM enabled, including isolated source-only
+builds. Its C-mode integration test is skipped in this invocation; the complete
+C production build above was run separately.

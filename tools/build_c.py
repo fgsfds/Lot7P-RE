@@ -34,6 +34,20 @@ REPLACEMENTS = {
         "size": 3,
         "sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
     },
+    "src/game/buffer_emit_byte.asm": {
+        "source": "src/c/buffer_emit_byte.c",
+        "symbol": "lot7p_buffer_emit_byte_",
+        "profile": "watcom-9.01",
+        "size": 14,
+        "sha256": "d32141fef1fb39b8b6434770fc9f4d965064aa13f3aed7d48087011f114d6575",
+    },
+    "src/game/campaign_buffer_emit_byte.asm": {
+        "source": "src/c/buffer_emit_byte.c",
+        "symbol": "lot7p_buffer_emit_byte_",
+        "profile": "watcom-9.01",
+        "size": 14,
+        "sha256": "d32141fef1fb39b8b6434770fc9f4d965064aa13f3aed7d48087011f114d6575",
+    },
     "src/game/heap_expand.asm": {
         "source": "src/c/runtime_zero_result.c",
         "symbol": "lot7p_runtime_zero_result_",

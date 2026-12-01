@@ -42,6 +42,16 @@ class VariantSpanTests(unittest.TestCase):
         self.assertEqual([(r["version"], r["program"], r["size"]) for r in result],
                          [("retail", "campaign", 3), ("patch", "campaign", 3)])
 
+    def test_zero_default_uses_complete_present_edition_sizes(self):
+        qualify_c.ENGINE_HELPER_LAYOUTS[0]["size"] = 0
+        for edition in self.editions:
+            if edition["name"] == "campaign":
+                edition["size"] = 3
+        result = qualify_c.qualify(self.root, {"leaf.asm": b"abc"})
+        self.assertEqual(len(result), 2)
+        self.editions[0]["size"] = 2
+        with self.assertRaisesRegex(ValueError, "Edition-specific"):
+            qualify_c.qualify(self.root, {"leaf.asm": b"abc"})
     def test_nonzero_variant_size_mismatch_is_rejected(self):
         self.editions[1]["size"] = 2
         with self.assertRaisesRegex(ValueError, "Edition-specific"):
