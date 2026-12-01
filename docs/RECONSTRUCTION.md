@@ -4166,3 +4166,62 @@ ABI/service investigation, tests and all acceptance work. The conservative rate
 is the smaller of that and 140/1,316 seconds, 0.045671 bytes/sec. Known ASM at
 the broad rate gives the lower estimate; known ASM plus unclassified bytes at
 the conservative rate gives the upper estimate. These are extrapolations.
+
+
+The complete 28-byte note-record field setter at music_operation_33940 is now C.
+Two source variants emitted 21 and 31 bytes; the third matches all bytes with
+the existing forced-frame profile. It expresses a packed 18-byte record, volatile
+DWORD field at +6, and 32-element array. Compile-time checks pin scalar/pointer
+widths, record size and alignment. Pointer arithmetic uses the whole array's
+576-byte representation. An empty EAX identity preserves the original LEA of
+eight times the index before adding the index. Independent review accepted the
+bounded pointer/unaligned field model and confirmed the configured program-change
+callback receives MIDI channels 0..15. The value is stored without dereference.
+
+The compiler module has 27 records/five segments and one FLAT external operand
+with an actual +6 addend at byte 18. Metadata accepts only integer six at this
+observed absolute operand. Strict extraction pins the whole module, clears the
+raw six, and binds the physical base+6 field address once. Qualification reports
+the symbol base and addend independently. The complete 216-byte initializer is
+the separate layout anchor: its eight exact LE tuples, three direct calls,
+normalized opcode hash, complete BSS array extent and following fields all pass
+in all four pinned originals. Their record bases are 1006396, 1008076, 1016396
+and 1016824. Moving only the field base fails the neighbor relationship. Moving
+all related operands and metadata together could satisfy relative layout checks
+in a re-pinned fixture; the immutable original SHA excludes that case. The
+initializer itself stays assembly. Eleven new tests cover complete object
+records, every fixed byte, raw addend typing/value, malformed records, canonical
+sources/symbols, physical target binding, all initializer bytes, LE intersections,
+metadata and stored/virtual/CODE bounds, including joint malformed changes.
+
+The related 56-byte note-record comparison/clear loop remains assembly. The
+single help-backed no-optimization experiment emits an 80-byte entry/alignment
+plus 34-byte companion and changes saved registers/stack homes at byte four.
+Those flags remain experimental. The blocker note records this failed hypothesis;
+no C attribution is claimed for it.
+
+All 358 fresh qualifications and 92 C/header/object snapshots pass. The minimal
+current-source C build without originals, verifier or LE parser matches all five
+pinned full hashes using the same seven profiles. The NASM-enabled suite runs
+311 tests with one optional C integration skip, covered by the separate C build.
+The full instruction audit reassembles 2,658 invocations and checks every image
+placement. Production has 84 complete C routine registrations and eight C data
+registrations: 22,648 instruction bytes plus 27,176 data bytes, 49,824 total
+(3.469483% of 1,436,064 complete-file bytes). Each campaign has
+5,681 C instruction bytes and each prologue has 5,643. Remaining known ASM is
+885,696 instruction bytes; 500,544 bytes remain unclassified as code/data/padding.
+Remaining assembly including inline and launcher is bounded by
+97.506671% to 98.392491%; handwritten C inline instruction bytes remain zero.
+DOSBox Staging compiles were windowless and every owned process was reaped
+before the next launch. Gameplay smoke tests were skipped as requested.
+
+At 2026-12-02T00:41:40+01:00, whole-goal extrapolation is 23.9 to 180.6 continuous
+work days, versus 23.4 to 351.3 at 2026-12-02T00:19:58+01:00. The broad rate is
+(22,648 - 1,668) placed instruction bytes over actual elapsed seconds since
+6698ad4 at 2026-12-01T11:06:55+01:00, 0.429171 bytes/sec. The latest 112
+placed bytes since 1df6f98 at 2026-12-02T00:20:39+01:00 give 0.088818
+bytes/sec, including failed-loop investigation, setter probes, review, tests and
+acceptance. The conservative rate is the smaller of that and 140/1,316 seconds,
+0.088818 bytes/sec. Known ASM at the broad rate gives the lower estimate;
+known ASM plus unclassified bytes at the conservative rate gives the upper.
+These are uncertain rate extrapolations for the entire remaining goal.

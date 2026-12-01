@@ -119,19 +119,25 @@ class Mixed32Binding:
     symbol: str
     define: str
     target_source: str
+    symbol_addend: int = 0
 
 
 def mixed32_bindings(records):
-    if not isinstance(records, list) or any(
-            not isinstance(item, dict) or
-            set(item) != {"kind", "offset", "symbol", "define", "target_source"}
-            for item in records):
-        raise ValueError("Mixed bindings require explicit kind and external declaration fields")
-    base = rel32_bindings([{key: value for key, value in item.items() if key != "kind"}
-                           for item in records])
-    kinds = {item["offset"]: item["kind"] for item in records}
-    bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
-                                    item.define, item.target_source) for item in base)
+    required={'kind','offset','symbol','define','target_source'}
+    addend_form=(isinstance(records,list) and len(records)==1 and isinstance(records[0],dict)
+        and set(records[0])==required|{'symbol_addend'} and records[0]['kind']=='abs32'
+        and type(records[0]['offset']) is int and records[0]['offset']==18
+        and type(records[0]['symbol_addend']) is int and records[0]['symbol_addend']==6)
+    if not isinstance(records,list) or any(not isinstance(item,dict) or
+            set(item)!=(required|{'symbol_addend'} if addend_form else required) for item in records):
+        raise ValueError('Mixed bindings require explicit qualified external declaration fields')
+    base=rel32_bindings([{key:value for key,value in item.items() if key not in ('kind','symbol_addend')}
+                         for item in records])
+    kinds={item['offset']:item['kind'] for item in records}
+    bindings=tuple(Mixed32Binding(kinds[item.offset],item.offset,item.symbol,item.define,
+                   item.target_source,6 if addend_form else 0) for item in base)
+    if addend_form:
+        return bindings
     operands = [(item.kind, item.offset) for item in bindings]
     if operands == [('rel32',13),('rel32',20)]:
         if len({(b.symbol,b.define,b.target_source) for b in bindings})!=1:
@@ -285,6 +291,7 @@ class Mixed32Fragment:
         return len(self.data)
 
     def bind(self, defines):
+        """Bind physical operand targets, already including any pinned symbol addend."""
         data = self.data
         for item in self.bindings:
             if item.kind == "abs32":
@@ -572,6 +579,19 @@ def runtime_error_string_record_shape(symbol, bindings):
     return shape
 
 
+NOTE_FIELD_TEMPLATE=bytes.fromhex('5589e55389c38d04d50000000001d0891c45000000008d65fc5b5dc3')
+
+
+def note_field_record_shape(symbol, external):
+    """The only qualified nonzero compiler addend: note-array field +6."""
+    shape=fade_record_shape(symbol,external)
+    shape[8]=(0x99,bytes.fromhex('691c000000070201'))
+    raw=bytearray(NOTE_FIELD_TEMPLATE);raw[18:22]=(6).to_bytes(4,'little')
+    shape[21]=(0xa1,b'\1'+bytes(4)+raw)
+    shape[22]=(0x9d,bytes.fromhex('e412160201'))
+    return shape
+
+
 def cancel_fade_record_shape(symbol, pointer, remover):
     shape = fade_record_shape(symbol, pointer)
     raw = remover.encode('ascii')
@@ -697,6 +717,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if tuple((b.kind,b.offset,b.symbol_addend) for b in bindings)==(('abs32',18,6),):
+        check_legacy_flat_records(blob,note_field_record_shape(symbol,bindings[0].symbol))
+        return Mixed32Fragment(NOTE_FIELD_TEMPLATE,bindings)
     if tuple((b.kind,b.offset) for b in bindings)==(('abs32',10),('abs32',18)):
         check_legacy_flat_records(blob,runtime_error_string_record_shape(symbol,bindings))
         return Mixed32Fragment(RUNTIME_ERROR_STRING_TEMPLATE,bindings)

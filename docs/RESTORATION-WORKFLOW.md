@@ -708,3 +708,29 @@ must select RUNTIME_GLOBALS stack base+34. CODE bounds, stored/virtual DATA boun
 and all intersecting/duplicate writes are checked. The wrapper itself has no LE
 records. All four complete spans and relative targets qualify before fresh
 source-only hashes; the DOS service remains assembly and earns no C credit.
+
+## Packed note-record field addend
+
+The complete 28-byte music_operation_33940 setter uses the existing
+watcom-9.5b-386-frame profile. Its packed record is 18 bytes, with a volatile
+DWORD at +6; compile-time guards pin 32-bit unsigned, long and pointer widths,
+record size and byte alignment. Byte arithmetic starts at the whole declared
+32-record array, so valid indices stay within its 576-byte representation.
+An empty EAX identity preserves the compiler's observed LEA/add scheduling.
+The configured MIDI program-change caller masks its channel to 0..15 before
+passing it through EDX. The value is copied as 32 bits without dereferencing it.
+
+Only this observed absolute operand at +18 admits symbol_addend=6. The actual
+27-record/five-segment OMF module must encode six, one canonical external and
+one FLAT FIXUPP; all other bytes and record order are pinned. Extraction clears
+the operand. Binding receives the physical field target, already base+6, and
+does not add six again. Qualification reports both symbol base and addend.
+Other addend values, types and operand forms remain rejected.
+
+The independent 216-byte music_operation_316d0 initializer validates all bytes,
+eight LE sites/objects/targets/record widths and three direct calls. The complete
+32-by-18 array must lie in bounded BSS, followed by its two known neighbor
+fields, with no intersecting loader writes. Complete CODE bounds, unique
+initializer edition metadata and pinned original identities are required. The
+setter's single width-four object-two LE record must select initializer base+6
+in each edition. The initializer remains assembly and earns no C attribution.

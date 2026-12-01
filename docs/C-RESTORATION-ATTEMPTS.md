@@ -212,4 +212,9 @@ alignment is 52 rather than 56 bytes. All three clean probes are unqualified.
 Stop source guard variants. The next experiment requires compiler evidence for
 retaining separate return epilogues; the help's -oc disables CALL/RET to JMP and
 is not evidence for this call-free loop. The record layout is independently
-corroborated by the complete 216-byte initializer's 32 stride-18 iterations.
+corroborated by the complete 216-byte initializer's 32 stride-18 iterations. A separate
+one-probe experiment with explicit register locals and `-3r -mf -s -of+ -od`
+also fails: it emits an 80-byte entry/alignment plus a 34-byte companion, uses
+stack homes, and saves extra registers from byte +4. Disabling all optimization
+does not preserve both the original allocation and return layout. Those flags
+remain experimental and are not a production profile.

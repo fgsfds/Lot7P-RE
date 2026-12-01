@@ -836,6 +836,60 @@ def runtime_vector_service_target(blob, version, name):
     return target
 
 
+NOTE_INITIALIZER_FIELDS=[{'symbol': 'MUSIC_RUNTIME_ACTIVE', 'target': 2, 'width': 2, 'delta': None, 'sites': [12]}, {'symbol': 'MUSIC_RUNTIME_FLAG', 'target': 2, 'width': 2, 'delta': None, 'sites': [18]}, {'symbol': 'MUSIC_CHANNELS', 'target': 2, 'width': 4, 'delta': None, 'sites': [23]}, {'symbol': 'STATE_F5B3C', 'target': 2, 'width': 4, 'delta': None, 'sites': [69]}, {'symbol': 'STATE_F5D7C', 'target': 2, 'width': 4, 'delta': None, 'sites': [151]}, {'symbol': 'STATE_F5D80', 'target': 2, 'width': 4, 'delta': None, 'sites': [158]}, {'symbol': 'CODE_33424', 'target': 1, 'width': 4, 'delta': 7508, 'sites': [173]}, {'symbol': 'CODE_3338C', 'target': 1, 'width': 4, 'delta': 7356, 'sites': [187]}]
+
+
+def music_note_record_base(blob, version, name):
+    """Resolve the 32 packed records through the complete independent initializer."""
+    if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
+        raise ValueError('Note records require a pinned reference')
+    rows=[r for r in ENGINE_HELPER_LAYOUTS if r['source']=='music_operation_316d0']
+    if len(rows)!=1 or rows[0]['size']!=216:
+        raise ValueError('Missing complete note-record initializer')
+    row=rows[0];editions=[e for e in row['editions'] if (e['version'],e['name'])==(version,name)]
+    if len(editions)!=1 or editions[0].get('size',216)!=216:
+        raise ValueError('Missing unique note initializer edition')
+    edition=editions[0]
+    if edition.get('fields',row['fields'])!=NOTE_INITIALIZER_FIELDS:
+        raise ValueError('Note initializer field layout differs')
+    layout,pages,data_at=parse(blob);mapping=MAP_LOAD_LAYOUT[version,name]
+    start=mapping[0]+mapping[3]-0x40c4+row['offset']+edition.get('offset_delta',0)
+    if not 0<=start<=min(layout.code_size,len(blob)-data_at)-216:
+        raise ValueError('Note initializer outside CODE')
+    code=bytearray(blob[data_at+start:data_at+start+216]);expected={};targets={}
+    for f in NOTE_INITIALIZER_FIELDS:
+        target=(edition.get('values',{}).get(f['symbol']) if f['delta'] is None else
+                (start if f['target']==1 else mapping[6])+f['delta'])
+        bound=layout.code_size if f['target']==1 else layout.data_size
+        if type(target) is not int or target<0 or target+4>bound or (f['width']==2 and target>0xffff):
+            raise ValueError('Note initializer target outside its object/width')
+        targets[f['symbol']]=target
+        for site in f['sites']:
+            if int.from_bytes(code[site:site+4],'little')!=target:
+                raise ValueError('Note initializer operand differs')
+            code[site:site+4]=bytes(4);expected[site]=(f['target'],target,f['width'])
+    for symbol,site in (('FUNCTION_23A30',168),('FUNCTION_3564C',178),('FUNCTION_35614',192)):
+        target=edition.get('calls',{}).get(symbol)
+        if (type(target) is not int or not 0<=start+target<layout.code_size
+                or int.from_bytes(code[site:site+4],'little',signed=True)!=target-site-4):
+            raise ValueError('Note initializer call differs')
+        code[site:site+4]=bytes(4)
+    if hashlib.sha256(code).hexdigest()!='3785c1b20963e81095c766826220a88751c7d30e9dafe2921df37debf595d157':
+        raise ValueError('Complete note initializer opcode template differs')
+    compare_fixups(pages,start,216,expected,'note initializer')
+    require_expected_intersecting_fixups(pages,start,216,expected,unique=True)
+    base=targets['STATE_F5B3C']
+    if layout.data_pages<1 or not 1<=layout.final_page_size<=4096:
+        raise ValueError('Invalid note-record DATA pages')
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    if (stored>layout.data_size or data_at+layout.code_pages*4096+stored>len(blob)
+            or base<stored or base+32*18>layout.data_size
+            or targets['STATE_F5D7C']!=base+32*18 or targets['STATE_F5D80']!=base+32*18+4):
+        raise ValueError('Note records do not occupy their complete bounded BSS array')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+base,32*18)
+    return base
+
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -847,6 +901,17 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     fade_state = None
     runtime_error_text = None
     for binding in fragment.bindings:
+        if row.get('source')=='music_operation_33940':
+            if (binding.kind,binding.offset,binding.symbol,binding.define,binding.target_source,binding.symbol_addend)!=('abs32',18,'_lot7p_music_note_records','STATE_F5B42','src/game/music_operation_316d0.asm',6):
+                raise ValueError('Note field requires the canonical record base and exact +6 addend')
+            base=music_note_record_base(blob,version,name);target=base+6
+            if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
+                raise ValueError('Note field does not select initializer record base+6')
+            fields.append(dict(symbol=binding.define,target=2,width=4,delta=None,sites=[18]))
+            defines[binding.define]=target;expected[18]=(2,target,4)
+            absolute_targets.append(dict(offset=18,symbol=binding.symbol,target_source=binding.target_source,
+                target_object=2,target_offset=target,record_width=4,symbol_offset=base,symbol_addend=6))
+            continue
         if row.get('source')=='runtime_vector_set':
             if (binding.kind,binding.offset,binding.symbol,binding.define,binding.target_source)!=('rel32',4,'lot7p_runtime_set_interrupt_vector_','FUNCTION_2586B','src/game/runtime_entry.asm'):
                 raise ValueError('Runtime vector wrapper requires its canonical service binding')
