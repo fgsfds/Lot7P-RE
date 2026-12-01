@@ -2898,3 +2898,73 @@ The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 These actual checkpoints include elapsed investigation and update the previous
 16.4 to 151.6 day estimate using the full instruction-byte uncertainty interval;
 future cases can change the rate.
+
+The complete 205-byte scanner format-specifier parser now qualifies as C. It
+sets assignment and size/address flags while preserving EOF, defaults width
+to ULONG_MAX, handles assignment suppression and decimal width, consumes an
+optional N/F modifier and one h/l/w/L modifier, then returns the next format
+character. Current characters are unsigned and the table index truncates to a
+byte. Width accumulation uses unsigned multiplication/addition/subtraction,
+preserving modulo-2^32 behavior without signed overflow. The existing scanctx
+layout and Watcom 9.01 486 profile emit the original instructions directly;
+no register identities or handwritten instructions are needed.
+
+The first candidate matched the full 205-byte zero-addend template. Its two
+absolute OMF operands at 70 and 108 share one canonical character-table external.
+The observed CODE records contain 171 and 34 bytes, with exact FIXUPP32 payload
+`E4 46 56 01 E4 6C 56 01` attached to the first. Extraction pins both record
+boundaries, CODE attribute 0x29, the four zero-length DATA/BSS attributes 0xA9,
+and empty overlays. These new-form-only checks close a reviewed acceptance gap
+where an unobserved CODE combine value could previously pass. Existing forms
+retain their prior contracts. Qualification resolves the existing complete
+257-byte table/81-byte decimal-reader anchor and both width-2 DATA records.
+
+The preserved default scanner assembly still emits all 2,678 original bytes.
+Production uses a 535-byte entry, the 205-byte specifier parser, 49-byte whitespace
+reader, 1,820-byte conversion helpers, and existing 39/30-byte tail helpers.
+`SCANNER_ENTRY_ONLY=1` retains the original local parser entry as an equate;
+`SCANNER_PREFIX_ONLY=1` preserves calls to the later disjoint helpers. Both
+scanner call sites enter the complete parser at offset 535. Independent review
+found no interior caller or shared return. All four regenerated manifests give
+every scanner byte one owner, and all-edition default assembly equals the six
+contiguous pieces. The remaining scanner assembly is 2,355 bytes.
+
+New fixtures mutate all 205 instruction bytes and eight fixup bytes, repeated
+binding identities, record splits/order/context/length, nonzero addends, segment
+attributes/overlays and complete LE declarations. A full qualification-path
+fixture uses synthetic image/layout, mapping, registry and manifest metadata
+with stubbed LE parsing and a distinct original decimal-reader anchor. Real
+extraction, binding and comparison checks run normally; actual all-edition
+qualification remains separate. Independent C/ABI and corrected verifier review
+accepted the frozen patch.
+
+All 258 fresh reference qualifications pass. The NASM-enabled suite ran 180
+tests with one optional C integration skip. Separate production acceptance used
+a recorded minimal source copy without originals, verifier or LE parser and
+matched all five complete hashes. All 67 C source/header/object snapshots and
+isolated source hashes match current inputs. Evidence is retained under ignored
+`work/scanner-specifier-probe1/`, `work/scanner-specifier-production-probe/`,
+`work/scanner-specifier-candidates/`, `work/scanner-specifier-manifest.json`,
+`work/scanner-specifier-manifest.log`, `work/scanner-specifier-final-qualification/`,
+`work/scanner-specifier-final-build/`, `work/scanner-specifier-final-isolated/`,
+`work/scanner-specifier-final-isolation.json`, `work/scanner-specifier-tests.log`,
+and `work/scanner-specifier-final-instruction-audit/`.
+
+Fifty-nine routine entries and eight data entries now contribute 16,272 C
+instruction bytes plus 27,176 C data bytes: 43,448 bytes or 3.025492% of complete
+file sizes. The new parser adds 205 instruction bytes per game, 820 across all
+four images. Campaigns contain 4,087 C instruction bytes and prologues 4,049.
+The fresh audit records 892,056 known assembly instruction bytes and 500,560
+unclassified bytes. Remaining assembly is **98.208577 to 98.845047%** of emitted
+instruction bytes across all five outputs, including explicit NOPs. Accepted C
+contains zero handwritten inline instruction bytes. Compiler jobs ran serially
+and windowlessly; each owned DOSBox process exited before the next. No DOSBox
+process remained after acceptance. Gameplay smoke was skipped.
+
+At 2026-12-01T17:27:50+01:00, dated progress-rate extrapolation gives about
+16.2 to 151.5 continuous days remaining. Growth from 1,668 C instruction bytes
+at `6698ad4` (2026-12-01T11:06:55+01:00) to 16,272 gives 0.639 bytes/second.
+The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
+These actual checkpoints include elapsed investigation and update the previous
+16.6 to 151.6 day estimate using the full instruction-byte uncertainty interval;
+future cases can change the rate.

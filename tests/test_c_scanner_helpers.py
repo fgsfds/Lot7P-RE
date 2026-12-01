@@ -71,7 +71,7 @@ class ScannerHelperTests(unittest.TestCase):
             self.assertEqual(len(cores),1);base=cores[0]["offset"]
             pieces=[p for p in image["pieces"]if p["offset"]<base+2678 and p["offset"]+p["size"]>base]
             actual=sorted((p["offset"]-base,p["start"],p["size"],m["assemblies"][p["assembly"]]["source"])for p in pieces)
-            self.assertEqual(actual,[(0,0,740,"src/game/scan_formatted_input.asm"),(740,0,49,"src/game/scan_skip_whitespace.asm"),(789,0,1820,"src/game/scan_conversion_helpers.asm"),(2609,0,39,"src/game/scan_decode_hex_digit.asm"),(2648,0,30,"src/game/scan_read_limited.asm")])
+            self.assertEqual(actual,[(0,0,535,"src/game/scan_formatted_input.asm"),(535,0,205,"src/game/scan_parse_specifier.asm"),(740,0,49,"src/game/scan_skip_whitespace.asm"),(789,0,1820,"src/game/scan_conversion_helpers.asm"),(2609,0,39,"src/game/scan_decode_hex_digit.asm"),(2648,0,30,"src/game/scan_read_limited.asm")])
             self.assertIn("-DSCANNER_PREFIX_ONLY=1",m["assemblies"][cores[0]["assembly"]]["defines"])
             count+=1
         self.assertEqual(count,4)
@@ -80,7 +80,7 @@ class ScannerHelperTests(unittest.TestCase):
     def test_default_full_assembly_equals_core_plus_complete_helpers(self):
         parent=next(r for r in json.loads((ROOT/"tools/music_driver_tail_layouts.json").read_text())if r["source"]=="scan_formatted_input")
         children=json.loads((ROOT/"tools/scanner_helper_layouts.json").read_text())
-        self.assertEqual(parent["size"],740)
+        self.assertEqual(parent["size"],535)
         with TemporaryDirectory(prefix="lot7p-scanner-helpers-")as temporary:
             directory=Path(temporary)
             def assemble(source,defines,name):
@@ -89,7 +89,7 @@ class ScannerHelperTests(unittest.TestCase):
                 return output.read_bytes()
             for index,edition in enumerate(parent["editions"]):
                 definitions=dict(edition["calls"],**edition["values"],**edition.get("defines",{}))
-                full_defines=dict(definitions);full_defines.pop("SCANNER_PREFIX_ONLY")
+                full_defines=dict(definitions);full_defines.pop("SCANNER_PREFIX_ONLY");full_defines.pop("SCANNER_ENTRY_ONLY")
                 full=assemble(parent["source"],full_defines,"full%d.bin"%index)
                 core=assemble(parent["source"],definitions,"core%d.bin"%index)
                 output=core
@@ -99,7 +99,7 @@ class ScannerHelperTests(unittest.TestCase):
                     self.assertEqual(e.get("offset_delta",0),edition.get("offset_delta",0))
                     if child["source"]=="scan_decode_hex_digit":self.assertEqual(e["calls"]["LOWERCASE_BYTE"],edition["calls"]["FUNCTION_2DCC0"]-start)
                     output+=assemble(child["source"],dict(e["calls"],**e["values"]),child["source"]+str(index)+".bin")
-                self.assertEqual(len(full),2678);self.assertEqual(len(core),740)
+                self.assertEqual(len(full),2678);self.assertEqual(len(core),535)
                 self.assertEqual(full,output)
 
 

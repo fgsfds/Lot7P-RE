@@ -207,6 +207,9 @@ scan_formatted_input:
     pop esi
     pop ecx
     ret
+%ifdef SCANNER_ENTRY_ONLY
+.branch_217 equ 0x217
+%else
 .branch_217:
     push ebx
     push ecx
@@ -295,6 +298,7 @@ scan_formatted_input:
     pop ecx
     pop ebx
     ret
+%endif
 %ifdef SCANNER_PREFIX_ONLY
 ; Calls retain the entries in the disjoint scanner helper placements.
 .branch_2e4 equ 740

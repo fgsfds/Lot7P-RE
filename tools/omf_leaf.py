@@ -133,9 +133,9 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
-    if operands == [('abs32', 12), ('abs32', 46)]:
+    if operands in ([('abs32', 12), ('abs32', 46)], [('abs32', 70), ('abs32', 108)]):
         if len({(item.symbol, item.define, item.target_source) for item in bindings}) != 1:
-            raise ValueError("Decimal parser requires two identical character-table bindings")
+            raise ValueError("Parser requires two identical character-table bindings")
         return bindings
     if operands == [('abs32', 6), ('abs32', 24), ('rel32', 46), ('abs32', 55), ('abs32', 65)]:
         identities = [(item.symbol, item.define, item.target_source) for item in bindings]
@@ -312,6 +312,9 @@ def extract_absolute_leaf(blob, symbol, declarations):
     return Abs32Fragment(data, bindings)
 
 
+SCAN_SPECIFIER_TEMPLATE = bytes.fromhex("53515589e583ec04804a1001806210fb806210f7806210ef806210df806210bf8062107fc7420cffffffff80382a750540806210fe31db8a18895dfc8a5dfcfec30fb6dbf6830000000020742931db6bdb0a8b4dfc83e9304001cb31c98a08894dfc8a4dfcfec10fb6c9f681000000002075dc895a0c8d580180384e750889d8804a1008eb0b803846750689d8804a10048a088d580180f9687210761580f96c7225761680f9777411eb1c80f94c7411eb1589d8804a1010eb0d40804a1020eb0689d8804a104089ec5d595bc3")
+
+
 ASCII_INTEGER_TEMPLATE = bytes.fromhex("5351528a10fec20fb6d2f6820000000002740340ebed8a0880f92b740580f92d75014031db8a10fec20fb6d2f6820000000020740f6bdb0a31d28a1001d34083eb30ebe180f92d7502f7db89d85a595bc3")
 
 
@@ -400,6 +403,7 @@ CLOSE_INTERNAL_TEMPLATE = bytes.fromhex("535152565589e583ec1089c1a10000000085c07
 
 # Observed Watcom 9.01 records: CODE offset, payload size, declared externals.
 SPLIT_MIXED_LAYOUTS = {
+    (70, 108): ((0, 171, 1), (171, 34, 1)),
     (10, 22, 65, 124, 154, 167, 189): ((0, 171, 5), (171, 26, 6)),
     (18, 38, 83, 135): ((0, 172, 3), (172, 9, 3)),
     (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367): ((0, 171, 5), (171, 175, 7), (346, 39, 7)),
@@ -411,7 +415,7 @@ SPLIT_MIXED_LAYOUTS = {
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
-    templates = {(12, 46): (ASCII_INTEGER_TEMPLATE,), (20,): (SCAN_WHITESPACE_TEMPLATE,), (23, 33): (FORMAT_BUFFER_TEMPLATE,), (9, 22, 27): (SCAN_WRAPPER_TEMPLATE,),
+    templates = {(70, 108): (SCAN_SPECIFIER_TEMPLATE,), (12, 46): (ASCII_INTEGER_TEMPLATE,), (20,): (SCAN_WHITESPACE_TEMPLATE,), (23, 33): (FORMAT_BUFFER_TEMPLATE,), (9, 22, 27): (SCAN_WRAPPER_TEMPLATE,),
                  (31, 57, 64, 85): (FORMAT_STREAM_TEMPLATE,), (12, 26): (PRINT_TEMPLATE,),
                  (4,): (OPEN_STREAM_TEMPLATE, UNBUFFERED_BYTE_TEMPLATE),
                  (9, 18): (CLOSE_STREAM_TEMPLATE,), (8,): (TELL_STREAM_TEMPLATE,),
@@ -514,6 +518,10 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                 overlay, at = index(data, at)
                 if at != len(data):
                     raise ValueError("Unexpected SEGDEF32 payload")
+                if mixed and tuple(item.offset for item in bindings) == (70, 108):
+                    expected_attributes = 0x29 if not segments else 0xa9
+                    if data[0] != expected_attributes or names[overlay]:
+                        raise ValueError("Unexpected specifier segment attributes or overlay")
                 segments.append((length, names[segment_name], names[kind], names[overlay]))
             elif tag == 0x91:  # PUBDEF32
                 group, at = index(data, 0)

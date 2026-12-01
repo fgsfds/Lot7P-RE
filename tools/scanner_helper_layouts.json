@@ -247,5 +247,63 @@
         "offset_delta": -7
       }
     ]
+  },
+  {
+    "source": "scan_parse_specifier",
+    "offset": 124778,
+    "size": 205,
+    "fields": [
+      {
+        "symbol": "CHARACTER_CLASS_TABLE",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          70,
+          108
+        ]
+      }
+    ],
+    "editions": [
+      {
+        "version": "retail-1.00",
+        "name": "LAART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 5280
+        },
+        "types": {},
+        "calls": {}
+      },
+      {
+        "version": "retail-1.00",
+        "name": "LTART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 5136
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -33
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LAART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 4704
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": 45
+      },
+      {
+        "version": "patched-1994-11-04",
+        "name": "LTART000.DAT",
+        "values": {
+          "CHARACTER_CLASS_TABLE": 4892
+        },
+        "types": {},
+        "calls": {},
+        "offset_delta": -7
+      }
+    ]
   }
 ]

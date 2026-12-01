@@ -269,15 +269,17 @@ source-only C build now reports three profiles from two compiler versions.
 
 ## Scanner tail helper boundaries
 
-The original 2,678-byte scanner module contains a 49-byte whitespace reader,
-a 39-byte hexadecimal digit decoder and a 30-byte width-limited reader. The
-production manifest places the 740-byte prefix with `SCANNER_PREFIX_ONLY=1`,
-the whitespace reader, the 1,820-byte conversion helpers and the two trailing
-helpers as five contiguous disjoint pieces. Default assembly still emits all
-2,678 original bytes. Prefix calls retain original helper entry offsets; the
-conversion source rebases local and external calls by 789 bytes. No interior
-entry or shared fallthrough is replaced. The three C helpers use the explicit
-`watcom-9.01-386` profile; 2,560 scanner bytes remain assembly.
+The original 2,678-byte scanner module contains a 205-byte format-specifier
+parser, a 49-byte whitespace reader, a 39-byte hexadecimal digit decoder and a
+30-byte width-limited reader. Production places the 535-byte entry with
+`SCANNER_PREFIX_ONLY=1` and `SCANNER_ENTRY_ONLY=1`, the specifier parser, the
+whitespace reader, the 1,820-byte conversion helpers and the two trailing
+helpers as six contiguous disjoint pieces. Default assembly still emits all
+2,678 original bytes. Entry calls retain original helper offsets; the conversion
+source rebases local and external calls by 789 bytes. No interior entry or shared
+fallthrough is replaced. The specifier parser uses `watcom-9.01`; the other three
+C scanner helpers use `watcom-9.01-386`. The remaining scanner assembly is
+2,355 bytes.
 
 The digit decoder's only relative operand is at offset 15. Its exact 39-byte
 zero-addend template, one ordered external, and TARGET-frame FIXUPP32 payload
@@ -313,3 +315,20 @@ the independently placed and hashed 257-byte table. This remains sufficient
 when the accepted C leaf is the decimal reader itself; it does not assume a
 second independent reader routine. Existing single-use whitespace binding and
 all other qualified shapes keep their original checks.
+
+## Scanner format-specifier parser
+
+The complete 205-byte parser sets assignment, near/far and size flags, preserving
+the EOF bit. It defaults width to ULONG_MAX, accepts assignment suppression,
+accumulates a decimal width modulo 2^32, consumes an optional N/F modifier and
+one h/l/w/L modifier, and returns the next format character. It uses the existing
+`scanctx.h` layout and needs no register identities or handwritten instructions.
+
+Watcom 9.01 emits CODE records of 171 and 34 bytes with one repeated external.
+The only operands are absolute locations 70 and 108, with FIXUPP32 sequence
+`E4 46 56 01 E4 6C 56 01` attached to the first record. Extraction pins both
+record boundaries, the complete 205-byte zero-addend template, CODE attribute
+0x29, zero-length DATA/BSS segment attributes 0xA9, and empty overlays. These
+attribute checks apply only to this newly observed form. Both bindings must
+identify the same canonical character table; qualification retains the two
+width-2 DATA records and uses the existing complete table/decimal-reader anchor.
