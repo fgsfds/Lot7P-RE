@@ -255,7 +255,7 @@ def mixed32_bindings(records):
                 bindings[0].define == bindings[1].define):
             raise ValueError("Checked-reader calls require errno then two identical reads")
         return bindings
-    if (operands not in ([('rel32',2),('abs32',12)], [('abs32', 20),('rel32',27)], [('abs32',2),('rel32',9)], [('abs32', 20)], [('abs32', 9), ('abs32', 22), ('rel32', 27)],
+    if (operands not in ([('rel32',1)], [('rel32',2),('abs32',12)], [('abs32', 20),('rel32',27)], [('abs32',2),('rel32',9)], [('abs32', 20)], [('abs32', 9), ('abs32', 22), ('rel32', 27)],
                          [('abs32', 23), ('rel32', 33)],
                          [('abs32', 12), ('rel32', 26)],
                          [('rel32', 17), ('rel32', 61), ('rel32', 112), ('rel32', 171), ('rel32', 209), ('rel32', 231)],
@@ -506,6 +506,21 @@ def reset_music_record_shape(symbol, bindings):
     return shape
 
 
+MUSIC_TAIL_TEMPLATE=bytes.fromhex('e9000000008d4000')
+MUSIC_TAIL_END_PUBLIC='lot7p_music_tail_code_end_'
+
+
+def music_tail_record_shape(symbol, external):
+    """Validate the complete 11-byte tail module and its unplaced companion."""
+    shape=fade_record_shape(symbol,external)
+    shape[8]=(0x99,bytes.fromhex('690b000000070201'))
+    shape[21]=(0xa1,b'\1'+bytes(4)+MUSIC_TAIL_TEMPLATE+bytes.fromhex('31c0c3'))
+    shape[22]=(0x9d,bytes.fromhex('a401160201'))
+    raw=MUSIC_TAIL_END_PUBLIC.encode('ascii')
+    shape[23]=(0x91,shape[23][1]+bytes([len(raw)])+raw+(8).to_bytes(4,'little')+b'\0')
+    return shape
+
+
 def cancel_fade_record_shape(symbol, pointer, remover):
     shape = fade_record_shape(symbol, pointer)
     raw = remover.encode('ascii')
@@ -631,6 +646,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if tuple((b.kind,b.offset) for b in bindings)==(('rel32',1),):
+        check_legacy_flat_records(blob,music_tail_record_shape(symbol,bindings[0].symbol))
+        return Mixed32Fragment(MUSIC_TAIL_TEMPLATE,bindings)
     if tuple((b.kind,b.offset) for b in bindings)==(('rel32',2),('abs32',12)):
         check_legacy_flat_records(blob,reset_music_record_shape(symbol,bindings))
         return Mixed32Fragment(RESET_MUSIC_TEMPLATE,bindings)

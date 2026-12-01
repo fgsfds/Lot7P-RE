@@ -3901,3 +3901,58 @@ task-creation investigation and all acceptance work. The conservative rate is
 the smaller of this rate and 140/1,316 seconds, 0.096270 bytes/sec. Known ASM
 at the broad rate and known ASM plus unclassified bytes at the conservative
 rate give the lower/upper bounds. These are estimates, not deadlines.
+
+
+Four complete eight-byte music tail entry points are now restored in C. The
+first clean Watcom 9.5b-386 probe produced the full eight-byte JMP/alignment
+span exactly after external normalization. Production recompilation confirms
+all four sources. Operation 01 has no input and returns backend EAX. Operations
+00 and 02 retain the incoming full EAX value; operation 03 returns incoming EAX
+when disabled or the helper status when enabled. Their C signatures reflect
+those observed register contracts. Independent review verified all sixteen
+public jumps and the four backend roles in the pinned original images.
+
+Each compiler module contains eleven CODE bytes: one complete eight-byte entry
+and a named zero-returning companion at eight. The strict extractor pins all
+27 checksummed records, five segments, one external, the FLAT relative fixup,
+both public offsets, the full entry and the companion's 31 C0 C3 body. It returns
+only the complete entry; none of the four three-byte companions is placed or
+counted. Moving a companion, adding a fixup into it, changing ordinals/frames,
+extra records, truncation or checksum corruption fails. Canonical per-source
+roles also reject swapping a backend symbol between two otherwise similar tails.
+
+Qualification independently validates complete backend spans at container+0x510,
++0x548, +0x518 and +0x52c, with sizes 8, 8, 20 and 28 bytes. All state field
+sites, symbols, target objects and width-2 LE records agree with the complete
+backend declaration and actual code. DATA offsets are aligned and bounded;
+all intersecting writes are checked uniquely. The operation-03 local call is
+fixed to container+0x328. Public tails contain no LE records, including writes
+that cross a boundary. Duplicate selected field declarations are rejected.
+Eight new mutation tests exercise whole objects, every public/backend byte,
+canonical role identity, metadata, bounds, widths, missing/duplicate/overlapping
+relocations and altered targets. Backend implementations remain assembly.
+
+All 334 fresh qualification rows and 86 C/header/object snapshots pass. The
+fresh isolated current-source C build without originals, verifier or LE parser
+matches all five pinned full hashes. The NASM-enabled suite runs 275 tests with
+one optional C integration skip, covered by that separate C build. The full
+audit reassembles 2,658 manifest invocations and verifies every placement.
+Production has 78 complete C routine registrations and eight C data registrations:
+22,176 instruction bytes and 27,176 data bytes, 49,352 total
+(3.436616% of 1,436,064 complete-file bytes). Campaigns have 5,563 C
+instruction bytes each and prologues 5,525 each. Known remaining ASM is 886,160
+instruction bytes, with 500,552 bytes unclassified as code/data/padding.
+Remaining assembly including inline and launcher is bounded by
+97.558613% to 98.425993%; handwritten C inline instruction bytes remain zero.
+DOSBox Staging compiles were windowless and synchronously reaped before the next
+launch. Gameplay smoke tests were skipped as requested.
+
+At 2026-12-01T23:14:41+01:00, whole-goal extrapolation is 21.8 to 150.9 continuous
+work days, versus 21.6 to 166.7 at 2026-12-01T23:03:44+01:00. The broad rate is
+(22,176 - 1,668) placed instruction bytes divided by elapsed seconds since
+6698ad4 at 2026-12-01T11:06:55+01:00, 0.469656 bytes/sec. The latest 128 bytes
+since 1e165e5 at 2026-12-01T23:03:57+01:00 give 0.198758 bytes/sec. The
+conservative rate is the smaller of that rate and 140/1,316 seconds,
+0.106383 bytes/sec. Known ASM at the broad rate gives the lower bound; known
+ASM plus unclassified bytes at the conservative rate gives the upper bound.
+These are measured-rate estimates, not completion guarantees.

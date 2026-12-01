@@ -31,6 +31,71 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/music_operation_00.asm": {
+        "source": "src/c/music_operation_00.c",
+        "symbol": "lot7p_music_operation_00_",
+        "profile": "watcom-9.5b-386",
+        "size": 8,
+        "sha256": "1336f91246e8d92050cd4a1dd46e3e27dcf211b2152b929cf4f906db1b5b5f2c",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 1,
+                "symbol": "lot7p_backend_music_operation_00_",
+                "define": "FUNCTION_2BB18",
+                "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+            }
+        ]
+    },
+    "src/game/music_operation_01.asm": {
+        "source": "src/c/music_operation_01.c",
+        "symbol": "lot7p_music_operation_01_",
+        "profile": "watcom-9.5b-386",
+        "size": 8,
+        "sha256": "1336f91246e8d92050cd4a1dd46e3e27dcf211b2152b929cf4f906db1b5b5f2c",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 1,
+                "symbol": "lot7p_backend_music_operation_01_",
+                "define": "FUNCTION_2BB50",
+                "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+            }
+        ]
+    },
+    "src/game/music_operation_02.asm": {
+        "source": "src/c/music_operation_02.c",
+        "symbol": "lot7p_music_operation_02_",
+        "profile": "watcom-9.5b-386",
+        "size": 8,
+        "sha256": "1336f91246e8d92050cd4a1dd46e3e27dcf211b2152b929cf4f906db1b5b5f2c",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 1,
+                "symbol": "lot7p_backend_music_operation_02_",
+                "define": "FUNCTION_2BB20",
+                "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+            }
+        ]
+    },
+    "src/game/music_operation_03.asm": {
+        "source": "src/c/music_operation_03.c",
+        "symbol": "lot7p_music_operation_03_",
+        "profile": "watcom-9.5b-386",
+        "size": 8,
+        "sha256": "1336f91246e8d92050cd4a1dd46e3e27dcf211b2152b929cf4f906db1b5b5f2c",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 1,
+                "symbol": "lot7p_backend_music_operation_03_",
+                "define": "FUNCTION_2BB34",
+                "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+            }
+        ]
+    },
+
     "src/game/reset_music_error.asm": {
         "source": "src/c/reset_music_error.c",
         "symbol": "lot7p_reset_music_error_",

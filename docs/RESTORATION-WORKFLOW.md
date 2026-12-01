@@ -617,3 +617,22 @@ companion remains unplaced and unattributed. The error slot resolves through
 the complete independent 200-byte fade starter. The service call must select
 backend container+0x558. All four spans, sole width-2 DATA LE records and
 canonical relative targets qualify separately before full source-only hashes.
+
+## Complete music tail entry modules
+
+Four eight-byte music entry points now use `watcom-9.5b-386`. Each module has
+a tail JMP, its three original compiler alignment bytes and a named three-byte
+return-zero companion at offset eight. The extractor pins all eleven CODE
+bytes, all 27 records, five segments, one external, its FLAT relative fixup and
+both public offsets before returning the complete eight-byte entry. Companion
+bytes remain unplaced and unattributed. Generic single-public extractors retain
+their earlier rejection rules.
+
+Each role must name its canonical symbol, NASM definition and backend source.
+Qualification checks the entire public eight-byte tail and the complete selected
+backend routine: offsets 0x510, 0x548, 0x518 and 0x52c, sizes 8, 8, 20 and 28.
+It checks exact state operands, aligned DATA bounds, field metadata, all DATA LE
+record widths and every intersecting write. Operation 03's local call must
+select backend offset 0x328. Duplicate field declarations fail. The wrappers
+have no LE records. All sixteen public spans and destinations qualify before
+fresh source-only whole-image acceptance.

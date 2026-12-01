@@ -691,6 +691,67 @@ def fade_state_targets(blob, version, name, *, return_error=False):
     return targets['MUSIC_ERROR'][0] if return_error else {key:targets[key] for key in FADE_STATE_SYMBOLS}
 
 
+MUSIC_TAIL_ROLES = {
+    'music_operation_00':('FUNCTION_2BB18','lot7p_backend_music_operation_00_',0x510,
+        'a300000000c38bc0',{1:'STATE_1FF4'}),
+    'music_operation_01':('FUNCTION_2BB50','lot7p_backend_music_operation_01_',0x548,
+        'a100000000c38bc0',{1:'STATE_1FEC'}),
+    'music_operation_02':('FUNCTION_2BB20','lot7p_backend_music_operation_02_',0x518,
+        '833d0000000000740ac7050000000001000000c3',{2:'STATE_1FF0',11:'STATE_1FEC'}),
+    'music_operation_03':('FUNCTION_2BB34','lot7p_backend_music_operation_03_',0x52c,
+        '53833d0000000000740d31db891d00000000e8000000005bc38d4000',{3:'STATE_1FF0',14:'STATE_1FEC'}),
+}
+
+
+def music_tail_target(blob, version, name, source):
+    """Cross-check the entire public tail and the complete selected backend routine."""
+    if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)) or source not in MUSIC_TAIL_ROLES:
+        raise ValueError('Music tail requires a pinned reference and canonical role')
+    define,_,offset,template,globals_=MUSIC_TAIL_ROLES[source]
+    def entry(source,size):
+        rows=[r for r in ENGINE_HELPER_LAYOUTS if r['source']==source]
+        if len(rows)!=1 or rows[0]['size']!=size:
+            raise ValueError('Missing complete music tail/backend layout')
+        row=rows[0];editions=[e for e in row['editions'] if (e['version'],e['name'])==(version,name)]
+        if len(editions)!=1 or editions[0].get('size',size)!=size:
+            raise ValueError('Missing unique music tail/backend edition')
+        return row,editions[0]
+    public,public_e=entry(source,8)
+    container,edition=entry('audio_backend_dispatch_2b608',2365)
+    if public_e.get('fields',public['fields']):
+        raise ValueError('Music tail must have no LE relocations')
+    mapping=MAP_LOAD_LAYOUT[version,name];base=mapping[0]+mapping[3]-0x40c4
+    start=base+public['offset']+public_e.get('offset_delta',0)
+    container_start=base+container['offset']+edition.get('offset_delta',0)
+    target=container_start+offset;code=bytearray.fromhex(template)
+    layout,pages,data_at=parse(blob);bound=min(layout.code_size,len(blob)-data_at)
+    if not 0<=start<=bound-8 or not 0<=target<=bound-len(code):
+        raise ValueError('Music tail/backend outside CODE')
+    if public_e.get('calls',{}).get(define)!=target-start:
+        raise ValueError('Music tail does not identify its canonical backend interior')
+    selected=[(site-offset,(f['symbol'],f['target'],f['width'],f['delta']))
+        for f in edition.get('fields',container['fields']) for site in f['sites'] if offset<=site<offset+len(code)]
+    fields=dict(selected)
+    if len(fields)!=len(selected) or fields!={site:(symbol,2,2,None) for site,symbol in globals_.items()}:
+        raise ValueError('Selected backend fields differ')
+    expected={}
+    for site,symbol in globals_.items():
+        slot=edition.get('values',{}).get(symbol)
+        if type(slot) is not int or slot%4 or not 0<=slot<=0xffff or slot+4>layout.data_size:
+            raise ValueError('Music tail backend state outside aligned DATA')
+        code[site:site+4]=slot.to_bytes(4,'little');expected[site]=(2,slot,2)
+    if source=='music_operation_03':
+        code[19:23]=(0x328-offset-23).to_bytes(4,'little',signed=True)
+    public_code=b'\xe9'+(target-start-5).to_bytes(4,'little',signed=True)+bytes.fromhex('8d4000')
+    if blob[data_at+start:data_at+start+8]!=public_code or blob[data_at+target:data_at+target+len(code)]!=code:
+        raise ValueError('Complete music tail or selected backend bytes differ')
+    compare_fixups(pages,start,8,{},'music tail')
+    require_expected_intersecting_fixups(pages,start,8,{},unique=True)
+    compare_fixups(pages,target,len(code),expected,'music tail backend')
+    require_expected_intersecting_fixups(pages,target,len(code),expected,unique=True)
+    return target
+
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -701,6 +762,15 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     fade_pointer = None
     fade_state = None
     for binding in fragment.bindings:
+        if row.get('source') in MUSIC_TAIL_ROLES:
+            define,symbol,*_=MUSIC_TAIL_ROLES[row['source']]
+            if (binding.kind,binding.offset,binding.define,binding.symbol,binding.target_source)!=('rel32',1,define,symbol,'src/game/audio_backend_dispatch_2b608.asm'):
+                raise ValueError('Music tail must identify its canonical backend role')
+            target=music_tail_target(blob,version,name,row['source'])
+            if defines.get(binding.define)!=target-start:
+                raise ValueError('Music tail binding does not select its backend')
+            relative_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,code_offset=target))
+            continue
         if row.get('source')=='reset_music_error' and binding.define=='FUNCTION_2BB60':
             if (binding.kind,binding.symbol,binding.target_source)!=('rel32','lot7p_backend_stop_music_','src/game/audio_backend_dispatch_2b608.asm'):
                 raise ValueError('Music reset requires its canonical backend stop entry')
