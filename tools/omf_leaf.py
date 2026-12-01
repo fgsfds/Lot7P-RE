@@ -157,6 +157,7 @@ def mixed32_bindings(records):
     if (operands not in ([('abs32', 9), ('abs32', 22), ('rel32', 27)],
                          [('abs32', 23), ('rel32', 33)],
                          [('abs32', 12), ('rel32', 26)],
+                         [('rel32', 17), ('rel32', 61), ('rel32', 112), ('rel32', 171), ('rel32', 209), ('rel32', 231)],
                          [('rel32', 12), ('rel32', 34), ('rel32', 76), ('rel32', 120)],
                          [('rel32', 4)], [('rel32', 8)], [('rel32', 13)], [('rel32', 4), ('rel32', 55)], [('rel32', 9), ('rel32', 18)],
                          [('rel32', 31), ('abs32', 57), ('rel32', 64), ('rel32', 85)]) or
@@ -282,6 +283,14 @@ REFILL_STREAM_TEMPLATE = bytes.fromhex("53515289c1837808007505e800000000f6410d20
 FLUSH_STREAM_TEMPLATE = bytes.fromhex("5351525689c131f6f6400c027515e800000000c70004000000b8ffffffffe983000000f6400d10744280600deff6400c020f846100000083780800745b8b58048b50088b4010e8000000003b41047412e800000000c7000c000000beffffffffeb3283f8ff753189c6eb2983780800742780600cef8b400485c0741189c2bb01000000f7da8b4110e80000000083f8ff750689c680490c208b4108890189f0c74104000000005e5a595bc3")
 
 
+READ_ITEMS_TEMPLATE = bytes.fromhex("56575589e583ec045052f6410c017516e800000000c7000400000031c080490c20e9dd0000000fafda85db750789d8e9cf00000083790800750789c8e800000000c745fc00000000f6410c400f848c00000089de8379040074228b790439f7760289f78b45f8017dfc89fb8b1129fee8000000000139017df829790485f60f84770000003b71147306f6410d04743f89f3f6410d04750d81fe00020000760580e7fe30db8b55f88b4110e80000000083f8ff750680490c20eb4185c0750680490c10eb370145f80145fc29c6eb8689c8e80000000085c07422e976ffffff8b75f88d141e89c8e8000000008806f6410c30750846ff45fc39d675e98b45fc31d2f775f489ec5d5f5ec3")
+
+# Observed Watcom 9.01 records: CODE offset, payload size, declared externals.
+SPLIT_MIXED_LAYOUTS = {
+    (17, 61, 112, 171, 209, 231): ((0, 175, 4), (175, 90, 6)),
+}
+
+
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
@@ -292,7 +301,8 @@ def extract_mixed_leaf(blob, symbol, declarations):
                  (13,): (STREAM_MODE_TEMPLATE,), (4, 55): (ALLOCATE_STREAM_TEMPLATE,),
                  (14, 51): (TEXT_BYTE_TEMPLATE,), (10, 41, 79): (READ_BYTE_TEMPLATE,),
                  (12, 34, 76, 120): (REFILL_STREAM_TEMPLATE,),
-                 (15, 71, 81, 137): (FLUSH_STREAM_TEMPLATE,)}
+                 (15, 71, 81, 137): (FLUSH_STREAM_TEMPLATE,),
+                 (17, 61, 112, 171, 209, 231): (READ_ITEMS_TEMPLATE,)}
     if data not in templates[tuple(item.offset for item in bindings)]:
         raise ValueError("Only observed zero-addend mixed instruction templates are qualified")
     return Mixed32Fragment(data, bindings)
@@ -312,6 +322,10 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
             type(expected_size) is not int or not 1 <= expected_size <= DATA_LEAF_LIMIT):
         raise ValueError("Expected DATA size must be a positive bounded integer")
     binding_symbols = list(dict.fromkeys(item.symbol for item in bindings)) if mixed else []
+    split_layout = SPLIT_MIXED_LAYOUTS.get(tuple(item.offset for item in bindings)) if mixed else None
+    external_batches = [(i, count) for i, (_, _, count) in enumerate(split_layout or ())
+                        if i == 0 or count != split_layout[i-1][2]]
+    expected_declarations = {0x80: 1, 0x8c: len(external_batches) if split_layout else 1, 0x91: 1}
     initialized_bytes = 0
     names, segments, publics, chunks = [""], [], [], []
     public_groups = []
@@ -347,7 +361,7 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                     raise ValueError("Qualified module must start with THEADR")
                 if tag in declarations:
                     declarations[tag] += 1
-                    if declarations[tag] != 1:
+                    if declarations[tag] > expected_declarations[tag]:
                         raise ValueError("Duplicate qualified module declaration record")
             if tag == 0x80:  # THEADR
                 if bindings is not None:
@@ -395,6 +409,11 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                     raise ValueError("Truncated LEDATA32 offset")
                 offset = int.from_bytes(data[at:at+4], "little")
                 payload = data[at+4:]
+                if split_layout:
+                    position = len(chunks)
+                    if (position >= len(split_layout) or segment != 1 or
+                            (offset, len(payload), len(externals)-1) != split_layout[position]):
+                        raise ValueError("Unexpected split CODE record placement or external prefix")
                 if expected_size is not None and len(payload) > expected_size-initialized_bytes:
                     raise ValueError("Initialized DATA exceeds the expected leaf bound")
                 chunks.append((segment, offset, payload))
@@ -438,20 +457,28 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                     if not value or type_index != 0 or value in externals:
                         raise ValueError("Unsupported external declaration")
                     externals.append(value)
+                if split_layout:
+                    batch = external_batches[declarations[0x8c]-1]
+                    if (len(chunks) != batch[0] or
+                            externals != [None]+binding_symbols[:batch[1]]):
+                        raise ValueError("Unexpected split external declaration batch")
             elif tag == 0x9d and bindings is not None:  # qualified FIXUPP32 form
                 if context is None or previous_tag != 0xa1:
                     raise ValueError("FIXUPP32 has no LEDATA context")
                 if mixed:
-                    expected = b"".join(bytes((0xe4 if item.kind == "abs32" else 0xa4,
-                                               item.offset, 0x56, binding_symbols.index(item.symbol)+1))
-                                        for item in bindings)
-                    if data != expected or externals != [None]+binding_symbols:
-                        raise ValueError("Unsupported wrapper FIXUPP32 sequence")
                     segment, offset, count = context
-                    if any(item.offset+4 > count for item in bindings):
-                        raise ValueError("Mixed operand lies outside LEDATA")
-                    fixups.extend((segment, offset+item.offset, item.symbol)
-                                  for item in bindings)
+                    local_bindings = [item for item in bindings
+                                      if offset <= item.offset and item.offset+4 <= offset+count]
+                    symbols = binding_symbols[:split_layout[len(chunks)-1][2]] if split_layout else binding_symbols
+                    if (not local_bindings or
+                            any(not 0 <= item.offset-offset <= 255 for item in local_bindings)):
+                        raise ValueError("Unsupported mixed LEDATA operand context")
+                    expected = b"".join(bytes((0xe4 if item.kind == "abs32" else 0xa4,
+                                               item.offset-offset, 0x56, binding_symbols.index(item.symbol)+1))
+                                        for item in local_bindings)
+                    if data != expected or externals != [None]+symbols:
+                        raise ValueError("Unsupported wrapper FIXUPP32 sequence")
+                    fixups.extend((segment, item.offset, item.symbol) for item in local_bindings)
                 elif absolute or target_relative:
                     operand = 36 if absolute else bindings[0].offset
                     encoded = bytes((0xe4 if absolute else 0xa4, operand, 0x56, 1))
@@ -509,9 +536,11 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
         if not length or not all(written):
             raise ValueError(f"Uninitialized {leaf_segment[1]} bytes")
         if bindings is not None:
-            if (len(chunks) != 1 or len(externals) != (len(binding_symbols)+1 if mixed else 2) or
-                    chunks[0][:2] != (code_index, 0) or
-                    any(count != 1 for count in declarations.values())):
+            valid_chunks = ([(segment, offset, len(payload)) for segment, offset, payload in chunks] ==
+                            [(code_index, offset, count) for offset, count, _ in split_layout]
+                            if split_layout else len(chunks) == 1 and chunks[0][:2] == (code_index, 0))
+            if (not valid_chunks or len(externals) != (len(binding_symbols)+1 if mixed else 2) or
+                    declarations != expected_declarations):
                 raise ValueError("Unexpected qualified external module shape")
             if absolute or target_relative or mixed:
                 members = (2, 3, 4) if target_relative and bindings[0].offset == 8 and len(segments) == 4 else (2, 3, 4, 5)

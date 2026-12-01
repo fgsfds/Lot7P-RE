@@ -2172,3 +2172,66 @@ about 17.1–152.6 continuous days remaining. The accepted 1,668 bytes at `6698ad4
 bytes/second. The earlier `8f2be69` to `35806f2` interval remains 140 bytes in
 1,316 seconds. These measured rates and the full instruction-byte uncertainty
 range update the previous estimate; future routine complexity can change it.
+
+The complete 265-byte stream item reader now qualifies in C under Watcom 9.01.
+It preserves unsigned 32-bit size multiplication, the zero-product return before
+division, buffered copying, direct-read rounding to 512-byte boundaries, refill,
+EOF/error changes, and the text path's low-byte store before its status test.
+Cursor and one-past endpoint arithmetic retain valid destination/buffer bounds
+under the existing read-helper contract. The ordinary assembly copy declaration
+uses EAX/EDX/EBX arguments and the original destination pointer return in EAX.
+Two empty register identities place the remaining count in ESI and text endpoint
+in EDX; the endpoint identity conservatively declares EDI unavailable. They
+emit no instructions, calls, or fixups. Independent C/ABI review accepted these
+contracts and the complete compiler template.
+
+This is the first qualified interleaved OMF leaf. The strict six-call profile
+accepts only 175- and 90-byte CODE payloads at offsets 0 and 175, with external
+batches of four then two. Call operands are 17/61/112/171/209/231. The first
+FIXUPP uses local offsets 17/61/112/171 and indices 1/2/3/4; the second uses
+local offsets 34/56 and indices 5/6. Each FIXUPP must immediately follow its
+CODE record. Full template, zero-addend, contiguous-public, empty-segment,
+DGROUP, operand bounds, and final complete fixup-set checks remain. This pins
+relocation-relevant record order, not every harmless declaration position.
+Existing qualified profiles retain their single-record requirement; a targeted
+fixture reaches and exercises that guard with an otherwise valid split.
+
+The copy helper is tracked outside the generic helper-layout table. Its CODE
+address is independently resolved from `COMMUNICATIONS_COPY_OFFSETS` and the
+same communications coordinates used by `verify_serial_buffers`, not from the
+reader's call operand. All four resolved targets (153025, 120986, 152684, and
+120933) contain the complete source-assembled 37-byte helper with SHA-256
+`ec802c5948e3fadafa0f5604100444f53e64602c9f993c3b04336813b3f249f7`.
+Qualification verifies those bytes, declared/stored CODE bounds, and absence of
+any intersecting LE write, including one starting before the helper. It then
+requires the canonical relative symbol/definition and matching call target.
+An independent verifier review accepted the record and resolver changes.
+Mutation tests cover all code/fixup bytes, record boundaries and contexts,
+external batches, callee bytes, bounds, overlapping writes, canonical call
+identity, and nonzero CODE file offsets. Resolver fixtures use a stubbed LE
+parser; they do not claim binary validation or DOS execution.
+
+All 190 fresh reference qualifications, five complete C-mode image hashes, and
+123 NASM-enabled tests pass (one C integration skip, with full C production
+acceptance run separately). All 50 registered C sources and declared headers
+match the index and staged compiler evidence byte for byte. Final evidence is
+retained under ignored `work/block-read-final-qualification/`,
+`work/block-read-final-build/`, `work/block-read-accepted-tests.log`, and
+`work/block-read-final-instruction-audit/`. Forty-two routine entries and eight
+data entries contribute 7,460 C instruction bytes plus 27,176 C data bytes,
+totaling 34,636 bytes (2.411870% of complete file sizes). Campaigns contain
+1,884 C instruction bytes and prologues contain 1,846. The listing audit records
+900,868 known assembly instruction bytes and 500,560 unclassified bytes,
+bounding remaining emitted instruction assembly at **99.178711–99.470504%**.
+Explicit NOPs remain included; accepted C has zero handwritten inline
+instruction bytes. Compiler jobs ran windowlessly and serially with each own
+process observed exited before the next; gameplay smoke was skipped.
+The block writer remains assembly with its focused compiler blocker recorded
+in `C-RESTORATION-ATTEMPTS.md`.
+
+At 2026-12-01T13:44:32+01:00, dated progress-rate extrapolation gives
+about 17.0–152.5 continuous days remaining. The accepted 1,668 C instruction bytes at
+`6698ad4` (2026-12-01 11:06:55 +01:00) versus the current 7,460 yields about
+0.612 bytes/second. The earlier `8f2be69` to `35806f2` interval remains
+140 bytes in 1,316 seconds. The estimate uses those measured rates and the full
+instruction-byte uncertainty range; future compiler cases can change it.

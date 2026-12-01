@@ -10,7 +10,7 @@ from pathlib import Path
 
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse
-from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups
+from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups, COMMUNICATIONS_COPY_OFFSETS
 
 
 def require_no_intersecting_fixups(pages, start, size):
@@ -111,6 +111,7 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/copy_bytes.asm": "lot7p_copy_bytes_",
     "src/game/raw_write_handle.asm": "lot7p_raw_write_handle_",
     "src/game/seek_handle.asm": "lot7p_seek_handle_",
     "src/game/errno_address.asm": "lot7p_errno_address_",
@@ -159,6 +160,27 @@ def printf_stream_target(blob, manifest, version, name):
     return address-data_start
 
 
+COPY_BYTES_SIZE = 37
+COPY_BYTES_SHA256 = "ec802c5948e3fadafa0f5604100444f53e64602c9f993c3b04336813b3f249f7"
+
+
+def copy_bytes_target(blob, version, name):
+    """Resolve the assembly copy leaf from the independent communications layout."""
+    if blob is None:
+        raise ValueError("Copy target qualification requires the pinned reference bytes")
+    mapping = MAP_LOAD_LAYOUT[version, name]
+    target = mapping[0]+mapping[3]+0x4bf1+COMMUNICATIONS_COPY_OFFSETS[version, name]
+    layout, pages, data_at = parse(blob)
+    if (target < 0 or target+COPY_BYTES_SIZE >
+            min(layout.code_size, layout.code_pages*4096, len(blob)-data_at)):
+        raise ValueError("Copy target lies outside the stored CODE object")
+    code = blob[data_at+target:data_at+target+COPY_BYTES_SIZE]
+    if hashlib.sha256(code).hexdigest() != COPY_BYTES_SHA256:
+        raise ValueError("Copy target bytes differ from the qualified assembly leaf")
+    require_no_intersecting_fixups(pages, target, COPY_BYTES_SIZE)
+    return target
+
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -178,6 +200,16 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             absolute_targets.append(dict(offset=12, symbol=binding.symbol,
                                          target_source=binding.target_source, target_object=2,
                                          target_offset=target, record_width=2))
+            continue
+        if binding.target_source == "src/game/copy_bytes.asm":
+            if (binding.kind != "rel32" or binding.define != "COPY_BYTES" or
+                    binding.symbol != "lot7p_copy_bytes_"):
+                raise ValueError("Copy call must use its canonical CODE symbol and definition")
+            target = copy_bytes_target(blob, version, name)
+            if defines.get(binding.define) != target-start:
+                raise ValueError("Copy call definition selects a different routine")
+            relative_targets.append(dict(offset=binding.offset, symbol=binding.symbol,
+                                         target_source=binding.target_source, code_offset=target))
             continue
         targets = [item for item in ENGINE_HELPER_LAYOUTS
                    if item["source"] == Path(binding.target_source).stem]

@@ -28,6 +28,60 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/read_stream_items.asm": {
+        "source": "src/c/read_stream_items.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_read_stream_items_",
+        "profile": "watcom-9.01",
+        "size": 265,
+        "sha256": "6395b9d9abedce459deef911b7ac473cb87d14533a782fa8057cb4c1bbdd519c",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 17,
+                "symbol": "lot7p_errno_address_",
+                "define": "ERRNO_ADDRESS",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 61,
+                "symbol": "lot7p_allocate_stream_buffer_",
+                "define": "ALLOCATE_STREAM_BUFFER",
+                "target_source": "src/game/allocate_stream_buffer.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 112,
+                "symbol": "lot7p_copy_bytes_",
+                "define": "COPY_BYTES",
+                "target_source": "src/game/copy_bytes.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 171,
+                "symbol": "lot7p_read_stream_handle_",
+                "define": "READ_STREAM_HANDLE",
+                "target_source": "src/game/read_stream_handle.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 209,
+                "symbol": "lot7p_refill_stream_",
+                "define": "REFILL_STREAM",
+                "target_source": "src/game/refill_stream.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 231,
+                "symbol": "lot7p_read_text_byte_",
+                "define": "READ_TEXT_BYTE",
+                "target_source": "src/game/read_text_byte.asm"
+            }
+        ]
+    },
     "src/game/flush_stream.asm": {
         "source": "src/c/flush_stream.c",
         "headers": [
