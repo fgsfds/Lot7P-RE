@@ -283,10 +283,11 @@ def extract_data_leaf(blob, symbol, *, expected_size=None):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
-    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4, 8, 15, 19, 24):
+    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4, 8, 15, 19, 24, 34):
         raise ValueError("Only one observed relative operand is qualified")
-    data = _read_leaf(blob, symbol, bindings, target_relative=bindings[0].offset in (8, 15, 19, 24))
-    shapes = {1: b"\xe9"+bytes(4),
+    data = _read_leaf(blob, symbol, bindings, target_relative=bindings[0].offset in (8, 15, 19, 24, 34))
+    shapes = {34: bytes.fromhex("51565589e583ec045089d68b530c83e23080630ccf8955fc89c24e85f67e1689d8e80000000089c183f8ff7408880a4280f90a75e583f9ff75143b55f87406f6430c207409c745f800000000eb03c602008b55fc8b45f809530c89ec5d5e59c3"),
+              1: b"\xe9"+bytes(4),
               15: bytes.fromhex("83f8307c0983f8397f0483e830c3e80000000083f8617c0983f8667f0483e857c3b810000000c3"),
               2: bytes.fromhex("52e80000000085c0741869106d4ec64181c239300000891089d0c1e81025ff7f00005ac3"),
               4: bytes.fromhex("5289c2e80000000085c0740289105ac3"),
@@ -518,10 +519,11 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                 overlay, at = index(data, at)
                 if at != len(data):
                     raise ValueError("Unexpected SEGDEF32 payload")
-                if mixed and tuple(item.offset for item in bindings) == (70, 108):
+                if ((mixed and tuple(item.offset for item in bindings) == (70, 108)) or
+                        (target_relative and bindings[0].offset == 34)):
                     expected_attributes = 0x29 if not segments else 0xa9
                     if data[0] != expected_attributes or names[overlay]:
-                        raise ValueError("Unexpected specifier segment attributes or overlay")
+                        raise ValueError("Unexpected qualified segment attributes or overlay")
                 segments.append((length, names[segment_name], names[kind], names[overlay]))
             elif tag == 0x91:  # PUBDEF32
                 group, at = index(data, 0)

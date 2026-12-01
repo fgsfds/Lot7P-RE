@@ -98,6 +98,11 @@ The 204-byte ESP-frame result and two related 10.5 variants reported E1122 for
 an illegal EBP constraint; those objects are failed-compilation diagnostics,
 not candidates. Removing that constraint gave the legal 9.01 result. Explicit
 register locals and pointer-association variants did not match either.
+The bounded 9.01 flat/time trial (`-4r -mf -fpc -s -ot -or`) emitted
+195 bytes; an explicit packet guard and original expression grouping emitted
+221. Both compiled without errors but kept an EBP frame at byte four instead
+of the original ESP-relative homes. Their evidence is in ignored
+`work/fli-byte-run-{flat,guard}901/`; this hypothesis is exhausted.
 
 The previously pinned 9.5b tools were missing and are now reproducible using
 [tool recovery](TOOLCHAIN-RECOVERY.md); both final hashes match the existing

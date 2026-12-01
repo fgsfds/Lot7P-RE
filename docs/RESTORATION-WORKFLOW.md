@@ -353,3 +353,21 @@ allocation and typed vararg slot accesses remain separate unresolved questions.
 The [Watcom auxiliary pragma reference](https://github.com/open-watcom/open-watcom-v2/blob/b97dd4e41d5565caf7a114202961235caa070836/docs/doc/cmn/pragma.gml)
 describes the modified-register contract. The pinned 9.01 object, rather than
 that later reference, establishes this routine's exact emitted code.
+
+## Stream line reader and incoming ECX
+
+The complete 96-byte line reader uses the established Watcom 9.01 486 profile.
+Its fourth C argument captures incoming ECX; the original assembly tests that
+value when the unsigned decrement/signed limit comparison prevents any byte
+read. `modify exact [eax edx]` preserves ECX while allowing the original EDX
+cursor result. This is the machine entry contract, not a new public fgets API.
+The byte-reader declaration allows only EAX modification, matching the accepted
+callee and its nested calls. No handwritten instructions are supplied.
+
+Its one TARGET-frame call operand is at byte 34. The extractor accepts only
+the complete observed 96-byte zero-addend template, one matching external and
+fixup, `_TEXT` attributes 0x29, four empty auxiliary segments with attributes
+0xa9, and empty overlays. Synthetic tests mutate every instruction/addend byte,
+fixup site/class/frame/target/count, segment attributes and overlays. These
+record fixtures supplement real four-edition qualification of the complete
+span, exact byte-reader destination, and absence of intersecting LE writes.

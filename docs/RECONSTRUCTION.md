@@ -3087,3 +3087,63 @@ bytes/second. The earlier `8f2be69` to `35806f2` interval remains 140 bytes in
 1,316 seconds. This updates the previous 17.0 to 151.5 day estimate with elapsed
 compiler recovery and unsuccessful engine research; no unaccepted bytes improve
 the rate. Future engine cases can change it.
+
+
+The complete stream line reader is now restored as 96 bytes of C-generated
+instructions in each of the four game images. The first pinned Watcom 9.01
+486-profile candidate matched its full instruction template. The C signature
+explicitly captures incoming ECX because the original tests it when the limit
+prevents any read; the entry preserves that register and permits EAX/EDX
+outputs. Unsigned decrement followed by the pinned signed view preserves
+32-bit wrap without signed overflow. The source saves and restores stream
+EOF/error flags, preserves partial-line/error behavior, and uses the accepted
+packed stream layout and byte-reader clobber contract. Independent review
+accepted these semantics and ABI.
+
+The single OMF TARGET-frame call is at byte 34. Review exposed an altered
+code-segment overlay that the initial new path accepted. The final binder
+pins code attributes 0x29, four empty auxiliary segments with attributes 0xa9,
+and empty overlays, as observed in the actual compiler object. Four synthetic
+fixture tests cover every instruction/addend byte, complete length, external
+fixup class/site/frame/target/count/symbol, and all segment attributes/overlays.
+These are parser rejection fixtures, not emulated behavior tests. Review
+accepted the correction. No compiler profile or assembly baseline changed.
+
+The NASM-enabled suite passes 194 tests with one optional C integration skip.
+The corrected strict binder re-extracts all 69 saved objects and repeats all
+266 reference qualifications, including the four complete line-reader spans,
+their exact read_stream_byte call destinations and zero intersecting LE writes.
+A fresh minimal source-only C production build without originals, verifier or
+LE parser matches all five complete hashes. All 69 C/header/object snapshots,
+isolated source hashes and complete src membership match current inputs.
+The fresh instruction audit covers all 2,658 used assembly invocations and
+compares every placed byte against the accepted complete images.
+Evidence is in ignored `work/line-reader-probe1/`,
+`work/line-reader-final-qualification/`,
+`work/line-reader-strict-requalification.json`,
+`work/line-reader-final-build/`, `work/line-reader-final-isolated/`,
+`work/line-reader-final-isolation.json`, `work/line-reader-tests.log`, and
+`work/line-reader-final-instruction-audit/`. DOSBox was used only for serialized
+windowless compiler jobs; no gameplay smoke was run and no compiler emulator
+remained live after the gates.
+
+Sixty-one complete routine entries and eight data entries now contribute
+16,792 C instruction bytes and 27,176 C data bytes, or 43,968 bytes total
+(3.061702% of complete file sizes). Campaigns use 4,217 C instruction bytes
+each and prologues 4,179 each. The audit identifies 891,536 remaining assembly
+instruction bytes and 500,560 unclassified bytes. Remaining assembly is
+**98.151329 to 98.808138%** of instruction bytes, including the launcher and
+explicit NOPs; accepted C contains zero handwritten inline instruction bytes.
+
+At 2026-12-01T18:46:06+01:00, the dated-rate extrapolation is approximately
+18.8 to 151.5 continuous days remaining, compared with the previous
+18.5 to 151.5 days at 2026-12-01T18:27:39+01:00. Growth from 1,668 accepted
+instruction bytes at `6698ad4` (2026-12-01T11:06:55+01:00) to
+16,792 gives 0.549 bytes/second. The latest 384 bytes since `88b39fc`
+(2026-12-01T17:50:53+01:00) give 0.116 bytes/second.
+The conservative rate is the slower of that interval and the earlier 140
+bytes in 1,316 seconds: 0.106 bytes/second. The low estimate uses known
+assembly and the broad rate; the high includes unclassified bytes and the
+conservative rate. Elapsed failed FLI research and tool recovery remain in
+the timing; unaccepted probes earn no C bytes. This remains an extrapolation,
+not a completion guarantee for the unresolved engine/compiler cases.
