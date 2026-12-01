@@ -40,6 +40,8 @@ The launcher remains assembly. All five complete hashes also match in C mode;
 this is an incremental mixed C/assembly build, not a completed C conversion.
 
 Compiler experiment status: [C restoration attempts](docs/C-RESTORATION-ATTEMPTS.md).
+The optional historical compiler route is reproducible through
+[pinned tool recovery](docs/TOOLCHAIN-RECOVERY.md).
 
 ## Build all complete images
 

@@ -81,3 +81,28 @@ it does not establish ES allocation across a branch join and indirect call.
 Next hypothesis: inspect the preserved scanner library member's pointer/segment
 model and varargs handling before another allocation variant. A credible probe
 must address both the selector lifetime and the defined argument-slot accesses.
+
+## FLI byte-run decoder
+
+The complete decoder remains assembly: 200 bytes in retail editions, 190 in
+patched editions. All four original spans match, no LE writes intersect them,
+the retail 10-byte stack-check wrappers resolve to stack_probe, and the actual
+dispatcher passes 200 lines. Preserve the control-128 no-advance case and the
+zero-length repeat's input advance. Evidence is in ignored
+`work/fli-frame-research/EVIDENCE.JSON` and `work/fli-byte-run-candidates/`.
+
+Legal baseline probes emitted 201 bytes with Watcom 10.5 size flags, 185 with
+9.01, 227 with recovered 9.5b time flags and 212 with experimental 10.0 time
+flags. They differ in frame/parameter homes, register allocation and loop order.
+The 204-byte ESP-frame result and two related 10.5 variants reported E1122 for
+an illegal EBP constraint; those objects are failed-compilation diagnostics,
+not candidates. Removing that constraint gave the legal 9.01 result. Explicit
+register locals and pointer-association variants did not match either.
+
+The previously pinned 9.5b tools were missing and are now reproducible using
+[tool recovery](TOOLCHAIN-RECOVERY.md); both final hashes match the existing
+profile. The locally preserved 10.0 trial stays experimental scratch only.
+Next hypothesis: identify the matching original compiler/options or preserved
+FLI source before another allocation variant. In particular, distinguish the
+engine's ESP-relative parameter homes from the accepted runtime-library EBP
+frames. No decoder probe is registered or earns C attribution.

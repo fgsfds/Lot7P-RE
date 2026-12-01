@@ -3028,3 +3028,62 @@ The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 These actual checkpoints include elapsed failed scanner research and update the
 previous 16.2 to 151.5 day estimate using the full instruction-byte uncertainty
 interval; future cases can change the rate.
+
+The engine FLI byte-run decoder remains assembly after bounded source/compiler
+research. Legal baseline candidates emitted 201 bytes under Watcom 10.5 size
+flags, 185 under 9.01, 227 under 9.5b time flags and 212 under experimental 10.0
+time flags, against the original patched 190-byte function. Several EBP-identity
+variants left objects but reported compiler error E1122; those are diagnostics
+from failed compilations and cannot qualify. Source/flags, full objects, first
+mismatches and original-reference evidence remain under ignored
+`work/fli-byte-run-candidates/`, `work/fli-byte-run-probe1/` through `probe4/`,
+`work/fli-frame-research/EVIDENCE.JSON`, and the named 9.5b/10.0 probe folders.
+The exact 200-byte retail and 190-byte patched spans, absent intersecting LE
+writes, retail stack-check targets and dispatcher line count 200 are verified.
+No decoder C fragment is registered or counted. Its next compiler/source
+hypothesis is in [C restoration attempts](C-RESTORATION-ATTEMPTS.md).
+
+The missing optional 9.5b research tools are now reproducible with
+`tools/recover_watcom95b.py`. Original local media and the existing unpacker and
+emulator must pass their pinned hashes before a fresh destination is created.
+Only fixed media members are read. Two serial windowless DOSBox phases unpack
+and apply the original A/B patches noninteractively. The lexical destination
+is checked with lstat before resolve, so existing dangling links are rejected.
+Both final tool hashes must match the existing LEGACY_TOOL_HASHES before either
+canonical binw output is written; a success receipt follows. The caller retains
+the workspace-wide compiler/DOSBox lease. There is no installer or network
+access in the tool, and the production profiles and flags are unchanged.
+
+A real-media rerun in `work/toolchain-95b-verified/` reproduced compiler SHA-256
+`5e6a7b26b2016eb979ead2d6874100aed9da1ddee1047a7a104824f8afbd19dc` and runtime
+`580f164bd05b438262267a7e03984529b56e3096ee158d5d2b0e6f159520d4c3`.
+The archive SHA-256 is
+`7844d74f6f6f3ce95c7a0c92f7393c5d8fa200ecf26e5069ba7e93051e21672f`.
+Independent review accepted the corrected recovery path and separately checked
+the real outputs. Nine host-side fixtures use synthetic media and stub process
+execution; they cover input pins, existing and dangling output paths, selected
+media, noninteractive sequencing, failed unpacking and failed compiler/runtime
+publication. The link fixture stubs filesystem metadata, not Windows link
+creation. The real-media rerun verifies actual DOS execution separately.
+All 190 NASM-enabled tests pass with one optional C integration skip; evidence
+is in `work/fli-toolchain-tests.log`, `work/recover95-target-tests.log` and
+`work/toolchain-95b-verified.log`. Both DOSBox phase statuses are OK and no
+DOSBox process remained. Gameplay smoke was skipped.
+
+This checkpoint adds no C instruction or data bytes. Every current production
+source/header/object snapshot and exact source-tree membership still matches
+the last accepted C build at `88b39fc`; its five pinned C-mode image hashes
+remain the production evidence. The full test suite also repeats the isolated
+assembly image build. Current accepted attribution remains 16,408 C instruction
+bytes plus 27,176 C data bytes, with 891,920 known assembly instruction bytes and
+500,560 unclassified bytes. Remaining assembly is **98.193604 to 98.835394%** of
+emitted instruction bytes across all five outputs, including explicit NOPs and
+zero handwritten inline instruction bytes in accepted C.
+
+At 2026-12-01T18:27:39+01:00, dated progress-rate extrapolation gives about
+18.5 to 151.5 continuous days remaining. Accepted instruction growth from 1,668
+bytes at `6698ad4` (2026-12-01T11:06:55+01:00) to 16,408 gives 0.557
+bytes/second. The earlier `8f2be69` to `35806f2` interval remains 140 bytes in
+1,316 seconds. This updates the previous 17.0 to 151.5 day estimate with elapsed
+compiler recovery and unsuccessful engine research; no unaccepted bytes improve
+the rate. Future engine cases can change it.
