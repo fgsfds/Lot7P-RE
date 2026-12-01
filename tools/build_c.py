@@ -29,6 +29,29 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/ascii_to_integer.asm": {
+        "source": "src/c/ascii_to_integer.c",
+        "symbol": "lot7p_ascii_to_integer_",
+        "profile": "watcom-9.01",
+        "size": 81,
+        "sha256": "5b51c1454152441b4b3075c80b7178da5617075fdaebbbb84f7e36d856f15c5b",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 12,
+                "symbol": "_lot7p_character_class",
+                "define": "CHARACTER_CLASS_TABLE",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 46,
+                "symbol": "_lot7p_character_class",
+                "define": "CHARACTER_CLASS_TABLE",
+                "target_source": "src/game/shared_data.asm"
+            }
+        ]
+    },
     "src/game/scan_skip_whitespace.asm": {
         "source": "src/c/scan_skip_whitespace.c",
         "symbol": "lot7p_scan_skip_whitespace_",

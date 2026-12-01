@@ -133,6 +133,10 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('abs32', 12), ('abs32', 46)]:
+        if len({(item.symbol, item.define, item.target_source) for item in bindings}) != 1:
+            raise ValueError("Decimal parser requires two identical character-table bindings")
+        return bindings
     if operands == [('abs32', 6), ('abs32', 24), ('rel32', 46), ('abs32', 55), ('abs32', 65)]:
         identities = [(item.symbol, item.define, item.target_source) for item in bindings]
         if (identities[1] != identities[3] or identities[1] != identities[4] or
@@ -308,6 +312,9 @@ def extract_absolute_leaf(blob, symbol, declarations):
     return Abs32Fragment(data, bindings)
 
 
+ASCII_INTEGER_TEMPLATE = bytes.fromhex("5351528a10fec20fb6d2f6820000000002740340ebed8a0880f92b740580f92d75014031db8a10fec20fb6d2f6820000000020740f6bdb0a31d28a1001d34083eb30ebe180f92d7502f7db89d85a595bc3")
+
+
 SCAN_WHITESPACE_TEMPLATE = bytes.fromhex("53515289c331c989d8ff1389c2fec00fb6c0f6800000000002740341ebe9f6431002750789d089daff530489c85a595bc3")
 
 
@@ -404,7 +411,7 @@ SPLIT_MIXED_LAYOUTS = {
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
-    templates = {(20,): (SCAN_WHITESPACE_TEMPLATE,), (23, 33): (FORMAT_BUFFER_TEMPLATE,), (9, 22, 27): (SCAN_WRAPPER_TEMPLATE,),
+    templates = {(12, 46): (ASCII_INTEGER_TEMPLATE,), (20,): (SCAN_WHITESPACE_TEMPLATE,), (23, 33): (FORMAT_BUFFER_TEMPLATE,), (9, 22, 27): (SCAN_WRAPPER_TEMPLATE,),
                  (31, 57, 64, 85): (FORMAT_STREAM_TEMPLATE,), (12, 26): (PRINT_TEMPLATE,),
                  (4,): (OPEN_STREAM_TEMPLATE, UNBUFFERED_BYTE_TEMPLATE),
                  (9, 18): (CLOSE_STREAM_TEMPLATE,), (8,): (TELL_STREAM_TEMPLATE,),

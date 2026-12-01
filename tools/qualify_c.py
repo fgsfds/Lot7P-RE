@@ -426,18 +426,23 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     stream_globals = None
     handle_globals = None
     dos_error_globals = None
+    character_class_target = None
     for binding in fragment.bindings:
         if binding.define == "CHARACTER_CLASS_TABLE":
-            if (binding.kind, binding.symbol, binding.target_source) != (
-                    "abs32", "_lot7p_character_class", "src/game/shared_data.asm"):
+            group = [item for item in fragment.bindings if item.define == binding.define]
+            if any((item.kind, item.symbol, item.target_source) != (
+                    "abs32", "_lot7p_character_class", "src/game/shared_data.asm") for item in group):
                 raise ValueError("Character table requires its canonical symbol and source")
-            manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
-            target = runtime_character_class_target(blob, manifest, version, name)
+            if character_class_target is None:
+                manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+                character_class_target = runtime_character_class_target(blob, manifest, version, name)
+            target = character_class_target
             if (edition.get("values", {}).get(binding.define) != target or
                     (binding.define in defines and defines[binding.define] != target)):
                 raise ValueError("Character-table definition differs from its independent anchor")
-            fields.append(dict(symbol=binding.define, target=2, width=2, delta=None,
-                               sites=[binding.offset]))
+            if not any(field["symbol"] == binding.define for field in fields):
+                fields.append(dict(symbol=binding.define, target=2, width=2, delta=None,
+                                   sites=[item.offset for item in group]))
             defines[binding.define] = target
             expected[binding.offset] = (2, target, 2)
             absolute_targets.append(dict(offset=binding.offset, symbol=binding.symbol,

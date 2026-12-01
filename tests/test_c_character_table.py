@@ -4,12 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from tempfile import TemporaryDirectory
 import sys
 import unittest
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 import qualify_c as q
-from omf_leaf import SCAN_WHITESPACE_TEMPLATE,extract_mixed_leaf
+from omf_leaf import SCAN_WHITESPACE_TEMPLATE,ASCII_INTEGER_TEMPLATE,extract_mixed_leaf,mixed32_bindings
 from test_c_stream_global_records import single_leaf
 from test_c_abs32 import absolute
 from test_c_leaf_omf import record
@@ -85,6 +86,50 @@ class CharacterTableTests(unittest.TestCase):
             with self.subTest(field=field,value=value),self.assertRaises(ValueError):resolve(args)
         args=fixture();args[1]["images"][0]["sha256"]="wrong"
         with self.assertRaises(ValueError):resolve(args,seal=False)
+
+    def test_decimal_parser_complete_object_and_repeated_identity(self):
+        bindings=[dict(kind="abs32",offset=site,symbol="_lot7p_character_class",define="CHARACTER_CLASS_TABLE",target_source="src/game/shared_data.asm") for site in (12,46)]
+        fix=bytes.fromhex("e40c5601e42e5601")
+        def object_bytes(code=READER,fixup=fix):
+            return absolute(code=code,fixup=fixup,external="_lot7p_character_class")
+        self.assertEqual(ASCII_INTEGER_TEMPLATE,READER)
+        fragment=extract_mixed_leaf(object_bytes(),"convert_",bindings)
+        self.assertEqual(fragment.bind({"CHARACTER_CLASS_TABLE":3800})[46:50],(3800).to_bytes(4,"little"))
+        for i in range(81):
+            bad=bytearray(READER);bad[i]^=1
+            with self.subTest(code=i),self.assertRaises(ValueError):extract_mixed_leaf(object_bytes(bytes(bad)),"convert_",bindings)
+        for i in range(8):
+            bad=bytearray(fix);bad[i]^=1
+            with self.subTest(fixup=i),self.assertRaises(ValueError):extract_mixed_leaf(object_bytes(fixup=bytes(bad)),"convert_",bindings)
+        for bad in (b"",fix[:4],fix[4:],fix+fix,fix[4:]+fix[:4]):
+            with self.subTest(fixup=bad),self.assertRaises(ValueError):extract_mixed_leaf(object_bytes(fixup=bad),"convert_",bindings)
+        for key,value in (("symbol","wrong_"),("define","OTHER_TABLE"),("target_source","src/game/other.asm"),("kind","rel32"),("offset",47)):
+            with self.subTest(key=key),self.assertRaises(ValueError):mixed32_bindings([bindings[0],dict(bindings[1],**{key:value})])
+        for bad in (READER[:-1],READER+b"\x90"):
+            with self.assertRaises(ValueError):extract_mixed_leaf(object_bytes(bad),"convert_",bindings)
+
+    def test_decimal_full_qualification_groups_both_table_sites(self):
+        # Full qualification path with synthetic image/layout, registry,
+        # manifest and mapping metadata. LE parsing is stubbed; byte, binding,
+        # table/reader and relocation comparison checks run normally.
+        args=fixture();blob,manifest,layout,pages,data_at=args
+        digest=hashlib.sha256(blob).hexdigest();manifest["images"][0].update(size=len(blob),sha256=digest)
+        assembly="src/game/ascii_to_integer.asm"
+        field=dict(symbol="CHARACTER_CLASS_TABLE",target=2,width=2,delta=None,sites=[12,46])
+        edition=dict(version=EDITION[0],name=EDITION[1],values={"CHARACTER_CLASS_TABLE":3800},calls={},types={})
+        row=dict(source="ascii_to_integer",size=81,offset=100,fields=[field],editions=[edition])
+        bindings=[dict(kind="abs32",offset=site,symbol="_lot7p_character_class",define="CHARACTER_CLASS_TABLE",target_source="src/game/shared_data.asm") for site in (12,46)]
+        fragment=extract_mixed_leaf(absolute(code=READER,fixup=bytes.fromhex("e40c5601e42e5601"),external="_lot7p_character_class"),"convert_",bindings)
+        with TemporaryDirectory(prefix="lot7p-decimal-qualification-")as temporary:
+            root=Path(temporary);(root/EDITION[0]).mkdir();(root/EDITION[0]/EDITION[1]).write_bytes(blob)
+            with patch.dict(q.TARGETS,{EDITION:digest}),patch.dict(q.MAP_LOAD_LAYOUT,{EDITION:(0,0,0,0x40c4)}),patch.dict(q.REPLACEMENTS,{assembly:{"kind":"code"}}),patch.object(q,"ENGINE_HELPER_LAYOUTS",[row]),patch.object(q,"parse",return_value=(layout,pages,data_at)),patch.object(Path,"read_text",return_value=json.dumps(manifest)):
+                rows=q.qualify(root,{assembly:fragment})
+                self.assertEqual(rows[0]["le_fixups"],[dict(offset=site,target_object=2,target_offset=3800,record_width=2)for site in (12,46)])
+                self.assertEqual([x["offset"]for x in rows[0]["omf_abs32_targets"]],[12,46])
+                for changes in (dict(defines={"CHARACTER_CLASS_TABLE":3801}),dict(fields=[dict(field,sites=[12])]),dict(fields=[dict(field,width=4)])):
+                    before=deepcopy(edition);edition.update(changes)
+                    with self.subTest(changes=changes),self.assertRaises(ValueError):q.qualify(root,{assembly:fragment})
+                    edition.clear();edition.update(before)
 
     def test_mixed_binding_canonical_symbol_source_and_field(self):
         obj,bindings,_=single_leaf(SCAN_WHITESPACE_TEMPLATE,(("abs32",20),))

@@ -290,7 +290,26 @@ The whitespace reader qualifies one absolute operand at offset 20 with the
 complete 49-byte zero-addend template and TARGET-frame FIXUPP32 payload
 `E4 14 56 01`. Its canonical external is `_lot7p_character_class`, from
 `src/game/shared_data.asm` source offset 3728. Qualification checks all 257
-stored table bytes and two independent uses in the complete 81-byte decimal
+stored table bytes and both uses in the pinned original 81-byte decimal
 reader, including both width-2 DATA relocations. Table and reader bounds,
 intersecting/duplicate writes, declared values and effective definitions must
 agree. The table declaration is external and adds no C data attribution.
+
+## Signed decimal parser and repeated table binding
+
+The complete 81-byte `ascii_to_integer` routine uses the established Watcom
+9.01 486-target profile. Whitespace indexing wraps to an unsigned byte before
+widening; an optional sign precedes unsigned modulo-2^32 accumulation and
+negation. A compile-time assertion pins the compiler's unsigned-to-signed bit
+view for the return. Empty DL/EDX and EBX identities constrain allocation and
+supply no instructions.
+
+Its only two OMF operands are absolute locations 12 and 46 with the same
+external symbol, definition and source. The exact 81-byte zero-addend template
+and FIXUPP32 sequence `E4 0C 56 01 E4 2E 56 01` are required. Qualification
+resolves the shared table once and groups both sites in the existing width-2
+DATA field. It compares the complete original reader, both LE records, and
+the independently placed and hashed 257-byte table. This remains sufficient
+when the accepted C leaf is the decimal reader itself; it does not assume a
+second independent reader routine. Existing single-use whitespace binding and
+all other qualified shapes keep their original checks.

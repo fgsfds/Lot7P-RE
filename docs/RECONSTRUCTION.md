@@ -2829,3 +2829,72 @@ The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 These actual checkpoints include elapsed investigation and update the previous
 16.0 to 151.7 day estimate using the full instruction-byte uncertainty interval;
 future cases can change the rate.
+
+The complete 81-byte signed decimal parser now qualifies as C. It skips input
+whitespace, consumes an optional sign and accumulates digits modulo 2^32.
+Unsigned multiplication, addition, subtraction and negation preserve overflow
+without signed undefined behavior. The signed return uses the pinned compiler's
+bit-preserving unsigned-to-int conversion, guarded by compile-time width and
+INT32_MIN assertions. The low-byte classifier index wraps 0xff to zero before
+widening, as in the original. The observed audio-configuration caller keeps EDX
+live across this call and stores EAX directly; the accepted object preserves
+EBX, ECX and EDX.
+
+The established Watcom 9.01 486 profile emits the original XOR/MOV widening.
+Late accumulator initialization recovered the complete instruction order but
+initially swapped EBX and EDX. Empty DL/EDX identities for the whitespace index
+and an empty EBX identity for the accumulator recover exact allocation. These
+compiler declarations supply no machine instructions. A bounded independent
+allocation trial matched all 81 raw bytes after the initial three probes;
+strict object extraction then reproduced the full match.
+
+The exact OMF form contains one external and repeated absolute operands at
+12 and 46, with payload `E4 0C 56 01 E4 2E 56 01`. Both declarations must share
+symbol, definition and canonical source. Qualification resolves the complete
+257-byte shared table once and groups both width-2 DATA sites in the original
+field. It checks the pinned original reader's full bytes and both LE tuples
+against the independently placed and hashed table; accepting this C reader
+does not require inventing a second reader anchor. The existing single-use
+whitespace form retains its checks. The table remains assembly data and adds
+no C data attribution. Assembly source and the static manifest are unchanged.
+
+Independent C/ABI and verifier review accepted the frozen patch. New regression
+fixtures mutate every parser instruction/fixup byte, repeated identities,
+missing/reordered/duplicate fixups, operand kinds/offsets, complete lengths,
+grouped field sites/widths and conflicting definitions. The complete
+qualification-path fixture uses synthetic image/layout, mapping, registry and
+manifest metadata with stubbed LE parsing; extraction, binding and byte/record
+checks run normally. Actual all-edition qualification is separate.
+
+All 254 fresh reference qualifications pass. The NASM-enabled suite ran 176
+tests with one optional C integration skip. Separate production acceptance used
+a recorded minimal source copy without originals, verifier or LE parser and
+matched all five complete hashes. All 66 C source/header/object snapshots and
+isolated source hashes match current inputs. Evidence is retained under ignored
+`work/ascii-integer-probe1/` through `work/ascii-integer-probe3/`,
+`work/decimal-allocation-research/EVIDENCE.JSON`,
+`work/ascii-integer-candidates/CALLERS.JSON`, `work/ascii-integer-production-probe/`,
+`work/ascii-integer-final-qualification2/`, `work/ascii-integer-final-build/`,
+`work/ascii-integer-final-isolated/`, `work/ascii-integer-final-isolation.json`,
+`work/ascii-integer-tests.log`, and `work/ascii-integer-final-instruction-audit/`.
+An initial qualification command failed before compilation because of a mistyped
+emulator path; the corrected run used a fresh evidence directory.
+
+Fifty-eight routine entries and eight data entries now contribute 15,452 C
+instruction bytes plus 27,176 C data bytes: 42,628 bytes or 2.968391% of complete
+file sizes. The new parser adds 81 instruction bytes per game, 324 across all
+four images. Campaigns contain 3,882 C instruction bytes and prologues 3,844.
+The fresh audit records 892,876 known assembly instruction bytes and 500,560
+unclassified bytes. Remaining assembly is **98.298852 to 98.903249%** of emitted
+instruction bytes across all five outputs, including explicit NOPs. Accepted C
+contains zero handwritten inline instruction bytes. Compiler jobs ran serially
+and windowlessly; each owned DOSBox process exited before the next. No DOSBox
+process remained after acceptance. Gameplay smoke was skipped.
+
+At 2026-12-01T17:15:53+01:00, dated progress-rate extrapolation gives about
+16.6 to 151.6 continuous days remaining. Growth from 1,668 C instruction bytes
+at `6698ad4` (2026-12-01T11:06:55+01:00) to 15,452 gives 0.623 bytes/second.
+The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
+These actual checkpoints include elapsed investigation and update the previous
+16.4 to 151.6 day estimate using the full instruction-byte uncertainty interval;
+future cases can change the rate.
