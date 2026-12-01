@@ -11,7 +11,7 @@ from pathlib import Path
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse
 from omf_leaf import FADE_TICK_TEMPLATE
-from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups, COMMUNICATIONS_COPY_OFFSETS
+from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups, COMMUNICATIONS_COPY_OFFSETS, RUNTIME_GLOBALS
 
 
 def require_no_intersecting_fixups(pages, start, size):
@@ -807,6 +807,35 @@ def runtime_error_text_targets(blob, manifest, version, name):
     return {'UNKNOWN_MUSIC_DEVICE_NAME':unknown,'MUSIC_DEVICE_NAMES':table-data_start}
 
 
+RUNTIME_VECTOR_SERVICE_TEMPLATE=bytes.fromhex('5289da803d00000000027217803d0000000008770e1e8ed988c1b004b425cd211feb081e8ed9b425cd211f5ac3')
+
+
+def runtime_vector_service_target(blob, version, name):
+    """Validate the complete runtime vector service at entry+0x283 and both mode uses."""
+    identity=TARGETS.get((version,name))
+    if blob is None or identity is None or hashlib.sha256(blob).hexdigest()!=identity or (version,name) not in RUNTIME_GLOBALS:
+        raise ValueError('Runtime vector service requires a pinned reference and globals')
+    layout,pages,data_at=parse(blob);target=layout.entry+0x283
+    if not 0<=target<=min(layout.code_size,len(blob)-data_at)-45:
+        raise ValueError('Runtime vector service outside CODE')
+    mode=RUNTIME_GLOBALS[version,name][0]+34
+    if type(mode) is not int or not 0<=mode<=0xffff or mode>=layout.data_size:
+        raise ValueError('Runtime vector mode outside its DATA target width')
+    if layout.data_pages<1 or not 1<=layout.final_page_size<=4096:
+        raise ValueError('Invalid runtime vector DATA pages')
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    if stored>layout.data_size or data_at+layout.code_pages*4096+stored>len(blob) or mode>=stored:
+        raise ValueError('Runtime vector mode outside stored DATA')
+    code=bytearray(RUNTIME_VECTOR_SERVICE_TEMPLATE)
+    for site in (5,14):code[site:site+4]=mode.to_bytes(4,'little')
+    if blob[data_at+target:data_at+target+45]!=code:
+        raise ValueError('Complete runtime vector service differs')
+    expected={site:(2,mode,2) for site in (5,14)}
+    compare_fixups(pages,target,45,expected,'runtime vector service')
+    require_expected_intersecting_fixups(pages,target,45,expected,unique=True)
+    return target
+
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -818,6 +847,14 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     fade_state = None
     runtime_error_text = None
     for binding in fragment.bindings:
+        if row.get('source')=='runtime_vector_set':
+            if (binding.kind,binding.offset,binding.symbol,binding.define,binding.target_source)!=('rel32',4,'lot7p_runtime_set_interrupt_vector_','FUNCTION_2586B','src/game/runtime_entry.asm'):
+                raise ValueError('Runtime vector wrapper requires its canonical service binding')
+            target=runtime_vector_service_target(blob,version,name)
+            if defines.get(binding.define)!=target-start:
+                raise ValueError('Runtime vector wrapper selects a different service entry')
+            relative_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,code_offset=target))
+            continue
         if row.get('source')=='music_device_name':
             canonical=RUNTIME_ERROR_TEXT_SYMBOLS.get(binding.define)
             if canonical is None or (binding.symbol,binding.target_source,binding.offset)!=canonical or binding.kind!='abs32':

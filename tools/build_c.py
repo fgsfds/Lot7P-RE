@@ -32,6 +32,22 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/runtime_vector_set.asm": {
+        "source": "src/c/runtime_vector_set.c",
+        "symbol": "lot7p_runtime_vector_set_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 12,
+        "sha256": "14d2627bd27d32ae6a50e5e74bf142ed5523a0e94ee4687b43d52aee8433dd6f",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 4,
+                "symbol": "lot7p_runtime_set_interrupt_vector_",
+                "define": "FUNCTION_2586B",
+                "target_source": "src/game/runtime_entry.asm"
+            }
+        ]
+    },
     "src/game/music_device_name.asm": {
         "source": "src/c/runtime_error_string.c",
         "symbol": "lot7p_runtime_error_string_",

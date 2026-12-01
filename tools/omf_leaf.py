@@ -527,6 +527,7 @@ def music_tail_record_shape(symbol, external):
 
 VOICE_FRAME_CALL_TEMPLATE=bytes.fromhex('5589e5e80000000089ec5dc3')
 VOICE_FRAME_CALL_PUBLIC='lot7p_music_operation_320a8_'
+VOICE_FRAME_CALL_PUBLICS=(VOICE_FRAME_CALL_PUBLIC,'lot7p_runtime_vector_set_')
 
 
 def voice_frame_call_record_shape(symbol, external):
@@ -702,7 +703,7 @@ def extract_mixed_leaf(blob, symbol, declarations):
     if tuple((b.kind,b.offset) for b in bindings)==(('rel32',13),('rel32',20)):
         check_legacy_flat_records(blob,voice_pair_record_shape(symbol,bindings[0].symbol))
         return Mixed32Fragment(VOICE_PAIR_TEMPLATE,bindings)
-    if symbol==VOICE_FRAME_CALL_PUBLIC and tuple((b.kind,b.offset) for b in bindings)==(('rel32',4),):
+    if symbol in VOICE_FRAME_CALL_PUBLICS and tuple((b.kind,b.offset) for b in bindings)==(('rel32',4),):
         check_legacy_flat_records(blob,voice_frame_call_record_shape(symbol,bindings[0].symbol))
         return Mixed32Fragment(VOICE_FRAME_CALL_TEMPLATE,bindings)
     if tuple((b.kind,b.offset) for b in bindings)==(('rel32',1),):

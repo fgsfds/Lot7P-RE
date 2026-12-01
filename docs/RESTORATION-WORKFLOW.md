@@ -692,3 +692,19 @@ pointer/LE changes, wrong order, missing/duplicate/overlapping writes, sliced
 parents and invalid DATA bounds fail. All four complete getter spans qualify
 before fresh source-only whole-image hashes. Referenced existing C data is not
 counted again; this entry contributes only 92 placed instruction bytes.
+
+## Complete interrupt-vector wrapper
+
+The complete 12-byte runtime vector wrapper uses the existing forced-frame
+profile and observed four-segment, 25-record call-module shape. Explicit ABI
+contracts pass full-width EAX, EBX and ECX values and permit EAX/ECX changes.
+The underlying service consumes AL, EBX and the low selector word; it restores
+EDX and DS and may change CL. The C call emits no argument-shuffling code.
+
+The canonical destination is the complete 45-byte service at LE entry+0x283 in
+runtime_entry.asm. Qualification pins every service byte and its two object-2,
+width-2 mode-field LE records at relative offsets five and fourteen. Both operands
+must select RUNTIME_GLOBALS stack base+34. CODE bounds, stored/virtual DATA bounds
+and all intersecting/duplicate writes are checked. The wrapper itself has no LE
+records. All four complete spans and relative targets qualify before fresh
+source-only hashes; the DOS service remains assembly and earns no C credit.

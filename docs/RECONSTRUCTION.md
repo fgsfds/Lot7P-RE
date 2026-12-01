@@ -4119,3 +4119,50 @@ conservative rate is the smaller of that and 140/1,316 seconds,
 0.088292 bytes/sec. Known ASM at the broad rate gives the lower estimate; known
 ASM plus unclassified bytes at the conservative rate gives the upper estimate.
 These are measured-rate estimates, not completion guarantees.
+
+
+The complete 12-byte runtime interrupt-vector wrapper is now C. Its first clean
+forced-frame probe matches all normalized bytes without register shuffling.
+The explicit public and external ABI declarations forward full EAX, EBX and ECX
+values, permitting EAX/ECX changes. The service consumes the low vector byte,
+full EBX offset and low selector word. It saves/restores EDX and DS, and its
+extender path can alter CL. Independent review accepted the register model and
+verified all four direct destinations. The existing exact 25-record/four-segment
+call-module shape now recognizes this additional canonical public. Both publics
+remain separately validated against their own canonical callee bindings.
+
+The target resolver validates all 45 bytes of runtime_entry.asm's vector service
+at the immutable LE entry+0x283 relation. Both DATA operands must select the
+runtime stack-base+34 mode byte, and both LE records must target object two with
+width two. Complete CODE and stored/virtual DATA bounds are checked, along with
+every intersecting write and duplicate source. A joint change to both encoded
+mode operands and their LE targets still fails the independent globals relation;
+a different entry fails the fixed target relation. Six new tests cover the full
+service, all bytes, malformed/duplicate/intersecting records, object/record widths,
+bounds and canonical source/symbol/definition selection. The actual module is
+fully pinned; the 45-byte service remains assembly and is not attributed to C.
+
+All 354 fresh qualifications and 91 C/header/object snapshots pass. A fresh
+minimal current-source C build without originals, verifier or LE parser matches
+all five pinned full hashes with the same seven profiles. The NASM-enabled suite
+runs 300 tests with one optional C integration skip, covered by the separate C
+build. The full instruction audit reassembles 2,658 manifest invocations and
+verifies every placement. Production has 83 complete C routine registrations
+and eight C data registrations: 22,536 instruction bytes plus 27,176 data bytes,
+49,712 total (3.461684% of 1,436,064 complete-file bytes). Campaigns
+have 5,653 C instruction bytes each, prologues 5,615 each. Known remaining ASM is
+885,808 instruction bytes, and 500,544 bytes remain unclassified as code/data/
+padding. Remaining assembly including inline and launcher is bounded by
+97.519002% to 98.400441%; handwritten C inline instruction bytes remain zero.
+DOSBox Staging compiles were windowless, with every owned process reaped before
+the next launch. Gameplay smoke tests were skipped as requested.
+
+At 2026-12-02T00:19:58+01:00, whole-goal extrapolation is 23.4 to 351.3 continuous
+work days, versus 22.9 to 181.7 at 2026-12-02T00:02:01+01:00. The broad rate is
+(22,536 - 1,668) placed instruction bytes over elapsed seconds since 6698ad4 at
+2026-12-01T11:06:55+01:00, 0.438560 bytes/sec. The latest 48 placed bytes
+since 803a72b at 2026-12-02T00:02:27+01:00 give 0.045671 bytes/sec, including
+ABI/service investigation, tests and all acceptance work. The conservative rate
+is the smaller of that and 140/1,316 seconds, 0.045671 bytes/sec. Known ASM at
+the broad rate gives the lower estimate; known ASM plus unclassified bytes at
+the conservative rate gives the upper estimate. These are extrapolations.
