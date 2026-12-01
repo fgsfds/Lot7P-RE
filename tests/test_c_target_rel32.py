@@ -21,6 +21,40 @@ def wrapper(**kwargs):
 
 
 class TargetFrameRelativeTests(unittest.TestCase):
+    def test_stream_emitter_target_frame_and_rejections(self):
+        def stream_object(**kwargs):
+            blob = absolute(group=bytes.fromhex("0aff02ff03ff04"), **kwargs)
+            records, cursor, segments = [], 0, 0
+            while cursor < len(blob):
+                length = int.from_bytes(blob[cursor+1:cursor+3], "little") + 3
+                if blob[cursor] == 0x99:
+                    segments += 1
+                if not (blob[cursor] == 0x99 and segments == 5):
+                    records.append(blob[cursor:cursor+length])
+                cursor += length
+            return b"".join(records)
+
+        code = bytes.fromhex("5389c389d08b13e800000000ff43105bc3")
+        binding = [dict(offset=8, symbol="writer_", define="WRITER",
+                        target_source="src/game/writer.asm")]
+        blob = stream_object(code=code, fixup=bytes.fromhex("a4085601"), external="writer_")
+        fragment = extract_relocatable_leaf(blob, "convert_", binding)
+        self.assertEqual(fragment.data, code)
+        with self.assertRaises(ValueError):
+            extract_relocatable_leaf(absolute(code=code, fixup=bytes.fromhex("a4085601"),
+                                              external="writer_"), "convert_", binding)
+        self.assertEqual(fragment.bind({"WRITER": 100})[8:12], (88).to_bytes(4, "little"))
+        with self.assertRaises(ValueError):
+            extract_leaf(blob, "convert_")
+        for fixup in ("a4095601", "e4085601", "a4085602", "a408160201", "a4085601a4085601"):
+            with self.subTest(fixup=fixup), self.assertRaises(ValueError):
+                extract_relocatable_leaf(stream_object(code=code, fixup=bytes.fromhex(fixup),
+                                                  external="writer_"), "convert_", binding)
+        for changed in (code+b"\x90", code[:8]+b"\x01"+code[9:], b"\x90"+code[1:]):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                extract_relocatable_leaf(stream_object(code=changed, fixup=bytes.fromhex("a4085601"),
+                                                  external="writer_"), "convert_", binding)
+
     def test_exact_wrapper_binding_and_immutable_template(self):
         fragment = extract_relocatable_leaf(wrapper(), "convert_", BINDING)
         self.assertEqual(len(fragment), 27)

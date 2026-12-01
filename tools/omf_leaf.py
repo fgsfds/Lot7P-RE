@@ -185,12 +185,13 @@ def extract_data_leaf(blob, symbol, *, expected_size=None):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
-    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4, 19):
+    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4, 8, 19):
         raise ValueError("Only one observed relative operand is qualified")
-    data = _read_leaf(blob, symbol, bindings, target_relative=bindings[0].offset == 19)
+    data = _read_leaf(blob, symbol, bindings, target_relative=bindings[0].offset in (8, 19))
     shapes = {1: b"\xe9"+bytes(4),
               2: bytes.fromhex("52e80000000085c0741869106d4ec64181c239300000891089d0c1e81025ff7f00005ac3"),
               4: bytes.fromhex("5289c2e80000000085c0740289105ac3"),
+              8: bytes.fromhex("5389c389d08b13e800000000ff43105bc3"),
               19: bytes.fromhex("5189d183fb0a750a85c07d06f7d8c6022d42e80000000089c859c3")}
     if data != shapes[bindings[0].offset]:
         raise ValueError("Only observed zero-addend relative instruction templates are qualified")
@@ -374,9 +375,9 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                     fixups.extend((segment, offset+site, externals[index])
                                   for site, index in ((9, 1), (22, 2), (27, 3)))
                 elif absolute or target_relative:
-                    encoded = "e4245601" if absolute else "a4135601"
-                    operand = 36 if absolute else 19
-                    if data != bytes.fromhex(encoded) or len(externals) != 2:
+                    operand = 36 if absolute else bindings[0].offset
+                    encoded = bytes((0xe4 if absolute else 0xa4, operand, 0x56, 1))
+                    if data != encoded or len(externals) != 2:
                         raise ValueError("Unsupported TARGET-frame FIXUPP32 form")
                     segment, offset, count = context
                     if operand+4 > count:
@@ -435,10 +436,14 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                     any(count != 1 for count in declarations.values())):
                 raise ValueError("Unexpected qualified external module shape")
             if absolute or target_relative or mixed:
+                members = (2, 3, 4) if target_relative and bindings[0].offset == 8 else (2, 3, 4, 5)
+                expected_segments = [(0, "CONST", "DATA", ""), (0, "CONST2", "DATA", ""),
+                                     (0, "_DATA", "DATA", "")]
+                if len(members) == 4:
+                    expected_segments.append((0, "_BSS", "BSS", ""))
                 if (code_index != 1 or public_groups != [0] or
-                        groups != [None, ("DGROUP", (2, 3, 4, 5))] or
-                        segments[1:] != [(0, "CONST", "DATA", ""), (0, "CONST2", "DATA", ""),
-                                         (0, "_DATA", "DATA", ""), (0, "_BSS", "BSS", "")]):
+                        groups != [None, ("DGROUP", members)] or
+                        segments[1:] != expected_segments):
                     raise ValueError("Unexpected qualified TARGET-frame module shape")
             elif len(groups) != 3 or public_groups != [2]:
                 raise ValueError("Unexpected qualified relative module shape")

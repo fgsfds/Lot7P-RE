@@ -1769,3 +1769,28 @@ instruction bytes plus 27,176 C data bytes, totaling 28,908 bytes (2.013002% of
 complete output sizes). Campaigns contain 452 C instruction bytes and prologues
 contain 414. Accepted C has no handwritten inline instructions. Windowless
 DOSBox compiler jobs terminated before subsequent jobs. Gameplay smoke was skipped.
+
+The stream-format emitter is now a complete 17-byte Watcom 9.01 C replacement.
+It forwards the full EDX integer to the existing stream writer and increments
+its unsigned 32-bit output count at offset 16. A byte-sized argument introduced
+an extra zero-extension and changed the writer's full-width newline comparison.
+The accepted C signature preserves the original forwarding contract.
+
+Its single TARGET-frame relative call operand is at offset 8 with FIXUPP32
+`A4 08 56 01`. The binder accepts only the observed complete instruction
+sequence, zero addend, one declared external, and the observed module with
+empty CONST, CONST2, and DATA segments and a three-member DGROUP. Existing
+TARGET-frame profiles retain their four-member layout including BSS. Regression
+cases reject changed sites, modes, frames, targets, duplicate fixups, instructions,
+addends, and an unobserved BSS layout. Reference qualification independently
+resolves the original stream writer in all four editions and rejects loader
+writes intersecting the wrapper.
+
+All 114 reference spans and all five current-source complete C-mode hashes pass.
+The 102-test suite passes with NASM enabled, including isolated source-only
+assembly builds; one C integration test is skipped and the full production
+C-mode build was run separately. Accepted C contributes 1,800 instruction bytes
+and 27,176 data bytes, totaling 28,976 bytes (2.017737% of complete output sizes).
+Campaigns use 469 C instruction bytes and prologues use 431. Accepted C has no
+handwritten inline instructions. DOSBox Staging runs were windowless and exited
+before subsequent jobs. Gameplay smoke was skipped.
