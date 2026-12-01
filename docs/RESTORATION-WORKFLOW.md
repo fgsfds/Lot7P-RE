@@ -451,3 +451,24 @@ destination. Its strict extractor pins the entire template, five segments,
 attributes/empty overlays, external order and observed comments. Full qualification
 checks the destination independently in every edition; a direct unsigned-entry
 declaration was rejected even though its zero-addend instruction template matched.
+
+## Signed fixed-point formatting
+
+The complete 205-byte signed 16.16 formatter uses the regular Watcom 9.01
+486 profile. A four-byte union follows the pinned little-endian word layout;
+unsigned subtraction handles the minimum signed bit pattern without signed
+overflow. Character representation reads select fractional digits and the
+half-unit rounding bit. The fractional multiply stays below 655351.
+
+The sole caller supplies a 40-byte scratch buffer. Every signed 16.16 value
+fits at precision 0 through 32, including sign, point, carry and terminator;
+the default sentinel selects four digits. The C entry preserves the original
+caller capacity precondition rather than adding a precision clamp. Rounding
+backs over the point and stops after the sign; the all-nine case inserts a
+leading digit. The caller ignores EAX after this void routine.
+
+Two empty register contracts capture the cursor before placing the state in
+ESI; neither emits handwritten instructions. The emitted object has two code
+chunks of 172 and 33 bytes and one relative operand at 55, bound to the signed
+integer converter. The extractor pins the entire template, chunk boundaries,
+external, fixup, five segment attributes and ordered compiler comments.

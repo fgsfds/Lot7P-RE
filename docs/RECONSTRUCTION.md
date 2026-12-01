@@ -3411,3 +3411,48 @@ and the real 140-byte/1,316-second `8f2be69` to `35806f2` interval:
 unclassified bytes plus the conservative rate give the upper estimate. Research,
 failed probes, target correction and complete verification remain in elapsed
 work. This is an extrapolation, not a completion guarantee.
+
+
+The complete 205-byte signed 16.16 formatter now qualifies as C under the
+regular Watcom 9.01 486 profile. Unsigned magnitude arithmetic handles INT_MIN;
+a four-byte union and character representation reads preserve the original
+little-endian word/digit operations. The fractional multiply is at most 655350.
+The sole caller supplies 40 scratch bytes, sufficient for all input values at
+precision 0 through 32 (default four), including sign, point, carry and NUL.
+The original capacity precondition remains explicit. Rounding skips the point,
+respects the sign boundary and inserts a leading digit for all-nine carry.
+Empty register contracts reproduce scheduling without handwritten instructions.
+Independent review accepted the C/ABI and strict object binding.
+
+All 286 fresh reference qualifications pass, including four complete 205-byte
+spans, signed converter targets at relative operand 55 and zero intersecting LE
+writes. The two observed code records are exactly 172 and 33 bytes. Five new
+object-fixture tests reject template, fixup, split, segment and comment mutations.
+The NASM-enabled suite passes 220 tests with one optional C integration skip;
+a separate fresh minimal current-source C build without originals, verifier or
+LE parser matches all five pinned whole-image hashes. All 74 C/header/object
+snapshots and isolated source membership/hashes match. The fresh listing audit
+checks compiler flags, identities and staged tools, then every placed byte.
+Evidence: work/fixed-point-final-qualification/, work/fixed-point-final-build/,
+work/fixed-point-final-isolated/, work/fixed-point-final-isolation.json,
+work/fixed-point-final-tests.log and work/fixed-point-final-instruction-audit/.
+
+Sixty-six routines and eight data entries contribute 19,728 C instruction bytes
+and 27,176 C data bytes: 46,904 total (3.266150% of complete file sizes).
+Campaigns use 4,951 C instruction bytes each; prologues use 4,913. The audit
+identifies 888,600 assembly instruction bytes and 500,560 unclassified bytes.
+Remaining assembly is **97.828097 to 98.599747%** of instruction bytes,
+including launcher and explicit NOPs. Accepted C has zero handwritten inline
+instruction bytes.
+
+At 2026-12-01T20:26:53+01:00, dated-rate extrapolation gives approximately
+19.1 to 151.1 continuous days remaining, versus 19.3 to 151.2 days at
+2026-12-01T20:04:52+01:00. Growth from 1,668 bytes at 6698ad4
+(2026-12-01T11:06:55+01:00) to 19,728 gives 0.538 bytes/second.
+The latest 820 bytes since 5a04f3b (2026-12-01T20:05:54+01:00) give
+0.651 bytes/second. The conservative rate is the slower of that interval
+and the real 140-byte/1,316-second 8f2be69 to 35806f2 interval:
+0.106 bytes/second. Known assembly and the broad rate give the lower estimate;
+unclassified bytes plus the conservative rate give the upper estimate. Research,
+failed probes and complete verification remain in elapsed work. This is an
+extrapolation, not a completion guarantee.

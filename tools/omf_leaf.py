@@ -237,7 +237,7 @@ def mixed32_bindings(records):
                          [('abs32', 10), ('abs32', 24), ('abs32', 70), ('rel32', 89)],
                          [('abs32', 5), ('rel32', 29)], [('rel32', 7), ('rel32', 20)],
                          [('abs32', 13), ('rel32', 57), ('rel32', 66), ('rel32', 83), ('rel32', 91), ('rel32', 107), ('rel32', 133), ('rel32', 141)],
-                         [('rel32', 4)], [('rel32', 8)], [('rel32', 13)], [('rel32', 16)], [('rel32', 4), ('rel32', 55)], [('rel32', 9), ('rel32', 18)],
+                         [('rel32', 4)], [('rel32', 8)], [('rel32', 13)], [('rel32', 16)], [('rel32', 55)], [('rel32', 4), ('rel32', 55)], [('rel32', 9), ('rel32', 18)],
                          [('rel32', 31), ('abs32', 57), ('rel32', 64), ('rel32', 85)]) or
             len({item.symbol for item in bindings}) != len(bindings) or
             len({item.define for item in bindings}) != len(bindings)):
@@ -320,6 +320,9 @@ def extract_absolute_leaf(blob, symbol, declarations):
     if data != UNSIGNED_TEXT_TEMPLATE:
         raise ValueError("Only the observed zero-addend CS digit lookup leaf is qualified")
     return Abs32Fragment(data, bindings)
+
+
+FIXED_POINT_TEMPLATE = bytes.fromhex("51565589e583ec0489c189de8955fc85d27d09f75dfc8d4801c6002d837e08ff7507c7460804000000bb0a00000031c089ca668b45fee80000000089cb8d5101803900740489d1ebf4837e08007428c6012e31c089d1eb1766c745fe00006b55fc0a8955fc8a55fe80c230408811413b46087ce4c60100f645fd80744a39d975318d4b01c603318d4101803930750489c1ebf480392e7511c601308d4801c6002e803930750341ebf8c6013041c60100eb154980392e7501498039397404fe01eb05c60130ebb689ec5d5e59c3")
 
 
 OUTPUT_SPECIFIER_TEMPLATE = bytes.fromhex("515689d631c9884b1789dac6431620e800000000894b0489c28038307222803839771d6b4b040a31d28a1083ea3001d140894b04803830722380383976e5eb1c80382a75178306048b168b52fc89530485d27d07f75b04804b140840c74308ffffffff80382e754340c743080000000080382a75198306048b168b52fc89530885d27d07c74308ffffffff40eb1d803830721880383977136b4b080a31d28a1083ea3001d140894b08ebe38a088d500180f94e7217763a80f96c7209761c80f9777417eb3280f9687417eb2b80f9467226761680f94c7419eb1d40804b1420eb1689d0804b1410eb0e89d0804b1480eb0689d0804b14405e59c3")
@@ -419,6 +422,7 @@ CLOSE_INTERNAL_TEMPLATE = bytes.fromhex("535152565589e583ec1089c1a10000000085c07
 
 # Observed Watcom 9.01 records: CODE offset, payload size, declared externals.
 SPLIT_MIXED_LAYOUTS = {
+    (55,): ((0, 172, 1), (172, 33, 1)),
     (16,): ((0, 171, 1), (171, 79, 1)),
     (70, 108): ((0, 171, 1), (171, 34, 1)),
     (10, 22, 65, 124, 154, 167, 189): ((0, 171, 5), (171, 26, 6)),
@@ -432,7 +436,7 @@ SPLIT_MIXED_LAYOUTS = {
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
-    templates = {(16,): (OUTPUT_SPECIFIER_TEMPLATE,), (11, 44, 94, 138): (CHARACTER_WRITER_TEMPLATE,), (70, 108): (SCAN_SPECIFIER_TEMPLATE,), (12, 46): (ASCII_INTEGER_TEMPLATE,), (20,): (SCAN_WHITESPACE_TEMPLATE,), (23, 33): (FORMAT_BUFFER_TEMPLATE,), (9, 22, 27): (SCAN_WRAPPER_TEMPLATE,),
+    templates = {(55,): (FIXED_POINT_TEMPLATE,), (16,): (OUTPUT_SPECIFIER_TEMPLATE,), (11, 44, 94, 138): (CHARACTER_WRITER_TEMPLATE,), (70, 108): (SCAN_SPECIFIER_TEMPLATE,), (12, 46): (ASCII_INTEGER_TEMPLATE,), (20,): (SCAN_WHITESPACE_TEMPLATE,), (23, 33): (FORMAT_BUFFER_TEMPLATE,), (9, 22, 27): (SCAN_WRAPPER_TEMPLATE,),
                  (31, 57, 64, 85): (FORMAT_STREAM_TEMPLATE,), (12, 26): (PRINT_TEMPLATE,),
                  (4,): (OPEN_STREAM_TEMPLATE, UNBUFFERED_BYTE_TEMPLATE),
                  (9, 18): (CLOSE_STREAM_TEMPLATE,), (8,): (TELL_STREAM_TEMPLATE,),
@@ -476,7 +480,7 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
     external_batches = [(i, count) for i, (_, _, count) in enumerate(split_layout or ())
                         if i == 0 or count != split_layout[i-1][2]]
     expected_declarations = {0x80: 1, 0x8c: len(external_batches) if split_layout else 1, 0x91: 1}
-    strict_character_writer = ((mixed and tuple(item.offset for item in bindings) in ((11, 44, 94, 138), (16,))) or
+    strict_character_writer = ((mixed and tuple(item.offset for item in bindings) in ((11, 44, 94, 138), (16,), (55,))) or
                                (target_relative and bindings[0].offset in (13, 17)))
     writer_comments = []
     initialized_bytes = 0
@@ -540,7 +544,7 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                 overlay, at = index(data, at)
                 if at != len(data):
                     raise ValueError("Unexpected SEGDEF32 payload")
-                if ((mixed and tuple(item.offset for item in bindings) in ((70, 108), (11, 44, 94, 138), (16,))) or
+                if ((mixed and tuple(item.offset for item in bindings) in ((70, 108), (11, 44, 94, 138), (16,), (55,))) or
                         (target_relative and bindings[0].offset in (13, 17, 34))):
                     expected_attributes = 0x29 if not segments else 0xa9
                     if data[0] != expected_attributes or names[overlay]:
