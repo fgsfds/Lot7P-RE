@@ -133,9 +133,10 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     if ([(item.kind, item.offset) for item in bindings] !=
-            [("abs32", 9), ("abs32", 22), ("rel32", 27)] or
-            len({item.symbol for item in bindings}) != 3 or
-            len({item.define for item in bindings}) != 3):
+            [("abs32", 9), ("abs32", 22), ("rel32", 27)] and
+            [(item.kind, item.offset) for item in bindings] != [("abs32", 23), ("rel32", 33)] or
+            len({item.symbol for item in bindings}) != len(bindings) or
+            len({item.define for item in bindings}) != len(bindings)):
         raise ValueError("Only the observed scanner-wrapper mixed operands are qualified")
     return bindings
 
@@ -217,10 +218,13 @@ SCAN_WRAPPER_TEMPLATE = bytes.fromhex(
     "5589e583ec14c745ec000000008945f48d45ecc745f000000000e80000000089ec5dc3")
 
 
+FORMAT_BUFFER_TEMPLATE = bytes.fromhex("535152565589e583ec048b75188d45208b551c8945fcb9000000008d5dfc89f0e8000000008d1c06c6030089ec5d5e5a595bc3")
+
+
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
-    if data != SCAN_WRAPPER_TEMPLATE:
+    if data != (FORMAT_BUFFER_TEMPLATE if len(bindings) == 2 else SCAN_WRAPPER_TEMPLATE):
         raise ValueError("Only the observed zero-addend scanner wrapper is qualified")
     return Mixed32Fragment(data, bindings)
 
@@ -368,13 +372,16 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                 if context is None or previous_tag != 0xa1:
                     raise ValueError("FIXUPP32 has no LEDATA context")
                 if mixed:
-                    if data != bytes.fromhex("e4095601e4165602a41b5603") or len(externals) != 4:
-                        raise ValueError("Unsupported scanner-wrapper FIXUPP32 sequence")
+                    expected = b"".join(bytes((0xe4 if item.kind == "abs32" else 0xa4,
+                                               item.offset, 0x56, index))
+                                        for index, item in enumerate(bindings, 1))
+                    if data != expected or len(externals) != len(bindings)+1:
+                        raise ValueError("Unsupported wrapper FIXUPP32 sequence")
                     segment, offset, count = context
-                    if 27+4 > count:
+                    if any(item.offset+4 > count for item in bindings):
                         raise ValueError("Mixed operand lies outside LEDATA")
-                    fixups.extend((segment, offset+site, externals[index])
-                                  for site, index in ((9, 1), (22, 2), (27, 3)))
+                    fixups.extend((segment, offset+item.offset, externals[index])
+                                  for index, item in enumerate(bindings, 1))
                 elif absolute or target_relative:
                     operand = 36 if absolute else bindings[0].offset
                     encoded = bytes((0xe4 if absolute else 0xa4, operand, 0x56, 1))
@@ -432,7 +439,7 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
         if not length or not all(written):
             raise ValueError(f"Uninitialized {leaf_segment[1]} bytes")
         if bindings is not None:
-            if (len(chunks) != 1 or len(externals) != (4 if mixed else 2) or
+            if (len(chunks) != 1 or len(externals) != (len(bindings)+1 if mixed else 2) or
                     chunks[0][:2] != (code_index, 0) or
                     any(count != 1 for count in declarations.values())):
                 raise ValueError("Unexpected qualified external module shape")

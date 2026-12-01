@@ -111,7 +111,9 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/shared_library_2ddae.asm": "lot7p_format_output_",
     "src/game/scan_formatted_input.asm": "lot7p_scan_formatted_input_",
+    "src/game/shared_library_2ddae.asm": "lot7p_format_output_",
 }
 
 
@@ -213,7 +215,7 @@ def qualify(reference, replacements):
                 expected_fixups, absolute_targets, mixed_relative_targets = mixed_leaf_targets(
                     fragment, row, edition, mapping, start, version, name, defines)
             code = bind_replacement(fragment, defines)
-            if (edition.get("fields") and not isinstance(fragment, Abs32Fragment)) or edition.get("size", row["size"]) != len(code):
+            if (edition.get("fields") and not isinstance(fragment, (Abs32Fragment, Mixed32Fragment))) or edition.get("size", row["size"]) != len(code):
                 raise ValueError("Edition-specific C leaf layout is unsupported")
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")

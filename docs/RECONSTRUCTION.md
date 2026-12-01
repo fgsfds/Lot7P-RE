@@ -1838,3 +1838,28 @@ totaling 29,536 bytes (2.056733% of complete output sizes). Campaigns contain
 609 C instruction bytes and prologues contain 571. Accepted C has no handwritten
 inline instructions. Windowless DOSBox compiler jobs exited before subsequent
 jobs. Gameplay smoke was skipped.
+
+Campaign and prologue stack-variadic buffer formatters now share one C
+implementation. Each complete 51-byte placement binds the qualified buffer-byte
+callback, forwards the pointer-to-cursor variadic state to the assembly format
+engine, and writes a terminating NUL at the engine's returned length. The
+callback declaration uses the same state type and byte argument ABI as its
+qualified C implementation.
+
+The narrowly accepted mixed form has an absolute callback operand at offset 23
+and a relative engine call at offset 33, with exact FIXUPP32 payload
+`E4 17 56 01 A4 21 56 02`. Only this complete zero-addend template and the existing
+scanner mixed template are accepted. External order, symbols, CODE/public/group
+layout, operand bounds, and extra linker work retain their guards. Each edition's
+callback LE declaration and engine destination are independently resolved.
+Absent campaign/prologue variants contribute no spans or attribution. Regression
+cases reject every single-byte fixup mutation and changed code or addends.
+
+All 130 reference qualifications and five current-source complete C-mode hashes
+pass. The 104-test NASM-enabled suite passes with one C integration skip;
+complete production C-mode acceptance ran separately. Twenty-seven routine
+entries and eight data entries contribute 2,564 C instruction bytes plus 27,176
+C data bytes, totaling 29,740 bytes (2.070938% of complete output sizes).
+Campaigns contain 660 C instruction bytes and prologues contain 622. Accepted C
+has no handwritten inline instructions. DOSBox Staging jobs ran windowlessly and
+exited before subsequent jobs. Gameplay smoke was skipped.

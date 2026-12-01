@@ -28,6 +28,52 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/format_buffer_variadic.asm": {
+        "source": "src/c/format_buffer.c",
+        "symbol": "lot7p_format_buffer_",
+        "profile": "watcom-9.01",
+        "size": 51,
+        "sha256": "db705a409a78a623e0187eda6d226c980f4cb7669c87a8ccb8384b6a0c8d4760",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 23,
+                "symbol": "lot7p_buffer_emit_byte_",
+                "define": "BUFFER_EMIT_BYTE",
+                "target_source": "src/game/buffer_emit_byte.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 33,
+                "symbol": "lot7p_format_output_",
+                "define": "FORMAT_OUTPUT",
+                "target_source": "src/game/shared_library_2ddae.asm"
+            }
+        ]
+    },
+    "src/game/campaign_format_buffer_variadic.asm": {
+        "source": "src/c/format_buffer.c",
+        "symbol": "lot7p_format_buffer_",
+        "profile": "watcom-9.01",
+        "size": 51,
+        "sha256": "db705a409a78a623e0187eda6d226c980f4cb7669c87a8ccb8384b6a0c8d4760",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 23,
+                "symbol": "lot7p_buffer_emit_byte_",
+                "define": "BUFFER_EMIT_BYTE",
+                "target_source": "src/game/campaign_buffer_emit_byte.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 33,
+                "symbol": "lot7p_format_output_",
+                "define": "FORMAT_OUTPUT",
+                "target_source": "src/game/shared_library_2ddae.asm"
+            }
+        ]
+    },
     "src/game/scan_string.asm": {
         "source": "src/c/scan_string.c",
         "symbol": "lot7p_scan_string_",

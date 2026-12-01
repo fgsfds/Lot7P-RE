@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import qualify_c
 from build_c import compile_replacements
 from omf_leaf import (extract_mixed_leaf, extract_leaf, mixed32_bindings,
-                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, template_bytes)
+                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, template_bytes)
 from test_c_abs32 import absolute
 from test_c_leaf_omf import record
 
@@ -27,6 +27,32 @@ def wrapper(code=SCAN_WRAPPER_TEMPLATE, fixup=FIXUP, symbols=("read_", "unread_"
 
 
 class MixedReferenceTests(unittest.TestCase):
+    def test_format_buffer_complete_bindings_and_rejected_mutations(self):
+        declarations = [
+            dict(kind="abs32", offset=23, symbol="emit_", define="EMIT", target_source="src/game/emit.asm"),
+            dict(kind="rel32", offset=33, symbol="engine_", define="ENGINE", target_source="src/game/engine.asm")]
+        fixup = bytes.fromhex("e4175601a4215602")
+        blob = wrapper(code=FORMAT_BUFFER_TEMPLATE, fixup=fixup, symbols=("emit_", "engine_"))
+        fragment = extract_mixed_leaf(blob, "convert_", declarations)
+        self.assertEqual(len(fragment), 51)
+        bound = fragment.bind({"EMIT": 1000, "ENGINE": 100})
+        self.assertEqual(int.from_bytes(bound[23:27], "little"), 1000)
+        self.assertEqual(int.from_bytes(bound[33:37], "little"), 63)
+        with self.assertRaises(ValueError):
+            extract_leaf(blob, "convert_")
+        for index in range(len(fixup)):
+            changed = bytearray(fixup)
+            changed[index] ^= 1
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                extract_mixed_leaf(wrapper(code=FORMAT_BUFFER_TEMPLATE, fixup=bytes(changed),
+                                          symbols=("emit_", "engine_")), "convert_", declarations)
+        for index in (0, 23, 33):
+            changed = bytearray(FORMAT_BUFFER_TEMPLATE)
+            changed[index] ^= 1
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                extract_mixed_leaf(wrapper(code=bytes(changed), fixup=fixup,
+                                          symbols=("emit_", "engine_")), "convert_", declarations)
+
     def test_all_operands_bind_and_template_is_immutable(self):
         fragment = extract_mixed_leaf(wrapper(), "convert_", BINDINGS)
         code = fragment.bind({"READ": 1000, "UNREAD": 1029, "ENGINE": 22071})
