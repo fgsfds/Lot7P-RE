@@ -134,7 +134,7 @@ FADE_TICK_FIELDS = [dict(symbol=symbol, target=2, width=width, delta=delta, site
         ('MUSIC_FADE_TASK',2,None,[55]), ('FADE_LAST_VALUE',4,4648,[63,86]))]
 
 
-def fade_tick_pointer_target(blob, version, name):
+def fade_tick_pointer_target(blob, version, name, *, return_state=False):
     """Resolve cancellation's pointer from the complete independent tick callback."""
     if blob is None or hashlib.sha256(blob).hexdigest() != TARGETS.get((version, name)):
         raise ValueError('Fade tick requires a pinned reference')
@@ -184,6 +184,9 @@ def fade_tick_pointer_target(blob, version, name):
     if slot < stored and (slot+4 > stored or blob[base+slot:base+slot+4] != bytes(4)):
         raise ValueError('Fade-tick task initial pointer differs')
     require_no_intersecting_fixups(pages,layout.code_pages*4096+slot,4)
+    if return_state:
+        return {f['symbol']:(mapping[6]+f['delta'],f['width'])
+                for f in FADE_TICK_FIELDS if f['delta'] is not None}
     return slot
 
 
@@ -233,6 +236,8 @@ def fade_task_target(blob, version, name):
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/create_task.asm": "lot7p_create_task_",
+    "src/game/activate_tasks.asm": "lot7p_activate_tasks_",
     "src/game/remove_task.asm": "lot7p_remove_task_",
     "src/game/shared_library_2e08d.asm": "lot7p_format_parse_flags_",
     "src/game/close_handle.asm": "lot7p_close_handle_",
@@ -553,7 +558,7 @@ FADE_STATE_SYMBOLS = {
 }
 
 
-def music_backend_control_target(blob, version, name):
+def music_backend_control_target(blob, version, name, *, return_device=False):
     """Tie the internal backend entry to the complete public wrapper's tail branch."""
     if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
         raise ValueError('Music backend requires a pinned reference')
@@ -588,7 +593,52 @@ def music_backend_control_target(blob, version, name):
     expected={20:(2,device,2)}
     compare_fixups(pages,start,32,expected,'music backend wrapper')
     require_expected_intersecting_fixups(pages,start,32,expected,unique=True)
-    return target
+    return device if return_device else target
+def music_query_or_error_target(blob, version, name, *, error=False):
+    """Validate a complete independent wrapper and its canonical backend entry."""
+    if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
+        raise ValueError('Music query/error requires a pinned reference')
+    def entry(source,size):
+        rows=[r for r in ENGINE_HELPER_LAYOUTS if r['source']==source]
+        if len(rows)!=1 or rows[0]['size']!=size:
+            raise ValueError('Missing complete music query/error anchor')
+        row=rows[0];editions=[e for e in row['editions'] if (e['version'],e['name'])==(version,name)]
+        if len(editions)!=1 or editions[0].get('size',size)!=size:
+            raise ValueError('Missing unique music query/error edition')
+        return row,editions[0]
+    size=20 if error else 16
+    row,edition=entry('reset_music_error' if error else 'get_music_control',size)
+    container,backend=entry('audio_backend_dispatch_2b608',2365)
+    field='MUSIC_ERROR' if error else 'MUSIC_DEVICE';site=12 if error else 2
+    fields=[dict(symbol=field,target=2,width=2,delta=None,sites=[site])]
+    if edition.get('fields',row['fields'])!=fields:
+        raise ValueError('Music query/error fields differ')
+    layout,pages,data_at=parse(blob);mapping=MAP_LOAD_LAYOUT[version,name]
+    base=mapping[0]+mapping[3]-0x40c4
+    start=base+row['offset']+edition.get('offset_delta',0)
+    target=base+container['offset']+backend.get('offset_delta',0)+(0x558 if error else 0x4e4)
+    if not 0<=start<=min(layout.code_size,len(blob)-data_at)-size or not 0<=target<=min(layout.code_size,len(blob)-data_at)-2:
+        raise ValueError('Music query/error anchor outside CODE')
+    slot=edition.get('values',{}).get(field)
+    if type(slot) is not int or slot%4 or not 0<=slot<=0xffff or slot+4>layout.data_size:
+        raise ValueError('Music query/error field outside aligned DATA')
+    call='FUNCTION_2BB60' if error else 'FUNCTION_2BAEC'
+    if edition.get('calls',{}).get(call)!=target-start:
+        raise ValueError('Music query/error does not name the backend interior')
+    code=bytearray.fromhex('52e80000000031d231c08915000000005ac38bc0' if error else
+                           '833d00000000ff0f850000000031c0c3')
+    operand=2 if error else 9
+    code[site:site+4]=slot.to_bytes(4,'little')
+    code[operand:operand+4]=(target-start-operand-4).to_bytes(4,'little',signed=True)
+    prefix=bytes.fromhex('5357' if error else '5352')
+    if blob[data_at+start:data_at+start+size]!=code or blob[data_at+target:data_at+target+2]!=prefix:
+        raise ValueError('Complete music query/error bytes differ')
+    expected={site:(2,slot,2)}
+    compare_fixups(pages,start,size,expected,'music query/error anchor')
+    require_expected_intersecting_fixups(pages,start,size,expected,unique=True)
+    return slot if error else target
+
+
 START_FADE_FIELDS = [dict(symbol=s,target=t,width=w,delta=d,sites=sites)
     for s,t,w,d,sites in (
         ('MUSIC_FADE_TASK',2,2,None,[9,30,162]),('MUSIC_DEVICE',2,2,None,[58]),
@@ -651,10 +701,13 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     fade_pointer = None
     fade_state = None
     for binding in fragment.bindings:
-        if binding.define=='SET_MUSIC_CONTROL':
-            if (binding.kind,binding.symbol,binding.target_source)!=('rel32','lot7p_backend_set_music_control_','src/game/audio_backend_dispatch_2b608.asm'):
+        if binding.define in ('SET_MUSIC_CONTROL','GET_MUSIC_CONTROL'):
+            setter=binding.define=='SET_MUSIC_CONTROL'
+            canonical='lot7p_backend_set_music_control_' if setter else 'lot7p_backend_get_music_control_'
+            if (binding.kind,binding.symbol,binding.target_source)!=('rel32',canonical,'src/game/audio_backend_dispatch_2b608.asm'):
                 raise ValueError('Tick setter must identify the canonical backend interior entry')
-            target=music_backend_control_target(blob,version,name)
+            target=(music_backend_control_target(blob,version,name) if setter else
+                    music_query_or_error_target(blob,version,name))
             if defines.get(binding.define)!=target-start:
                 raise ValueError('Tick setter call does not select the backend')
             relative_targets.append(dict(offset=binding.offset,symbol=binding.symbol,
@@ -663,10 +716,13 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
         if binding.define in FADE_STATE_SYMBOLS:
             symbol,delta=FADE_STATE_SYMBOLS[binding.define]
             group=[b for b in fragment.bindings if b.define==binding.define]
-            if any((b.kind,b.symbol,b.target_source)!=('abs32',symbol,'src/game/start_music_fade.asm') for b in group):
+            producer=row['source']=='start_music_fade'
+            anchor='src/game/music_fade_tick.asm' if producer else 'src/game/start_music_fade.asm'
+            if any((b.kind,b.symbol,b.target_source)!=('abs32',symbol,anchor) for b in group):
                 raise ValueError('Fade state requires its canonical producer and symbol')
             if fade_state is None:
-                fade_state=fade_state_targets(blob,version,name)
+                fade_state=(fade_tick_pointer_target(blob,version,name,return_state=True) if producer else
+                            fade_state_targets(blob,version,name))
             target,width=fade_state[binding.define]
             if binding.define in defines and defines[binding.define]!=target:
                 raise ValueError('Conflicting fade state definition')
@@ -676,15 +732,30 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,
                                          target_object=2,target_offset=target,record_width=width))
             continue
+        if row.get('source')=='start_music_fade' and binding.define in ('MUSIC_DEVICE','MUSIC_ERROR'):
+            device=binding.define=='MUSIC_DEVICE'
+            symbol='_lot7p_music_device' if device else '_lot7p_music_error'
+            anchor='src/game/set_music_control.asm' if device else 'src/game/reset_music_error.asm'
+            if (binding.kind,binding.symbol,binding.target_source)!=('abs32',symbol,anchor):
+                raise ValueError('Fade starter must use its independent music global anchor')
+            target=(music_backend_control_target(blob,version,name,return_device=True) if device else
+                    music_query_or_error_target(blob,version,name,error=True))
+            if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
+                raise ValueError('Fade starter global differs from independent anchor')
+            fields.append(dict(symbol=binding.define,target=2,width=2,delta=None,sites=[binding.offset]))
+            defines[binding.define]=target;expected[binding.offset]=(2,target,2)
+            absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=anchor,
+                target_object=2,target_offset=target,record_width=2))
+            continue
         if binding.define == "MUSIC_FADE_TASK":
             group = [item for item in fragment.bindings if item.define == binding.define]
-            pointer_anchor = ('src/game/cancel_music_fade.asm' if row['source']=='music_fade_tick' else
+            pointer_anchor = ('src/game/cancel_music_fade.asm' if row['source'] in ('music_fade_tick','start_music_fade') else
                               'src/game/music_fade_tick.asm')
             if any((item.kind, item.symbol, item.target_source) != (
                     'abs32', '_lot7p_music_fade_task', pointer_anchor) for item in group):
                 raise ValueError("Fade pointer requires its independent tick anchor")
             if fade_pointer is None:
-                fade_pointer = (fade_task_target(blob,version,name) if row['source']=='music_fade_tick' else
+                fade_pointer = (fade_task_target(blob,version,name) if row['source'] in ('music_fade_tick','start_music_fade') else
                                 fade_tick_pointer_target(blob, version, name))
             if (edition.get('values', {}).get(binding.define) != fade_pointer or
                     (binding.define in defines and defines[binding.define] != fade_pointer)):

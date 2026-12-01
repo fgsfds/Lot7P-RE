@@ -559,3 +559,28 @@ independent cancel writer. Each callback call must select its canonical routine.
 The backend setter is the interior entry named by the complete 32-byte public
 wrapper tail branch, rather than that wrapper itself. Both branch and canonical
 container offset 0x488 must agree. The existing single-public extractors retain their rejection rules.
+
+## Complete music fade starter
+
+The 200-byte starter selects regular `watcom-9.5b` (`-4r -mf -s -ot -or`).
+Its register-only contracts emit no handwritten instructions. It snapshots the
+volatile task pointer once, retains both adjacent pointer branches, clamps the
+target, reads the selected backend, initializes the volatile state, publishes
+the created task and activates the queue. Traced direct callers supply durations
+100, 500, 1000 or 2000, giving positive divisors 4, 20, 40 or 80. Unsigned
+32-bit subtraction and left shift preserve wrapping; the pinned 32-bit signed
+interpretation preserves the subsequent signed division.
+
+The extractor validates all 30 compiler records, with two CODE chunks of 151
+and 49 bytes, two EXTDEF batches of nine and four names, and ten plus five
+FLAT-frame fixups. It checks every byte and operand context before returning
+the entire 200-byte routine. Generic extractors remain unchanged.
+
+Qualification checks eleven DATA/CODE LE tuples and four canonical calls in
+all four editions. The five state globals resolve through the complete independent
+104-byte tick, and the task pointer through the complete cancel writer. The
+device uses the complete public setter wrapper. The error uses the complete
+20-byte reset writer. The backend getter is tied to the complete 16-byte public
+query wrapper and fixed backend interior offset 0x4e4; the reset writer's call
+must select interior offset 0x558. These helpers verify exact bytes, declared
+fields, LE record widths, bounds and all intersecting fixups.

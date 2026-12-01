@@ -3720,3 +3720,83 @@ CPU/alignment, context and verifier research plus full checks. The conservative
 rate is the slower of that and 140/1,316 seconds: 0.106 bytes/second. Known
 ASM with broad rate gives the lower estimate; unclassified bytes with conservative
 rate give the upper. These include failed work and are estimates, not deadlines.
+
+
+The complete 200-byte music fade starter now qualifies as C in all four editions.
+Regular Watcom 9.5b CPU selection (-4r) naturally allocates the device snapshot
+in EBP; the 386 profile spills it and does not match. An attempted explicit EBP
+clobber produced compiler error E1122 and was rejected, never counted. The final
+source has no EBP contract. An empty EBX contract with an ECX clobber preserves
+the accumulator shift before ECX is cleared, without emitting instructions.
+Two nested tests of one saved volatile pointer reproduce the adjacent JE pair.
+Unsigned subtraction and shifting preserve 32-bit wrapping before the pinned
+signed interpretation and division. The traced direct callers use duration
+100/500/1000/2000, so the quotient used as divisor is positive. This caller scan
+does not claim to exclude arbitrary computed calls. No new guard is introduced.
+Independent review accepted the source, getter routes and register contracts.
+
+The complete compiler object is pinned before any code is returned: 30 records,
+151+49 CODE bytes, 9+4 external declarations, 10+5 FLAT fixups, and one exact
+public at zero. External ordinal, frame, checksum, code, record-order, duplicate,
+missing and additional record mutations are rejected. All fifteen external
+operands retain their original positions; repeated task-pointer bindings must
+identify the same symbol, definition and independent cancel writer.
+The five state globals resolve through the entire independent tick callback,
+including its exact LE tuples and calls. Their actual pinned locations lie in
+BSS; the helper enforces virtual bounds and full anchor bytes. Device and error
+fields use complete independent setter/reset wrappers. The getter call selects
+backend container+0x4e4 rather than the public wrapper; the reset call is tied to
+container+0x558. Independent verifier review challenged the tail pointer ordinal
+and redirection of wrapper targets and accepted the frozen patch for all editions.
+
+All 306 fresh reference qualification rows and 79 C/header/object snapshots match.
+A fresh isolated current-source production build, without originals, verifier or
+LE parser, matches all five complete pinned hashes. The full instruction audit
+reassembles all manifest invocations and checks each accepted placement. C now
+covers 71 complete routine registrations plus eight data registrations: 21,776
+instruction bytes and 27,176 data bytes, 48,952 total (3.408762% of
+1,436,064 complete-file bytes). Campaigns contain 5,463 C instruction bytes each;
+prologues contain 5,425 each. Remaining known assembly is 886,552 instruction
+bytes, with 500,560 unclassified bytes. Remaining assembly including inline is
+bounded by 97.602628% to 98.454384%; handwritten C inline instruction bytes remain zero.
+DOSBox Staging compilation was windowless and synchronously reaped; gameplay
+smoke tests were skipped as requested.
+
+At 2026-12-01T22:35:41+01:00, the whole-goal estimate is 21.1 to 150.9 continuous
+work days, compared with the prior 21.0 to 151.0 days at 2026-12-01T22:06:19+01:00.
+The faster observed rate is (21,776 - 1,668) instruction bytes divided by elapsed
+seconds since commit 6698ad4 at 2026-12-01T11:06:55+01:00: 0.486570 bytes/sec.
+This checkpoint adds 800 placed instruction bytes since c21d925 at
+2026-12-01T22:07:17+01:00, or 0.469484 bytes/sec. The conservative rate is
+the smaller of that rate and the earlier 140-byte/1,316-second checkpoint rate,
+0.106383 bytes/sec. Lower/upper estimates divide known assembly / known assembly
+plus unclassified bytes by those observed rates. These are extrapolations, not
+completion guarantees; hard compiler matches can change the rate substantially.
+
+
+The corrected NASM-enabled regression suite passes 256 tests with one optional
+C integration skip; the separately run isolated C-mode production gate covers
+that build. The first suite caught a KeyError because the new music-global
+dispatch read row['source'] for unrelated minimal fixtures. Using row.get fixes
+that dispatch without weakening canonical starter checks. Acceptance was rerun
+from fresh scratch after the correction.
+
+A source comparison with Duke 3D's Apogee audio library corroborates the fade
+semantics: MUSIC_FadeVolume divides milliseconds by 25, uses seven fractional
+bits and schedules the task at 40 Hz. MUSIC_FadeRoutine, MUSIC_FadeActive and
+MUSIC_StopFade also correspond to the recovered family. This is evidence of a
+shared library lineage, not proof that the later source is identical: Duke adds
+device-specific shortcuts and its field-store ordering differs. The reference
+is icculus/duke3d at f5145b2a745853fede7635d1a1704e69578809ea,
+[source/audiolib/music.c](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/music.c).
+Its Apogee Software 1994-1995 copyright and GPL-2.0-or-later notice are preserved
+with the research copy under ignored work/. Production qualification continues
+to use Lot7P's pinned original spans and LE records.
+
+
+Final corrected-input acceptance completed at 2026-12-01T22:41:30+01:00: all five
+full hashes, 306 qualifications, 79 source/object snapshots, all 2,658 NASM
+invocations and the 256-test suite (one optional C skip) pass. Updated elapsed
+rates at this completion are 0.482496 broad and 0.389674 latest bytes/sec;
+the conservative rate remains 0.106383. The whole-goal extrapolation at this
+completion is 21.3 to 150.9 continuous days.

@@ -133,6 +133,17 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('abs32',9),('rel32',24),('abs32',30),('abs32',58),
+                    ('rel32',74),('abs32',97),('abs32',115),('abs32',121),
+                    ('abs32',132),('abs32',147),('abs32',152),('rel32',157),
+                    ('abs32',162),('abs32',172),('rel32',188)]:
+        identities = [(b.symbol,b.define,b.target_source) for b in bindings]
+        unique = (0,1,3,4,5,6,7,8,9,10,11,13,14)
+        if (identities[0] != identities[2] or identities[0] != identities[12] or
+                any(len({getattr(bindings[i],key) for i in unique}) != 13
+                    for key in ('symbol','define'))):
+            raise ValueError('Fade starter requires thirteen externals and exact task repetitions')
+        return bindings
     if operands == [('abs32',8),('abs32',14),('abs32',22),('abs32',28),
                     ('abs32',37),('rel32',42),('rel32',49),('abs32',55),
                     ('abs32',63),('abs32',77),('abs32',86),('rel32',91)]:
@@ -410,6 +421,7 @@ def check_legacy_flat_records(blob, expected):
 
 CANCEL_FADE_TEMPLATE = bytes.fromhex("53528b150000000085d2740f89d031dbe800000000891d000000005a5bc3")
 FADE_TICK_TEMPLATE = bytes.fromhex("535152565789c2a1000000008b1d0000000001c38b0d00000000891d0000000085c97519a100000000e80000000089d0e800000000890d00000000eb228b3d0000000089d88d71ffc1e80789350000000039f8740aa300000000e8000000005f5e5a595bc38d4000")
+START_FADE_TEMPLATE = bytes.fromhex("535156575589c38b0d0000000085c97411740f89c831ffe800000000893d0000000085db7d0431c0eb0289d83dff0000007e05b8ff0000008b2d0000000089c183fdff750431dbeb07e80000000089c3be1900000089d0c1fa1ff7fe89ca29daa300000000c1e20789c689d0c1fa1ff7fe891d00000000890d00000000c1e30731c9891d00000000bb01000000ba28000000a300000000b800000000e800000000a30000000085c07511c7050000000004000000b8feffffffeb07e80000000031c05d5f5e595bc3")
 FADE_TICK_END_PUBLIC = 'lot7p_fade_tick_code_end_'
 FADE_TICK_END_CODE = bytes.fromhex('31c0c3')
 
@@ -430,6 +442,28 @@ def tick_module_record_shape(symbol, bindings):
                     b.offset,0x16,2,externals.index(b.symbol)+1)) for b in bindings))
     shape[23] = (0x91,b'\2\1'+named(symbol)+bytes(5)+named(FADE_TICK_END_PUBLIC)+
                          (104).to_bytes(4,'little')+b'\0')
+    return shape
+
+
+def start_fade_record_shape(symbol, bindings):
+    """Pin both LEDATA fragments and their external/fixup contexts in full."""
+    def named(value):
+        raw=value.encode('ascii')
+        if not 1<=len(raw)<=255:
+            raise ValueError('Invalid starter symbol')
+        return bytes([len(raw)])+raw
+    externals=list(dict.fromkeys(b.symbol for b in bindings))
+    shape=fade_record_shape(symbol,externals[0])
+    shape[8]=(0x99,bytes.fromhex('69c8000000070201'))
+    def fixups(group,base):
+        return (0x9d,b''.join(bytes((0xe4 if b.kind=='abs32' else 0xa4,
+            b.offset-base,0x16,2,externals.index(b.symbol)+1)) for b in group))
+    shape[20:23]=[
+        (0x8c,b''.join(named(n)+b'\0' for n in externals[:9])),
+        (0xa1,b'\1'+bytes(4)+START_FADE_TEMPLATE[:151]),fixups(bindings[:10],0),
+        (0x8c,b''.join(named(n)+b'\0' for n in externals[9:])),
+        (0xa1,b'\1'+(151).to_bytes(4,'little')+START_FADE_TEMPLATE[151:]),
+        fixups(bindings[10:],151)]
     return shape
 
 
@@ -558,6 +592,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if tuple(b.offset for b in bindings) == (9,24,30,58,74,97,115,121,132,147,152,157,162,172,188):
+        check_legacy_flat_records(blob,start_fade_record_shape(symbol,bindings))
+        return Mixed32Fragment(START_FADE_TEMPLATE,bindings)
     if tuple(b.offset for b in bindings) == (8,14,22,28,37,42,49,55,63,77,86,91):
         check_legacy_flat_records(blob,tick_module_record_shape(symbol,bindings))
         return Mixed32Fragment(FADE_TICK_TEMPLATE,bindings)

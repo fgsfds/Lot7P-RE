@@ -31,6 +31,120 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/start_music_fade.asm": {
+        "source": "src/c/start_music_fade.c",
+        "symbol": "lot7p_start_music_fade_",
+        "profile": "watcom-9.5b",
+        "size": 200,
+        "sha256": "1029e5b366283c0ad199f2a539a6897326d9bda1b40bcdf74d84aac50f27af77",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 9,
+                "symbol": "_lot7p_music_fade_task",
+                "define": "MUSIC_FADE_TASK",
+                "target_source": "src/game/cancel_music_fade.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 24,
+                "symbol": "lot7p_remove_task_",
+                "define": "REMOVE_TASK",
+                "target_source": "src/game/remove_task.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 30,
+                "symbol": "_lot7p_music_fade_task",
+                "define": "MUSIC_FADE_TASK",
+                "target_source": "src/game/cancel_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 58,
+                "symbol": "_lot7p_music_device",
+                "define": "MUSIC_DEVICE",
+                "target_source": "src/game/set_music_control.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 74,
+                "symbol": "lot7p_backend_get_music_control_",
+                "define": "GET_MUSIC_CONTROL",
+                "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 97,
+                "symbol": "_lot7p_fade_ticks",
+                "define": "FADE_TICKS_REMAINING",
+                "target_source": "src/game/music_fade_tick.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 115,
+                "symbol": "_lot7p_fade_last",
+                "define": "FADE_LAST_VALUE",
+                "target_source": "src/game/music_fade_tick.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 121,
+                "symbol": "_lot7p_fade_target",
+                "define": "FADE_TARGET",
+                "target_source": "src/game/music_fade_tick.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 132,
+                "symbol": "_lot7p_fade_accumulator",
+                "define": "FADE_ACCUMULATOR",
+                "target_source": "src/game/music_fade_tick.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 147,
+                "symbol": "_lot7p_fade_step",
+                "define": "FADE_STEP",
+                "target_source": "src/game/music_fade_tick.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 152,
+                "symbol": "lot7p_music_fade_tick_",
+                "define": "MUSIC_FADE_CALLBACK",
+                "target_source": "src/game/music_fade_tick.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 157,
+                "symbol": "lot7p_create_task_",
+                "define": "CREATE_TASK",
+                "target_source": "src/game/create_task.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 162,
+                "symbol": "_lot7p_music_fade_task",
+                "define": "MUSIC_FADE_TASK",
+                "target_source": "src/game/cancel_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 172,
+                "symbol": "_lot7p_music_error",
+                "define": "MUSIC_ERROR",
+                "target_source": "src/game/reset_music_error.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 188,
+                "symbol": "lot7p_activate_tasks_",
+                "define": "ACTIVATE_TASKS",
+                "target_source": "src/game/activate_tasks.asm"
+            }
+        ]
+    },
     "src/game/music_fade_tick.asm": {
         "source": "src/c/music_fade_tick.c",
         "symbol": "lot7p_music_fade_tick_",
