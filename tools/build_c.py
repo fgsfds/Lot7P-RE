@@ -28,6 +28,43 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/make_temp_name.asm": {
+        "source": "src/c/make_temp_name.c",
+        "symbol": "lot7p_make_temp_name_",
+        "profile": "watcom-9.01",
+        "size": 107,
+        "sha256": "89cdaf038bd4074e45e7306bd05f8f4795fd1f5609b29f5cb7ad2418ece030fe",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 9,
+                "symbol": "lot7p_temp_name_seed_",
+                "define": "TEMP_NAME_SEED",
+                "target_source": "src/game/shared_library_2dda3.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 38,
+                "symbol": "lot7p_hex_digit_",
+                "define": "HEX_DIGIT",
+                "target_source": "src/game/hex_digit.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 62,
+                "symbol": "lot7p_hex_digit_",
+                "define": "HEX_DIGIT",
+                "target_source": "src/game/hex_digit.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 75,
+                "symbol": "lot7p_hex_digit_",
+                "define": "HEX_DIGIT",
+                "target_source": "src/game/hex_digit.asm"
+            }
+        ]
+    },
     "src/game/parse_stream_mode.asm": {
         "source": "src/c/parse_stream_mode.c",
         "headers": [

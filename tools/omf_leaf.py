@@ -133,6 +133,13 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('rel32', site) for site in (9, 38, 62, 75)]:
+        identities = [(item.symbol, item.define, item.target_source) for item in bindings]
+        if (identities[1] != identities[2] or identities[1] != identities[3] or
+                any(getattr(bindings[0], key) == getattr(bindings[1], key)
+                    for key in ("symbol", "define", "target_source"))):
+            raise ValueError("Temporary naming requires seed and three identical hex-digit calls")
+        return bindings
     repeated_mode = operands == [('rel32', 18), ('rel32', 38), ('abs32', 83), ('abs32', 135)]
     if repeated_mode:
         identities = [(item.symbol, item.define, item.target_source) for item in bindings]
@@ -320,6 +327,9 @@ SEEK_STREAM_TEMPLATE = bytes.fromhex("5156575589e583ec0489c189def6400c020f846700
 
 
 
+TEMP_NAME_TEMPLATE = bytes.fromhex("5351565789c189d7e800000000ba0400000089c389cec6017401caeb1089d883e00fc1eb04e80000000088024a39f275ec89f8c1f80483e00fc641055fe80000000088410689f883e00fe800000000884107c641082ec6410974c6410a6dc6410b70c6410c005f5e595bc3")
+
+
 PARSE_MODE_TEMPLATE = bytes.fromhex("5351525589e583ec0489c231c08a0231dbe8000000008845fc3c72741a3c7774163c617412e800000000c7000900000031c0e97700000089d80c03807a012b752089c30c40807a02627412807a02747442813d0000000000020000753689c3eb3289d980c940807a0162750d89cb807a022b751f80c903eb18807a01747506807a022bebd6813d0000000000020000750289cb807dfc77750580cb02eb0e807dfc61750580cb82eb0380cb0189d889ec5d5a595bc3")
 
 
@@ -353,6 +363,7 @@ def extract_mixed_leaf(blob, symbol, declarations):
                  (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367): (SEEK_STREAM_TEMPLATE,),
                  (18, 38, 83, 135): (PARSE_MODE_TEMPLATE,),
                  (7, 31): (FLUSH_MASKED_TEMPLATE,),
+                 (9, 38, 62, 75): (TEMP_NAME_TEMPLATE,),
                  (13, 57, 66, 83, 91, 107, 133, 141): (CLOSE_INTERNAL_TEMPLATE,)}
     if data not in templates[tuple(item.offset for item in bindings)]:
         raise ValueError("Only observed zero-addend mixed instruction templates are qualified")

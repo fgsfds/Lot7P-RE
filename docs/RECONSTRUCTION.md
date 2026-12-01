@@ -2393,3 +2393,46 @@ bytes at `6698ad4` (2026-12-01T11:06:55+01:00) to 11,916 gives 0.762 bytes/secon
 The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 These real dated checkpoints and the instruction-byte uncertainty range update
 the previous estimate; future compiler cases can change the rate.
+
+The complete 107-byte temporary-name constructor now qualifies as Watcom 9.01 C.
+It writes t, four seed hex digits, underscore, two suffix hex digits, .tmp and
+NUL into 13 bytes. The internal-close caller supplies 16 bytes. Its seed remains
+the canonical assembly getter at shared_library_2dda3; the three hex conversions
+call the already accepted C leaf. Their signatures and observed register
+preservation agree. An empty EDX identity retains the four-byte offset setup
+without handwritten instructions. A width/conversion assertion pins flat
+32-bit pointers and the signed arithmetic right shift used for the suffix.
+The flat pointer round trip forms destination+4, then stays within the buffer.
+Independent C/ABI and strict-object review accepted the frozen candidate.
+
+The exact OMF form has one 107-byte CODE record, two ordered externals and four
+relative operands at 9/38/62/75. FIXUPP32 is
+`A4 09 56 01 A4 26 56 02 A4 3E 56 02 A4 4B 56 02`. The last three declarations
+must share symbol, definition and source; all three identities differ from the
+seed call. The complete zero-addend template, external indices, TARGET frame,
+segment/group/public and immediate record context remain pinned. Mutation
+fixtures exercise every code/fixup byte, missing/extra fixups, call identity
+aliases, offsets/kinds and external order. They do not execute DOS behavior.
+
+All 214 fresh full-span reference qualifications and five complete C-mode image
+hashes pass. The NASM-enabled suite ran 143 tests successfully with one C
+integration skip; full C production acceptance ran separately. All 56 registered
+C sources and headers match staged bytes and compiler snapshots. Evidence is in
+ignored `work/temp-name-production-probe/`, `work/temp-name-final-qualification/`,
+`work/temp-name-final-build/`, `work/temp-name-tests-final.log`, and
+`work/temp-name-final-instruction-audit/`.
+Forty-eight routine entries and eight data entries contribute 12,344 C instruction
+bytes plus 27,176 C data bytes: 39,520 bytes or 2.751966% of complete sizes.
+Campaigns use 3,105 C instruction bytes and prologues 3,067. The refreshed audit
+finds 895,984 known assembly instruction bytes and 500,560 unclassified bytes,
+bounding remaining assembly at **98.641020 to 99.123848%** of instruction bytes
+across all five outputs, including explicit NOPs. Accepted C contains zero
+handwritten inline instruction bytes. Compiler jobs ran windowlessly and
+serially, each own DOSBox process exited before the next; gameplay smoke skipped.
+
+At 2026-12-01T15:00:45+01:00, dated progress-rate extrapolation gives
+about 13.6 to 151.9 continuous days remaining. Growth from 1,668 C instruction
+bytes at `6698ad4` (2026-12-01T11:06:55+01:00) to 12,344 gives 0.761 bytes/second.
+The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
+The actual dated checkpoints and instruction-byte uncertainty range update the
+previous estimate; future compiler cases can change the rate.

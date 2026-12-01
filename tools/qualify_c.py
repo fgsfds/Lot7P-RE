@@ -113,7 +113,7 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
 MIXED_ASSEMBLY_TARGETS = {
     "src/game/close_handle.asm": "lot7p_close_handle_",
     "src/game/release_memory.asm": "lot7p_release_memory_",
-    "src/game/make_temp_name.asm": "lot7p_make_temp_name_",
+    "src/game/shared_library_2dda3.asm": "lot7p_temp_name_seed_",
     "src/game/write_handle.asm": "lot7p_write_handle_",
     "src/game/shared_library_2e64e.asm": "lot7p_write_text_byte_",
     "src/game/copy_bytes.asm": "lot7p_copy_bytes_",
