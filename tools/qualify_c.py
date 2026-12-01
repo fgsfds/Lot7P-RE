@@ -119,10 +119,55 @@ MIXED_ASSEMBLY_TARGETS = {
 }
 
 
-def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines):
+def printf_stream_target(blob, manifest, version, name):
+    """Resolve the packed stdout record from its tracked data-source placement."""
+    if manifest.get("format") != 1:
+        raise ValueError("Unsupported stream manifest format")
+    images = [image for image in manifest["images"]
+              if (image["version"], image["program"]) == (version, name)]
+    if len(images) != 1 or images[0]["sha256"] != hashlib.sha256(blob).hexdigest():
+        raise ValueError("Stream manifest identity differs from reference")
+    placements = [piece for piece in images[0]["pieces"]
+                  if manifest["assemblies"][piece["assembly"]]["source"] ==
+                  "src/game/runtime_initialized_state.asm" and
+                  piece["start"] <= 142 and 168 <= piece["start"]+piece["size"]]
+    if len(placements) != 1:
+        raise ValueError("Expected one complete stdout source placement")
+    piece = placements[0]
+    layout, pages, data_at = parse(blob)
+    data_start = data_at+layout.code_pages*4096
+    address = piece["offset"]+142-piece["start"]
+    stored_end = data_start+(layout.data_pages-1)*4096+layout.final_page_size
+    if (layout.data_pages < 1 or not 1 <= layout.final_page_size <= 4096 or
+            address < data_start or address+26 > min(len(blob), data_start+layout.data_size, stored_end)):
+        raise ValueError("Stdout record lies outside stored data object")
+    expected = bytes.fromhex("0000000000000000000000000200000001000000000000000000")
+    if blob[address:address+26] != expected:
+        raise ValueError("Stdout record bytes differ from declared layout")
+    require_no_intersecting_fixups(pages, address-data_at, 26)
+    return address-data_start
+
+
+def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
     for binding in fragment.bindings:
+        if binding.target_source == "src/game/runtime_initialized_state.asm":
+            if (binding.kind, binding.offset, binding.symbol, binding.define) != (
+                    "abs32", 12, "_lot7p_printf_stream", "PRINTF_STREAM"):
+                raise ValueError("Unsupported stdout binding")
+            manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+            target = printf_stream_target(blob, manifest, version, name)
+            fields.append(dict(symbol=binding.define, target=2, width=2, delta=None, sites=[12]))
+            if (edition.get("values", {}).get(binding.define) != target or
+                    (binding.define in defines and defines[binding.define] != target)):
+                raise ValueError("Stdout definition differs from source placement")
+            defines[binding.define] = target
+            expected[12] = (2, target, 2)
+            absolute_targets.append(dict(offset=12, symbol=binding.symbol,
+                                         target_source=binding.target_source, target_object=2,
+                                         target_offset=target, record_width=2))
+            continue
         targets = [item for item in ENGINE_HELPER_LAYOUTS
                    if item["source"] == Path(binding.target_source).stem]
         if len(targets) != 1:
@@ -215,7 +260,7 @@ def qualify(reference, replacements):
                     fragment, row, edition, mapping, start, version, name, defines)
             elif isinstance(fragment, Mixed32Fragment):
                 expected_fixups, absolute_targets, mixed_relative_targets = mixed_leaf_targets(
-                    fragment, row, edition, mapping, start, version, name, defines)
+                    fragment, row, edition, mapping, start, version, name, defines, blob)
             code = bind_replacement(fragment, defines)
             if (edition.get("fields") and not isinstance(fragment, (Abs32Fragment, Mixed32Fragment))) or edition.get("size", row["size"]) != len(code):
                 raise ValueError("Edition-specific C leaf layout is unsupported")

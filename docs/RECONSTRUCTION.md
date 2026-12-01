@@ -1894,3 +1894,34 @@ C instruction bytes and 27,176 C data bytes, totaling 30,220 bytes (2.104363% of
 complete output sizes). Campaigns contain 780 C instruction bytes and prologues
 contain 742. Accepted C contains no handwritten inline instructions. Windowless
 DOSBox jobs exited before subsequent jobs. Gameplay smoke was skipped.
+
+The standard formatted-output stack wrapper now compiles to all 36 original
+bytes. It forwards the variadic cursor's address to the accepted C stream
+formatter and binds the initialized stdout record in LE object 2. Its exact
+OMF payload is `E4 0C 56 01 A4 1A 56 02`, with absolute storage operand 12 and
+relative formatter call operand 26. Only the observed complete instruction
+sequence, two externals in order, zero addends, and existing module guards pass.
+
+Stdout qualification derives its address from source offset 142 in the tracked
+`runtime_initialized_state.asm` placement for each edition. It checks manifest
+identity, the initialized 26-byte record (output flag 2 and handle 1), stored and
+virtual object bounds, and all loader writes intersecting the record. It then
+checks the edition value, complete wrapper bytes, and the exact object-2 LE
+site, target offset, and two-byte target-record width. The source operand is
+still a dword. Regression tests cover placement ambiguity, truncation, changed
+record bytes, wrong identity or edition values, bounds, intersecting writes,
+fixup mutations, changed instructions, and operand addends.
+
+The stream C prefix is explicitly byte-packed, with compile-time size and
+alignment assertions, because the stored FILE records are only two-byte
+aligned. The final packed sources were recompiled and requalified. All 142
+reference spans and all five complete C-mode hashes pass. The final 109-test
+suite passes with three environment-dependent integration skips. A prior
+NASM-enabled 108-test invocation also passed with one C integration skip;
+complete C-mode production acceptance ran separately on the final sources.
+
+Thirty routine entries and eight data entries contribute 3,188 C instruction
+bytes plus 27,176 C data bytes, totaling 30,364 bytes (2.114390% of complete output
+sizes). Campaigns contain 816 C instruction bytes and prologues contain 778.
+Accepted C has no handwritten inline instructions. Windowless DOSBox jobs exited
+before subsequent jobs. Gameplay smoke was skipped.

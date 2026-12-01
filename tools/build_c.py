@@ -28,6 +28,29 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/print_formatted.asm": {
+        "source": "src/c/print_formatted.c",
+        "symbol": "lot7p_print_formatted_",
+        "profile": "watcom-9.01",
+        "size": 36,
+        "sha256": "3ac945bbce800ac90ed72425d267c33e92321910c532aa54739f8ffb3f915262",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 12,
+                "symbol": "_lot7p_printf_stream",
+                "define": "PRINTF_STREAM",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 26,
+                "symbol": "lot7p_format_stream_",
+                "define": "FORMAT_STREAM",
+                "target_source": "src/game/format_stream.asm"
+            }
+        ]
+    },
     "src/game/format_stream.asm": {
         "source": "src/c/format_stream.c",
         "headers": ["src/c/formatcb.h"],

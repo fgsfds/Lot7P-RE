@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import qualify_c
 from build_c import compile_replacements
 from omf_leaf import (extract_mixed_leaf, extract_leaf, mixed32_bindings,
-                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, template_bytes)
+                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, PRINT_TEMPLATE, template_bytes)
 from test_c_abs32 import absolute
 from test_c_leaf_omf import record
 
@@ -81,6 +81,31 @@ class MixedReferenceTests(unittest.TestCase):
             with self.subTest(site=site), self.assertRaises(ValueError):
                 extract_mixed_leaf(wrapper(code=bytes(changed), fixup=fixup,
                                           symbols=symbols), "convert_", bindings)
+
+    def test_printf_wrapper_mixed_binding_and_rejected_changes(self):
+        bindings = [dict(kind="abs32", offset=12, symbol="_stdout", define="STDOUT",
+                         target_source="src/game/runtime_initialized_state.asm"),
+                    dict(kind="rel32", offset=26, symbol="format_", define="FORMAT",
+                         target_source="src/game/format_stream.asm")]
+        fixup = bytes.fromhex("e40c5601a41a5602")
+        blob = wrapper(code=PRINT_TEMPLATE, fixup=fixup, symbols=("_stdout", "format_"))
+        fragment = extract_mixed_leaf(blob, "convert_", bindings)
+        self.assertEqual(len(fragment), 36)
+        bound = fragment.bind(dict(STDOUT=7326, FORMAT=100))
+        self.assertEqual(int.from_bytes(bound[12:16], "little"), 7326)
+        self.assertEqual(int.from_bytes(bound[26:30], "little"), 70)
+        for index in range(len(fixup)):
+            changed = bytearray(fixup)
+            changed[index] ^= 1
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                extract_mixed_leaf(wrapper(code=PRINT_TEMPLATE, fixup=bytes(changed),
+                                          symbols=("_stdout", "format_")), "convert_", bindings)
+        for index in (0,12,26):
+            changed = bytearray(PRINT_TEMPLATE)
+            changed[index] ^= 1
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                extract_mixed_leaf(wrapper(code=bytes(changed), fixup=fixup,
+                                          symbols=("_stdout", "format_")), "convert_", bindings)
 
     def test_all_operands_bind_and_template_is_immutable(self):
         fragment = extract_mixed_leaf(wrapper(), "convert_", BINDINGS)

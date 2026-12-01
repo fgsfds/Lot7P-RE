@@ -135,6 +135,7 @@ def mixed32_bindings(records):
     operands = [(item.kind, item.offset) for item in bindings]
     if (operands not in ([('abs32', 9), ('abs32', 22), ('rel32', 27)],
                          [('abs32', 23), ('rel32', 33)],
+                         [('abs32', 12), ('rel32', 26)],
                          [('rel32', 31), ('abs32', 57), ('rel32', 64), ('rel32', 85)]) or
             len({item.symbol for item in bindings}) != len(bindings) or
             len({item.define for item in bindings}) != len(bindings)):
@@ -225,11 +226,15 @@ FORMAT_BUFFER_TEMPLATE = bytes.fromhex("535152565589e583ec048b75188d45208b551c89
 FORMAT_STREAM_TEMPLATE = bytes.fromhex("5156575589e583ec0489c68b780c83e73080600ccf897dfc837808007505e80000000031fff6460d04740d80660dfbbf01000000804e0d01b90000000089f0e80000000089c285ff740f80660dfe89f0804e0d04e800000000f6460c207405baffffffff8b5dfc89d0095e0c89ec5d5f5e59c3")
 
 
+PRINT_TEMPLATE = bytes.fromhex("53525589e583ec048d5d14b800000000895dfc8b55108d5dfce80000000089ec5d5a5bc3")
+
+
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
-    templates = {2: FORMAT_BUFFER_TEMPLATE, 3: SCAN_WRAPPER_TEMPLATE, 4: FORMAT_STREAM_TEMPLATE}
-    if data != templates[len(bindings)]:
+    templates = {(23, 33): FORMAT_BUFFER_TEMPLATE, (9, 22, 27): SCAN_WRAPPER_TEMPLATE,
+                 (31, 57, 64, 85): FORMAT_STREAM_TEMPLATE, (12, 26): PRINT_TEMPLATE}
+    if data != templates[tuple(item.offset for item in bindings)]:
         raise ValueError("Only the observed zero-addend scanner wrapper is qualified")
     return Mixed32Fragment(data, bindings)
 
