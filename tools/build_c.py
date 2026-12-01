@@ -29,6 +29,13 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/shared_library_2e0d3.asm": {
+        "source": "src/c/far_string_length.c",
+        "symbol": "lot7p_far_string_length_",
+        "profile": "watcom-9.01",
+        "size": 34,
+        "sha256": "bcf10ac4f64ba5a4e8a16deac6e4f2faafa2f0b6a5c60a255c1c39a5924ea74f"
+    },
     "src/game/scan_parse_specifier.asm": {
         "source": "src/c/scan_parse_specifier.c",
         "symbol": "lot7p_scan_parse_specifier_",

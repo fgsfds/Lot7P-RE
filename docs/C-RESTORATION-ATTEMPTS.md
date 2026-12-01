@@ -58,3 +58,26 @@ allocation variant. No setter bytes are counted as newly converted C.
 
 The explicit 386-target setter probe retained the same 19-byte mismatch;
 `work/handle-flags-set-386-probe/` preserves its source/object evidence.
+
+## Scanner character destination
+
+The complete 109-byte character conversion remains assembly. Initial Watcom
+9.01 486/386 candidates emit 115 bytes: the first mismatch is PUSH EDI at +3,
+where the original saves ES. A zero-byte ES:ECX identity recovers LES but still
+copies the selector to EDI. A based-pointer variant with typed wide slots emits
+134 bytes; an explicit ES-preserving entry contract adds PUSH/POP ES, giving
+136 bytes without changing the selector strategy. Both reload ES before stores.
+No probe is registered or counted as C.
+
+The cursor must be char ** because scan_string owns a char * cursor object.
+Narrow/wide destination slots need compatible pointer types or representation
+copies, and wide arrays need typed pointer arithmetic. Earlier unsigned-char
+cursor and generic slot casts are not accepted C. All four original 109-byte
+spans match and have zero intersecting LE writes. Evidence is in ignored
+work/scanner-character-probe1 through probe3, work/scanner-character-candidates,
+and work/character-segment-research/FINDINGS.md. The related far-string length
+routine establishes how to request ES preservation at the function boundary;
+it does not establish ES allocation across a branch join and indirect call.
+Next hypothesis: inspect the preserved scanner library member's pointer/segment
+model and varargs handling before another allocation variant. A credible probe
+must address both the selector lifetime and the defined argument-slot accesses.

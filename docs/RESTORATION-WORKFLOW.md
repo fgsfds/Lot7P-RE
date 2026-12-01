@@ -332,3 +332,24 @@ record boundaries, the complete 205-byte zero-addend template, CODE attribute
 attribute checks apply only to this newly observed form. Both bindings must
 identify the same canonical character table; qualification retains the two
 width-2 DATA records and uses the existing complete table/decimal-reader anchor.
+
+## Far-string helper and the shared wide return
+
+The complete 34-byte far-string length helper uses Watcom 9.01 with its existing
+486-target flags. Its register-only `modify exact [eax ebx edx]` declaration
+requires preservation of ES as well as the untouched general registers. Watcom
+then emits the original PUSH/POP ES itself; no instruction bytes are supplied
+by the pragma. The function reads before checking the limit, including zero,
+so input must have a readable byte at the limit index unless a NUL occurs sooner.
+
+The adjacent 33-byte wide-string assembly routine saves ECX/ESI/ES in the same
+order and branches into byte 30 of this C-generated function. Qualification
+retains all 34 bytes, including `07 5E 59 C3` at that shared tail; the wide
+routine remains assembly. A four-edition NASM fixture checks adjacency, frame
+order and both incoming branch targets, separately from real C qualification
+and all five complete source-only hashes. The scanner character routine's ES
+allocation and typed vararg slot accesses remain separate unresolved questions.
+
+The [Watcom auxiliary pragma reference](https://github.com/open-watcom/open-watcom-v2/blob/b97dd4e41d5565caf7a114202961235caa070836/docs/doc/cmn/pragma.gml)
+describes the modified-register contract. The pinned 9.01 object, rather than
+that later reference, establishes this routine's exact emitted code.

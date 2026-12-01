@@ -2968,3 +2968,63 @@ The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 These actual checkpoints include elapsed investigation and update the previous
 16.6 to 151.6 day estimate using the full instruction-byte uncertainty interval;
 future cases can change the rate.
+
+The complete 34-byte far-string length helper now qualifies as C. It takes a
+six-byte far pointer (offset in EAX, selector in DX) and an unsigned limit in
+EBX, returns length in EAX, and preserves ES, ECX and ESI. Its loop reads before testing the bound,
+including a zero bound; valid input must provide a readable byte at the limit
+index unless a NUL occurs earlier. Unsigned counting stops before overflow.
+Watcom 9.01's established 486 profile first emitted the correct 32-byte body
+without ES saves. The truthful entry declaration `modify exact [eax ebx edx]`
+requests ES preservation and produces the full matching 34 bytes. This pragma
+supplies no handwritten instructions; no flags or compiler profiles changed.
+
+The adjacent 33-byte wide-string helper remains assembly and branches twice
+into the narrow helper's final four bytes, at offset 30. Both entries save
+ECX, ESI and ES in the same order. The accepted C object preserves the shared
+`07 5E 59 C3` tail, unwinding either frame and preserving EAX. Independent ABI
+review accepted this shared return, and a four-edition NASM fixture verifies
+adjacency, saved-frame order and both incoming branch destinations. The static
+manifest and accepted assembly source are unchanged; shared tail bytes count
+once in the C instruction inventory.
+
+All 262 fresh reference qualifications pass. The NASM-enabled suite ran 181
+tests with one optional C integration skip. Separate production acceptance used
+a recorded minimal source copy without originals, verifier or LE parser and
+matched all five complete hashes. All 68 C source/header/object snapshots and
+isolated source hashes match current inputs. Evidence is retained under ignored
+`work/far-length-probe1/`, `work/far-length-probe2/`,
+`work/far-length-final-qualification/`, `work/far-length-final-build/`,
+`work/far-length-final-isolated/`, `work/far-length-final-isolation.json`,
+`work/far-length-tests.log`, and `work/far-length-final-instruction-audit/`.
+
+The 109-byte scanner character converter still uses assembly. Bounded probes
+kept the selector in EDI and reloaded ES for stores; an explicit entry save
+contract added PUSH/POP ES but did not change that allocation. Review also
+rejected unsigned-char cursor access to the actual char-pointer cursor object
+and generic narrow/wide pointer-slot loads. All four original spans and their
+zero intersecting LE writes are recorded in
+`work/scanner-character-candidates/REFERENCES.JSON`. Probe source/objects and
+preserved assembly are in that directory and
+`work/character-segment-research/FINDINGS.md`. No scanner character probe bytes
+are registered or attributed to C. Its next source/ABI hypothesis is recorded
+in [C restoration attempts](C-RESTORATION-ATTEMPTS.md).
+
+Sixty routine entries and eight data entries now contribute 16,408 C instruction
+bytes plus 27,176 C data bytes: 43,584 bytes or 3.034962% of complete file sizes.
+The far-string helper adds 34 instruction bytes per game, 136 across all four
+images. Campaigns contain 4,121 C instruction bytes and prologues 4,083. The fresh
+audit records 891,920 known assembly instruction bytes and 500,560 unclassified
+bytes. Remaining assembly is **98.193604 to 98.835394%** of emitted instruction
+bytes across all five outputs, including explicit NOPs. Accepted C contains zero
+handwritten inline instruction bytes. Compiler jobs ran serially and windowlessly;
+each owned DOSBox process exited before the next. No DOSBox process remained
+after acceptance. Gameplay smoke was skipped.
+
+At 2026-12-01T17:50:26+01:00, dated progress-rate extrapolation gives about
+17.0 to 151.5 continuous days remaining. Growth from 1,668 C instruction bytes
+at `6698ad4` (2026-12-01T11:06:55+01:00) to 16,408 gives 0.609 bytes/second.
+The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
+These actual checkpoints include elapsed failed scanner research and update the
+previous 16.2 to 151.5 day estimate using the full instruction-byte uncertainty
+interval; future cases can change the rate.
