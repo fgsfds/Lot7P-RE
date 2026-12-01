@@ -20,20 +20,21 @@ def wrapper(**kwargs):
     return absolute(code=CODE, fixup=b"\xa4\x13\x56\x01", external="unsigned_", **kwargs)
 
 
+def stream_object(**kwargs):
+    blob = absolute(group=bytes.fromhex("0aff02ff03ff04"), **kwargs)
+    records, cursor, segments = [], 0, 0
+    while cursor < len(blob):
+        length = int.from_bytes(blob[cursor+1:cursor+3], "little") + 3
+        if blob[cursor] == 0x99:
+            segments += 1
+        if not (blob[cursor] == 0x99 and segments == 5):
+            records.append(blob[cursor:cursor+length])
+        cursor += length
+    return b"".join(records)
+
+
 class TargetFrameRelativeTests(unittest.TestCase):
     def test_stream_emitter_target_frame_and_rejections(self):
-        def stream_object(**kwargs):
-            blob = absolute(group=bytes.fromhex("0aff02ff03ff04"), **kwargs)
-            records, cursor, segments = [], 0, 0
-            while cursor < len(blob):
-                length = int.from_bytes(blob[cursor+1:cursor+3], "little") + 3
-                if blob[cursor] == 0x99:
-                    segments += 1
-                if not (blob[cursor] == 0x99 and segments == 5):
-                    records.append(blob[cursor:cursor+length])
-                cursor += length
-            return b"".join(records)
-
         code = bytes.fromhex("5389c389d08b13e800000000ff43105bc3")
         binding = [dict(offset=8, symbol="writer_", define="WRITER",
                         target_source="src/game/writer.asm")]
@@ -54,6 +55,23 @@ class TargetFrameRelativeTests(unittest.TestCase):
             with self.subTest(changed=changed), self.assertRaises(ValueError):
                 extract_relocatable_leaf(stream_object(code=changed, fixup=bytes.fromhex("a4085601"),
                                                   external="writer_"), "convert_", binding)
+
+    def test_variadic_scanner_stack_wrapper(self):
+        code = bytes.fromhex("53525589e583ec048b45108d5d18895dfc8b55148d5dfce80000000089ec5d5a5bc3")
+        binding = [dict(offset=24, symbol="scanner_", define="SCANNER",
+                        target_source="src/game/scanner.asm")]
+        blob = absolute(code=code, fixup=bytes.fromhex("a4185601"), external="scanner_")
+        fragment = extract_relocatable_leaf(blob, "convert_", binding)
+        self.assertEqual(fragment.data, code)
+        self.assertEqual(fragment.bind({"SCANNER": 100})[24:28], (72).to_bytes(4, "little"))
+        for fixup in ("a4175601", "e4185601", "a4185602", "a4185601a4185601"):
+            with self.subTest(fixup=fixup), self.assertRaises(ValueError):
+                extract_relocatable_leaf(absolute(code=code, fixup=bytes.fromhex(fixup),
+                                                       external="scanner_"), "convert_", binding)
+        for changed in (code+b"\x90", code[:24]+b"\x01"+code[25:]):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                extract_relocatable_leaf(absolute(code=changed, fixup=bytes.fromhex("a4185601"),
+                                                       external="scanner_"), "convert_", binding)
 
     def test_exact_wrapper_binding_and_immutable_template(self):
         fragment = extract_relocatable_leaf(wrapper(), "convert_", BINDING)

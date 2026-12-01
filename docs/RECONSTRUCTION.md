@@ -1815,3 +1815,26 @@ build now uses twenty-four routine entries and eight data entries, contributing
 prologues use 537. Accepted C has no handwritten inline instructions. DOSBox
 Staging jobs ran windowlessly and exited before subsequent jobs. Gameplay smoke
 was skipped.
+
+The stack-variadic string scanner wrapper now compiles to its complete original
+34-byte routine under Watcom 9.01. It forms the argument cursor immediately
+past the last named stack argument and forwards the cursor's address to the
+existing C scanner-context wrapper. This uses the pinned compiler's stack
+variadic ABI, with the pointer-to-cursor indirection preserved. The source
+contains no handwritten instructions.
+
+The new narrowly qualified TARGET-frame call operand is at offset 24 with
+FIXUPP32 `A4 18 56 01`. The complete instruction template, zero addend, single
+external, CODE public, and four-member DGROUP including empty BSS are required.
+Reference qualification independently resolves the scanner-context wrapper in
+all four editions. Regression checks reject changed code and addends and retain
+the existing fixup, module-shape, and target guards.
+
+All 126 reference spans and all five current-source complete C-mode hashes pass.
+The 103-test suite passes with NASM enabled and one C integration skip; complete
+C production acceptance ran separately. Twenty-five routine entries and eight
+data entries now contribute 2,360 C instruction bytes and 27,176 C data bytes,
+totaling 29,536 bytes (2.056733% of complete output sizes). Campaigns contain
+609 C instruction bytes and prologues contain 571. Accepted C has no handwritten
+inline instructions. Windowless DOSBox compiler jobs exited before subsequent
+jobs. Gameplay smoke was skipped.
