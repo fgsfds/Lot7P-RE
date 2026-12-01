@@ -1974,3 +1974,28 @@ C data bytes, totaling 30,716 bytes (2.138902% of complete output sizes).
 Campaigns contain 904 C instruction bytes and prologues contain 866. Accepted C
 has no handwritten inline instructions. Windowless DOSBox jobs exited before
 subsequent jobs. Gameplay smoke was skipped.
+
+Stream-buffer allocation and terminal-mode initialization now compile to their
+complete 107-byte and 37-byte routines under Watcom 9.01. Allocation preserves
+an existing capacity, selects the original 134/1/4096-byte defaults when needed,
+stores the allocator result, and falls back to the embedded byte on failure.
+Its byte-width mode changes, ownership flag, cursor reset, and zero count match
+the originals. The initializer retains conditional terminal detection and the
+original mode-bit tests and updates.
+
+The complete zero-addend call-binding groups are offsets 4 and 55 for allocation
+(`A4 04 56 01 A4 37 56 02`) and offset 13 for mode initialization
+(`A4 0D 56 01`). The observed four-member DGROUP and existing module/fixup guards
+remain required. Each edition's mode initializer, memory allocator, and terminal
+query target are independently resolved. Regression cases reject fixup-byte
+mutations and changed code or addends. Both C probes matched on their first
+compiled candidate.
+
+All 162 reference qualifications and five fresh complete C-mode image hashes
+pass. The 110-test NASM-enabled suite passes with one C integration skip;
+complete C-mode production acceptance ran separately. Thirty-five routine entries
+and eight data entries contribute 4,116 C instruction bytes and 27,176 C data
+bytes, totaling 31,292 bytes (2.179012% of complete output sizes). Campaigns
+contain 1,048 C instruction bytes and prologues contain 1,010. Accepted C has no
+handwritten inline instructions. Windowless DOSBox jobs exited before subsequent
+jobs. Gameplay smoke was skipped.

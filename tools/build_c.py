@@ -28,6 +28,51 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/allocate_stream_buffer.asm": {
+        "source": "src/c/allocate_stream_buffer.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_allocate_stream_buffer_",
+        "profile": "watcom-9.01",
+        "size": 107,
+        "sha256": "eced90740e2aca9666b0fbbcbace7ec1e3f782771060fc62a2a83d8b9e7193ac",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 4,
+                "symbol": "lot7p_initialize_stream_mode_",
+                "define": "INITIALIZE_STREAM_MODE",
+                "target_source": "src/game/shared_library_2dd7e.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 55,
+                "symbol": "lot7p_allocate_memory_",
+                "define": "ALLOCATE_MEMORY",
+                "target_source": "src/game/allocate_memory.asm"
+            }
+        ]
+    },
+    "src/game/shared_library_2dd7e.asm": {
+        "source": "src/c/initialize_stream_mode.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_initialize_stream_mode_",
+        "profile": "watcom-9.01",
+        "size": 37,
+        "sha256": "398920b6929ab64cf84263d85f67855913318a114e1bee02734fc1148f0c17a5",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 13,
+                "symbol": "lot7p_is_terminal_",
+                "define": "FUNCTION_2E945",
+                "target_source": "src/game/is_terminal.asm"
+            }
+        ]
+    },
     "src/game/tell_stream.asm": {
         "source": "src/c/tell_stream.c",
         "headers": [

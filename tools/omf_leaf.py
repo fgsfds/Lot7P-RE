@@ -136,7 +136,7 @@ def mixed32_bindings(records):
     if (operands not in ([('abs32', 9), ('abs32', 22), ('rel32', 27)],
                          [('abs32', 23), ('rel32', 33)],
                          [('abs32', 12), ('rel32', 26)],
-                         [('rel32', 4)], [('rel32', 8)], [('rel32', 9), ('rel32', 18)],
+                         [('rel32', 4)], [('rel32', 8)], [('rel32', 13)], [('rel32', 4), ('rel32', 55)], [('rel32', 9), ('rel32', 18)],
                          [('rel32', 31), ('abs32', 57), ('rel32', 64), ('rel32', 85)]) or
             len({item.symbol for item in bindings}) != len(bindings) or
             len({item.define for item in bindings}) != len(bindings)):
@@ -239,13 +239,20 @@ CLOSE_STREAM_TEMPLATE = bytes.fromhex("535289c285c07410e80000000089c389d0e800000
 TELL_STREAM_TEMPLATE = bytes.fromhex("535289c28b4010e80000000089c383f8ff7416837a04007410f6420d1074078b420401d8eb032b42045a5bc3")
 
 
+ALLOCATE_STREAM_TEMPLATE = bytes.fromhex("5289c2e800000000837a14007525f6420d027409c7421486000000eb16f6420d047409c7421401000000eb07c74214001000008b4214e80000000089420885c0751780620df88d4218804a0d04894208c7421401000000eb04804a0c088b42088902c74204000000005ac3")
+
+
+STREAM_MODE_TEMPLATE = bytes.fromhex("5289c2f6400d20751a8b4010e80000000085c0740e804a0d20f6420d077504804a0d025ac3")
+
+
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
     templates = {(23, 33): FORMAT_BUFFER_TEMPLATE, (9, 22, 27): SCAN_WRAPPER_TEMPLATE,
                  (31, 57, 64, 85): FORMAT_STREAM_TEMPLATE, (12, 26): PRINT_TEMPLATE,
                  (4,): OPEN_STREAM_TEMPLATE, (9, 18): CLOSE_STREAM_TEMPLATE,
-                 (8,): TELL_STREAM_TEMPLATE}
+                 (8,): TELL_STREAM_TEMPLATE, (13,): STREAM_MODE_TEMPLATE,
+                 (4, 55): ALLOCATE_STREAM_TEMPLATE}
     if data != templates[tuple(item.offset for item in bindings)]:
         raise ValueError("Only the observed zero-addend scanner wrapper is qualified")
     return Mixed32Fragment(data, bindings)
