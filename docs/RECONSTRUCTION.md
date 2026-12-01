@@ -2633,7 +2633,7 @@ bytes receive C attribution, and no experimental 386 flags enter production.
 
 At 2026-12-01T15:59:45+01:00, cumulative dated progress gives about
 14.5 to 151.7 continuous days remaining. Growth from 1,668 C instruction bytes at
-`6698ad4` (2026-12-01T 11:06:55+01:00) to 14,244 gives 0.716 bytes/second.
+`6698ad4` (2026-12-01T11:06:55+01:00) to 14,244 gives 0.716 bytes/second.
 The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 These real checkpoints include elapsed failed research and update the previous
 estimate using the full instruction-byte uncertainty range; future cases can
