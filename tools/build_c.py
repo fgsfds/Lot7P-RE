@@ -34,6 +34,12 @@ REPLACEMENTS = {
         "size": 3,
         "sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
     },
+    "src/game/heap_expand.asm": {
+        "source": "src/c/runtime_zero_result.c",
+        "symbol": "lot7p_runtime_zero_result_",
+        "size": 3,
+        "sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+    },
     "src/game/absolute_integer.asm": {
         "source": "src/c/absolute.c",
         "symbol": "lot7p_absolute_",

@@ -1716,3 +1716,19 @@ entries and eight data fragments contribute 1,656 C instruction bytes and
 Each campaign uses 433 instruction and 6,794 data bytes; each prologue uses
 395 instruction and 6,794 data bytes. The launcher remains assembly and full C
 restoration is still incomplete.
+
+The heap expansion callback now uses the existing defined C zero-result function.
+Watcom 10.5 emits all three original bytes (`31 c0 c3`) in every edition, with
+no intersecting LE writes. Full qualification now checks 98 complete C spans.
+All five current-source whole-image hashes pass with all 25 registered C entries.
+The existing suite passes 100 tests with three environment-dependent integration
+tests skipped in this invocation. The full C-mode production build was run
+separately. DOSBox Staging ran windowlessly and exited before each subsequent
+compiler job. Gameplay smoke was skipped.
+
+The accepted production build contains 1,668 C instruction bytes and 27,176 C
+data bytes, totaling 28,844 bytes (2.008546% of complete output sizes). Campaigns
+use 436 instruction bytes and prologues use 398. The launcher remains assembly.
+The missing Watcom 9.01 tools were recovered from checksum-pinned preservation
+media into ignored `work/toolchain-recovery/binw/`. Both executable identities
+match the existing profile without any toolchain configuration changes.
