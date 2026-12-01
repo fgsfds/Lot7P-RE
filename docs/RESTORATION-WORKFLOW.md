@@ -39,11 +39,11 @@ The accepted complete assembly baseline remains commit `95d1638e7067c37d363ccc94
 After stage one, establish and pin compiler/tool identities, flags, ABI and object-binding rules. Convert complete routines to C with defined semantics, retaining assembly until each replacement qualifies. Link replacements into the same production build and require fresh complete SHA matches. Distinguish assembly-free C, mixed C/inline assembly, remaining assembly, and unknown bytes through measured attribution. Consult the compiler-research skill only for a concrete question.
 
 The optional C production path uses `build_game.py --wcc386 <watcom/binw/wcc386.exe>
---wcc386-901 <watcom-9.01/binw/wcc386.exe> --dosbox <dosbox.exe>` in addition to the existing output and NASM arguments.
+--wcc386-901 <watcom-9.01/binw/wcc386.exe> --wcc386-95b <watcom-9.5b/binw/wcc386.exe> --dosbox <dosbox.exe>` in addition to the existing output and NASM arguments.
 `tools/build_c.py` pins tool hashes and flags and rejects unsupported OMF binding.
-`tools/qualify_c.py <references> <fresh-scratch> --wcc386 <compiler> --wcc386-901 <runtime-compiler> --dosbox <emulator>`
+`tools/qualify_c.py <references> <fresh-scratch> --wcc386 <compiler> --wcc386-901 <runtime-compiler> --wcc386-95b <legacy-compiler> --dosbox <emulator>`
 separately compares complete C routines/constants and LE tuples against the pinned originals.
-Set `LOT7P_TEST_WCC386`, `LOT7P_TEST_WCC386_901`, and `LOT7P_TEST_DOSBOX` to enable the additional isolated
+Set `LOT7P_TEST_WCC386`, `LOT7P_TEST_WCC386_901`, `LOT7P_TEST_WCC386_95B`, and `LOT7P_TEST_DOSBOX` to enable the additional isolated
 C-mode whole-image test. A passing private probe is not production attribution.
 
 The CLI writes `C-ATTRIBUTION.JSON` after every complete image hash passes.
@@ -108,7 +108,7 @@ DOS filenames and mounted. Unrelated input files and subsequent tool changes
 cannot alter the executed stage. Missing required profiles fail before any job.
 
 Full C production and qualification need `--wcc386 <10.5-compiler>`,
-`--wcc386-901 <9.01-compiler>`, and `--dosbox <emulator>`. For one runtime-profile
+`--wcc386-901 <9.01-compiler>`, `--wcc386-95b <9.5b-compiler>`, and `--dosbox <emulator>`. For one runtime-profile
 probe, use `--profile watcom-9.01 --wcc386 <9.01-compiler>` with the regular
 probe CLI. The older `watcom-9.5b` profile remains available for historical probes.
 
@@ -490,3 +490,23 @@ width, divisor and digit count without emitting instructions. The sign test
 uses the original signed input while the magnitude remains in EDI. For the
 traced exponent range negation and all divisions are defined, and output
 pointers stay within live scratch or one-past.
+
+## Music fade predicate and 9.5b production profile
+
+The complete 16-byte fade predicate selects the already pinned Watcom 9.5b
+profile (`-4r -mf -s -ot -or`) with DOS/4GW. Full C production and qualification
+now require `--wcc386-95b`; the recovered tool path and hashes are documented in
+[tool recovery](TOOLCHAIN-RECOVERY.md). Existing profiles retain their flags.
+The simple opaque-pointer comparison emits the original AND EAX,0xff; 10.5 and
+9.01 instead emitted MOVZX and remain unqualified for this leaf.
+
+The new absolute operand at two accepts only the observed complete 27-record
+flat-model object, including all segment attributes, group order, one external,
+one public and E4 02 16 02 01 fixup. Only four source-timestamp bytes vary. Other
+absolute extraction still uses its previously qualified digit-table shape.
+Qualification resolves the shared DATA pointer independently through both
+accesses in the complete 30-byte cancel writer, verifies its task-removal call,
+both original LE records, pointer extent/alignment and zero initial state.
+The predicate must select that same object-2 offset and 16-bit target record;
+the relocation writes a complete four-byte source operand. Duplicate or partly
+overlapping writes fail. The actual task producer stores a complete EAX pointer.

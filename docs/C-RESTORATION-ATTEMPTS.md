@@ -158,14 +158,19 @@ Next hypothesis: find the historical checksum source and CPU/optimization flags
 before more scheduling constraints. Evidence: work/checksum-candidates/,
 work/checksum-probe{1,2,3}/, work/checksum-width386-probe/ and the reference report.
 
-## Music fade predicate
+## Decimal mantissa and shared return
 
-The complete 16-byte predicate remains assembly. All four spans and the global
-pointer LE tuples match. Simple pointer-nonzero C compiles cleanly to 14 bytes
-under 10.5 size, regular 9.01, and an isolated 10.5 time trial. All emit MOVZX
-EAX,AL instead of the original AND EAX,0xff; switching size to time did not fix
-it. The undeclared external remains rejected by the production extractor.
-Next hypothesis: establish the audio library CPU/options, rather than fabricate
-partial-register semantics in an identity declaration. No candidate is accepted.
-Evidence: work/music-fade-candidates/, work/music-fade-probe{1,2,3}/ and the
-reference report. The experimental time tuple is scratch only.
+The complete 103-byte mantissa helper remains assembly. A combined translation
+unit with the accepted 162-byte exponent helper demonstrates that Watcom 9.01
+shares its predecessor's POP ESI/RET tail automatically, with public offsets
+0 and 162 and no externals/fixups. The exponent stays exact; the expected module
+is 265 bytes. Straight C and an explicit-goto spelling both emit the same 266
+bytes, differing first at module offset 201: an extra LEA carries the output
+cursor one iteration ahead. Counter decrements also move to loop ends. A
+register-only ordering trial grows this to 274 bytes. One isolated -ol trial
+does not change the 266-byte object. No multi-public extractor was added and
+these objects remain unaccepted diagnostics. The preserved FTOS module confirms
+the loop family but has different instruction ordering. Next hypothesis:
+inspect the compiler's loop-motion controls or historical source sequencing
+before another identity variant. Evidence: work/mantissa-candidates/,
+work/mantissa-probe{1,2,3}/ and work/mantissa-loop-probe/.

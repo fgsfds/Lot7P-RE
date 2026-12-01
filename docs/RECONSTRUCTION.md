@@ -3554,3 +3554,52 @@ interval: 0.106 bytes/second. Known assembly and broad rate give the lower
 estimate; unclassified bytes plus conservative rate give the upper estimate.
 Failed probes, research and complete verification remain in elapsed work.
 This is an extrapolation, not a completion guarantee.
+
+
+The complete 16-byte music fade predicate now qualifies as C with the existing
+pinned Watcom 9.5b time profile and DOS/4GW. This is that profile's first
+production replacement, so full C builds/qualification require --wcc386-95b.
+No profile flags changed. The C source compares a four-byte opaque task pointer
+against null; the producer stores the full CREATE_TASK result and the cancel
+and tick paths clear the dword. There are no handwritten instructions.
+
+The absolute operand at two has one original DATA object-2 relocation with a
+16-bit target record and a four-byte source write. The new extractor pins all
+27 observed OMF records, including FLAT group ordinal 2 and external ordinal 1,
+all five segment attributes and every opcode. Only source-time bytes may vary.
+An independent complete cancel-writer check identifies offsets 7244, 7144,
+15612 and 15844, pins its call and both read/write LE tuples, and checks pointer
+alignment, extent and initial zero state. Eight mutation tests cover records,
+opcodes, binding, frame, duplicates, boundary intersections and anchor metadata.
+Independent review accepts the C/ABI and verifier, including changing the
+external frame from FLAT to DGROUP as a rejected counterexample.
+
+All 294 fresh reference qualifications and 76 source/header/object snapshots
+pass. The minimal source-only C build without originals/verifier/LE parser
+matches all five pinned complete hashes. The NASM-enabled suite runs 228 tests
+with one optional C integration skip; the separate fresh C production build
+provides that acceptance. The instruction audit verifies all profile flags,
+tool hashes/staged bytes, compiled inputs/objects and placed source bytes.
+Evidence: work/fade-final-qualification/, work/fade-final-build/,
+work/fade-final-isolated/, work/fade-final-isolation.json,
+work/fade-final-tests.log and work/fade-final-instruction-audit/.
+The fade blocker is removed. Combined-mantissa probes demonstrate automatic
+shared-return emission but do not match; their bounded findings remain separate.
+
+Sixty-eight routines and eight data entries contribute 20,440 C instruction
+bytes and 27,176 C data bytes: 47,616 total (3.315730% of complete file sizes).
+Campaigns use 5,129 instruction bytes each; prologues use 5,091. Remaining known
+assembly is 887,888 bytes with 500,560 bytes unclassified as code/data/padding.
+The remaining assembly interval, including launcher and explicit NOPs, is
+**97.749712 to 98.549210%** of instruction bytes.
+Accepted C contains zero handwritten inline instruction bytes.
+
+At 2026-12-01T21:18:37+01:00, dated-rate extrapolation gives 20.1 to 224.5
+continuous days, versus 19.7 to 151.1 at 2026-12-01T21:03:26+01:00. The broad
+rate from 1,668 bytes at 6698ad4 (2026-12-01T11:06:55+01:00) to 20,440 is
+0.511 bytes/second. The latest 64 bytes since e895219
+(2026-12-01T21:03:43+01:00) give 0.072 bytes/second, including mantissa
+research, verifier work and full checks. The conservative rate is the slower
+of that and 140/1,316 seconds: 0.072 bytes/second. Known ASM plus broad rate
+give the lower estimate; unknown bytes plus conservative rate give the upper.
+This is a dated extrapolation, not a completion guarantee.

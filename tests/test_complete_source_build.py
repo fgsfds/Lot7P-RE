@@ -16,6 +16,7 @@ NASM = str(Path(NASM_COMMAND).resolve(strict=True)) if NASM_COMMAND else None
 WCC386 = os.environ.get("LOT7P_TEST_WCC386")
 DOSBOX = os.environ.get("LOT7P_TEST_DOSBOX")
 WCC386_901 = os.environ.get("LOT7P_TEST_WCC386_901")
+WCC386_95B = os.environ.get("LOT7P_TEST_WCC386_95B")
 TARGETS = {
     "retail-1.00/LAART000.DAT": "1ce17c96ea042173c9629cfd461e144cdeee20786997678a1f802be1b1f0d0cc",
     "retail-1.00/LTART000.DAT": "4f9983acf4f653590ca7658e5f89d0bbb29c6895bceeafdc3936c1a050044bc5",
@@ -30,10 +31,10 @@ class CompleteSourceBuildTests(unittest.TestCase):
     def test_all_complete_images_without_archive_or_verifier(self):
         self.build_isolated([])
 
-    @unittest.skipUnless(WCC386 and WCC386_901 and DOSBOX,
-                         "set LOT7P_TEST_WCC386, LOT7P_TEST_WCC386_901 and LOT7P_TEST_DOSBOX for C mode")
+    @unittest.skipUnless(WCC386 and WCC386_901 and WCC386_95B and DOSBOX,
+                         "set LOT7P_TEST_WCC386, LOT7P_TEST_WCC386_901, LOT7P_TEST_WCC386_95B and LOT7P_TEST_DOSBOX for C mode")
     def test_c_replacements_without_archive_or_verifier(self):
-        self.build_isolated(["--wcc386", WCC386, "--wcc386-901", WCC386_901, "--dosbox", DOSBOX])
+        self.build_isolated(["--wcc386", WCC386, "--wcc386-901", WCC386_901, "--wcc386-95b", WCC386_95B, "--dosbox", DOSBOX])
 
     def build_isolated(self, compiler_arguments):
         with TemporaryDirectory(prefix="lot7p-complete-isolated-") as temporary:
@@ -54,7 +55,7 @@ class CompleteSourceBuildTests(unittest.TestCase):
             if compiler_arguments:
                 self.assertEqual(report["mode"], "mixed-c-assembly")
                 self.assertGreater(report["c_code_bytes"], 400)
-                self.assertEqual(report["compiler_profiles"], ["watcom-10.5", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"])
+                self.assertEqual(report["compiler_profiles"], ["watcom-10.5", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops", "watcom-9.5b"])
                 self.assertGreater(report["c_data_bytes"], 0)
             else:
                 self.assertEqual(report["mode"], "assembly")

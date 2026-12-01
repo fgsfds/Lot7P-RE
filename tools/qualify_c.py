@@ -76,9 +76,25 @@ def qualify_data_object(reference, assembly, fragment, manifest):
     return results
 
 
-def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines):
+def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve the observed CS alphabet load and require its exact LE declaration."""
     binding, = fragment.bindings
+    if binding.offset == 2:
+        if (binding.symbol, binding.define, binding.target_source) != (
+                "_lot7p_music_fade_task", "MUSIC_FADE_TASK", "src/game/cancel_music_fade.asm"):
+            raise ValueError("Fade predicate requires its canonical task-pointer anchor")
+        slot = fade_task_target(blob, version, name)
+        fields = edition.get("fields", row["fields"])
+        if fields != [dict(symbol="MUSIC_FADE_TASK", target=2, width=2, delta=None, sites=[2])]:
+            raise ValueError("Fade predicate LE field differs")
+        if edition.get("values", {}).get("MUSIC_FADE_TASK") != slot:
+            raise ValueError("Fade predicate differs from independent cancel-task anchor")
+        if binding.define in defines and defines[binding.define] != slot:
+            raise ValueError("Conflicting fade task definition")
+        defines[binding.define] = slot
+        return {2: (2, slot, 2)}, [dict(offset=2, symbol=binding.symbol,
+            target_source=binding.target_source, target_object=2,
+            target_offset=slot, record_width=2)]
     targets = [item for item in ENGINE_HELPER_LAYOUTS
                if item["source"] == Path(binding.target_source).stem]
     if len(targets) != 1:
@@ -108,6 +124,51 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
                      target_source=binding.target_source, target_object=1,
                      target_offset=target, record_width=4)]
     return expected, evidence
+
+
+def fade_task_target(blob, version, name):
+    """Identify the pointer through both accesses in the complete cancel writer."""
+    if blob is None or hashlib.sha256(blob).hexdigest() != TARGETS.get((version, name)):
+        raise ValueError("Fade anchor requires a pinned reference")
+    anchors = [r for r in ENGINE_HELPER_LAYOUTS if r["source"] == "cancel_music_fade"]
+    if len(anchors) != 1 or anchors[0]["size"] != 30:
+        raise ValueError("Missing unique complete fade-cancel anchor")
+    row = anchors[0]
+    editions = [e for e in row["editions"] if (e["version"], e["name"]) == (version, name)]
+    if len(editions) != 1:
+        raise ValueError("Missing unique fade-cancel edition")
+    edition = editions[0]
+    if edition.get("fields", row["fields"]) != [dict(symbol="MUSIC_FADE_TASK", target=2,
+                                                       width=2, delta=None, sites=[4, 23])]:
+        raise ValueError("Fade-cancel anchor fields differ")
+    slot = edition.get("values", {}).get("MUSIC_FADE_TASK")
+    layout, pages, data_at = parse(blob)
+    if type(slot) is not int or slot % 4 or not 0 <= slot <= 0xffff or slot+4 > layout.data_size:
+        raise ValueError("Fade task slot is not a complete aligned DATA pointer")
+    mapping = MAP_LOAD_LAYOUT[version, name]
+    start = mapping[0]+mapping[3]-0x40c4+row["offset"]+edition.get("offset_delta", 0)
+    if start < 0 or start+30 > layout.code_size or data_at+start+30 > len(blob):
+        raise ValueError("Fade-cancel anchor outside CODE")
+    raw = bytearray.fromhex("53528b150000000085d2740f89d031dbe800000000891d000000005a5bc3")
+    raw[4:8] = raw[23:27] = slot.to_bytes(4, "little")
+    call = edition.get("calls", {}).get("REMOVE_TASK")
+    if type(call) is not int:
+        raise ValueError("Missing fade-cancel task-removal call")
+    raw[17:21] = (call-21).to_bytes(4, "little", signed=True)
+    if blob[data_at+start:data_at+start+30] != raw:
+        raise ValueError("Complete fade-cancel anchor bytes differ")
+    expected = {4: (2, slot, 2), 23: (2, slot, 2)}
+    compare_fixups(pages, start, 30, expected, "fade-cancel anchor")
+    require_expected_intersecting_fixups(pages, start, 30, expected, unique=True)
+    stored = (layout.data_pages-1)*4096+layout.final_page_size
+    if stored > layout.data_size or data_at+layout.code_pages*4096+stored > len(blob):
+        raise ValueError("Invalid fade DATA extent")
+    if slot < stored:
+        address = data_at+layout.code_pages*4096+slot
+        if slot+4 > stored or blob[address:address+4] != bytes(4):
+            raise ValueError("Fade task initial pointer differs")
+    require_no_intersecting_fixups(pages, layout.code_pages*4096+slot, 4)
+    return slot
 
 
 MIXED_ASSEMBLY_TARGETS = {
@@ -639,7 +700,7 @@ def qualify(reference, replacements):
             expected_fixups, absolute_targets, mixed_relative_targets = {}, [], []
             if isinstance(fragment, Abs32Fragment):
                 expected_fixups, absolute_targets = absolute_leaf_targets(
-                    fragment, row, edition, mapping, start, version, name, defines)
+                    fragment, row, edition, mapping, start, version, name, defines, blob)
             elif isinstance(fragment, Mixed32Fragment):
                 expected_fixups, absolute_targets, mixed_relative_targets = mixed_leaf_targets(
                     fragment, row, edition, mapping, start, version, name, defines, blob)
@@ -650,7 +711,7 @@ def qualify(reference, replacements):
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
             require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
-                                                 unique=isinstance(fragment, Mixed32Fragment))
+                                                 unique=isinstance(fragment, (Mixed32Fragment, Abs32Fragment)))
             relative_targets = mixed_relative_targets
             if isinstance(fragment, Rel32Fragment):
                 for binding in fragment.bindings:

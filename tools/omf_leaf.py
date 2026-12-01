@@ -78,8 +78,8 @@ class Abs32Binding:
 def abs32_bindings(records):
     bindings = tuple(Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
                      for item in rel32_bindings(records))
-    if len(bindings) != 1 or bindings[0].offset != 36:
-        raise ValueError("Only the observed integer digit-table absolute operand is qualified")
+    if len(bindings) != 1 or bindings[0].offset not in (2, 36):
+        raise ValueError("Only the observed fade-pointer and digit-table absolute operands are qualified")
     return bindings
 
 
@@ -316,10 +316,76 @@ UNSIGNED_TEXT_TEMPLATE = bytes.fromhex(
 
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
+    if bindings[0].offset == 2:
+        return extract_fade_predicate(blob, symbol, bindings)
     data = _read_leaf(blob, symbol, bindings, absolute=True)
     if data != UNSIGNED_TEXT_TEMPLATE:
         raise ValueError("Only the observed zero-addend CS digit lookup leaf is qualified")
     return Abs32Fragment(data, bindings)
+
+
+FADE_PREDICATE_TEMPLATE = bytes.fromhex("833d00000000000f95c025ff000000c3")
+
+
+def fade_record_shape(symbol, external):
+    """Observed 9.5b flat-model module; only the DOS file time is variable."""
+    def named(value):
+        raw = value.encode("ascii")
+        if not 1 <= len(raw) <= 255:
+            raise ValueError("Invalid fade leaf symbol")
+        return bytes([len(raw)]) + raw
+    return [(0x80, bytes.fromhex("09433a5c4c4541462e43")),
+            (0x88, bytes.fromhex("80aa4f53323230")),
+            (0x88, bytes.fromhex("809b33664f70")),
+            (0x88, bytes.fromhex("80fe44010043")),
+            (0x88, bytes.fromhex("80e90000000009433a5c4c4541462e43")),
+            (0x88, bytes.fromhex("80e9")),
+            (0x96, bytes.fromhex("0004434f444504444154410342535304464c4154064447524f5550")),
+            (0x96, bytes.fromhex("055f54455854")),
+            (0x99, bytes.fromhex("6910000000070201")),
+            (0x88, bytes.fromhex("80fe4f01")),
+            (0x96, bytes.fromhex("05434f4e5354")),
+            (0x99, bytes.fromhex("a900000000080301")),
+            (0x96, bytes.fromhex("06434f4e535432")),
+            (0x99, bytes.fromhex("a900000000090301")),
+            (0x96, bytes.fromhex("055f44415441")),
+            (0x99, bytes.fromhex("a9000000000a0301")),
+            (0x96, bytes.fromhex("045f425353")),
+            (0x99, bytes.fromhex("a9000000000b0401")),
+            (0x9a, bytes.fromhex("06ff02ff03ff04ff05")),
+            (0x9a, bytes.fromhex("05")),
+            (0x8c, named(external)+b"\0"),
+            (0xa1, b"\1"+bytes(4)+FADE_PREDICATE_TEMPLATE),
+            (0x9d, bytes.fromhex("e402160201")),
+            (0x91, b"\2\1"+named(symbol)+bytes(5)),
+            (0x88, bytes.fromhex("809f6d61746833383772")),
+            (0x88, bytes.fromhex("809f656d75333837")),
+            (0x8a, b"\0")]
+
+
+def extract_fade_predicate(blob, symbol, bindings):
+    if len(bindings) != 1 or type(bindings[0].offset) is not int or bindings[0].offset != 2:
+        raise ValueError("Fade predicate requires one absolute operand at two")
+    expected = fade_record_shape(symbol, bindings[0].symbol)
+    actual, cursor = [], 0
+    while cursor < len(blob):
+        if cursor+3 > len(blob):
+            raise ValueError("Truncated fade OMF record")
+        tag = blob[cursor]
+        size = int.from_bytes(blob[cursor+1:cursor+3], "little")
+        end = cursor+3+size
+        if size < 1 or end > len(blob) or sum(blob[cursor:end]) & 255:
+            raise ValueError("Invalid fade OMF record length/checksum")
+        data = blob[cursor+3:end-1]
+        if tag == 0x88 and data[:2] == b"\x80\xe9" and len(data) > 2:
+            if len(data) != 16:
+                raise ValueError("Invalid fade source timestamp record")
+            data = data[:2]+bytes(4)+data[6:]
+        actual.append((tag, data))
+        cursor = end
+    if actual != expected:
+        raise ValueError("Unexpected fade predicate module shape")
+    return Abs32Fragment(FADE_PREDICATE_TEMPLATE, bindings)
 
 
 FIXED_POINT_TEMPLATE = bytes.fromhex("51565589e583ec0489c189de8955fc85d27d09f75dfc8d4801c6002d837e08ff7507c7460804000000bb0a00000031c089ca668b45fee80000000089cb8d5101803900740489d1ebf4837e08007428c6012e31c089d1eb1766c745fe00006b55fc0a8955fc8a55fe80c230408811413b46087ce4c60100f645fd80744a39d975318d4b01c603318d4101803930750489c1ebf480392e7511c601308d4801c6002e803930750341ebf8c6013041c60100eb154980392e7501498039397404fe01eb05c60130ebb689ec5d5e59c3")
