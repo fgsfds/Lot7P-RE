@@ -41,9 +41,11 @@ class TargetFrameRelativeTests(unittest.TestCase):
         blob = stream_object(code=code, fixup=bytes.fromhex("a4085601"), external="writer_")
         fragment = extract_relocatable_leaf(blob, "convert_", binding)
         self.assertEqual(fragment.data, code)
+        with_bss = absolute(code=code, fixup=bytes.fromhex("a4085601"), external="writer_")
+        self.assertEqual(extract_relocatable_leaf(with_bss, "convert_", binding).data, code)
         with self.assertRaises(ValueError):
             extract_relocatable_leaf(absolute(code=code, fixup=bytes.fromhex("a4085601"),
-                                              external="writer_"), "convert_", binding)
+                                              external="writer_", group=b"\x0a"), "convert_", binding)
         self.assertEqual(fragment.bind({"WRITER": 100})[8:12], (88).to_bytes(4, "little"))
         with self.assertRaises(ValueError):
             extract_leaf(blob, "convert_")

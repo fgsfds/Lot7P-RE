@@ -1,3 +1,5 @@
+#include "formatcb.h"
+
 /* Formatter buffer fields observed in the callback and its assembly callers. */
 struct lot7p_output_buffer {
     unsigned char *cursor;

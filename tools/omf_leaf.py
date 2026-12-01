@@ -132,12 +132,13 @@ def mixed32_bindings(records):
     kinds = {item["offset"]: item["kind"] for item in records}
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
-    if ([(item.kind, item.offset) for item in bindings] !=
-            [("abs32", 9), ("abs32", 22), ("rel32", 27)] and
-            [(item.kind, item.offset) for item in bindings] != [("abs32", 23), ("rel32", 33)] or
+    operands = [(item.kind, item.offset) for item in bindings]
+    if (operands not in ([('abs32', 9), ('abs32', 22), ('rel32', 27)],
+                         [('abs32', 23), ('rel32', 33)],
+                         [('rel32', 31), ('abs32', 57), ('rel32', 64), ('rel32', 85)]) or
             len({item.symbol for item in bindings}) != len(bindings) or
             len({item.define for item in bindings}) != len(bindings)):
-        raise ValueError("Only the observed scanner-wrapper mixed operands are qualified")
+        raise ValueError("Only observed mixed external operand groups are qualified")
     return bindings
 
 
@@ -221,10 +222,14 @@ SCAN_WRAPPER_TEMPLATE = bytes.fromhex(
 FORMAT_BUFFER_TEMPLATE = bytes.fromhex("535152565589e583ec048b75188d45208b551c8945fcb9000000008d5dfc89f0e8000000008d1c06c6030089ec5d5e5a595bc3")
 
 
+FORMAT_STREAM_TEMPLATE = bytes.fromhex("5156575589e583ec0489c68b780c83e73080600ccf897dfc837808007505e80000000031fff6460d04740d80660dfbbf01000000804e0d01b90000000089f0e80000000089c285ff740f80660dfe89f0804e0d04e800000000f6460c207405baffffffff8b5dfc89d0095e0c89ec5d5f5e59c3")
+
+
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
-    if data != (FORMAT_BUFFER_TEMPLATE if len(bindings) == 2 else SCAN_WRAPPER_TEMPLATE):
+    templates = {2: FORMAT_BUFFER_TEMPLATE, 3: SCAN_WRAPPER_TEMPLATE, 4: FORMAT_STREAM_TEMPLATE}
+    if data != templates[len(bindings)]:
         raise ValueError("Only the observed zero-addend scanner wrapper is qualified")
     return Mixed32Fragment(data, bindings)
 
@@ -444,7 +449,7 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                     any(count != 1 for count in declarations.values())):
                 raise ValueError("Unexpected qualified external module shape")
             if absolute or target_relative or mixed:
-                members = (2, 3, 4) if target_relative and bindings[0].offset == 8 else (2, 3, 4, 5)
+                members = (2, 3, 4) if target_relative and bindings[0].offset == 8 and len(segments) == 4 else (2, 3, 4, 5)
                 expected_segments = [(0, "CONST", "DATA", ""), (0, "CONST2", "DATA", ""),
                                      (0, "_DATA", "DATA", "")]
                 if len(members) == 4:

@@ -111,6 +111,8 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/allocate_stream_buffer.asm": "lot7p_allocate_stream_buffer_",
+    "src/game/flush_stream.asm": "lot7p_flush_stream_",
     "src/game/shared_library_2ddae.asm": "lot7p_format_output_",
     "src/game/scan_formatted_input.asm": "lot7p_scan_formatted_input_",
     "src/game/shared_library_2ddae.asm": "lot7p_format_output_",

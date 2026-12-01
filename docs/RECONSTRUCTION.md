@@ -1863,3 +1863,34 @@ C data bytes, totaling 29,740 bytes (2.070938% of complete output sizes).
 Campaigns contain 660 C instruction bytes and prologues contain 622. Accepted C
 has no handwritten inline instructions. DOSBox Staging jobs ran windowlessly and
 exited before subsequent jobs. Gameplay smoke was skipped.
+
+The complete 115-byte stream formatter is now defined C. It preserves saved
+status bits, allocation, temporary buffering mode, formatter callback binding,
+conditional flushing, error reporting, and byte-width flag updates. Initializing
+the temporary buffering state after allocation reproduces the original scheduling.
+The mixed profile requires complete code and exact TARGET-frame fixups at 31
+(allocation), 57 (absolute callback), 64 (format engine), and 85 (flush), with
+payload `A4 1F 56 01 E4 39 56 02 A4 40 56 03 A4 55 56 04`.
+Every target and the callback LE declaration are resolved independently in each
+edition. Regression cases reject every fixup-byte mutation and changed code or
+operand addends. The five-byte file-removal forwarding entry also now compiles
+to the original tail transfer to the independently identified DOS deletion routine.
+
+The formatter family shares `formatcb.h`. It gives the assembly engine one
+consistent callback-address type while preserving the buffer callback's byte
+argument and the stream callback's full integer argument. Function-pointer casts
+pass those code addresses to the assembly engine; no C call uses the address type.
+A future C engine must recover the appropriate callback signature before invoking
+it. Declared headers are captured and staged by the existing qualified compiler
+runner. The stream byte-emitter binder accepts the two observed empty-data module
+layouts, with and without an empty BSS segment, retaining exact instruction and
+fixup guards. The shared-header sources were fully recompiled and requalified.
+
+All 138 reference qualifications and five final current-source C-mode image
+hashes pass. The 105-test suite passes; the NASM-enabled integration invocation
+also passed with one C integration skip. Complete C production acceptance ran
+separately. Twenty-nine routine entries and eight data entries contribute 3,044
+C instruction bytes and 27,176 C data bytes, totaling 30,220 bytes (2.104363% of
+complete output sizes). Campaigns contain 780 C instruction bytes and prologues
+contain 742. Accepted C contains no handwritten inline instructions. Windowless
+DOSBox jobs exited before subsequent jobs. Gameplay smoke was skipped.

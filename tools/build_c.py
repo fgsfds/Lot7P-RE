@@ -28,8 +28,61 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/format_stream.asm": {
+        "source": "src/c/format_stream.c",
+        "headers": ["src/c/formatcb.h"],
+        "symbol": "lot7p_format_stream_",
+        "profile": "watcom-9.01",
+        "size": 115,
+        "sha256": "416772adcb4fdfd8209e639dfa2fa0c7edf5855671f675bb4c862f32abc658cb",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 31,
+                "symbol": "lot7p_allocate_stream_buffer_",
+                "define": "ALLOCATE_STREAM_BUFFER",
+                "target_source": "src/game/allocate_stream_buffer.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 57,
+                "symbol": "lot7p_format_emit_byte_",
+                "define": "FORMAT_EMIT_BYTE",
+                "target_source": "src/game/format_emit_byte.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 64,
+                "symbol": "lot7p_format_output_",
+                "define": "FORMAT_OUTPUT",
+                "target_source": "src/game/shared_library_2ddae.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 85,
+                "symbol": "lot7p_flush_stream_",
+                "define": "FLUSH_STREAM",
+                "target_source": "src/game/flush_stream.asm"
+            }
+        ]
+    },
+    "src/game/shared_library_2dda9.asm": {
+        "source": "src/c/remove_file.c",
+        "symbol": "lot7p_remove_file_",
+        "size": 5,
+        "sha256": "e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449",
+        "rel32": [
+            {
+                "offset": 1,
+                "symbol": "lot7p_delete_file_",
+                "define": "FUNCTION_34971",
+                "target_source": "src/game/delete_file.asm"
+            }
+        ]
+    },
     "src/game/format_buffer_variadic.asm": {
         "source": "src/c/format_buffer.c",
+        "headers": ["src/c/formatcb.h"],
         "symbol": "lot7p_format_buffer_",
         "profile": "watcom-9.01",
         "size": 51,
@@ -53,6 +106,7 @@ REPLACEMENTS = {
     },
     "src/game/campaign_format_buffer_variadic.asm": {
         "source": "src/c/format_buffer.c",
+        "headers": ["src/c/formatcb.h"],
         "symbol": "lot7p_format_buffer_",
         "profile": "watcom-9.01",
         "size": 51,
@@ -121,6 +175,7 @@ REPLACEMENTS = {
     },
     "src/game/format_emit_byte.asm": {
         "source": "src/c/format_emit_byte.c",
+        "headers": ["src/c/formatcb.h"],
         "symbol": "lot7p_format_emit_byte_",
         "profile": "watcom-9.01",
         "size": 17,
@@ -148,6 +203,7 @@ REPLACEMENTS = {
     },
     "src/game/buffer_emit_byte.asm": {
         "source": "src/c/buffer_emit_byte.c",
+        "headers": ["src/c/formatcb.h"],
         "symbol": "lot7p_buffer_emit_byte_",
         "profile": "watcom-9.01",
         "size": 14,
@@ -155,6 +211,7 @@ REPLACEMENTS = {
     },
     "src/game/campaign_buffer_emit_byte.asm": {
         "source": "src/c/buffer_emit_byte.c",
+        "headers": ["src/c/formatcb.h"],
         "symbol": "lot7p_buffer_emit_byte_",
         "profile": "watcom-9.01",
         "size": 14,

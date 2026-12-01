@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import qualify_c
 from build_c import compile_replacements
 from omf_leaf import (extract_mixed_leaf, extract_leaf, mixed32_bindings,
-                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, template_bytes)
+                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, template_bytes)
 from test_c_abs32 import absolute
 from test_c_leaf_omf import record
 
@@ -52,6 +52,35 @@ class MixedReferenceTests(unittest.TestCase):
             with self.subTest(index=index), self.assertRaises(ValueError):
                 extract_mixed_leaf(wrapper(code=bytes(changed), fixup=fixup,
                                           symbols=("emit_", "engine_")), "convert_", declarations)
+
+    def test_stream_formatter_exact_bindings_and_fixup_rejections(self):
+        bindings = [dict(kind=kind, offset=site, symbol=symbol, define=define,
+                         target_source="src/game/"+define.lower()+".asm")
+                    for kind, site, symbol, define in [('rel32',31,'allocate_','ALLOCATE'),
+                        ('abs32',57,'emit_','EMIT'),('rel32',64,'engine_','ENGINE'),
+                        ('rel32',85,'flush_','FLUSH')]]
+        symbols = ("allocate_", "emit_", "engine_", "flush_")
+        fixup = bytes.fromhex("a41f5601e4395602a4405603a4555604")
+        blob = wrapper(code=FORMAT_STREAM_TEMPLATE, fixup=fixup, symbols=symbols)
+        fragment = extract_mixed_leaf(blob, "convert_", bindings)
+        self.assertEqual(len(fragment), 115)
+        bound = fragment.bind(dict(ALLOCATE=100, EMIT=1000, ENGINE=200, FLUSH=300))
+        self.assertEqual(int.from_bytes(bound[57:61], "little"), 1000)
+        self.assertEqual(int.from_bytes(bound[85:89], "little"), 211)
+        with self.assertRaises(ValueError):
+            extract_leaf(blob, "convert_")
+        for index in range(len(fixup)):
+            changed = bytearray(fixup)
+            changed[index] ^= 1
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                extract_mixed_leaf(wrapper(code=FORMAT_STREAM_TEMPLATE, fixup=bytes(changed),
+                                          symbols=symbols), "convert_", bindings)
+        for site in (0,31,57,64,85):
+            changed = bytearray(FORMAT_STREAM_TEMPLATE)
+            changed[site] ^= 1
+            with self.subTest(site=site), self.assertRaises(ValueError):
+                extract_mixed_leaf(wrapper(code=bytes(changed), fixup=fixup,
+                                          symbols=symbols), "convert_", bindings)
 
     def test_all_operands_bind_and_template_is_immutable(self):
         fragment = extract_mixed_leaf(wrapper(), "convert_", BINDINGS)

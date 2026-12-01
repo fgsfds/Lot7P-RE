@@ -1,3 +1,5 @@
+#include "formatcb.h"
+
 /* Forward the complete EDX argument to the existing stream writer. */
 struct lot7p_output_state {
     void *stream;
