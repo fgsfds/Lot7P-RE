@@ -28,6 +28,143 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/parse_stream_mode.asm": {
+        "source": "src/c/parse_stream_mode.c",
+        "headers": [
+            "src/c/stream.h",
+            "src/c/strglob.h"
+        ],
+        "symbol": "lot7p_parse_stream_mode_",
+        "profile": "watcom-9.01",
+        "size": 181,
+        "sha256": "ceb2167bb2c5c76c7b4b9d1b2abe50eb3c833ccd3d49768f9acdd0ef83e33981",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 18,
+                "symbol": "lot7p_ascii_lowercase_",
+                "define": "LOWERCASE_BYTE",
+                "target_source": "src/game/shared_library_2dcc0.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 38,
+                "symbol": "lot7p_errno_address_",
+                "define": "ERRNO_ADDRESS",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 83,
+                "symbol": "_lot7p_default_stream_translation",
+                "define": "DEFAULT_STREAM_TRANSLATION",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 135,
+                "symbol": "_lot7p_default_stream_translation",
+                "define": "DEFAULT_STREAM_TRANSLATION",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            }
+        ]
+    },
+    "src/game/flush_streams_with_flags.asm": {
+        "source": "src/c/flush_streams_with_flags.c",
+        "headers": [
+            "src/c/stream.h",
+            "src/c/strglob.h"
+        ],
+        "symbol": "lot7p_flush_streams_with_flags_",
+        "profile": "watcom-9.01",
+        "size": 47,
+        "sha256": "76802ecf7ce8822c689afbf7984ef6bbc20c003ed1325f1eb40884eb179ff400",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 7,
+                "symbol": "_lot7p_stream_list",
+                "define": "STREAM_LIST",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 31,
+                "symbol": "lot7p_flush_stream_",
+                "define": "FLUSH_STREAM",
+                "target_source": "src/game/flush_stream.asm"
+            }
+        ]
+    },
+    "src/game/close_stream_internal.asm": {
+        "source": "src/c/close_stream_internal.c",
+        "headers": [
+            "src/c/stream.h",
+            "src/c/strglob.h"
+        ],
+        "symbol": "lot7p_close_stream_internal_",
+        "profile": "watcom-9.01",
+        "size": 155,
+        "sha256": "1ed1da1e8d1b86a539f32ff5e024305f9077cccbdfce9e11a66faa5d177b4c57",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 13,
+                "symbol": "_lot7p_stream_list",
+                "define": "STREAM_LIST",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 57,
+                "symbol": "lot7p_flush_stream_",
+                "define": "FLUSH_STREAM",
+                "target_source": "src/game/flush_stream.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 66,
+                "symbol": "lot7p_tell_stream_",
+                "define": "TELL_STREAM",
+                "target_source": "src/game/tell_stream.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 83,
+                "symbol": "lot7p_seek_handle_",
+                "define": "SEEK_HANDLE",
+                "target_source": "src/game/seek_handle.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 91,
+                "symbol": "lot7p_close_handle_",
+                "define": "CLOSE_HANDLE",
+                "target_source": "src/game/close_handle.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 107,
+                "symbol": "lot7p_release_memory_",
+                "define": "RELEASE_MEMORY",
+                "target_source": "src/game/release_memory.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 133,
+                "symbol": "lot7p_make_temp_name_",
+                "define": "MAKE_TEMP_NAME",
+                "target_source": "src/game/make_temp_name.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 141,
+                "symbol": "lot7p_remove_file_",
+                "define": "DELETE_FILE",
+                "target_source": "src/game/shared_library_2dda9.asm"
+            }
+        ]
+    },
     "src/game/seek_stream.asm": {
         "source": "src/c/seek_stream.c",
         "headers": [

@@ -2351,3 +2351,45 @@ about 13.5–152.2 continuous days remaining. Growth from 1,668 C instruction byte
 bytes/second. The earlier `8f2be69` to `35806f2` interval remains 140 bytes in
 1,316 seconds. These measured rates and the full instruction-byte uncertainty
 range update the previous estimate; future compiler cases can change it.
+
+The complete stream-mode parser (181 bytes), masked stream-list flush (47 bytes),
+and internal close (155 bytes) now qualify as Watcom 9.01 C leaves. They preserve
+mode case/suffix handling, list traversal/counting, close ordering, owned-buffer
+release and temporary-file removal. Close uses the existing C remove-file thunk;
+the underlying delete implementation remains assembly with no new attribution.
+Packed globals and size/nested-alignment assertions permit the unaligned mode
+word and pin the list root/link layouts. External declarations earn no C data.
+
+Qualification independently resolves source offsets 637/641 in the initialized
+DATA source. It checks pinned reference/manifest identity, stored/virtual bounds,
+mode contents, the list-anchor relocation, and the unstored virtual DATA/BSS
+head slot. Every intersecting LE write is checked; repeated mode operands retain
+record width 2 and list-head operands width 4. Production reads no originals.
+Exact OMF profiles pin templates, external identities, FIXUPP and parser CODE
+chunks 172/9. Mutation tests cover code/fixup bytes, aliases, DATA/BSS bounds,
+manifest identity, duplicate/intersecting writes and registry key uniqueness.
+Global-target fixtures stub LE parsing and pinned identities; real all-edition
+qualification remains separate. Independent C/ABI and verifier review accepted.
+
+All 210 reference qualifications and five complete C-mode image hashes pass.
+The NASM-enabled suite ran 140 tests successfully with one C integration skip;
+full C production acceptance ran separately. All 55 registered sources/headers
+match staged bytes and compiler snapshots. Evidence is retained in ignored
+`work/stream-globals-final-qualification/`, `work/stream-globals-final-build/`,
+`work/stream-globals-tests.log`, and
+`work/stream-globals-final-instruction-audit/`.
+Forty-seven routine entries and eight data entries contribute 11,916 C instruction
+bytes plus 27,176 C data bytes: 39,092 bytes, or 2.722163% of complete sizes.
+Campaigns contain 2,998 C instruction bytes and prologues 2,960. The fresh listing
+audit records 896,412 known assembly instruction bytes and 500,560 unclassified
+bytes, bounding remaining assembly at **98.688139 to 99.154227%** of instruction
+bytes across all five outputs. Explicit NOPs count; accepted C contains zero
+handwritten inline instruction bytes. DOSBox compiler jobs ran windowlessly and
+serially, with each own process exited before the next. Gameplay smoke skipped.
+
+At 2026-12-01T14:51:02+01:00, dated progress-rate extrapolation gives
+about 13.6 to 152.0 continuous days remaining. Growth from 1,668 C instruction
+bytes at `6698ad4` (2026-12-01T11:06:55+01:00) to 11,916 gives 0.762 bytes/second.
+The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
+These real dated checkpoints and the instruction-byte uncertainty range update
+the previous estimate; future compiler cases can change the rate.

@@ -111,20 +111,21 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/close_handle.asm": "lot7p_close_handle_",
+    "src/game/release_memory.asm": "lot7p_release_memory_",
+    "src/game/make_temp_name.asm": "lot7p_make_temp_name_",
     "src/game/write_handle.asm": "lot7p_write_handle_",
     "src/game/shared_library_2e64e.asm": "lot7p_write_text_byte_",
     "src/game/copy_bytes.asm": "lot7p_copy_bytes_",
     "src/game/raw_write_handle.asm": "lot7p_raw_write_handle_",
     "src/game/seek_handle.asm": "lot7p_seek_handle_",
     "src/game/errno_address.asm": "lot7p_errno_address_",
-    "src/game/flush_streams_with_flags.asm": "lot7p_flush_streams_with_flags_",
     "src/game/read_console_input.asm": "lot7p_read_console_input_",
     "src/game/read_stream_handle.asm": "lot7p_read_stream_handle_",
     "src/game/allocate_memory.asm": "lot7p_allocate_memory_",
     "src/game/is_terminal.asm": "lot7p_is_terminal_",
     "src/game/tell_handle.asm": "lot7p_tell_handle_",
     "src/game/open_shared_stream.asm": "lot7p_open_shared_stream_",
-    "src/game/close_stream_internal.asm": "lot7p_close_stream_internal_",
     "src/game/shared_library_2dd5a.asm": "lot7p_release_stream_slot_",
     "src/game/allocate_stream_buffer.asm": "lot7p_allocate_stream_buffer_",
     "src/game/shared_library_2ddae.asm": "lot7p_format_output_",
@@ -162,6 +163,49 @@ def printf_stream_target(blob, manifest, version, name):
     return address-data_start
 
 
+def runtime_stream_global_targets(blob, manifest, version, name):
+    """Resolve the stored mode word and BSS list head through independent data anchors."""
+    identity = TARGETS.get((version, name))
+    if blob is None or identity is None or hashlib.sha256(blob).hexdigest() != identity:
+        raise ValueError("Stream global targets require a pinned reference")
+    if manifest.get("format") != 1:
+        raise ValueError("Unsupported stream-global manifest")
+    images = [image for image in manifest["images"]
+              if (image["version"], image["program"]) == (version, name)]
+    if len(images) != 1 or images[0]["sha256"] != identity or images[0]["size"] != len(blob):
+        raise ValueError("Stream-global manifest identity differs")
+    placements = [piece for piece in images[0]["pieces"]
+                  if manifest["assemblies"][piece["assembly"]]["source"] ==
+                  "src/game/runtime_initialized_state.asm" and
+                  piece["start"] <= 637 and 645 <= piece["start"]+piece["size"]]
+    if len(placements) != 1:
+        raise ValueError("Expected one complete stream-global anchor placement")
+    piece = placements[0]
+    layout, pages, data_at = parse(blob)
+    if layout.data_pages < 1 or not 1 <= layout.final_page_size <= 4096:
+        raise ValueError("Invalid stored DATA extent for stream globals")
+    stored_size = (layout.data_pages-1)*4096+layout.final_page_size
+    data_start = data_at+layout.code_pages*4096
+    address = piece["offset"]+637-piece["start"]
+    if (stored_size > layout.data_size or data_start+stored_size > len(blob) or
+            address < data_start or address+8 > data_start+stored_size):
+        raise ValueError("Stream-global anchors lie outside stored DATA")
+    if blob[address:address+4] != bytes.fromhex("00010000"):
+        raise ValueError("Default stream translation word differs")
+    require_no_intersecting_fixups(pages, address-data_at, 4)
+    head = int.from_bytes(blob[address+4:address+8], "little")
+    expected = {0:(2, head, 4)}
+    compare_fixups(pages, address+4-data_at, 4, expected, "stream-list anchor")
+    require_expected_intersecting_fixups(pages, address+4-data_at, 4, expected, unique=True)
+    if head < stored_size or head+4 > layout.data_size:
+        raise ValueError("Stream-list slot is not a complete BSS word")
+    require_no_intersecting_fixups(pages, layout.code_pages*4096+head, 4)
+    mode = address-data_start
+    if mode > 0xffff:
+        raise ValueError("Mode-word target exceeds its qualified 16-bit record width")
+    return {"DEFAULT_STREAM_TRANSLATION":(mode, 2), "STREAM_LIST":(head, 4)}
+
+
 COPY_BYTES_SIZE = 37
 COPY_BYTES_SHA256 = "ec802c5948e3fadafa0f5604100444f53e64602c9f993c3b04336813b3f249f7"
 
@@ -186,7 +230,32 @@ def copy_bytes_target(blob, version, name):
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
+    stream_globals = None
     for binding in fragment.bindings:
+        if (binding.target_source == "src/game/runtime_initialized_state.asm" and
+                binding.define in ("DEFAULT_STREAM_TRANSLATION", "STREAM_LIST")):
+            symbol = {"DEFAULT_STREAM_TRANSLATION":"_lot7p_default_stream_translation",
+                      "STREAM_LIST":"_lot7p_stream_list"}[binding.define]
+            group = [item for item in fragment.bindings if item.define == binding.define]
+            if any((item.kind, item.symbol, item.target_source) != ("abs32", symbol,
+                   "src/game/runtime_initialized_state.asm") for item in group):
+                raise ValueError("Stream-global operands must use their canonical data symbol")
+            if stream_globals is None:
+                manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+                stream_globals = runtime_stream_global_targets(blob, manifest, version, name)
+            target, width = stream_globals[binding.define]
+            if (edition.get("values", {}).get(binding.define) != target or
+                    (binding.define in defines and defines[binding.define] != target)):
+                raise ValueError("Stream-global definition differs from its independent anchor")
+            if not any(field["symbol"] == binding.define for field in fields):
+                fields.append(dict(symbol=binding.define, target=2, width=width, delta=None,
+                                   sites=[item.offset for item in group]))
+            defines[binding.define] = target
+            expected[binding.offset] = (2, target, width)
+            absolute_targets.append(dict(offset=binding.offset, symbol=binding.symbol,
+                                         target_source=binding.target_source, target_object=2,
+                                         target_offset=target, record_width=width))
+            continue
         if binding.target_source == "src/game/runtime_initialized_state.asm":
             if (binding.kind, binding.offset, binding.symbol, binding.define) != (
                     "abs32", 12, "_lot7p_printf_stream", "PRINTF_STREAM"):

@@ -133,6 +133,14 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    repeated_mode = operands == [('rel32', 18), ('rel32', 38), ('abs32', 83), ('abs32', 135)]
+    if repeated_mode:
+        identities = [(item.symbol, item.define, item.target_source) for item in bindings]
+        if (identities[2] != identities[3] or
+                any(len({getattr(bindings[i], key) for i in (0, 1, 2)}) != 3
+                    for key in ("symbol", "define", "target_source"))):
+            raise ValueError("Mode parser requires lowercase/errno and one repeated data global")
+        return bindings
     repeated_seek = operands == [('rel32', site) for site in (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367)]
     if repeated_seek:
         identities = [(item.symbol, item.define, item.target_source) for item in bindings]
@@ -178,6 +186,8 @@ def mixed32_bindings(records):
                          [('abs32', 12), ('rel32', 26)],
                          [('rel32', 17), ('rel32', 61), ('rel32', 112), ('rel32', 171), ('rel32', 209), ('rel32', 231)],
                          [('rel32', 12), ('rel32', 34), ('rel32', 76), ('rel32', 120)],
+                         [('abs32', 7), ('rel32', 31)],
+                         [('abs32', 13), ('rel32', 57), ('rel32', 66), ('rel32', 83), ('rel32', 91), ('rel32', 107), ('rel32', 133), ('rel32', 141)],
                          [('rel32', 4)], [('rel32', 8)], [('rel32', 13)], [('rel32', 4), ('rel32', 55)], [('rel32', 9), ('rel32', 18)],
                          [('rel32', 31), ('abs32', 57), ('rel32', 64), ('rel32', 85)]) or
             len({item.symbol for item in bindings}) != len(bindings) or
@@ -308,8 +318,19 @@ WRITE_ITEMS_TEMPLATE = bytes.fromhex("56575589e583ec1089c78955f089def6410c027516
 
 SEEK_STREAM_TEMPLATE = bytes.fromhex("5156575589e583ec0489c189def6400c020f846700000085db752485d27d20f6400d107405e800000000e800000000c70009000000b8ffffffffe93b010000f6410d10740989c8e800000000eb1483fe0175032b51048b41088901c741040000000080610cef89f38b4110e80000000083f8ff0f85ff000000e9fc000000837808007505e80000000083790400750df6410d20750789c8e800000000f6410c040f85a800000083fe01751585d27e113b51047d0c011131c0295104e9ba00000089c8e80000000089c78945fc83f8ff0f8455ffffff83fe01720c761383fe02741be944ffffff85f67409e93bffffff01c231f685d27d22e92effffff89f38b4110e80000000083f8ff0f846b0000008b4110e80000000089c289d780610cef2b7dfc3b79047d278b41082b0139c77c1e83fe0275108b55fc8b411031db035104e800000000013931c0297904eb2c8b41088901c741040000000083fe027506f6410c04741380610cfb89f38b4110e80000000083f8ff740231c089ec5d5f5e59c3")
 
+
+
+PARSE_MODE_TEMPLATE = bytes.fromhex("5351525589e583ec0489c231c08a0231dbe8000000008845fc3c72741a3c7774163c617412e800000000c7000900000031c0e97700000089d80c03807a012b752089c30c40807a02627412807a02747442813d0000000000020000753689c3eb3289d980c940807a0162750d89cb807a022b751f80c903eb18807a01747506807a022bebd6813d0000000000020000750289cb807dfc77750580cb02eb0e807dfc61750580cb82eb0380cb0189d889ec5d5a595bc3")
+
+
+FLUSH_MASKED_TEMPLATE = bytes.fromhex("53515289c18b150000000031dbeb168b420485480c740c43f6400d107405e8000000008b1285d275e689d85a595bc3")
+
+
+CLOSE_INTERNAL_TEMPLATE = bytes.fromhex("535152565589e583ec1089c1a10000000085c0750ab8ffffffffe9740000003b480474048b00ebe983790c0074e731f6f6410d10740989c8e80000000089c689c8e80000000089c283f8ff740a8b411031dbe8000000008b4110e80000000009c6f6410c08740f8b4108e800000000c7410800000000f6410d08741531d28d45f08a5119e8000000008d45f0e80000000089f089ec5d5e5a595bc3")
+
 # Observed Watcom 9.01 records: CODE offset, payload size, declared externals.
 SPLIT_MIXED_LAYOUTS = {
+    (18, 38, 83, 135): ((0, 172, 3), (172, 9, 3)),
     (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367): ((0, 171, 5), (171, 175, 7), (346, 39, 7)),
     (22, 66, 138, 147, 191, 221, 275, 309): ((0, 173, 3), (173, 171, 6), (344, 2, 6)),
     (17, 61, 112, 171, 209, 231): ((0, 175, 4), (175, 90, 6)),
@@ -329,7 +350,10 @@ def extract_mixed_leaf(blob, symbol, declarations):
                  (15, 71, 81, 137): (FLUSH_STREAM_TEMPLATE,),
                  (17, 61, 112, 171, 209, 231): (READ_ITEMS_TEMPLATE,),
                  (22, 66, 138, 147, 191, 221, 275, 309): (WRITE_ITEMS_TEMPLATE,),
-                 (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367): (SEEK_STREAM_TEMPLATE,)}
+                 (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367): (SEEK_STREAM_TEMPLATE,),
+                 (18, 38, 83, 135): (PARSE_MODE_TEMPLATE,),
+                 (7, 31): (FLUSH_MASKED_TEMPLATE,),
+                 (13, 57, 66, 83, 91, 107, 133, 141): (CLOSE_INTERNAL_TEMPLATE,)}
     if data not in templates[tuple(item.offset for item in bindings)]:
         raise ValueError("Only observed zero-addend mixed instruction templates are qualified")
     return Mixed32Fragment(data, bindings)
