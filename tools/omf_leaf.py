@@ -133,6 +133,11 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    repeated_text_call = operands == [('rel32', 14), ('rel32', 51)]
+    if repeated_text_call:
+        if len({(item.symbol, item.define, item.target_source) for item in bindings}) != 1:
+            raise ValueError("Text-byte calls must identify the same external")
+        return bindings
     if (operands not in ([('abs32', 9), ('abs32', 22), ('rel32', 27)],
                          [('abs32', 23), ('rel32', 33)],
                          [('abs32', 12), ('rel32', 26)],
@@ -245,6 +250,9 @@ ALLOCATE_STREAM_TEMPLATE = bytes.fromhex("5289c2e800000000837a14007525f6420d0274
 STREAM_MODE_TEMPLATE = bytes.fromhex("5289c2f6400d20751a8b4010e80000000085c0740e804a0d20f6420d077504804a0d025ac3")
 
 
+TEXT_BYTE_TEMPLATE = bytes.fromhex("535289c2ff4804837804007d09e80000000089c3eb0a8b00ff0231db8a0088c389d883fb0d751bff4a04837a04007d0989d0e800000000eb098b02ff028a000fb6c083f81a7509b8ffffffff804a0c105a5bc3")
+
+
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
@@ -252,7 +260,7 @@ def extract_mixed_leaf(blob, symbol, declarations):
                  (31, 57, 64, 85): FORMAT_STREAM_TEMPLATE, (12, 26): PRINT_TEMPLATE,
                  (4,): OPEN_STREAM_TEMPLATE, (9, 18): CLOSE_STREAM_TEMPLATE,
                  (8,): TELL_STREAM_TEMPLATE, (13,): STREAM_MODE_TEMPLATE,
-                 (4, 55): ALLOCATE_STREAM_TEMPLATE}
+                 (4, 55): ALLOCATE_STREAM_TEMPLATE, (14, 51): TEXT_BYTE_TEMPLATE}
     if data != templates[tuple(item.offset for item in bindings)]:
         raise ValueError("Only the observed zero-addend scanner wrapper is qualified")
     return Mixed32Fragment(data, bindings)
@@ -271,6 +279,7 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
     if expected_size is not None and (leaf_segment != ("_DATA", "DATA") or
             type(expected_size) is not int or not 1 <= expected_size <= DATA_LEAF_LIMIT):
         raise ValueError("Expected DATA size must be a positive bounded integer")
+    binding_symbols = list(dict.fromkeys(item.symbol for item in bindings)) if mixed else []
     initialized_bytes = 0
     names, segments, publics, chunks = [""], [], [], []
     public_groups = []
@@ -402,15 +411,15 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                     raise ValueError("FIXUPP32 has no LEDATA context")
                 if mixed:
                     expected = b"".join(bytes((0xe4 if item.kind == "abs32" else 0xa4,
-                                               item.offset, 0x56, index))
-                                        for index, item in enumerate(bindings, 1))
-                    if data != expected or len(externals) != len(bindings)+1:
+                                               item.offset, 0x56, binding_symbols.index(item.symbol)+1))
+                                        for item in bindings)
+                    if data != expected or externals != [None]+binding_symbols:
                         raise ValueError("Unsupported wrapper FIXUPP32 sequence")
                     segment, offset, count = context
                     if any(item.offset+4 > count for item in bindings):
                         raise ValueError("Mixed operand lies outside LEDATA")
-                    fixups.extend((segment, offset+item.offset, externals[index])
-                                  for index, item in enumerate(bindings, 1))
+                    fixups.extend((segment, offset+item.offset, item.symbol)
+                                  for item in bindings)
                 elif absolute or target_relative:
                     operand = 36 if absolute else bindings[0].offset
                     encoded = bytes((0xe4 if absolute else 0xa4, operand, 0x56, 1))
@@ -468,7 +477,7 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
         if not length or not all(written):
             raise ValueError(f"Uninitialized {leaf_segment[1]} bytes")
         if bindings is not None:
-            if (len(chunks) != 1 or len(externals) != (len(bindings)+1 if mixed else 2) or
+            if (len(chunks) != 1 or len(externals) != (len(binding_symbols)+1 if mixed else 2) or
                     chunks[0][:2] != (code_index, 0) or
                     any(count != 1 for count in declarations.values())):
                 raise ValueError("Unexpected qualified external module shape")

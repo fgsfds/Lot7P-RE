@@ -111,6 +111,7 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/read_unbuffered_byte.asm": "lot7p_read_unbuffered_byte_",
     "src/game/allocate_memory.asm": "lot7p_allocate_memory_",
     "src/game/is_terminal.asm": "lot7p_is_terminal_",
     "src/game/tell_handle.asm": "lot7p_tell_handle_",

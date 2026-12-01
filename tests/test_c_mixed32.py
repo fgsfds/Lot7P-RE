@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import qualify_c
 from build_c import compile_replacements
 from omf_leaf import (extract_mixed_leaf, extract_leaf, mixed32_bindings,
-                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, PRINT_TEMPLATE, OPEN_STREAM_TEMPLATE, CLOSE_STREAM_TEMPLATE, TELL_STREAM_TEMPLATE, ALLOCATE_STREAM_TEMPLATE, STREAM_MODE_TEMPLATE, template_bytes)
+                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, PRINT_TEMPLATE, OPEN_STREAM_TEMPLATE, CLOSE_STREAM_TEMPLATE, TELL_STREAM_TEMPLATE, ALLOCATE_STREAM_TEMPLATE, STREAM_MODE_TEMPLATE, TEXT_BYTE_TEMPLATE, template_bytes)
 from test_c_abs32 import absolute
 from test_c_leaf_omf import record
 
@@ -27,6 +27,40 @@ def wrapper(code=SCAN_WRAPPER_TEMPLATE, fixup=FIXUP, symbols=("read_", "unread_"
 
 
 class MixedReferenceTests(unittest.TestCase):
+    def test_text_byte_repeated_external_and_rejected_changes(self):
+        bindings = [dict(kind="rel32", offset=site, symbol="read_", define="READ",
+                         target_source="src/game/read.asm") for site in (14, 51)]
+        fixup = bytes.fromhex("a40e5601a4335601")
+        blob = wrapper(code=TEXT_BYTE_TEMPLATE, fixup=fixup, symbols=("read_",))
+        fragment = extract_mixed_leaf(blob, "convert_", bindings)
+        self.assertEqual(len(fragment), 83)
+        bound = fragment.bind({"READ": 400})
+        for site in (14, 51):
+            self.assertEqual(int.from_bytes(bound[site:site+4], "little", signed=True),
+                             400-site-4)
+        with self.assertRaises(ValueError):
+            extract_leaf(blob, "convert_")
+        for index in range(len(fixup)):
+            changed = bytearray(fixup)
+            changed[index] ^= 1
+            with self.subTest(fixup=index), self.assertRaises(ValueError):
+                extract_mixed_leaf(wrapper(code=TEXT_BYTE_TEMPLATE, fixup=bytes(changed),
+                                          symbols=("read_",)), "convert_", bindings)
+        for index in range(len(TEXT_BYTE_TEMPLATE)):
+            changed = bytearray(TEXT_BYTE_TEMPLATE)
+            changed[index] ^= 1
+            with self.subTest(code=index), self.assertRaises(ValueError):
+                extract_mixed_leaf(wrapper(code=bytes(changed), fixup=fixup,
+                                          symbols=("read_",)), "convert_", bindings)
+        for field in ("symbol", "define", "target_source"):
+            changed = [dict(item) for item in bindings]
+            changed[1][field] += "other"
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                mixed32_bindings(changed)
+        with self.assertRaises(ValueError):
+            extract_mixed_leaf(wrapper(code=TEXT_BYTE_TEMPLATE, fixup=fixup,
+                                      symbols=("read_", "unused_")), "convert_", bindings)
+
     def test_format_buffer_complete_bindings_and_rejected_mutations(self):
         declarations = [
             dict(kind="abs32", offset=23, symbol="emit_", define="EMIT", target_source="src/game/emit.asm"),

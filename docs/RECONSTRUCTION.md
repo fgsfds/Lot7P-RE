@@ -1999,3 +1999,80 @@ bytes, totaling 31,292 bytes (2.179012% of complete output sizes). Campaigns
 contain 1,048 C instruction bytes and prologues contain 1,010. Accepted C has no
 handwritten inline instructions. Windowless DOSBox jobs exited before subsequent
 jobs. Gameplay smoke was skipped.
+
+The text-byte reader and ASCII lowercase helper now compile to their complete
+83-byte and 14-byte spans under the pinned Watcom 9.01 profile. The reader
+preserves unsigned count decrement with the observed signed count test, consumes
+the byte following CR without testing for LF, and turns control-Z into EOF with
+a byte-width flag update. An empty EBX register identity conservatively declares
+EAX unavailable afterward; it emits no instructions. The compiler generates all
+loads, conversions, branches, and register copies. The lowercase helper changes
+only signed values in the ASCII uppercase range.
+
+The reader's two relative operands at offsets 14 and 51 reference one external.
+The new strict binding form requires identical symbol, definition, and canonical
+target source at both sites, the complete zero-addend instruction template,
+and exactly `A4 0E 56 01 A4 33 56 01` in FIXUPP32. The four-member DGROUP and
+existing empty-segment, contiguous-public, bounds, and module guards remain.
+Both calls are independently resolved against the unbuffered-byte helper in
+every edition; no intersecting LE writes are accepted. Existing binding groups
+retain their distinct-external requirement. Regression cases reject mutation of
+every template and fixup byte, divergent repeated declarations, and extra externals.
+An independent focused review accepted the C/ABI and OMF changes before the
+production gates completed.
+
+All 170 reference qualifications and five fresh complete C-mode image hashes
+pass. The 111-test NASM-enabled suite passes with one C integration skip;
+complete C-mode production acceptance ran separately. Thirty-seven routine
+entries and eight data entries contribute 4,504 C instruction bytes and 27,176
+C data bytes, totaling 31,680 bytes (2.206030% of complete output sizes).
+Campaigns contain 1,145 C instruction bytes and prologues contain 1,107.
+Accepted C has no handwritten inline instructions. Evidence is retained in
+ignored `work/text-byte-final-qualification/`, `work/text-byte-final-build/`, and
+`work/text-byte-tests.log`. Windowless compiler processes exited between jobs;
+gameplay smoke was skipped.
+
+Instruction accounting now bounds the denominator rather than treating all
+code-object data as instructions. The retained audit script
+`work/text-byte-audit.py` reextracts each registered C object, checks current
+source and declared header bytes against qualification evidence, and rejects
+inline instruction markers. It assembles all 2,638 used manifest invocations
+with fresh NASM listings, checks every placed byte against the newly accepted
+images, and verifies all five whole-file hashes. A bounded mnemonic classifier
+marks explicit instruction rows, including explicit NOPs used as padding; raw
+byte directives, directive-encoded padding, unresolved
+listing forms, and game-prefix bytes remain unknown. C placement tags override
+assembly tags only after the exact compiled placement comparison. Overlapping
+placements count once. Small classifier checks cover explicit instructions,
+x87 instructions, data labels beginning with `f`, macro markers, and reservation
+gaps. Unknown forms are not silently treated as instructions or data.
+
+The retained `work/text-byte-final-instruction-audit/REPORT.JSON` records 903,824
+known assembly instruction bytes, 4,504 C instruction bytes, 27,176 C data bytes,
+and 500,560 unclassified bytes across all five outputs. With A known assembly,
+C compiled C instructions, and U unknown, the remaining assembly fraction lies
+between `A / (A + C)` and `(A + U) / (A + U + C)`: **99.504144–99.680315%**.
+There are zero handwritten inline instructions in the accepted C and headers.
+This is an instruction-byte interval, not an exact instruction count, line count,
+or claim that all unknown bytes are executable. It replaces the earlier
+code-object-size proxy for the user-facing remaining-assembly report.
+
+At 2026-12-01T12:58:25+01:00, the updated time extrapolation is roughly
+25–153 continuous days. The faster observed interval runs from 1,668 C
+instruction bytes at commit `6698ad4` (2026-12-01 11:06:55 +01:00) to the
+currently qualified 4,504 bytes, about 0.424 bytes/second. The earlier accepted
+interval grew from 1,516 bytes at `8f2be69` (2026-11-24 17:51:18 +05:00) to
+1,656 at `35806f2` (18:13:14 +05:00), about 0.106 bytes/second. Dividing the
+remaining instruction-byte bounds by those rates gives the range. This updates
+the earlier 21–100-day code-object proxy and includes the launcher and unknown
+instruction/data classification. It is an extrapolation, with unresolved
+compiler cases and future routine complexity still capable of changing the rate.
+
+An independent measurement review reproduced all five totals and hashes from
+the 2,638 listing/binary pairs, checked encoded row widths and continuation rows,
+and accepted the stated interval. This metric counts statically emitted
+instruction encodings, including explicit NOPs used as padding after returns;
+it does not claim to count only reachable instructions or to exclude all padding.
+All registered C sources and declared headers were checked byte for byte against
+the Git index, normalizing checkout-only line endings before a fresh full
+reference qualification and complete C-mode build.

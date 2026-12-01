@@ -28,6 +28,39 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/shared_library_2dcc0.asm": {
+        "source": "src/c/ascii_lowercase.c",
+        "symbol": "lot7p_ascii_lowercase_",
+        "profile": "watcom-9.01",
+        "size": 14,
+        "sha256": "12faceab764ccdbbbeeaffb3213def7775e07263b5d2a97f620a888f07514172"
+    },
+    "src/game/read_text_byte.asm": {
+        "source": "src/c/read_text_byte.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_read_text_byte_",
+        "profile": "watcom-9.01",
+        "size": 83,
+        "sha256": "691288cf27403cc257404ba539e547368cb5b616fbad7db3bf9115972a568282",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 14,
+                "symbol": "lot7p_read_unbuffered_byte_",
+                "define": "READ_UNBUFFERED_BYTE",
+                "target_source": "src/game/read_unbuffered_byte.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 51,
+                "symbol": "lot7p_read_unbuffered_byte_",
+                "define": "READ_UNBUFFERED_BYTE",
+                "target_source": "src/game/read_unbuffered_byte.asm"
+            }
+        ]
+    },
     "src/game/allocate_stream_buffer.asm": {
         "source": "src/c/allocate_stream_buffer.c",
         "headers": [
