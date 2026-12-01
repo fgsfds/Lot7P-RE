@@ -2120,3 +2120,55 @@ about 18.7–152.7 continuous days remaining. Growth from 1,668 C instruction byte
 the earlier 1,516-to-1,656-byte interval remains 140 bytes in 1,316 seconds.
 This is a progress-rate extrapolation over the full instruction-byte uncertainty
 range, not a schedule guarantee.
+
+The 171-byte stream flush routine now qualifies in C. It retains the original
+access error, pending-output flush, short-write error, unread-input seek,
+byte-width flag changes, buffer reset, and shared return paths. Position
+negation uses unsigned 32-bit wrapping. The earlier compiler blocker was an
+independent instruction swap: Watcom assigned ESI before the errno=12 store.
+The accepted source retains the errno pointer in EAX, performs the volatile
+store, then invokes an empty void auxiliary contract declaring ESI unavailable.
+That conservative clobber has no ESI input, no fabricated output, and no
+runtime instructions. It prevents the compiler from placing the following
+result assignment before the store. A separate empty ESI identity preserves
+the existing all-ones write-failure result path. The resulting object stores
+errno at 0x55 and assigns ESI at 0x5b, exactly as in all four originals.
+
+The auxiliary prototype needs external linkage under Watcom 9.01; a static
+prototype was rejected with E1035 before object generation. The repaired
+candidate and complete four-reference proof are retained under ignored
+`work/flush-clobber-research/`. This adds no compiler flags or handwritten
+instructions. An independent C/ABI and verifier review accepted the conservative
+clobber and re-bound the raw object against every pinned reference span.
+
+The new strict template permits only operands 15/71/81/137 and external order
+errno/write/errno/seek, with identical errno declarations. Its exact FIXUPP32
+payload is `A4 0F 56 01 A4 47 56 02 A4 51 56 01 A4 89 56 03`.
+The existing contiguous public, empty segment, DGROUP, frame, zero-addend,
+operand bounds, and canonical target guards remain. Mutation tests reject every
+instruction and fixup byte change, extra/reordered externals, divergent errno
+declarations, and aliases between the three distinct helpers. No synthetic
+fixture claims to execute DOS stream behavior.
+
+All 186 reference qualifications, five fresh complete C-mode hashes, and
+113 NASM-enabled tests pass (one C integration skip, with complete C production
+acceptance run separately). All 49 indexed C sources and declared headers match
+staged compiler evidence byte for byte. Final evidence is retained under ignored
+`work/flush-exact-qualification/`, `work/flush-exact-build/`,
+`work/flush-exact-tests.log`, and `work/flush-exact-instruction-audit/`.
+Forty-one routine entries and eight data entries contribute 6,400 C instruction
+bytes plus 27,176 C data bytes: 33,576 bytes, or 2.338057% of complete file sizes.
+Campaigns contain 1,619 C instruction bytes and prologues contain 1,581.
+The refreshed listing audit records 901,928 known assembly instruction bytes
+and 500,560 unknown instruction/data bytes, giving **99.295409–99.545741%**
+remaining emitted instruction assembly across all five images. Explicit NOPs
+remain counted, unknown directive bytes remain bounded, and accepted C contains
+zero handwritten inline instruction bytes. All Lot7P compiler processes exited
+before subsequent jobs; jobs were windowless and gameplay smoke was skipped.
+
+At 2026-12-01T13:16:15+01:00, dated progress-rate extrapolation gives
+about 17.1–152.6 continuous days remaining. The accepted 1,668 bytes at `6698ad4`
+(2026-12-01 11:06:55 +01:00) versus the current 6,400 gives about 0.610
+bytes/second. The earlier `8f2be69` to `35806f2` interval remains 140 bytes in
+1,316 seconds. These measured rates and the full instruction-byte uncertainty
+range update the previous estimate; future routine complexity can change it.

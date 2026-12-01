@@ -138,6 +138,14 @@ def mixed32_bindings(records):
         if len({(item.symbol, item.define, item.target_source) for item in bindings}) != 1:
             raise ValueError("Text-byte calls must identify the same external")
         return bindings
+    repeated_flush_call = operands == [('rel32', 15), ('rel32', 71), ('rel32', 81), ('rel32', 137)]
+    if repeated_flush_call:
+        identities = [(item.symbol, item.define, item.target_source) for item in bindings]
+        if (identities[0] != identities[2] or
+                len({bindings[i].symbol for i in (0, 1, 3)}) != 3 or
+                len({bindings[i].define for i in (0, 1, 3)}) != 3):
+            raise ValueError("Flush calls require errno/write/errno/seek")
+        return bindings
     repeated_input_call = operands == [('rel32', 10), ('rel32', 41), ('rel32', 79)]
     if repeated_input_call:
         identities = [(item.symbol, item.define, item.target_source) for item in bindings]
@@ -271,6 +279,9 @@ READ_BYTE_TEMPLATE = bytes.fromhex("5289c2f6400c017516e800000000c70004000000b8ff
 REFILL_STREAM_TEMPLATE = bytes.fromhex("53515289c1837808007505e800000000f6410d207410f6410d06740ab800200000e80000000080610cfb8b410889018b410c25002400003d00240000752483791000751ec7410400000000e80000000083f8ff742a8b118802c7410401000000eb1df6410d047407bb01000000eb038b59148b118b4110e800000000894104837904007f13750680490c10eb0b80490c20c74104000000008b41045a595bc3")
 
 
+FLUSH_STREAM_TEMPLATE = bytes.fromhex("5351525689c131f6f6400c027515e800000000c70004000000b8ffffffffe983000000f6400d10744280600deff6400c020f846100000083780800745b8b58048b50088b4010e8000000003b41047412e800000000c7000c000000beffffffffeb3283f8ff753189c6eb2983780800742780600cef8b400485c0741189c2bb01000000f7da8b4110e80000000083f8ff750689c680490c208b4108890189f0c74104000000005e5a595bc3")
+
+
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
@@ -280,7 +291,8 @@ def extract_mixed_leaf(blob, symbol, declarations):
                  (9, 18): (CLOSE_STREAM_TEMPLATE,), (8,): (TELL_STREAM_TEMPLATE,),
                  (13,): (STREAM_MODE_TEMPLATE,), (4, 55): (ALLOCATE_STREAM_TEMPLATE,),
                  (14, 51): (TEXT_BYTE_TEMPLATE,), (10, 41, 79): (READ_BYTE_TEMPLATE,),
-                 (12, 34, 76, 120): (REFILL_STREAM_TEMPLATE,)}
+                 (12, 34, 76, 120): (REFILL_STREAM_TEMPLATE,),
+                 (15, 71, 81, 137): (FLUSH_STREAM_TEMPLATE,)}
     if data not in templates[tuple(item.offset for item in bindings)]:
         raise ValueError("Only observed zero-addend mixed instruction templates are qualified")
     return Mixed32Fragment(data, bindings)

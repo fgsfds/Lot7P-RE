@@ -28,6 +28,46 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/flush_stream.asm": {
+        "source": "src/c/flush_stream.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_flush_stream_",
+        "profile": "watcom-9.01",
+        "size": 171,
+        "sha256": "5e7404ab89e2751675287a9185edb82b4c8b6febec0c0a204f4b21cb6f4ec8b1",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 15,
+                "symbol": "lot7p_errno_address_",
+                "define": "ERRNO_ADDRESS",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 71,
+                "symbol": "lot7p_raw_write_handle_",
+                "define": "RAW_WRITE_HANDLE",
+                "target_source": "src/game/raw_write_handle.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 81,
+                "symbol": "lot7p_errno_address_",
+                "define": "ERRNO_ADDRESS",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 137,
+                "symbol": "lot7p_seek_handle_",
+                "define": "SEEK_HANDLE",
+                "target_source": "src/game/seek_handle.asm"
+            }
+        ]
+    },
     "src/game/read_unbuffered_byte.asm": {
         "source": "src/c/read_unbuffered_byte.c",
         "headers": [

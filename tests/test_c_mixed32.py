@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import qualify_c
 from build_c import compile_replacements
 from omf_leaf import (extract_mixed_leaf, extract_leaf, mixed32_bindings,
-                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, PRINT_TEMPLATE, OPEN_STREAM_TEMPLATE, CLOSE_STREAM_TEMPLATE, TELL_STREAM_TEMPLATE, ALLOCATE_STREAM_TEMPLATE, STREAM_MODE_TEMPLATE, TEXT_BYTE_TEMPLATE, UNBUFFERED_BYTE_TEMPLATE, READ_BYTE_TEMPLATE, REFILL_STREAM_TEMPLATE, template_bytes)
+                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, PRINT_TEMPLATE, OPEN_STREAM_TEMPLATE, CLOSE_STREAM_TEMPLATE, TELL_STREAM_TEMPLATE, ALLOCATE_STREAM_TEMPLATE, STREAM_MODE_TEMPLATE, TEXT_BYTE_TEMPLATE, UNBUFFERED_BYTE_TEMPLATE, READ_BYTE_TEMPLATE, REFILL_STREAM_TEMPLATE, FLUSH_STREAM_TEMPLATE, template_bytes)
 from test_c_abs32 import absolute
 from test_c_leaf_omf import record
 
@@ -30,6 +30,8 @@ class MixedReferenceTests(unittest.TestCase):
     def test_input_chain_exact_forms_and_rejected_mutations(self):
         for code, sites, names, indices in (
                 (UNBUFFERED_BYTE_TEMPLATE, (4,), ("refill_",), (0,)),
+                (FLUSH_STREAM_TEMPLATE, (15, 71, 81, 137),
+                 ("errno_", "write_", "seek_"), (0, 1, 0, 2)),
                 (READ_BYTE_TEMPLATE, (10, 41, 79), ("errno_", "read_"), (0, 1, 1)),
                 (REFILL_STREAM_TEMPLATE, (12, 34, 76, 120),
                  ("allocate_", "flush_", "console_", "handle_"), (0, 1, 2, 3))):
@@ -74,6 +76,22 @@ class MixedReferenceTests(unittest.TestCase):
                     changed[0][key] = changed[1][key]
                     with self.subTest(alias=key), self.assertRaises(ValueError):
                         mixed32_bindings(changed)
+
+    def test_flush_repeated_errno_declarations_must_agree(self):
+        bindings = [dict(kind="rel32", offset=site, symbol="call%d_" % index,
+                         define="CALL%d" % index, target_source="src/game/call%d.asm" % index)
+                    for site, index in zip((15, 71, 81, 137), (0, 1, 0, 2))]
+        for key in ("symbol", "define", "target_source", "offset", "kind"):
+            changed = [dict(item) for item in bindings]
+            changed[2][key] = changed[2][key]+1 if key == "offset" else changed[2][key]+"x"
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                mixed32_bindings(changed)
+        for key in ("symbol", "define"):
+            for index in (1, 3):
+                changed = [dict(item) for item in bindings]
+                changed[index][key] = changed[0][key]
+                with self.subTest(key=key, alias=index), self.assertRaises(ValueError):
+                    mixed32_bindings(changed)
 
     def test_text_byte_repeated_external_and_rejected_changes(self):
         bindings = [dict(kind="rel32", offset=site, symbol="read_", define="READ",
