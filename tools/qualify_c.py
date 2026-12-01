@@ -594,7 +594,7 @@ def music_backend_control_target(blob, version, name, *, return_device=False):
     compare_fixups(pages,start,32,expected,'music backend wrapper')
     require_expected_intersecting_fixups(pages,start,32,expected,unique=True)
     return device if return_device else target
-def music_query_or_error_target(blob, version, name, *, error=False):
+def music_query_or_error_target(blob, version, name, *, error=False, return_device=False):
     """Validate a complete independent wrapper and its canonical backend entry."""
     if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
         raise ValueError('Music query/error requires a pinned reference')
@@ -636,7 +636,7 @@ def music_query_or_error_target(blob, version, name, *, error=False):
     expected={site:(2,slot,2)}
     compare_fixups(pages,start,size,expected,'music query/error anchor')
     require_expected_intersecting_fixups(pages,start,size,expected,unique=True)
-    return slot if error else target
+    return slot if error or return_device else target
 
 
 START_FADE_FIELDS = [dict(symbol=s,target=t,width=w,delta=d,sites=sites)
@@ -701,8 +701,8 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     fade_pointer = None
     fade_state = None
     for binding in fragment.bindings:
-        if binding.define in ('SET_MUSIC_CONTROL','GET_MUSIC_CONTROL'):
-            setter=binding.define=='SET_MUSIC_CONTROL'
+        if binding.define in ('SET_MUSIC_CONTROL','GET_MUSIC_CONTROL','FUNCTION_2BA90','FUNCTION_2BAEC'):
+            setter=binding.define in ('SET_MUSIC_CONTROL','FUNCTION_2BA90')
             canonical='lot7p_backend_set_music_control_' if setter else 'lot7p_backend_get_music_control_'
             if (binding.kind,binding.symbol,binding.target_source)!=('rel32',canonical,'src/game/audio_backend_dispatch_2b608.asm'):
                 raise ValueError('Tick setter must identify the canonical backend interior entry')
@@ -731,6 +731,20 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             defines[binding.define]=target;expected[binding.offset]=(2,target,width)
             absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,
                                          target_object=2,target_offset=target,record_width=width))
+            continue
+        if row.get('source') in ('set_music_control','get_music_control') and binding.define=='MUSIC_DEVICE':
+            setter=row['source']=='set_music_control'
+            anchor='src/game/get_music_control.asm' if setter else 'src/game/set_music_control.asm'
+            if (binding.kind,binding.symbol,binding.target_source)!=('abs32','_lot7p_music_device',anchor):
+                raise ValueError('Music wrapper requires the other complete wrapper as device anchor')
+            target=(music_query_or_error_target(blob,version,name,return_device=True) if setter else
+                    music_backend_control_target(blob,version,name,return_device=True))
+            if edition.get('values',{}).get('MUSIC_DEVICE')!=target or (binding.define in defines and defines[binding.define]!=target):
+                raise ValueError('Music device differs between independent wrappers')
+            fields.append(dict(symbol=binding.define,target=2,width=2,delta=None,sites=[binding.offset]))
+            defines[binding.define]=target;expected[binding.offset]=(2,target,2)
+            absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=anchor,
+                target_object=2,target_offset=target,record_width=2))
             continue
         if row.get('source')=='start_music_fade' and binding.define in ('MUSIC_DEVICE','MUSIC_ERROR'):
             device=binding.define=='MUSIC_DEVICE'

@@ -3800,3 +3800,50 @@ invocations and the 256-test suite (one optional C skip) pass. Updated elapsed
 rates at this completion are 0.482496 broad and 0.389674 latest bytes/sec;
 the conservative rate remains 0.106383. The whole-goal extrapolation at this
 completion is 21.3 to 150.9 continuous days.
+
+
+The complete 32-byte music volume setter and 16-byte getter now qualify as C.
+Their first clean probes under regular Watcom 9.5b (-4r -mf -s -ot -or) matched
+all normalized instructions. The setter clamps to 0..255 and retains the
+observed EAX value when no device is installed, or returns backend EAX after
+the tail transfer. The getter returns zero or the backend result. Empty callee
+ABI declarations emit no handwritten instructions. Both wrappers read the
+volatile device field exactly once. Independent review accepted return values,
+register preservation, whole objects and independent target binding.
+
+Each full object has 27 pinned records, five segments, two externals and two
+FLAT-frame fixups. The only variable bytes are the four source timestamp bytes.
+The strict extractor checks all code and record context, returning the complete
+32/16-byte function. Mutation tests reject every other changed record byte,
+missing/extra/duplicated records, truncation and checksum corruption. A reviewed
+getter fixup mutation from backend ordinal 2 to device ordinal 1 also fails.
+Each device target resolves through the opposite complete wrapper; a self-anchor
+or wrong canonical symbol fails. Tail targets must agree with complete wrapper
+bytes, call declarations and backend container+0x488 or +0x4e4. A public-wrapper
+or other-interior target cannot substitute for the backend. Five new regression
+tests cover the full objects and binding selection.
+
+All 314 fresh qualification rows and 81 C/header/object snapshots pass. The
+fresh isolated current-source C production build without originals, verifier or
+LE parser matches all five pinned full hashes. The NASM-enabled suite runs 261
+tests with one optional C integration skip, covered separately by that C build.
+The full audit reassembles 2,658 manifest invocations and verifies all placements.
+Production now contains 73 complete C routine registrations and eight C data
+registrations, with 21,968 instruction bytes plus 27,176 data bytes: 49,144 total
+(3.422132% of 1,436,064 complete-file bytes). Campaigns have 5,511 C
+instruction bytes each; prologues have 5,473 each. Known remaining ASM is 886,360
+instruction bytes, with 500,560 bytes still unclassified as code/data/padding.
+Remaining assembly including inline and the launcher is bounded by
+97.581490% to 98.440756%; handwritten C inline instruction bytes remain zero.
+DOSBox Staging compiles ran windowlessly and were synchronously reaped before
+the next launch. Gameplay smoke tests were skipped as requested.
+
+At 2026-12-01T22:49:38+01:00, the whole-goal estimate is 21.3 to 150.9 continuous
+work days, versus 21.3 to 150.9 at the previous acceptance time
+2026-12-01T22:41:30+01:00. The broad measured rate is (21,968 - 1,668) bytes over
+elapsed seconds since 6698ad4 at 2026-12-01T11:06:55+01:00, 0.481465 bytes/sec.
+The latest 192 placed instruction bytes since 56c6bda at 2026-12-01T22:41:44+01:00
+give 0.405063 bytes/sec. The conservative rate is the smaller of that and
+140/1,316 seconds, 0.106383 bytes/sec. Dividing known ASM by the broad rate and
+known ASM plus unclassified bytes by the conservative rate yields the bounds.
+These remain extrapolations; compiler and verification work affect the rate.

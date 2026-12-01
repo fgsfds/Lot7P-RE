@@ -584,3 +584,20 @@ device uses the complete public setter wrapper. The error uses the complete
 query wrapper and fixed backend interior offset 0x4e4; the reset writer's call
 must select interior offset 0x558. These helpers verify exact bytes, declared
 fields, LE record widths, bounds and all intersecting fixups.
+
+## Complete music volume wrappers
+
+The 32-byte setter and 16-byte getter use regular `watcom-9.5b` with the pinned
+flat 486 flags. Each compiler module has exactly 27 records, one complete CODE
+segment, two external declarations, one absolute DATA operand and one relative
+conditional tail transfer. Dedicated strict shapes pin all records, bytes,
+frames, fixup ordinals and the public at zero before the whole leaf is returned.
+The generic extractors retain their existing rejection rules.
+
+The setter clamps signed int to 0..255; when disabled it preserves the clamped
+EAX value, otherwise it returns the backend's EAX status. The getter returns
+zero when disabled and the backend's EAX otherwise. Each volatile device access
+is tied to the opposite complete wrapper, and each tail destination is tied to
+the canonical backend interior: 0x488 for setter, 0x4e4 for getter. Qualification
+checks the sole DATA LE tuple, its two-byte target record width and every
+intersecting write in all four editions.
