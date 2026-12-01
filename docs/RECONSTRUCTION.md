@@ -1794,3 +1794,24 @@ and 27,176 data bytes, totaling 28,976 bytes (2.017737% of complete output sizes
 Campaigns use 469 C instruction bytes and prologues use 431. Accepted C has no
 handwritten inline instructions. DOSBox Staging runs were windowless and exited
 before subsequent jobs. Gameplay smoke was skipped.
+
+The earlier unsigned and signed integer-formatting routines now reuse the
+existing qualified C implementations. Their complete 79-byte and 27-byte
+instruction templates match the later routines. The earlier unsigned entry binds
+its CS alphabet operand at offset 36 to `integer_digits`, 37 bytes before its
+entry. The signed wrapper binds its offset-19 call to the earlier unsigned entry,
+79 bytes before the wrapper. Qualification independently resolves these targets
+in every edition and checks the unsigned entry's exact LE site, target object,
+target offset, and four-byte record width. The alphabet was already C-generated
+and contributes no newly restored data bytes.
+
+All 122 reference qualifications and five fresh complete C-mode image hashes
+pass. The 102-test suite passes with three environment-dependent integration
+skips. Removing a redundant alphabet registration after validation leaves the
+effective replacement dictionary identical, verified directly. The production
+build now uses twenty-four routine entries and eight data entries, contributing
+2,224 C instruction bytes and 27,176 C data bytes, totaling 29,400 bytes
+(2.047263% of complete output sizes). Campaigns use 575 C instruction bytes and
+prologues use 537. Accepted C has no handwritten inline instructions. DOSBox
+Staging jobs ran windowlessly and exited before subsequent jobs. Gameplay smoke
+was skipped.

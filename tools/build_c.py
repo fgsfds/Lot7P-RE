@@ -28,6 +28,36 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/unsigned_integer_to_ascii.asm": {
+        "source": "src/c/unsigned_integer_to_string.c",
+        "symbol": "lot7p_unsigned_integer_to_string_",
+        "profile": "watcom-9.01",
+        "size": 79,
+        "sha256": "ea284874e6a4ab22d0358ea1f25a17e4d75c8811a08baa91289705cd45d2ccf3",
+        "abs32": [
+            {
+                "offset": 36,
+                "symbol": "_lot7p_integer_digits",
+                "define": "DIGITS_TABLE",
+                "target_source": "src/game/integer_digits.asm"
+            }
+        ]
+    },
+    "src/game/signed_integer_to_ascii.asm": {
+        "source": "src/c/signed_integer_to_string.c",
+        "symbol": "lot7p_signed_integer_to_string_",
+        "profile": "watcom-9.01",
+        "size": 27,
+        "sha256": "bddc3155bbc998cfbe855c8081b1e698a28db7f5966655a3cce521b60329f8b3",
+        "rel32": [
+            {
+                "offset": 19,
+                "symbol": "lot7p_unsigned_integer_to_string_",
+                "define": "UNSIGNED_INTEGER_TO_ASCII",
+                "target_source": "src/game/unsigned_integer_to_ascii.asm"
+            }
+        ]
+    },
     "src/game/format_emit_byte.asm": {
         "source": "src/c/format_emit_byte.c",
         "symbol": "lot7p_format_emit_byte_",
