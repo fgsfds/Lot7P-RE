@@ -3493,3 +3493,64 @@ research interval. The broad rate is 0.518 bytes/second from 1,668 at
 140/1,316 seconds: 0.106 bytes/second. The estimates use 888,600 known ASM
 bytes and, for the upper bound, another 500,560 unclassified bytes. They include
 failed probes and research time and remain extrapolations rather than deadlines.
+
+
+The complete 162-byte decimal exponent formatter now qualifies as C under the
+existing Watcom 9.01 386 runtime profile. Its sole caller requests three digits
+and supplies capacity 39 minus prior mantissa length. Infinity/NaN bypass the
+scientific path. The binary exponent field, decimal-power adjustment and scale
+subtraction bound the finite decimal exponent magnitude conservatively to 330.
+Negation and signed divisions are defined. Capacity below four returns four
+with no write; otherwise sign plus three digits are written. The driver owns
+NUL termination and valid mantissa/scratch capacity. Default and smaller explicit
+width branches also preserve their original behavior.
+
+A distinct volatile capacity copy recovers the original stack slots. Empty
+same-width register identities emit no instructions. Testing sign from the
+original signed argument while keeping magnitude in EDI removes extra moves.
+The integrated namespaced source and width assertion re-probe exactly, with
+unchanged object hash. Independent review accepts semantics, caller bounds,
+ABI and all 162 bytes.
+
+Preserved Watcom 9.01 MATH3R.WPK was recovered from the already pinned media:
+member SHA-256 d0a9b019809b34ded8228363c738333b28c37f4420c4749c9a03fe09d9a3fd1e.
+MATH3R.LIB SHA-256: e3cae45c2201ec1f094460dfe4917bb209e37bbec4f1472380711fa57b2268a3.
+The 1,269-byte FTOS module SHA-256: 7e65d4bfb2a005cf1fb1d0f3e733ecd32800c8410638cbf9a00b17e5e5c9fc24.
+Its exponent algorithm corresponds, but its bytes differ; neither recovered
+objects nor copied vendor source enter production. Evidence and provenance:
+work/901-math-runtime-research/, work/recover-901-math-runtime.py and
+work/901-math-library-index.py. The library confirms the routine family without
+establishing an exact compiler match.
+
+All 290 fresh reference qualifications pass, including four complete exponent
+spans and zero intersecting LE writes. All 75 C/header/object snapshots and
+isolated source membership/hashes match. A fresh minimal current-source C build
+without originals, verifier or LE parser matches all five pinned executable
+hashes. The NASM-enabled suite runs 220 tests with one optional C-mode skip;
+the separate C production build supplies that mode's acceptance. The fresh
+audit checks source/header/object, flags, tool identities and staged tool bytes,
+then all placed NASM bytes. Evidence: work/exponent-final-qualification/,
+work/exponent-final-build/, work/exponent-final-isolated/,
+work/exponent-final-isolation.json, work/exponent-final-tests.log and
+work/exponent-final-instruction-audit/. The unresolved exponent blocker is
+removed; other candidates remain unaccepted.
+
+Sixty-seven routines and eight data entries contribute 20,376 C instruction bytes
+and 27,176 C data bytes: 47,552 total (3.311273% of complete file sizes).
+Campaigns use 5,113 C instruction bytes each; prologues use 5,075. The audit
+identifies 887,952 assembly instruction bytes and 500,560 unclassified bytes.
+Remaining assembly is **97.756757 to 98.553753%** of instruction bytes,
+including launcher and explicit NOPs. Accepted C has zero handwritten inline
+instruction bytes. This routine contributes 648 bytes across editions.
+
+At 2026-12-01T21:03:26+01:00, dated-rate extrapolation gives approximately
+19.7 to 151.1 continuous days, versus 19.9 to 151.1 at
+2026-12-01T20:48:01+01:00. Growth from 1,668 bytes at 6698ad4
+(2026-12-01T11:06:55+01:00) to 20,376 gives 0.523 bytes/second.
+The latest 648 bytes since 20f4f81 (2026-12-01T20:27:14+01:00) give
+0.298 bytes/second, including the research-only checkpoint. The conservative
+rate is the slower of that and the real 140-byte/1,316-second 8f2be69 to 35806f2
+interval: 0.106 bytes/second. Known assembly and broad rate give the lower
+estimate; unclassified bytes plus conservative rate give the upper estimate.
+Failed probes, research and complete verification remain in elapsed work.
+This is an extrapolation, not a completion guarantee.

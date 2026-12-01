@@ -30,6 +30,13 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/runtime_float_3ae5c.asm": {
+        "source": "src/c/format_exponent.c",
+        "symbol": "lot7p_format_exponent_",
+        "profile": "watcom-9.01-386",
+        "size": 162,
+        "sha256": "954c8c9103a1edc70fbf2bd1bd66280df46236d70aa19fd94620b79fdce9bad0"
+    },
     "src/game/shared_library_2e17c.asm": {
         "source": "src/c/format_fixed_point.c",
         "headers": [

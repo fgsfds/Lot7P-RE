@@ -158,31 +158,6 @@ Next hypothesis: find the historical checksum source and CPU/optimization flags
 before more scheduling constraints. Evidence: work/checksum-candidates/,
 work/checksum-probe{1,2,3}/, work/checksum-width386-probe/ and the reference report.
 
-## Decimal exponent field
-
-The complete 162-byte `runtime_float_3ae5c` remains assembly, with four exact
-canonical spans and no intersecting LE writes. Its sole formatter caller requests
-three digits and supplies remaining capacity from a 39-byte output allowance.
-Nonpositive remaining capacity causes no write. Finite binary64 conversion and
-the bounded decimal-power adjustment imply a conservative exponent magnitude
-at most 330; inf/NaN bypass this path. The helper writes sign plus three digits
-only when four bytes fit, leaves termination to the driver, and inherits the
-caller's valid mantissa/scratch-capacity precondition.
-
-The 386 runtime profile emitted 168 bytes initially. Empty cursor, exponent and
-requested-width identities plus explicit loop order gave 160 bytes. The backend
-combined the incoming capacity spill with stack allocation (`sub esp,8; push ecx`)
-instead of allocating twelve bytes then storing ECX. A conservatively declared
-ECX clobber alone did not change it. Independent review identified a separately
-sequenced volatile capacity copy; that recovered all 162 bytes of layout and
-the exact first 38 bytes, leaving only ECX/EDX choices for digit count and
-temporaries. One explicit ECX counter identity worsened this to 166 bytes with
-an extra move at byte 11. This bounded follow-up is exhausted; no registration
-or C attribution changed. Next hypothesis: inspect register-lifetime evidence
-from the preserved runtime source/object before another identity variant.
-Evidence: work/exponent-candidates/, work/exponent-probe{1,2,3}/,
-work/exponent-{capacity,counter}-probe/ and work/runtime-next-evidence/.
-
 ## Music fade predicate
 
 The complete 16-byte predicate remains assembly. All four spans and the global

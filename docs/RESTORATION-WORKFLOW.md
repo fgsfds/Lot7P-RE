@@ -472,3 +472,21 @@ ESI; neither emits handwritten instructions. The emitted object has two code
 chunks of 172 and 33 bytes and one relative operand at 55, bound to the signed
 integer converter. The extractor pins the entire template, chunk boundaries,
 external, fixup, five segment attributes and ordered compiler comments.
+
+## Decimal exponent field
+
+The complete 162-byte decimal exponent helper uses the existing 386 runtime
+profile, with no external object operands or LE writes. Its sole caller requests
+three digits and supplies 39 minus preceding mantissa length as capacity.
+Finite binary64 conversion bounds the decimal exponent magnitude conservatively
+to 330; inf/NaN bypass this path. Capacity below four causes no writes. Sufficient
+capacity produces sign plus three digits and returns four, without writing NUL;
+the driver owns termination and must provide valid mantissa scratch capacity.
+Default-width and smaller-explicit-width branches retain their original behavior.
+
+A separately sequenced volatile capacity copy preserves the original stack
+layout. Empty same-width register identities place cursor, magnitude, requested
+width, divisor and digit count without emitting instructions. The sign test
+uses the original signed input while the magnitude remains in EDI. For the
+traced exponent range negation and all divisions are defined, and output
+pointers stay within live scratch or one-past.
