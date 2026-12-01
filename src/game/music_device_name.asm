@@ -1,6 +1,7 @@
 bits 32
 
-; Select a device-name pointer for EAX indices zero through fifteen.
+; Return runtime error text for EAX indices zero through fifteen, else unknown error.
+; The historical filename/label is retained; the table contains errno messages.
 music_device_name:
     test eax, eax
     jl short .branch_9

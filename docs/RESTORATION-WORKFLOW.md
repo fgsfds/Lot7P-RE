@@ -672,3 +672,23 @@ one external, two FLAT fixups and publics at zero and 32. Its nine-byte framed
 return-zero companion is pinned in full and remains unplaced/unattributed.
 The entire 32-byte routine, including two original alignment bytes, is extracted.
 Every edition qualifies both canonical call targets and absence of any LE write.
+
+## Complete runtime error-text lookup
+
+The historical music_device_name.asm label is a runtime error-text lookup.
+The new C name reflects its sixteen errno strings and unknown-error fallback;
+the assembly filename, label and build-definition aliases remain compatible.
+The data source's private table/limit labels and comments now describe errors.
+Regular watcom-9.5b compiles the complete 23-byte function. Its full 27-record
+module pins both absolute FLAT operands and the sole public at zero.
+
+Both DATA addresses resolve independently from unique, full, unsliced stored
+parents. The complete 4,008-byte shared block is hash-checked and forbids every
+intersecting LE write. Its known message/fallback offsets define the text.
+The complete sixteen-pointer array and preceding limit of 15 occupy the final
+68 bytes of the 2,372-byte runtime data parent. All sixteen pointers and unique
+DATA-object width-2 LE records must match those text offsets exactly. Joint
+pointer/LE changes, wrong order, missing/duplicate/overlapping writes, sliced
+parents and invalid DATA bounds fail. All four complete getter spans qualify
+before fresh source-only whole-image hashes. Referenced existing C data is not
+counted again; this entry contributes only 92 placed instruction bytes.

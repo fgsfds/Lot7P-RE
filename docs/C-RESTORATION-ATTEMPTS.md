@@ -197,3 +197,19 @@ The scheduler/header reference is `icculus/duke3d` commit
 [source/audiolib/task_man.c](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/task_man.c)
 and [task_man.h](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/task_man.h).
 Its copyright and GPL notices are retained with the ignored research copies.
+
+## Music note-record loop return layout
+
+The complete 56-byte compare/clear loop remains assembly. A packed 18-byte
+record with a volatile DWORD at +6, a 32-element array and empty EAX/EDX
+identities preserves the original unaligned field accesses and initial test.
+Pinned `watcom-9.5b-386-frame` emits a 44-byte top-tested loop before companion
+alignment. An explicit early return plus do/while recovers the bottom test but
+shares the epilogue, emitting 47 bytes before one alignment byte. An empty EAX
+clobber on the early path retains the initial JL but emits a JMP to the common
+exit rather than the original seven-byte inline epilogue; the entry including
+alignment is 52 rather than 56 bytes. All three clean probes are unqualified.
+Stop source guard variants. The next experiment requires compiler evidence for
+retaining separate return epilogues; the help's -oc disables CALL/RET to JMP and
+is not evidence for this call-free loop. The record layout is independently
+corroborated by the complete 216-byte initializer's 32 stride-18 iterations.

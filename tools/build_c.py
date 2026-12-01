@@ -32,6 +32,29 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/music_device_name.asm": {
+        "source": "src/c/runtime_error_string.c",
+        "symbol": "lot7p_runtime_error_string_",
+        "profile": "watcom-9.5b",
+        "size": 23,
+        "sha256": "b673c53c264b3fb71dd736fd5442f4afae571c539a01b12d599e7a526ec6e71e",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 10,
+                "symbol": "_lot7p_unknown_runtime_error",
+                "define": "UNKNOWN_MUSIC_DEVICE_NAME",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 18,
+                "symbol": "_lot7p_runtime_error_messages",
+                "define": "MUSIC_DEVICE_NAMES",
+                "target_source": "src/game/runtime_file_and_opl_data.asm"
+            }
+        ]
+    },
     "src/game/music_operation_34000.asm": {
         "source": "src/c/music_operation_34000.c",
         "symbol": "lot7p_music_operation_34000_",

@@ -4060,3 +4060,62 @@ work days, versus 22.2 to 150.9 at 2026-12-01T23:28:58+01:00. The broad rate is
 rate is the smaller of that and 140/1,316 seconds, 0.106383 bytes/sec. Known ASM
 at the broad rate gives the lower bound; known ASM plus unclassified bytes at
 the conservative rate gives the upper bound. These remain measured-rate estimates.
+
+
+The complete 23-byte routine historically named music_device_name is now C.
+Independent data inspection establishes runtime error-text semantics: its
+sixteen strings include Error 0, No such file or directory and the other errno
+messages; the fallback is unknown error. C now uses runtime_error_string and
+corresponding data-alias names. The original assembly filename/label and build
+aliases remain stable. Its comment and the data source's private table/limit
+labels are corrected without changing emitted bytes. The signed guard keeps
+all table accesses within 0..15 and returns the fallback for every other int.
+The clean first probe matches the full normalized routine. The registered C
+source's explicit int/pointer width assertion and renamed objects recompile
+exactly in production under regular watcom-9.5b.
+
+The strict object extractor pins all 27 records, five segments, two externals,
+two absolute FLAT fixups at 10/18, one public and all 23 instruction bytes.
+The independent data helper resolves unique, complete unsliced source placements:
+4,008 shared bytes must have their existing pinned hash and no LE write can
+touch that block. Message offsets 3080..3353 and fallback offset 3383 are fixed.
+The complete 64-byte pointer array follows a DWORD limit of 15 at offset 2304
+in the 2,372-byte runtime parent. All sixteen pointers select the corresponding
+shared strings, and each has one unique object-2, width-2 LE record. Wrong
+pointer order, joint pointer/LE mutation, target-object/width changes, overlaps,
+sliced/duplicate parents and invalid stored/virtual bounds fail. Independent
+review checked all four actual tables and accepted the C model and verifier.
+Eight new tests exercise whole objects, canonical data aliases and independent
+data anchors; their shared-data fixture assembles tracked source without the
+archive. No new data bytes earn C attribution, since the referenced shared block
+was already C and the pointer-table parent remains assembly.
+
+The 56-byte note-record loop remains assembly after three clean bounded probes.
+They recover record accesses and bottom testing but not the duplicated early
+return epilogue. Its current blocker and next evidence requirement are recorded
+in C-RESTORATION-ATTEMPTS.md. None of those probes is placed or attributed.
+
+All 350 fresh qualifications and 90 C/header/object snapshots pass. A fresh
+isolated current-source C build without originals, verifier or LE parser matches
+all five pinned complete hashes with the existing seven profiles. The NASM-enabled
+suite runs 294 tests with one optional C integration skip, covered by the separate
+C build. The full audit reassembles 2,658 manifest invocations and checks every
+placement. Production has 82 complete C routine registrations and eight C data
+registrations: 22,488 instruction bytes plus 27,176 data bytes, 49,664 total
+(3.458342% of 1,436,064 complete-file bytes). Campaigns have 5,641 C
+instruction bytes each and prologues 5,603 each. Known remaining ASM is 885,856
+bytes; unclassified bytes remain 500,544. Remaining assembly including inline
+and launcher is bounded by 97.524286% to 98.403848%; handwritten C inline
+instruction bytes remain zero. DOSBox Staging compiles were windowless and every
+owned process was reaped before the next launch. Gameplay smoke tests were skipped.
+
+At 2026-12-02T00:02:01+01:00, whole-goal extrapolation is 22.9 to 181.7 continuous
+work days, versus 22.5 to 150.8 at 2026-12-01T23:44:14+01:00. The broad rate is
+(22,488 - 1,668) instruction bytes over elapsed seconds since 6698ad4 at
+2026-12-01T11:06:55+01:00, 0.447684 bytes/sec. The latest 92 placed bytes
+since ca745ff at 2026-12-01T23:44:39+01:00 give 0.088292 bytes/sec, including
+failed loop probes, semantic/data investigation and all acceptance work. The
+conservative rate is the smaller of that and 140/1,316 seconds,
+0.088292 bytes/sec. Known ASM at the broad rate gives the lower estimate; known
+ASM plus unclassified bytes at the conservative rate gives the upper estimate.
+These are measured-rate estimates, not completion guarantees.

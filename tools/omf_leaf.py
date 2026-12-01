@@ -259,7 +259,7 @@ def mixed32_bindings(records):
                 bindings[0].define == bindings[1].define):
             raise ValueError("Checked-reader calls require errno then two identical reads")
         return bindings
-    if (operands not in ([('rel32',1)], [('rel32',2),('abs32',12)], [('abs32', 20),('rel32',27)], [('abs32',2),('rel32',9)], [('abs32', 20)], [('abs32', 9), ('abs32', 22), ('rel32', 27)],
+    if (operands not in ([('abs32',10),('abs32',18)], [('rel32',1)], [('rel32',2),('abs32',12)], [('abs32', 20),('rel32',27)], [('abs32',2),('rel32',9)], [('abs32', 20)], [('abs32', 9), ('abs32', 22), ('rel32', 27)],
                          [('abs32', 23), ('rel32', 33)],
                          [('abs32', 12), ('rel32', 26)],
                          [('rel32', 17), ('rel32', 61), ('rel32', 112), ('rel32', 171), ('rel32', 209), ('rel32', 231)],
@@ -556,6 +556,21 @@ def voice_pair_record_shape(symbol, external):
     return shape
 
 
+RUNTIME_ERROR_STRING_TEMPLATE=bytes.fromhex('85c07c0583f80f7e06b800000000c38b048500000000c3')
+
+
+def runtime_error_string_record_shape(symbol, bindings):
+    shape=fade_record_shape(symbol,bindings[0].symbol)
+    shape[8]=(0x99,bytes.fromhex('6917000000070201'))
+    raw=bindings[1].symbol.encode('ascii')
+    if not 1<=len(raw)<=255:
+        raise ValueError('Invalid runtime error table symbol')
+    shape[20]=(0x8c,shape[20][1]+bytes([len(raw)])+raw+b'\0')
+    shape[21]=(0xa1,b'\1'+bytes(4)+RUNTIME_ERROR_STRING_TEMPLATE)
+    shape[22]=(0x9d,bytes.fromhex('e40a160201e412160202'))
+    return shape
+
+
 def cancel_fade_record_shape(symbol, pointer, remover):
     shape = fade_record_shape(symbol, pointer)
     raw = remover.encode('ascii')
@@ -681,6 +696,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if tuple((b.kind,b.offset) for b in bindings)==(('abs32',10),('abs32',18)):
+        check_legacy_flat_records(blob,runtime_error_string_record_shape(symbol,bindings))
+        return Mixed32Fragment(RUNTIME_ERROR_STRING_TEMPLATE,bindings)
     if tuple((b.kind,b.offset) for b in bindings)==(('rel32',13),('rel32',20)):
         check_legacy_flat_records(blob,voice_pair_record_shape(symbol,bindings[0].symbol))
         return Mixed32Fragment(VOICE_PAIR_TEMPLATE,bindings)

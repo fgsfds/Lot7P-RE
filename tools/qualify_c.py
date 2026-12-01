@@ -754,6 +754,59 @@ def music_tail_target(blob, version, name, source):
     return target
 
 
+RUNTIME_ERROR_TEXT_OFFSETS=(3080,3088,3114,3136,3154,3170,3188,3206,3218,3236,3253,3273,3293,3317,3336,3353)
+RUNTIME_ERROR_TEXT_SYMBOLS={
+    'UNKNOWN_MUSIC_DEVICE_NAME':('_lot7p_unknown_runtime_error','src/game/shared_data.asm',10),
+    'MUSIC_DEVICE_NAMES':('_lot7p_runtime_error_messages','src/game/runtime_file_and_opl_data.asm',18),
+}
+
+
+def runtime_error_text_targets(blob, manifest, version, name):
+    """Resolve the complete sixteen-pointer errno table and shared text independently."""
+    identity=TARGETS.get((version,name))
+    if blob is None or identity is None or hashlib.sha256(blob).hexdigest()!=identity:
+        raise ValueError('Runtime error text requires a pinned reference')
+    images=[i for i in manifest.get('images',[]) if (i['version'],i['program'])==(version,name)]
+    if manifest.get('format')!=1 or len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Runtime error text manifest identity differs')
+    layout,pages,data_at=parse(blob)
+    if layout.data_pages<1 or not 1<=layout.final_page_size<=4096:
+        raise ValueError('Invalid runtime error text DATA pages')
+    data_start=data_at+layout.code_pages*4096
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    if stored>layout.data_size or data_start+stored>len(blob):
+        raise ValueError('Invalid runtime error text DATA extent')
+    def locate(source,size):
+        pieces=[p for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(pieces)!=1:
+            raise ValueError('Missing unique full runtime error data placement')
+        piece=pieces[0];entry=manifest['assemblies'][piece['assembly']]
+        if piece['start']!=0 or piece['size']!=size or entry['size']!=size:
+            raise ValueError('Runtime error data parent must be complete and unsliced')
+        at=piece['offset']
+        if at<data_start or at+size>min(len(blob),data_start+stored,data_start+layout.data_size):
+            raise ValueError('Runtime error data outside stored DATA')
+        return at
+    shared=locate('src/game/shared_data.asm',4008)
+    if hashlib.sha256(blob[shared:shared+4008]).hexdigest()!='de5cfd3efdf92e3ac9a74627b88c5b090c8ba086790c8fbce777f3d377d3d9bc':
+        raise ValueError('Complete runtime shared text differs')
+    require_no_intersecting_fixups(pages,shared-data_at,4008)
+    parent=locate('src/game/runtime_file_and_opl_data.asm',2372)
+    start=parent+2304;table=start+4
+    if table-data_start<0 or (table-data_start)%4 or table+64>parent+2372 or table+64-data_start>0xffff:
+        raise ValueError('Runtime error pointer table outside its aligned target extent')
+    targets=[shared-data_start+offset for offset in RUNTIME_ERROR_TEXT_OFFSETS]
+    if blob[start:table+64]!=(15).to_bytes(4,'little')+b''.join(t.to_bytes(4,'little') for t in targets):
+        raise ValueError('Complete runtime error limit/table differs')
+    expected={4+4*i:(2,t,2) for i,t in enumerate(targets)}
+    compare_fixups(pages,start-data_at,68,expected,'runtime error pointer table')
+    require_expected_intersecting_fixups(pages,start-data_at,68,expected,unique=True)
+    unknown=shared-data_start+3383
+    if max(unknown,table-data_start)>0xffff or blob[data_start+unknown:data_start+unknown+14]!=b'unknown error\0':
+        raise ValueError('Runtime error fallback differs')
+    return {'UNKNOWN_MUSIC_DEVICE_NAME':unknown,'MUSIC_DEVICE_NAMES':table-data_start}
+
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -763,7 +816,23 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     character_class_target = None
     fade_pointer = None
     fade_state = None
+    runtime_error_text = None
     for binding in fragment.bindings:
+        if row.get('source')=='music_device_name':
+            canonical=RUNTIME_ERROR_TEXT_SYMBOLS.get(binding.define)
+            if canonical is None or (binding.symbol,binding.target_source,binding.offset)!=canonical or binding.kind!='abs32':
+                raise ValueError('Runtime error lookup requires its canonical data symbols and sites')
+            if runtime_error_text is None:
+                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                runtime_error_text=runtime_error_text_targets(blob,manifest,version,name)
+            target=runtime_error_text[binding.define]
+            if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
+                raise ValueError('Runtime error lookup differs from independent data anchors')
+            fields.append(dict(symbol=binding.define,target=2,width=2,delta=None,sites=[binding.offset]))
+            defines[binding.define]=target;expected[binding.offset]=(2,target,2)
+            absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,
+                target_object=2,target_offset=target,record_width=2))
+            continue
         if row.get('source') in MUSIC_TAIL_ROLES:
             define,symbol,*_=MUSIC_TAIL_ROLES[row['source']]
             if (binding.kind,binding.offset,binding.define,binding.symbol,binding.target_source)!=('rel32',1,define,symbol,'src/game/audio_backend_dispatch_2b608.asm'):
