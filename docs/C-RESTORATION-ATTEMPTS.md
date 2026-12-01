@@ -111,3 +111,86 @@ Next hypothesis: identify the matching original compiler/options or preserved
 FLI source before another allocation variant. In particular, distinguish the
 engine's ESP-relative parameter homes from the accepted runtime-library EBP
 frames. No decoder probe is registered or earns C attribution.
+
+## Audio list removal
+
+The complete 90-byte `shared_library_2dc08` remains assembly. All four original
+spans match; no LE writes intersect them. Caller link offsets select aligned
+pointer fields (usually 0 and 4). The helper repairs predecessor/successor links,
+updates the list endpoints and clears both fields in the removed node. Aliasing
+requires rereading the fields after each endpoint or neighbor write.
+
+A C reconstruction with an explicit volatile pointer temporary emitted 91 bytes
+under regular 9.01, 93 under 10.5 size flags; marking the stack parameter register
+did not change the 9.01 object. They retain EBP frames instead of the original
+ESP frame. The first meaningful 9.01 mismatch is byte 3.
+
+Duke 3D's [Apogee LL_RemoveNode source](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/ll_man.c)
+provides the same link operations with nested OFFSET expressions and signed
+integer offsets. Its copyright/license notice and pinned revision are retained
+in ignored work/list-unlink-candidates/. It is semantic corroboration, not a
+matching original object. That structure emitted 79 bytes with 9.01. Pinned
+9.5b time flags recovered the ESP frame but emitted 92 bytes with different
+parameter homes/spills; the explicit-temporary variant emitted 94. Both first
+differ at byte 7. No candidate is registered. Next hypothesis: establish the
+audio library's original compiler/options using preserved metadata before
+another allocation variant. The port's GCC makefile does not establish them.
+Evidence: work/list-unlink-probe{1,2,3}/, work/list-unlink-duke-probe/,
+work/list-unlink-{duke95,local95}-probe/, work/runtime-next-evidence/REFERENCES.JSON.
+
+## Packet checksum
+
+The complete 68-byte packet checksum remains assembly. The initializer writes
+256 four-byte entries for polynomial 0x1021, each zero-extended from 16 bits.
+The reader's signed loop limit is the low 16 bits of EDX; nonpositive lengths
+read no packet bytes. All four canonical spans and the single table LE tuple
+per edition were independently checked.
+
+The straightforward C expression emitted 71 bytes with both 10.5 size and
+regular 9.01 flags. Empty EAX/EDX initial-value identities did not change the
+9.01 object. Its extra address LEA and 16-bit parameter move differ from the
+original full-width parameter capture and indexed byte load. One follow-up
+with a full-width parameter, explicit short loop-limit cast, ordered checksum
+statements and the 386 runtime profile emitted 66 bytes, but allocated the
+accumulator/index oppositely and used MOVZX. The strict extractor also rejects
+the undeclared table external: none of these raw OMF diagnostics qualifies.
+Next hypothesis: find the historical checksum source and CPU/optimization flags
+before more scheduling constraints. Evidence: work/checksum-candidates/,
+work/checksum-probe{1,2,3}/, work/checksum-width386-probe/ and the reference report.
+
+## Decimal exponent field
+
+The complete 162-byte `runtime_float_3ae5c` remains assembly, with four exact
+canonical spans and no intersecting LE writes. Its sole formatter caller requests
+three digits and supplies remaining capacity from a 39-byte output allowance.
+Nonpositive remaining capacity causes no write. Finite binary64 conversion and
+the bounded decimal-power adjustment imply a conservative exponent magnitude
+at most 330; inf/NaN bypass this path. The helper writes sign plus three digits
+only when four bytes fit, leaves termination to the driver, and inherits the
+caller's valid mantissa/scratch-capacity precondition.
+
+The 386 runtime profile emitted 168 bytes initially. Empty cursor, exponent and
+requested-width identities plus explicit loop order gave 160 bytes. The backend
+combined the incoming capacity spill with stack allocation (`sub esp,8; push ecx`)
+instead of allocating twelve bytes then storing ECX. A conservatively declared
+ECX clobber alone did not change it. Independent review identified a separately
+sequenced volatile capacity copy; that recovered all 162 bytes of layout and
+the exact first 38 bytes, leaving only ECX/EDX choices for digit count and
+temporaries. One explicit ECX counter identity worsened this to 166 bytes with
+an extra move at byte 11. This bounded follow-up is exhausted; no registration
+or C attribution changed. Next hypothesis: inspect register-lifetime evidence
+from the preserved runtime source/object before another identity variant.
+Evidence: work/exponent-candidates/, work/exponent-probe{1,2,3}/,
+work/exponent-{capacity,counter}-probe/ and work/runtime-next-evidence/.
+
+## Music fade predicate
+
+The complete 16-byte predicate remains assembly. All four spans and the global
+pointer LE tuples match. Simple pointer-nonzero C compiles cleanly to 14 bytes
+under 10.5 size, regular 9.01, and an isolated 10.5 time trial. All emit MOVZX
+EAX,AL instead of the original AND EAX,0xff; switching size to time did not fix
+it. The undeclared external remains rejected by the production extractor.
+Next hypothesis: establish the audio library CPU/options, rather than fabricate
+partial-register semantics in an identity declaration. No candidate is accepted.
+Evidence: work/music-fade-candidates/, work/music-fade-probe{1,2,3}/ and the
+reference report. The experimental time tuple is scratch only.

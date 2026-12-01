@@ -3456,3 +3456,40 @@ and the real 140-byte/1,316-second 8f2be69 to 35806f2 interval:
 unclassified bytes plus the conservative rate give the upper estimate. Research,
 failed probes and complete verification remain in elapsed work. This is an
 extrapolation, not a completion guarantee.
+
+
+A bounded runtime/audio research checkpoint leaves accepted C coverage unchanged:
+19,728 instruction bytes, 27,176 data bytes, and remaining assembly including
+inline at 97.828097 to 98.599747 percent. All sixteen complete canonical spans
+for list removal, packet checksum, exponent formatting and the fade predicate
+were reassembled against the four pinned references. Unlink/exponent have zero
+intersecting LE writes; checksum/fade each have one exact recorded LE tuple per
+edition. Evidence is in work/runtime-next-evidence/REFERENCES.JSON. Clean compiler
+objects that do not match remain diagnostics and do not earn C attribution.
+
+Duke 3D's preserved Apogee LL_RemoveNode is now a concrete semantic reference:
+[LL_MAN.C, pinned revision](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/ll_man.c).
+Its full notice, source and provenance are retained only in ignored scratch.
+The nested offset operations match the list behavior, while tested 9.01 and
+9.5b outputs differ from Lot7P. The 9.5b trial recovers an ESP frame, so the
+next audio investigation is original compiler/options, not assumed ABI reuse.
+The current GCC port makefile is not evidence for the historical DOS compiler.
+Four concise unresolved notes record the candidates and falsified hypotheses.
+
+Independent review of the exponent caller establishes three requested digits,
+remaining capacity 39 minus prior mantissa length, nonpositive capacity with
+no writes, and a conservative finite decimal exponent magnitude at most 330.
+Infinity/NaN bypass the path. The separately sequenced volatile capacity copy
+recovers the original 162-byte layout and prologue; digit-count register choice
+still differs. A subsequent ECX identity did not resolve it. The original driver
+owns termination and its valid scratch-capacity precondition remains required.
+
+At 2026-12-01T20:48:01+01:00, extrapolation is 19.9 to 151.1 continuous days,
+versus 19.1 to 151.1 at 2026-12-01T20:26:53+01:00. Accepted C did not grow in this
+research interval. The broad rate is 0.518 bytes/second from 1,668 at
+6698ad4 (2026-12-01T11:06:55+01:00); the recent rate includes the last accepted
+820 bytes and all elapsed work since 5a04f3b (2026-12-01T20:05:54+01:00):
+0.324 bytes/second. The conservative rate remains the slower of that and
+140/1,316 seconds: 0.106 bytes/second. The estimates use 888,600 known ASM
+bytes and, for the upper bound, another 500,560 unclassified bytes. They include
+failed probes and research time and remain extrapolations rather than deadlines.
