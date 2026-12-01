@@ -111,23 +111,3 @@ Next hypothesis: identify the matching original compiler/options or preserved
 FLI source before another allocation variant. In particular, distinguish the
 engine's ESP-relative parameter homes from the accepted runtime-library EBP
 frames. No decoder probe is registered or earns C attribution.
-
-## Hexadecimal pointer-field padding
-
-The complete 102-byte shared_library_2e116 helper remains assembly. Its callers
-pass width 4 for a masked 16-bit selector or width 8 for a 32-bit offset.
-Watcom 9.01 with -4r -ms -fpc -s -or and the original _inline_strlen intrinsic
-emits 94 or 99 bytes from direct candidates. A conservative ESI clobber on the
-integer-converter call recovers the exact first 38 bytes, including parameter
-PUSH homes and the ES-preserving intrinsic scan, but the full result is 98
-bytes. One follow-up using empty allocation identities emits 104. Both first
-differ at byte 38, where the original loads EDI/EBX/EDX bases and EAX width
-from their homes.
-
-The probes use integer endpoint addresses so an exactly full field never forms
-a C pointer before the destination. Evidence is in ignored
-work/hex-padding-candidates and work/hex-padding-probe1 through probe4. No probe
-is registered or attributed to C. Next hypothesis: establish register lifetimes
-at the loop backedge, rather than only at initialization, while preserving the
-remaining-digit counter and defined address arithmetic. Inspect that allocation
-question before another bounded compiler batch.

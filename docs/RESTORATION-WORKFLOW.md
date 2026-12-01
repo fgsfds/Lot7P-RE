@@ -428,3 +428,26 @@ and the ordered compiler comments. An extra BSS segment is rejected. The first
 fixture assumed five segments; real qualification exposed that mismatch. The
 corrected fixture and an actual exact probe cover the observed four-segment
 shape before complete reference and source-only production acceptance.
+
+## Hexadecimal field loop profile
+
+The complete 102-byte pointer-field formatter selects `watcom-9.01-loops`:
+`-4r -ms -fpc -s -or -ol`, with the same pinned 9.01 frontend/code generator
+and existing `--wcc386-901` argument. The regular 486 and 386 runtime profiles
+retain their old flags. The probe CLI accepts the new profile explicitly.
+
+Actual callers pass width 4 with a masked 16-bit selector or width 8 with a
+32-bit offset, and provide at least width+1 writable bytes. The signed conversion
+entry takes an unsigned bit pattern and delegates unchanged for base 16. The
+C helper uses signed integer subscripts: copying visits only valid digits,
+zero padding visits nonnegative indices, and -1 is only an integer sentinel.
+No C pointer before the buffer is formed. The vendor strlen intrinsic generates
+the original ES save/restore. A conservative ESI call clobber retains parameter
+homes; explicit C loop order plus -ol reproduces all bytes without instructions
+in pragmas. Both callers ignore EAX after the call.
+
+Relative operand 17 has one exact TARGET-frame fixup and canonical signed-entry
+destination. Its strict extractor pins the entire template, five segments,
+attributes/empty overlays, external order and observed comments. Full qualification
+checks the destination independently in every edition; a direct unsigned-entry
+declaration was rejected even though its zero-addend instruction template matched.

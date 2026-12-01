@@ -3334,3 +3334,80 @@ and the real 140-byte/1,316-second `8f2be69` to `35806f2` interval:
 rate; the upper includes unclassified bytes and the conservative rate. The
 unsuccessful hexadecimal work, metadata correction and complete verification
 remain in elapsed timing; no unaccepted bytes improve the estimate.
+
+
+The complete 102-byte hexadecimal pointer-field formatter now qualifies as C.
+Source uses integer subscripts with counters bounded by the actual selector
+and offset callers. Width 4 receives a masked 16-bit selector; width 8 receives
+an arbitrary 32-bit offset. Zero produces one digit and the maxima produce
+4 or 8, so all copy/padding subscripts are valid and the final NUL fits. The
+remaining -1 index is tested only as an integer, avoiding a pointer before the
+buffer. Both actual callers overwrite EAX before use, matching the void entry.
+The signed conversion API accepts the same unsigned bit-pattern type and, for
+base 16, forwards it unchanged to the accepted unsigned converter without a sign.
+
+A separate pinned watcom-9.01-loops profile adds only -ol to the regular 486
+runtime flags. Existing profiles are unchanged and the same two tool hashes
+are verified before staging. Profile tests cover isolated flag choice, changed
+frontend/code-generator rejection and missing-profile preflight. The probe CLI
+and isolated C integration test recognize the new profile. The owned compiler
+jobs run serially with dummy SDL drivers and no window; no gameplay smoke ran.
+The compiler's strlen intrinsic emits the original ES save/restore. A sound
+conservative ESI clobber at conversion retains the PUSH parameter homes.
+Loop optimization, a nonzero digit guard and explicit C block order then emit
+the entire matching routine without handwritten instructions or register identities.
+Independent review accepted the bounds, signature, clobber and profile contracts.
+
+Research recovered the pinned 9.01 media's CLIB3R.DOS into CLIB3R.LIB (SHA-256
+ecd2de252a68b2504fe89f97085dc6bce6f6a2cf62435ebdb9b6d325762b58a0). Its catalogued __prtf member
+is 2,451 bytes, SHA-256
+2e705212e1ff2dbd2d0f5eb0c02dd839d860b1ee18458cdc56b1f7ecb1717948.
+This identifies the runtime family, not an exact match for Lot7P's whole formatter
+module. Recovery, library index and member evidence remain ignored under
+work/901-runtime-source-research/, work/recover-901-runtime-source.py and
+work/901-runtime-library-index.py. The later primary
+[Open Watcom fmt4hex implementation](https://github.com/open-watcom/open-watcom-v2/blob/b97dd4e41d5565caf7a114202961235caa070836/bld/clib/streamio/c/prtf.c)
+corroborated the integer-index algorithm. Its separate-buffer implementation
+is a reference; this in-place C body was reconstructed against Lot7P's bytes.
+No recovered library object or vendor source is a production dependency.
+
+Full qualification caught and rejected an initially incorrect direct-unsigned
+call declaration. All four original destinations instead select the signed
+wrapper; the final C declaration and binding use that exact entry. The strict
+relative form at 17 pins the complete zero-addend template, five segments,
+attributes/empty overlays, one external and fixup, and ordered compiler comments.
+Five object fixtures and a profile test add six regression cases. The final
+NASM-enabled suite passes 215 tests with one optional C integration skip.
+
+All 282 fresh reference qualifications pass, including the four complete
+hexadecimal spans, exact signed converter destinations and zero intersecting LE
+writes. A fresh minimal current-source C build without originals, verifier or
+LE parser matches all five complete pinned hashes. All 73 C/header/object
+snapshots and isolated source membership/hashes match. The enhanced listing
+audit also checks each selected flag tuple, tool identity evidence and every
+staged compiler binary, then every placed byte across 2,658 assembly invocations.
+Evidence is under ignored work/hex-padding-signed-probe/,
+work/hex-field-accepted-qualification/, work/hex-field-accepted-build/,
+work/hex-field-accepted-isolated/, work/hex-field-accepted-isolation.json,
+work/hex-field-accepted-tests.log and work/hex-field-accepted-instruction-audit/.
+The old unresolved hexadecimal blocker is removed; failed probes remain separate.
+
+Sixty-five routine entries and eight data entries contribute 18,908 C instruction
+bytes and 27,176 C data bytes: 46,084 bytes total (3.209049% of complete file
+sizes). Campaigns use 4,746 C instruction bytes each; prologues use 4,708.
+The audit identifies 889,420 assembly instruction bytes and 500,560 unclassified
+bytes. Remaining assembly is **97.918373 to 98.657949%** of instruction bytes,
+including the launcher and explicit NOPs. Accepted C has zero handwritten inline
+instruction bytes, including this intrinsic-generated routine.
+
+At 2026-12-01T20:04:52+01:00, dated-rate extrapolation gives approximately
+19.3 to 151.2 continuous days remaining, versus 18.6 to 179.4 days at
+2026-12-01T19:34:44+01:00. Growth from 1,668 bytes at `6698ad4`
+(2026-12-01T11:06:55+01:00) to 18,908 gives 0.534 bytes/second.
+The latest 408 bytes since `d64527e` (2026-12-01T19:35:09+01:00) give
+0.229 bytes/second. The conservative rate is the slower of that interval
+and the real 140-byte/1,316-second `8f2be69` to `35806f2` interval:
+0.106 bytes/second. Known assembly and the broad rate give the lower estimate;
+unclassified bytes plus the conservative rate give the upper estimate. Research,
+failed probes, target correction and complete verification remain in elapsed
+work. This is an extrapolation, not a completion guarantee.

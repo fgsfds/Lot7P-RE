@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from build_c import (compiler_profile, stage_compiler, compile_replacements, FLAGS, LEGACY_FLAGS,
-                     TOOL_HASHES, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_386_FLAGS, RUNTIME_TOOL_HASHES)
+                     TOOL_HASHES, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_386_FLAGS, RUNTIME_LOOP_FLAGS, RUNTIME_TOOL_HASHES)
 
 
 class CompilerProfileTests(unittest.TestCase):
@@ -77,6 +77,23 @@ class CompilerProfileTests(unittest.TestCase):
             path.write_bytes(original)
         with self.assertRaisesRegex(ValueError,"wcc386-901"):
             compiler_profile("watcom-9.01-386", self.default)
+
+    def test_loop_profile_is_explicit_pinned_and_preflighted(self):
+        compiler,flags,hashes=compiler_profile("watcom-9.01-loops",self.default,wcc386_901=self.runtime)
+        self.assertEqual(compiler,self.runtime)
+        self.assertEqual(flags,("-4r","-ms","-fpc","-s","-or","-ol"))
+        self.assertEqual(flags,RUNTIME_LOOP_FLAGS)
+        self.assertEqual(hashes,RUNTIME_TOOL_HASHES)
+        self.assertNotIn("-ol",compiler_profile("watcom-9.01",self.default,wcc386_901=self.runtime)[1])
+        self.assertNotIn("-ol",compiler_profile("watcom-9.01-386",self.default,wcc386_901=self.runtime)[1])
+        for path in (self.runtime,self.runtime.with_name("386wcgl.exe")):
+            original=path.read_bytes();path.write_bytes(b"changed")
+            with self.subTest(tool=path.name),self.assertRaisesRegex(ValueError,"tool identity"):
+                compiler_profile("watcom-9.01-loops",self.default,wcc386_901=self.runtime)
+            path.write_bytes(original)
+        with patch("build_c.subprocess.run") as run,self.assertRaisesRegex(ValueError,"wcc386-901"):
+            compile_replacements(self.default,self.root/"dosbox.exe",self.root/"jobs",{"leaf.asm":{"profile":"watcom-9.01-loops"}})
+        run.assert_not_called()
 
     def test_case_variant_compiler_hashes_the_supplied_executable(self):
         uppercase = self.legacy.with_name("WCC386.EXE")
