@@ -28,6 +28,45 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/open_stream.asm": {
+        "source": "src/c/open_stream.c",
+        "symbol": "lot7p_open_stream_",
+        "profile": "watcom-9.01",
+        "size": 10,
+        "sha256": "045103f36bfd743ce16629ec5dfd659b73c8195cafe4c50e715d5e628c13511d",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 4,
+                "symbol": "lot7p_open_shared_stream_",
+                "define": "OPEN_SHARED_STREAM",
+                "target_source": "src/game/open_shared_stream.asm"
+            }
+        ]
+    },
+    "src/game/close_stream.asm": {
+        "source": "src/c/close_stream.c",
+        "symbol": "lot7p_close_stream_",
+        "profile": "watcom-9.01",
+        "size": 34,
+        "sha256": "1d2dff000a34cde2aa78a36b9575bcef3b2ef861a4cbedd0f5465ed7cac24e66",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 9,
+                "symbol": "lot7p_close_stream_internal_",
+                "define": "CLOSE_STREAM_INTERNAL",
+                "target_source": "src/game/close_stream_internal.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 18,
+                "symbol": "lot7p_release_stream_slot_",
+                "define": "RELEASE_STREAM_SLOT",
+                "target_source": "src/game/shared_library_2dd5a.asm"
+            }
+        ]
+    },
     "src/game/print_formatted.asm": {
         "source": "src/c/print_formatted.c",
         "symbol": "lot7p_print_formatted_",

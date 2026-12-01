@@ -1925,3 +1925,28 @@ bytes plus 27,176 C data bytes, totaling 30,364 bytes (2.114390% of complete out
 sizes). Campaigns contain 816 C instruction bytes and prologues contain 778.
 Accepted C has no handwritten inline instructions. Windowless DOSBox jobs exited
 before subsequent jobs. Gameplay smoke was skipped.
+
+The stream open and close wrappers now compile to their complete 10-byte and
+34-byte routines under Watcom 9.01. The open wrapper supplies zero sharing mode
+in EBX and preserves the original return value. The close wrapper returns -1 for
+NULL, otherwise closes the stream, retains the close result while releasing its
+slot, and returns that result. Register preservation and call ordering match
+all four original placements.
+
+The explicit call-binding groups are offset 4 for open and offsets 9 and 18 for
+close, with exact TARGET-frame payloads `A4 04 56 01` and
+`A4 09 56 01 A4 12 56 02`. Their complete zero-addend templates and four-member
+DGROUP layouts are required. Qualification independently resolves the shared
+opener, internal closer, and slot-release routine in each edition, and rejects
+loader writes intersecting the wrappers. Regression cases reject every fixup
+byte mutation and changed instructions or addends. Default extraction retains
+its rejection of external linker work.
+
+All 150 reference qualifications and five current-source complete C-mode hashes
+pass. The 110-test NASM-enabled suite passes with one C integration skip;
+complete C production acceptance ran separately. Thirty-two routine entries and
+eight data entries contribute 3,364 C instruction bytes and 27,176 C data bytes,
+totaling 30,540 bytes (2.126646% of complete output sizes). Campaigns contain
+860 C instruction bytes and prologues contain 822. Accepted C has no handwritten
+inline instructions. Windowless DOSBox jobs exited before subsequent jobs.
+Gameplay smoke was skipped.
