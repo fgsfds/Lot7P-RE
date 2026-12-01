@@ -734,3 +734,19 @@ fields, with no intersecting loader writes. Complete CODE bounds, unique
 initializer edition metadata and pinned original identities are required. The
 setter's single width-four object-two LE record must select initializer base+6
 in each edition. The initializer remains assembly and earns no C attribution.
+
+## Complete voice address arithmetic leaf
+
+The 28-byte voice_support_35a80 function uses the existing forced-frame profile.
+It preserves bits 18..31 and shifts the masked low 18-bit value right once.
+The signed intermediate is in 0..0x3ffff, so its shift is defined for every
+32-bit input. An empty EAX identity fixes register allocation without emitting
+instructions. Both signed and unsigned long widths are checked at compile time.
+
+Only the canonical public selects its observed 25-record/five-segment extractor.
+It pins all 37 emitted bytes, two public offsets (0 and 28), groups, attributes,
+empty storage segments and absence of every external/fixup before returning the
+complete first 28 bytes. Only the four original routine placements are credited;
+the 9-byte generated companion is never placed or attributed. Other publics and
+the writable-data extractor do not accept this module. All four original spans
+and absence of intersecting LE writes are qualified before source-only hashes.

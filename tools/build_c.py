@@ -32,6 +32,13 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/voice_support_35a80.asm": {
+        "source": "src/c/voice_support_35a80.c",
+        "symbol": "lot7p_voice_support_35a80_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 28,
+        "sha256": "598755f62ba7cc7d8197266c53ea59f74b11f0ecca424ca4f88f81e67963bebc"
+    },
     "src/game/music_operation_33940.asm": {
         "source": "src/c/music_operation_33940.c",
         "symbol": "lot7p_music_operation_33940_",

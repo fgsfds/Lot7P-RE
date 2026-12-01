@@ -318,6 +318,9 @@ def template_bytes(fragment):
 
 
 def extract_leaf(blob, symbol):
+    if symbol == VOICE_ADDRESS_HALF_PUBLIC:
+        check_legacy_flat_records(blob,voice_address_half_record_shape())
+        return VOICE_ADDRESS_HALF_TEMPLATE
     return _read_leaf(blob, symbol, None)
 
 
@@ -580,6 +583,22 @@ def runtime_error_string_record_shape(symbol, bindings):
 
 
 NOTE_FIELD_TEMPLATE=bytes.fromhex('5589e55389c38d04d50000000001d0891c45000000008d65fc5b5dc3')
+
+VOICE_ADDRESS_HALF_PUBLIC='lot7p_voice_support_35a80_'
+VOICE_ADDRESS_HALF_END_PUBLIC='lot7p_voice_address_half_end_'
+VOICE_ADDRESS_HALF_TEMPLATE=bytes.fromhex('5589e55289c225ffff030081e20000fcffd1f809d08d65fc5a5dc390')
+
+
+def voice_address_half_record_shape():
+    """Pin all 37 bytes and both publics before excluding the 9-byte companion."""
+    shape=fade_record_shape(VOICE_ADDRESS_HALF_PUBLIC,'unused')
+    shape[8]=(0x99,bytes.fromhex('6925000000070201'))
+    shape[21]=(0xa1,b'\1'+bytes(4)+VOICE_ADDRESS_HALF_TEMPLATE+VOICE_PAIR_END_CODE)
+    raw=VOICE_ADDRESS_HALF_END_PUBLIC.encode('ascii')
+    shape[23]=(0x91,shape[23][1]+bytes([len(raw)])+raw+(28).to_bytes(4,'little')+b'\0')
+    del shape[22]  # No FIXUPP or EXTDEF exists in this arithmetic-only module.
+    del shape[20]
+    return shape
 
 
 def note_field_record_shape(symbol, external):

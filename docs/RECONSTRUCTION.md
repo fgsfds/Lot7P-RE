@@ -4225,3 +4225,48 @@ acceptance. The conservative rate is the smaller of that and 140/1,316 seconds,
 0.088818 bytes/sec. Known ASM at the broad rate gives the lower estimate;
 known ASM plus unclassified bytes at the conservative rate gives the upper.
 These are uncertain rate extrapolations for the entire remaining goal.
+
+
+The complete 28-byte voice_support_35a80 address arithmetic leaf is now C. It
+preserves upper bits 18..31 while halving the low 18 bits. The first clean probe
+used EDX for the masked low component and EAX for the high component. The second
+uses a zero-instruction EAX identity on the low component and matches the whole
+original entry, including the trailing NOP, with the existing forced-frame
+profile. Its masked signed value is always nonnegative and representable; all
+32-bit inputs have defined behavior. Independent review accepted the arithmetic,
+EDX/EBP preservation and exact object/public boundaries.
+
+The new canonical-public extractor pins every record in the actual 25-record,
+five-segment, 37-byte compiler module. There are no external symbols or fixups.
+The unplaced compiler companion starts at public offset 28, emits nine bytes and
+supplies the original one-byte alignment. Only the complete first 28 bytes are
+placed; the original adjacent routine remains separate. Four new tests mutate
+every fixed record byte, including companion code and boundary metadata, and
+reject missing/duplicated/extra records, externals/fixups, malformed checksums,
+other publics and use through the writable-data extractor.
+
+All 362 fresh qualifications and 93 C/header/object snapshots pass. A new minimal
+current-source C build without originals, verifier or LE parser matches all five
+pinned full hashes with the same seven profiles. The NASM-enabled suite runs 315
+tests with one optional C integration skip, covered by the separate C build.
+The full 2,658-invocation instruction audit checks every placement and image hash.
+Production now has 85 complete C routine registrations and eight data fragments:
+22,760 instruction bytes plus 27,176 data bytes, 49,936 total
+(3.477282% of 1,436,064 complete-file bytes). Campaigns contain 5,709
+C instruction bytes each and prologues 5,671 each. Known remaining ASM is 885,584
+instruction bytes; 500,544 bytes remain unclassified as code/data/padding.
+Remaining assembly including inline and launcher is bounded by
+97.494341% to 98.384542%; handwritten C inline instruction bytes remain zero.
+All DOSBox Staging compiler processes were windowless and reaped before the
+next launch. Requested gameplay smoke tests were skipped.
+
+At 2026-12-02T00:51:11+01:00, extrapolated whole-goal time is 24.0 to 150.8
+continuous work days, versus 23.9 to 180.6 at 2026-12-02T00:41:40+01:00. The broad
+rate is (22,760-1,668) placed instruction bytes over actual elapsed seconds since
+6698ad4 at 2026-12-01T11:06:55+01:00, 0.426480 bytes/sec. The latest 112
+placed bytes since ff5b1ba at 2026-12-02T00:41:55+01:00 give 0.201439
+bytes/sec, including triage, both probes, review, tests and complete acceptance.
+The conservative rate is the smaller of that and 140/1,316 seconds, 0.106383
+bytes/sec. Known ASM at the broad rate gives the lower estimate; known ASM plus
+unclassified bytes at the conservative rate gives the upper. These are uncertain
+extrapolations for the entire goal, rather than a completion claim.
