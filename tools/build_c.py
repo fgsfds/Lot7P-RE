@@ -28,6 +28,50 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/get_handle_flags.asm": {
+        "source": "src/c/get_handle_flags.c",
+        "symbol": "lot7p_get_handle_flags_",
+        "profile": "watcom-9.01",
+        "size": 75,
+        "sha256": "38a4e6d027eef555ec04692b12b46d9d4a2ee016f888aaa5c830d9539f2d42d6",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 6,
+                "symbol": "_lot7p_handle_table_count",
+                "define": "HANDLE_TABLE_COUNT",
+                "target_source": "src/game/runtime_file_and_opl_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 24,
+                "symbol": "_lot7p_handle_flags",
+                "define": "HANDLE_FLAGS_POINTER",
+                "target_source": "src/game/runtime_file_and_opl_data.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 46,
+                "symbol": "lot7p_is_terminal_",
+                "define": "IS_TERMINAL",
+                "target_source": "src/game/is_terminal.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 55,
+                "symbol": "_lot7p_handle_flags",
+                "define": "HANDLE_FLAGS_POINTER",
+                "target_source": "src/game/runtime_file_and_opl_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 65,
+                "symbol": "_lot7p_handle_flags",
+                "define": "HANDLE_FLAGS_POINTER",
+                "target_source": "src/game/runtime_file_and_opl_data.asm"
+            }
+        ]
+    },
     "src/game/shared_library_2dcce.asm": {
         "source": "src/c/allocate_stream_slot.c",
         "headers": [

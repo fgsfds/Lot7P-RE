@@ -133,6 +133,15 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('abs32', 6), ('abs32', 24), ('rel32', 46), ('abs32', 55), ('abs32', 65)]:
+        identities = [(item.symbol, item.define, item.target_source) for item in bindings]
+        if (identities[1] != identities[3] or identities[1] != identities[4] or
+                any(len({getattr(bindings[i], key) for i in (0, 1, 2)}) != 3
+                    for key in ("symbol", "define")) or
+                bindings[0].target_source != bindings[1].target_source or
+                bindings[0].target_source == bindings[2].target_source):
+            raise ValueError("Handle flags require count, one repeated table pointer, and terminal test")
+        return bindings
     if operands == [('abs32', 3), ('rel32', 21), ('rel32', 30), ('abs32', 49),
                     ('abs32', 56), ('abs32', 76), ('rel32', 88), ('abs32', 111),
                     ('abs32', 118), ('rel32', 125)]:
@@ -348,6 +357,9 @@ SEEK_STREAM_TEMPLATE = bytes.fromhex("5156575589e583ec0489c189def6400c020f846700
 
 
 
+GET_HANDLE_FLAGS_TEMPLATE = bytes.fromhex("535289c23b0500000000720431c0eb3883f8057f2b89c3a100000000c1e302f644030140751a804c03014089d0e80000000085c0740aa100000000804c180120a1000000008b04905a5bc3")
+
+
 ALLOCATE_SLOT_TEMPLATE = bytes.fromhex("5352ba00000000eb41f6420c037538b808000000e80000000085c0750fe800000000c7000500000031d2eb178950048b1d000000008918a300000000c7420c0300000089d0eb4283c21a81fa0000000072b7b822000000e80000000085c0741c8d5008c7420c034000008950048b1d000000008918a300000000ebc7e800000000c7000500000031c05a5bc3")
 
 
@@ -397,6 +409,7 @@ def extract_mixed_leaf(blob, symbol, declarations):
                  (38, 43, 72, 108, 133, 152, 195, 258, 275, 321, 367): (SEEK_STREAM_TEMPLATE,),
                  (18, 38, 83, 135): (PARSE_MODE_TEMPLATE,),
                  (7, 31): (FLUSH_MASKED_TEMPLATE,),
+                 (6, 24, 46, 55, 65): (GET_HANDLE_FLAGS_TEMPLATE,),
                  (3, 21, 30, 49, 56, 76, 88, 111, 118, 125): (ALLOCATE_SLOT_TEMPLATE,),
                  (10, 22, 65, 124, 154, 167, 189): (OPEN_HANDLE_TEMPLATE,),
                  (7, 20): (OPEN_SHARED_TEMPLATE,),

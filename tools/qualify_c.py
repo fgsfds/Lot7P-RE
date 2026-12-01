@@ -236,6 +236,47 @@ def runtime_standard_stream_targets(blob, manifest, version, name):
     return {"STANDARD_STREAMS":(begin, 2), "STANDARD_STREAMS_END":(end, 2)}
 
 
+def runtime_handle_targets(blob, manifest, version, name):
+    """Resolve the mutable count/pointer from the complete stored initial table."""
+    identity = TARGETS.get((version, name))
+    if blob is None or identity is None or hashlib.sha256(blob).hexdigest() != identity:
+        raise ValueError("Handle targets require a pinned reference")
+    images = [image for image in manifest["images"]
+              if (image["version"], image["program"]) == (version, name)]
+    if (manifest.get("format") != 1 or len(images) != 1 or
+            images[0]["sha256"] != identity or images[0]["size"] != len(blob)):
+        raise ValueError("Handle manifest identity differs")
+    pieces = [piece for piece in images[0]["pieces"]
+              if manifest["assemblies"][piece["assembly"]]["source"] ==
+              "src/game/runtime_file_and_opl_data.asm" and
+              piece["start"] <= 28 and 116 <= piece["start"]+piece["size"]]
+    if len(pieces) != 1:
+        raise ValueError("Expected one complete initialized handle-table placement")
+    layout, pages, data_at = parse(blob)
+    if layout.data_pages < 1 or not 1 <= layout.final_page_size <= 4096:
+        raise ValueError("Invalid stored handle DATA extent")
+    data_start = data_at+layout.code_pages*4096
+    stored_size = (layout.data_pages-1)*4096+layout.final_page_size
+    piece = pieces[0]
+    address = piece["offset"]+28-piece["start"]
+    if (stored_size > layout.data_size or data_start+stored_size > len(blob) or
+            address < data_start or address+88 > data_start+stored_size):
+        raise ValueError("Initial handle-table fields lie outside stored DATA")
+    initial = b"".join(value.to_bytes(4, "little") for value in (20, 1, 2, 2, 3, 2))+bytes(60)
+    if blob[address:address+84] != initial:
+        raise ValueError("Initial handle count/table differs")
+    require_no_intersecting_fixups(pages, address-data_at, 84)
+    count, table, pointer = address-data_start, address+4-data_start, address+84-data_start
+    if count % 4 or pointer > 0xffff:
+        raise ValueError("Handle fields must be aligned and fit 16-bit target records")
+    if int.from_bytes(blob[address+84:address+88], "little") != table:
+        raise ValueError("Initial handle pointer does not address its declared table")
+    expected = {0:(2, table, 2)}
+    compare_fixups(pages, address+84-data_at, 4, expected, "handle-table pointer")
+    require_expected_intersecting_fixups(pages, address+84-data_at, 4, expected, unique=True)
+    return {"HANDLE_TABLE_COUNT":(count, 2), "HANDLE_FLAGS_POINTER":(pointer, 2)}
+
+
 COPY_BYTES_SIZE = 37
 COPY_BYTES_SHA256 = "ec802c5948e3fadafa0f5604100444f53e64602c9f993c3b04336813b3f249f7"
 
@@ -261,7 +302,31 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
     stream_globals = None
+    handle_globals = None
     for binding in fragment.bindings:
+        if binding.target_source == "src/game/runtime_file_and_opl_data.asm":
+            symbol = {"HANDLE_TABLE_COUNT":"_lot7p_handle_table_count",
+                      "HANDLE_FLAGS_POINTER":"_lot7p_handle_flags"}.get(binding.define)
+            group = [item for item in fragment.bindings if item.define == binding.define]
+            if symbol is None or any((item.kind, item.symbol, item.target_source) !=
+                    ("abs32", symbol, "src/game/runtime_file_and_opl_data.asm") for item in group):
+                raise ValueError("Handle operands must use their canonical DATA symbol")
+            if handle_globals is None:
+                manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+                handle_globals = runtime_handle_targets(blob, manifest, version, name)
+            target, width = handle_globals[binding.define]
+            if (edition.get("values", {}).get(binding.define) != target or
+                    (binding.define in defines and defines[binding.define] != target)):
+                raise ValueError("Handle definition differs from its independent DATA anchor")
+            if not any(field["symbol"] == binding.define for field in fields):
+                fields.append(dict(symbol=binding.define, target=2, width=width, delta=None,
+                                   sites=[item.offset for item in group]))
+            defines[binding.define] = target
+            expected[binding.offset] = (2, target, width)
+            absolute_targets.append(dict(offset=binding.offset, symbol=binding.symbol,
+                                         target_source=binding.target_source, target_object=2,
+                                         target_offset=target, record_width=width))
+            continue
         if (binding.target_source == "src/game/runtime_initialized_state.asm" and
                 binding.define in ("DEFAULT_STREAM_TRANSLATION", "STREAM_LIST", "STATE_F3520",
                                    "STATE_1C84", "STATE_1E8C")):

@@ -2586,3 +2586,55 @@ anchor. This updates the previous estimate without attributing research probes
 as converted code. Compiler jobs ran serially and windowlessly, and each owned
 DOSBox process exited before the next; gameplay smoke was skipped. This is a
 documentation-only checkpoint, so no production acceptance run was repeated.
+
+The complete 75-byte handle-flag getter now qualifies as Watcom 9.01 C. It
+preserves the unsigned handle-count guard, signed standard-handle comparison,
+lazy initialized-bit write, terminal probing, conditional terminal-bit write,
+and pointer reloads after the helper call. Direct typed dword operations let
+the compiler emit the original byte-width tests/updates and indexed addressing.
+Width assertions and independent DATA alignment checks pin its pointer and
+integer representation. Independent C/ABI and verifier review accepted the leaf.
+
+Reference qualification independently resolves the mutable count and pointer
+from source offsets 28/112 in runtime_file_and_opl_data. It checks the complete
+initial count 20/flags table, physical/virtual stored DATA bounds, alignment, the
+pointer's value addressing the table at offset 32, and its one exact width-2 LE
+relocation. Every intersecting extra or duplicate write fails. The getter's own
+four DATA operands at 6/24/55/65 retain width 2 and canonical symbols; the terminal
+call at 46 is independently resolved. The strict object form pins one 75-byte
+CODE record, three ordered externals, repeated pointer identity, every zero
+addend/template byte and TARGET-frame fixup. Mutation fixtures cover every
+instruction/fixup byte and initial-table/pointer byte, wrong source/record width,
+bounds, alignment, manifest identity, and extra/intersecting relocations.
+Target fixtures stub LE parsing and pinned identities, separate from actual
+all-edition qualifications. These extern declarations add no C data bytes.
+
+All 234 fresh reference qualifications and five complete C-mode image hashes
+pass. The NASM-enabled suite ran 159 tests successfully with one C integration
+skip; complete C production acceptance ran separately. All 61 registered sources
+and declared headers match staged bytes and compiler snapshots. Evidence is in
+ignored `work/handle-flags-get-probe 2/`, `work/handle-flags-candidates/GLOBALS.JSON`,
+`work/handle-flags-final-qualification/`, `work/handle-flags-final-build/`,
+`work/handle-flags-tests.log`, and `work/handle-flags-final-instruction-audit/`.
+Fifty-three routine entries and eight data entries contribute 14,244 C instruction
+bytes plus 27,176 C data bytes:41,420 bytes or 2.884273% of complete file sizes.
+Campaigns contain 3,580 C instruction bytes and prologues 3,542. The audit records
+894,084 known assembly instruction bytes and 500,560 unclassified bytes, bounding
+remaining assembly at **98.431844 to 98.988990%** of emitted instruction bytes
+across all five outputs. Explicit NOPs count; accepted C contains zero handwritten
+inline instruction bytes. Compiler jobs ran serially and windowlessly; each own
+DOSBox process exited before the next. Gameplay smoke was skipped.
+
+The parser's recorded follow-up and vector constraints still failed to produce
+an exact 218-byte leaf. The 17-byte handle setter also remains assembly after its
+bounded variants. Their current evidence and next runtime-member hypotheses are
+in [C restoration attempts](C-RESTORATION-ATTEMPTS.md). No parser or setter probe
+bytes receive C attribution, and no experimental 386 flags enter production.
+
+At 2026-12-01T 15:59:45+01:00, cumulative dated progress gives about
+14.5 to 151.7 continuous days remaining. Growth from 1,668 C instruction bytes at
+`6698ad 4` (2026-12-01T 11:06:55+01:00) to 14,244 gives 0.716 bytes/second.
+The earlier `8f 2be 69` to `35806f 2` interval remains 140 bytes in 1,316 seconds.
+These real checkpoints include elapsed failed research and update the previous
+estimate using the full instruction-byte uncertainty range; future cases can
+change the rate.
