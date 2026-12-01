@@ -3271,3 +3271,66 @@ The latest 1,000 bytes since `e67bc09` (2026-12-01T19:01:48+01:00) give
 The lower estimate uses known assembly and the broad rate; the upper includes
 unclassified bytes and the conservative rate. Failed probes, header recovery
 and full verification remain in elapsed timing. This remains an extrapolation.
+
+
+The complete 24-byte formatter uppercase helper now qualifies as C. It loops
+over writable NUL-terminated text, zero-extends each byte into the existing
+long-argument ASCII converter, stores the low result byte, and advances to the
+terminator. The callee modifies only EAX; the helper preserves EDX. Both the
+uppercase-X and uppercase-P paths overwrite EAX before use, so its void C
+interface preserves the actual caller contract. The first clean compiler
+candidate matches all 24 bytes; no handwritten instructions were supplied.
+
+The new relative-call form at 13 remains separate from the earlier mixed mode
+helper at the same site. It pins one external, exact TARGET-frame fixup and
+zero addend, full code, attributes/empty overlays, ordered comments, and the
+actual four-segment module with DGROUP(2,3,4). Real qualification rejected the
+initial five-segment fixture assumption. The final path requires exactly the
+three empty auxiliary segments and rejects a fifth BSS segment, whether inside
+or outside DGROUP. Six synthetic parser fixtures cover code/fixup bytes,
+complete length, declaration and binding changes, segment attributes/overlays,
+extra BSS, unobserved comments and weak/lazy directives. Independent review
+accepted the corrected source, caller contract and object form.
+
+All 278 fresh reference qualifications pass, including four complete uppercase
+spans, exact converter destinations and zero intersecting LE writes. The final
+NASM-enabled suite passes 209 tests with one optional C integration skip.
+A separate fresh minimal current-source C build without originals, verifier or
+LE parser matches all five complete pinned hashes. All 72 C/header/object
+snapshots and isolated source membership/hashes match. The fresh listing audit
+checks every placed byte across all 2,658 used assembly invocations. Evidence
+is under ignored work/format-uppercase-probe2/,
+work/format-uppercase-final-qualification/, work/format-uppercase-final-build/,
+work/format-uppercase-final-isolated/, work/format-uppercase-final-isolation.json,
+work/format-uppercase-final-tests.log and
+work/format-uppercase-final-instruction-audit/.
+
+The separate 102-byte hexadecimal padding helper still uses assembly. Four
+bounded probes emitted 94, 99, 98 and 104 bytes. A conservative converter ESI
+clobber recovers its exact first 38 bytes, including PUSH parameter homes and
+the original ES-preserving strlen intrinsic, but the loop's allocation differs.
+Probe addresses use integer endpoints to avoid a C pointer before the buffer
+when the field is exactly full. No hexadecimal candidate is registered or
+counted as C. Its current blocker and next backedge-lifetime hypothesis are
+recorded in C-RESTORATION-ATTEMPTS.md. DOSBox was used only for serialized
+windowless tool jobs; no gameplay smoke was run.
+
+Sixty-four routine entries and eight data entries contribute 18,500 C instruction
+bytes and 27,176 C data bytes: 45,676 bytes total, or 3.180638% of combined
+complete-file sizes. Campaigns use 4,644 C instruction bytes each, prologues
+4,606 each. The audit identifies 889,828 assembly instruction bytes and 500,560
+unclassified bytes. Remaining assembly is **97.963291 to
+98.686908%** of instruction bytes, including the launcher and explicit
+NOPs. Accepted C contains zero handwritten inline instruction bytes.
+
+At 2026-12-01T19:34:44+01:00, dated-rate extrapolation gives approximately
+18.6 to 179.4 continuous days remaining, versus 18.1 to 151.3 days at
+2026-12-01T19:16:29+01:00. Growth from 1,668 bytes at `6698ad4`
+(2026-12-01T11:06:55+01:00) to 18,500 gives 0.552 bytes/second.
+The latest 96 bytes since `467ef24` (2026-12-01T19:16:54+01:00) give
+0.090 bytes/second. The conservative rate is the slower of that interval
+and the real 140-byte/1,316-second `8f2be69` to `35806f2` interval:
+0.090 bytes/second. The lower estimate uses known assembly and the broad
+rate; the upper includes unclassified bytes and the conservative rate. The
+unsuccessful hexadecimal work, metadata correction and complete verification
+remain in elapsed timing; no unaccepted bytes improve the estimate.

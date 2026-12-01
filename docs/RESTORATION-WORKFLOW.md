@@ -412,3 +412,19 @@ last RET at offset 249. It has no own frame; that RET consumes the flag-call
 return address. The parser later restores ESI/ECX and returns normally. A real
 four-edition NASM fixture checks adjacency, both destinations and saved frame;
 full reference qualification and complete current-source hashes remain gates.
+
+## Formatter uppercase helper
+
+The complete 24-byte uppercase helper uses the established Watcom 9.01 profile
+and a single TARGET-frame relative operand at 13. It passes a zero-extended
+unsigned byte as the accepted ASCII converter's long argument, stores the low
+byte, and preserves EDX. Both uppercase-X and uppercase-P callers overwrite
+EAX before use, matching the helper's void C interface.
+
+This relative form is separate from the existing mixed offset-13 mode helper.
+It pins the entire 24-byte body, one external/fixup, exactly four segments
+(_TEXT, CONST, CONST2, _DATA), DGROUP(2,3,4), observed attributes/empty overlays
+and the ordered compiler comments. An extra BSS segment is rejected. The first
+fixture assumed five segments; real qualification exposed that mismatch. The
+corrected fixture and an actual exact probe cover the observed four-segment
+shape before complete reference and source-only production acceptance.

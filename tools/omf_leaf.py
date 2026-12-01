@@ -290,10 +290,11 @@ def extract_data_leaf(blob, symbol, *, expected_size=None):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
-    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4, 8, 15, 19, 24, 34):
+    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4, 8, 13, 15, 19, 24, 34):
         raise ValueError("Only one observed relative operand is qualified")
-    data = _read_leaf(blob, symbol, bindings, target_relative=bindings[0].offset in (8, 15, 19, 24, 34))
-    shapes = {34: bytes.fromhex("51565589e583ec045089d68b530c83e23080630ccf8955fc89c24e85f67e1689d8e80000000089c183f8ff7408880a4280f90a75e583f9ff75143b55f87406f6430c207409c745f800000000eb03c602008b55fc8b45f809530c89ec5d5e59c3"),
+    data = _read_leaf(blob, symbol, bindings, target_relative=bindings[0].offset in (8, 13, 15, 19, 24, 34))
+    shapes = {13: bytes.fromhex("5289c2803a00740e31c08a02e800000000880242ebed5ac3"),
+              34: bytes.fromhex("51565589e583ec045089d68b530c83e23080630ccf8955fc89c24e85f67e1689d8e80000000089c183f8ff7408880a4280f90a75e583f9ff75143b55f87406f6430c207409c745f800000000eb03c602008b55fc8b45f809530c89ec5d5e59c3"),
               1: b"\xe9"+bytes(4),
               15: bytes.fromhex("83f8307c0983f8397f0483e830c3e80000000083f8617c0983f8667f0483e857c3b810000000c3"),
               2: bytes.fromhex("52e80000000085c0741869106d4ec64181c239300000891089d0c1e81025ff7f00005ac3"),
@@ -474,7 +475,8 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
     external_batches = [(i, count) for i, (_, _, count) in enumerate(split_layout or ())
                         if i == 0 or count != split_layout[i-1][2]]
     expected_declarations = {0x80: 1, 0x8c: len(external_batches) if split_layout else 1, 0x91: 1}
-    strict_character_writer = mixed and tuple(item.offset for item in bindings) in ((11, 44, 94, 138), (16,))
+    strict_character_writer = ((mixed and tuple(item.offset for item in bindings) in ((11, 44, 94, 138), (16,))) or
+                               (target_relative and bindings[0].offset == 13))
     writer_comments = []
     initialized_bytes = 0
     names, segments, publics, chunks = [""], [], [], []
@@ -538,7 +540,7 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                 if at != len(data):
                     raise ValueError("Unexpected SEGDEF32 payload")
                 if ((mixed and tuple(item.offset for item in bindings) in ((70, 108), (11, 44, 94, 138), (16,))) or
-                        (target_relative and bindings[0].offset == 34)):
+                        (target_relative and bindings[0].offset in (13, 34))):
                     expected_attributes = 0x29 if not segments else 0xa9
                     if data[0] != expected_attributes or names[overlay]:
                         raise ValueError("Unexpected qualified segment attributes or overlay")
@@ -703,7 +705,8 @@ def _read_leaf(blob, symbol, bindings, leaf_segment=("_TEXT", "CODE"), expected_
                     declarations != expected_declarations):
                 raise ValueError("Unexpected qualified external module shape")
             if absolute or target_relative or mixed:
-                members = (2, 3, 4) if target_relative and bindings[0].offset == 8 and len(segments) == 4 else (2, 3, 4, 5)
+                members = (2, 3, 4) if target_relative and (bindings[0].offset == 13 or
+                        (bindings[0].offset == 8 and len(segments) == 4)) else (2, 3, 4, 5)
                 expected_segments = [(0, "CONST", "DATA", ""), (0, "CONST2", "DATA", ""),
                                      (0, "_DATA", "DATA", "")]
                 if len(members) == 4:
