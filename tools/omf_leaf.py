@@ -133,6 +133,13 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('abs32', 4), ('rel32', 17), ('abs32', 23)]:
+        identities = [(item.symbol, item.define, item.target_source) for item in bindings]
+        if (identities[0] != identities[2] or
+                any(getattr(bindings[0], key) == getattr(bindings[1], key)
+                    for key in ('symbol', 'define', 'target_source'))):
+            raise ValueError("Fade cancellation requires one repeated pointer and one task remover")
+        return bindings
     if operands in ([('abs32', 12), ('abs32', 46)], [('abs32', 70), ('abs32', 108)]):
         if len({(item.symbol, item.define, item.target_source) for item in bindings}) != 1:
             raise ValueError("Parser requires two identical character-table bindings")
@@ -367,6 +374,11 @@ def extract_fade_predicate(blob, symbol, bindings):
     if len(bindings) != 1 or type(bindings[0].offset) is not int or bindings[0].offset != 2:
         raise ValueError("Fade predicate requires one absolute operand at two")
     expected = fade_record_shape(symbol, bindings[0].symbol)
+    check_legacy_flat_records(blob, expected)
+    return Abs32Fragment(FADE_PREDICATE_TEMPLATE, bindings)
+
+
+def check_legacy_flat_records(blob, expected):
     actual, cursor = [], 0
     while cursor < len(blob):
         if cursor+3 > len(blob):
@@ -385,7 +397,21 @@ def extract_fade_predicate(blob, symbol, bindings):
         cursor = end
     if actual != expected:
         raise ValueError("Unexpected fade predicate module shape")
-    return Abs32Fragment(FADE_PREDICATE_TEMPLATE, bindings)
+
+
+CANCEL_FADE_TEMPLATE = bytes.fromhex("53528b150000000085d2740f89d031dbe800000000891d000000005a5bc3")
+
+
+def cancel_fade_record_shape(symbol, pointer, remover):
+    shape = fade_record_shape(symbol, pointer)
+    raw = remover.encode('ascii')
+    if not 1 <= len(raw) <= 255:
+        raise ValueError("Invalid task-removal external")
+    shape[8] = (0x99, bytes.fromhex('691e000000070201'))
+    shape[20] = (0x8c, shape[20][1]+bytes([len(raw)])+raw+b'\0')
+    shape[21] = (0xa1, b'\1'+bytes(4)+CANCEL_FADE_TEMPLATE)
+    shape[22] = (0x9d, bytes.fromhex('e404160201a411160202e417160201'))
+    return shape
 
 
 FIXED_POINT_TEMPLATE = bytes.fromhex("51565589e583ec0489c189de8955fc85d27d09f75dfc8d4801c6002d837e08ff7507c7460804000000bb0a00000031c089ca668b45fee80000000089cb8d5101803900740489d1ebf4837e08007428c6012e31c089d1eb1766c745fe00006b55fc0a8955fc8a55fe80c230408811413b46087ce4c60100f645fd80744a39d975318d4b01c603318d4101803930750489c1ebf480392e7511c601308d4801c6002e803930750341ebf8c6013041c60100eb154980392e7501498039397404fe01eb05c60130ebb689ec5d5e59c3")
@@ -501,6 +527,11 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if tuple((item.kind, item.offset) for item in bindings) == (
+            ('abs32', 4), ('rel32', 17), ('abs32', 23)):
+        check_legacy_flat_records(blob, cancel_fade_record_shape(
+            symbol, bindings[0].symbol, bindings[1].symbol))
+        return Mixed32Fragment(CANCEL_FADE_TEMPLATE, bindings)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
     templates = {(55,): (FIXED_POINT_TEMPLATE,), (16,): (OUTPUT_SPECIFIER_TEMPLATE,), (11, 44, 94, 138): (CHARACTER_WRITER_TEMPLATE,), (70, 108): (SCAN_SPECIFIER_TEMPLATE,), (12, 46): (ASCII_INTEGER_TEMPLATE,), (20,): (SCAN_WHITESPACE_TEMPLATE,), (23, 33): (FORMAT_BUFFER_TEMPLATE,), (9, 22, 27): (SCAN_WRAPPER_TEMPLATE,),
                  (31, 57, 64, 85): (FORMAT_STREAM_TEMPLATE,), (12, 26): (PRINT_TEMPLATE,),

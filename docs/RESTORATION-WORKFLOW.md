@@ -510,3 +510,23 @@ both original LE records, pointer extent/alignment and zero initial state.
 The predicate must select that same object-2 offset and 16-bit target record;
 the relocation writes a complete four-byte source operand. Duplicate or partly
 overlapping writes fail. The actual task producer stores a complete EAX pointer.
+
+## Music fade cancellation and IRQ-visible pointer
+
+The complete 30-byte cancellation routine uses the pinned 9.5b time profile.
+Both predicate and cancellation declare the shared slot as the same volatile
+pointer object. Cancellation takes one snapshot, tests and passes it, then
+clears the slot after the remover returns. The timer can clear the live slot
+in between; the assembly remover compares the saved handle against live nodes
+and preserves EBX/ECX/EDX/ESI/EDI on both return paths. The null value stays in
+EBX across the call. Empty register identities and a conservative true-branch
+EAX clobber preserve scheduling without handwritten instructions.
+
+The 27-record flat module pins two absolute operands at 4 and 23 to the same
+external ordinal, and one relative operand at 17 to the task remover. Only the
+four timestamp bytes vary. The pointer is identified independently through the
+complete 104-byte tick callback: every opcode, all nine DATA relocation tuples
+and three calls are checked, including original widths and overlapping writes.
+Other state targets use the verifier's existing DATA-base-plus-delta rule;
+the saved pointer uses its per-edition stored DATA offset and a 16-bit target
+record. The relative call must select the canonical remove_task entry.

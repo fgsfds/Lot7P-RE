@@ -126,6 +126,67 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
     return expected, evidence
 
 
+FADE_TICK_TEMPLATE = bytes.fromhex("535152565789c2a1000000008b1d0000000001c38b0d00000000891d0000000085c97519a100000000e80000000089d0e800000000890d00000000eb228b3d0000000089d88d71ffc1e80789350000000039f8740aa300000000e8000000005f5e5a595bc38d4000")
+FADE_TICK_FIELDS = [dict(symbol=symbol, target=2, width=width, delta=delta, sites=sites)
+    for symbol,width,delta,sites in (
+        ('FADE_STEP',4,4596,[8]), ('FADE_ACCUMULATOR',4,4652,[14,28]),
+        ('FADE_TICKS_REMAINING',4,4644,[22,77]), ('FADE_TARGET',4,4592,[37]),
+        ('MUSIC_FADE_TASK',2,None,[55]), ('FADE_LAST_VALUE',4,4648,[63,86]))]
+
+
+def fade_tick_pointer_target(blob, version, name):
+    """Resolve cancellation's pointer from the complete independent tick callback."""
+    if blob is None or hashlib.sha256(blob).hexdigest() != TARGETS.get((version, name)):
+        raise ValueError('Fade tick requires a pinned reference')
+    rows = [r for r in ENGINE_HELPER_LAYOUTS if r['source'] == 'music_fade_tick']
+    if len(rows) != 1 or rows[0]['size'] != 104:
+        raise ValueError('Missing unique complete fade-tick anchor')
+    row = rows[0]
+    editions = [e for e in row['editions'] if (e['version'],e['name']) == (version,name)]
+    if len(editions) != 1:
+        raise ValueError('Missing unique fade-tick edition')
+    edition = editions[0]
+    if (edition.get('size',row['size']) != 104 or
+            edition.get('fields',row['fields']) != FADE_TICK_FIELDS):
+        raise ValueError('Fade-tick complete fields differ')
+    slot = edition.get('values',{}).get('MUSIC_FADE_TASK')
+    layout,pages,data_at = parse(blob)
+    if type(slot) is not int or slot%4 or not 0 <= slot <= 0xffff or slot+4 > layout.data_size:
+        raise ValueError('Fade-tick pointer outside aligned DATA')
+    mapping = MAP_LOAD_LAYOUT[version,name]
+    start = mapping[0]+mapping[3]-0x40c4+row['offset']+edition.get('offset_delta',0)
+    if not 0 <= start <= min(layout.code_size,len(blob)-data_at)-104:
+        raise ValueError('Fade-tick anchor outside CODE')
+    code = bytearray(FADE_TICK_TEMPLATE);expected = {}
+    for field in FADE_TICK_FIELDS:
+        target = slot if field['delta'] is None else mapping[6]+field['delta']
+        if target < 0 or target+4 > layout.data_size:
+            raise ValueError('Fade-tick state field outside DATA')
+        for site in field['sites']:
+            code[site:site+4] = target.to_bytes(4,'little')
+            expected[site] = (2,target,field['width'])
+    for symbol,sites in (('SET_MUSIC_CONTROL',(42,91)),('REMOVE_TASK',(49,))):
+        target = edition.get('calls',{}).get(symbol)
+        if type(target) is not int:
+            raise ValueError('Missing fade-tick callback call')
+        for site in sites:
+            code[site:site+4] = (target-site-4).to_bytes(4,'little',signed=True)
+    if blob[data_at+start:data_at+start+104] != code:
+        raise ValueError('Complete fade-tick anchor bytes differ')
+    compare_fixups(pages,start,104,expected,'fade-tick anchor')
+    require_expected_intersecting_fixups(pages,start,104,expected,unique=True)
+    if layout.data_pages < 1 or not 1 <= layout.final_page_size <= 4096:
+        raise ValueError('Invalid fade-tick DATA pages')
+    stored = (layout.data_pages-1)*4096+layout.final_page_size
+    base = data_at+layout.code_pages*4096
+    if stored > layout.data_size or base+stored > len(blob):
+        raise ValueError('Invalid fade-tick DATA extent')
+    if slot < stored and (slot+4 > stored or blob[base+slot:base+slot+4] != bytes(4)):
+        raise ValueError('Fade-tick task initial pointer differs')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+slot,4)
+    return slot
+
+
 def fade_task_target(blob, version, name):
     """Identify the pointer through both accesses in the complete cancel writer."""
     if blob is None or hashlib.sha256(blob).hexdigest() != TARGETS.get((version, name)):
@@ -172,6 +233,7 @@ def fade_task_target(blob, version, name):
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/remove_task.asm": "lot7p_remove_task_",
     "src/game/shared_library_2e08d.asm": "lot7p_format_parse_flags_",
     "src/game/close_handle.asm": "lot7p_close_handle_",
     "src/game/release_memory.asm": "lot7p_release_memory_",
@@ -489,7 +551,27 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     handle_globals = None
     dos_error_globals = None
     character_class_target = None
+    fade_pointer = None
     for binding in fragment.bindings:
+        if binding.define == "MUSIC_FADE_TASK":
+            group = [item for item in fragment.bindings if item.define == binding.define]
+            if any((item.kind, item.symbol, item.target_source) != (
+                    'abs32', '_lot7p_music_fade_task', 'src/game/music_fade_tick.asm') for item in group):
+                raise ValueError("Fade pointer requires its independent tick anchor")
+            if fade_pointer is None:
+                fade_pointer = fade_tick_pointer_target(blob, version, name)
+            if (edition.get('values', {}).get(binding.define) != fade_pointer or
+                    (binding.define in defines and defines[binding.define] != fade_pointer)):
+                raise ValueError("Fade pointer differs from independent tick anchor")
+            if not any(field['symbol'] == binding.define for field in fields):
+                fields.append(dict(symbol=binding.define, target=2, width=2, delta=None,
+                                   sites=[item.offset for item in group]))
+            defines[binding.define] = fade_pointer
+            expected[binding.offset] = (2, fade_pointer, 2)
+            absolute_targets.append(dict(offset=binding.offset, symbol=binding.symbol,
+                target_source=binding.target_source, target_object=2,
+                target_offset=fade_pointer, record_width=2))
+            continue
         if binding.define == "CHARACTER_CLASS_TABLE":
             group = [item for item in fragment.bindings if item.define == binding.define]
             if any((item.kind, item.symbol, item.target_source) != (

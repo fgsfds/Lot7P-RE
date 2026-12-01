@@ -3603,3 +3603,56 @@ research, verifier work and full checks. The conservative rate is the slower
 of that and 140/1,316 seconds: 0.072 bytes/second. Known ASM plus broad rate
 give the lower estimate; unknown bytes plus conservative rate give the upper.
 This is a dated extrapolation, not a completion guarantee.
+
+
+The complete 30-byte music fade cancellation now qualifies as C under the
+existing pinned 9.5b time profile. Independent IRQ review required one explicit
+volatile snapshot. Both C translation units now declare the shared pointer
+with matching volatile qualification; predicate requalification retains all
+16 bytes. Cancellation tests and passes the saved handle, clears the live slot
+after removal, and relies only on independently checked preserved registers.
+The assembly remover compares handles rather than dereferencing the saved one.
+Empty same-width register contracts and a true-branch EAX clobber preserve
+the original load, branch, argument and null-value preparation order. They emit
+no handwritten instructions. The final production source re-probes exactly.
+
+The new mixed form pins the complete 27-record module, all five segments and
+external ordering. Absolute operands 4/23 use external ordinal 1; relative
+operand 17 uses ordinal 2. An independent complete tick callback identifies
+the pointer, checking all 104 bytes, nine DATA LE records and three calls.
+Target offsets are derived from the existing mapping/field rules, with initial
+pointer zero state, alignment, extent and partly overlapping writes checked.
+The cancellation's task-removal destination is independently resolved by name.
+Eight new mutation tests cover fixed record bytes, missing/duplicate/reordered
+records, repeated identities, every tick byte, calls, DATA targets/widths and
+boundary intersections. Independent review accepts the final C/ABI and verifier.
+
+All 298 reference qualifications and 77 C/header/object snapshots pass. A fresh
+minimal current-source C build without originals, verifier or LE parser matches
+all five pinned complete hashes. The NASM-enabled suite runs 236 tests with one
+optional C integration skip; the separate C-mode whole-image build supplies
+that acceptance. The fresh audit verifies selected flags, tool identities and
+staged tool bytes, source/header/object snapshots and all placed source bytes.
+Evidence: work/cancel-final-qualification/, work/cancel-final-build/,
+work/cancel-final-isolated/, work/cancel-final-isolation.json,
+work/cancel-final-tests.log and work/cancel-final-instruction-audit/.
+The 101-byte tick C diagnostic is separate and remains unqualified.
+
+Sixty-nine routines and eight data entries contribute 20,560 C instruction bytes
+and 27,176 C data bytes, or 47,736 total (3.324086% of complete file sizes).
+Campaigns use 5,159 instruction bytes each; prologues use 5,121. Known remaining
+ASM is 887,768 bytes, with 500,560 bytes unclassified as code/data/padding.
+Remaining assembly, including launcher and explicit NOPs, is
+**97.736500 to 98.540693%** of instruction bytes.
+Accepted C has zero handwritten inline instruction bytes.
+
+At 2026-12-01T21:38:25+01:00, extrapolation is 20.6 to 154.9 continuous days,
+versus 20.1 to 224.5 at 2026-12-01T21:18:37+01:00. The broad rate from 1,668
+bytes at 6698ad4 (2026-12-01T11:06:55+01:00) to 20,560 is 0.499 bytes/second.
+The latest 120 bytes since 9dee20e (2026-12-01T21:19:08+01:00) give
+0.104 bytes/second, including IRQ-source correction and all checks.
+The conservative rate is the slower of that and 140/1,316 seconds:
+0.104 bytes/second. Known ASM with broad rate gives the lower estimate;
+unclassified bytes with conservative rate give the upper. Research, failed
+probes and complete verification remain in elapsed work. This is an estimate,
+not a completion guarantee.

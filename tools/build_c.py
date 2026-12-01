@@ -30,6 +30,36 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/cancel_music_fade.asm": {
+        "source": "src/c/cancel_music_fade.c",
+        "symbol": "lot7p_cancel_music_fade_",
+        "profile": "watcom-9.5b",
+        "size": 30,
+        "sha256": "4f2dfffdb13b85b123e94d7dba715b83e8d79b9cd4e70086db16d9b5b55665ef",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 4,
+                "symbol": "_lot7p_music_fade_task",
+                "define": "MUSIC_FADE_TASK",
+                "target_source": "src/game/music_fade_tick.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 17,
+                "symbol": "lot7p_remove_task_",
+                "define": "REMOVE_TASK",
+                "target_source": "src/game/remove_task.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 23,
+                "symbol": "_lot7p_music_fade_task",
+                "define": "MUSIC_FADE_TASK",
+                "target_source": "src/game/music_fade_tick.asm"
+            }
+        ]
+    },
     "src/game/music_fade_active.asm": {
         "source": "src/c/music_fade_active.c",
         "symbol": "lot7p_music_fade_active_",
