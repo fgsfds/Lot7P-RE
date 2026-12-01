@@ -1757,3 +1757,15 @@ skipped.
 The 101-test suite also passes with NASM enabled, including isolated source-only
 builds. Its C-mode integration test is skipped in this invocation; the complete
 C production build above was run separately.
+
+The empty runtime callback and voice callback now use a shared empty C function.
+Watcom 10.5 emits a single RET with no register modifications, matching all eight
+original placements without LE relocations. Full qualification checks 110 spans,
+and fresh C-mode production builds match all five pinned image hashes. The
+101-test suite passes with three environment-dependent integration skips.
+
+Twenty-one routine entries and eight data entries now contribute 1,732 C
+instruction bytes plus 27,176 C data bytes, totaling 28,908 bytes (2.013002% of
+complete output sizes). Campaigns contain 452 C instruction bytes and prologues
+contain 414. Accepted C has no handwritten inline instructions. Windowless
+DOSBox compiler jobs terminated before subsequent jobs. Gameplay smoke was skipped.

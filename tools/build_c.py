@@ -28,6 +28,18 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/runtime_noop.asm": {
+        "source": "src/c/empty_callback.c",
+        "symbol": "lot7p_empty_callback_",
+        "size": 1,
+        "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+    },
+    "src/game/voice_support_35c21.asm": {
+        "source": "src/c/empty_callback.c",
+        "symbol": "lot7p_empty_callback_",
+        "size": 1,
+        "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+    },
     "src/game/runtime_zero_result.asm": {
         "source": "src/c/runtime_zero_result.c",
         "symbol": "lot7p_runtime_zero_result_",
