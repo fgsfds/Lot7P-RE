@@ -390,3 +390,25 @@ attributes/overlays and the ordered five observed COMENT payloads are pinned.
 Unobserved weak/lazy-external directives are rejected rather than discarded.
 Synthetic parser fixtures cover those rejections; real four-edition qualification
 still proves the complete spans, every destination and intersecting LE writes.
+
+## Output specifier parser and vendor variadic contract
+
+The complete 250-byte output specifier parser uses the shared 24-byte state
+prefix in `fmtstate.h`, also used by the existing output callback. Stream and
+count remain at offsets 0 and 16; the first prefix byte is at 23. Assembly owns
+the larger formatter workspace. Width/precision arithmetic uses unsigned
+32-bit wrapping, and valid `*` arguments are promoted int slots.
+
+The actual non-huge Watcom 9.01 STDARG.H confirms a one-char-pointer va_list
+and an advance-by-rounded-size, then read-the-preceding-slot va_arg operation.
+With the pinned four-byte int this is the parser's advance-by-four/int-read
+idiom. This target implementation contract, rather than stack bytes alone,
+justifies the cursor operations. The original header stays in ignored research.
+
+The strict call operand is at 16, inside the first 171-byte OMF code record;
+the second record contains the final 79 bytes without fixups. The adjacent
+70-byte flag parser remains assembly and branches backward to the C parser's
+last RET at offset 249. It has no own frame; that RET consumes the flag-call
+return address. The parser later restores ESI/ECX and returns normally. A real
+four-edition NASM fixture checks adjacency, both destinations and saved frame;
+full reference qualification and complete current-source hashes remain gates.

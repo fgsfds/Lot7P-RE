@@ -29,6 +29,25 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/shared_library_2df93.asm": {
+        "source": "src/c/format_parse_specifier.c",
+        "headers": [
+            "src/c/fmtstate.h"
+        ],
+        "symbol": "lot7p_format_parse_specifier_",
+        "profile": "watcom-9.01",
+        "size": 250,
+        "sha256": "91bc011406c5ca1e7a250c0307441b272a53a56ad83520eba21b7b153e1a3a7c",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 16,
+                "symbol": "lot7p_format_parse_flags_",
+                "define": "FUNCTION_2E08D",
+                "target_source": "src/game/shared_library_2e08d.asm"
+            }
+        ]
+    },
     "src/game/shared_library_2e64e.asm": {
         "source": "src/c/write_stream_character.c",
         "headers": [
@@ -1279,7 +1298,7 @@ REPLACEMENTS = {
     },
     "src/game/format_emit_byte.asm": {
         "source": "src/c/format_emit_byte.c",
-        "headers": ["src/c/formatcb.h"],
+        "headers": ["src/c/formatcb.h", "src/c/fmtstate.h"],
         "symbol": "lot7p_format_emit_byte_",
         "profile": "watcom-9.01",
         "size": 17,

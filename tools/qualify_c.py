@@ -111,6 +111,7 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/shared_library_2e08d.asm": "lot7p_format_parse_flags_",
     "src/game/close_handle.asm": "lot7p_close_handle_",
     "src/game/release_memory.asm": "lot7p_release_memory_",
     "src/game/shared_library_2dda3.asm": "lot7p_temp_name_seed_",
