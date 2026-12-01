@@ -174,20 +174,3 @@ the loop family but has different instruction ordering. Next hypothesis:
 inspect the compiler's loop-motion controls or historical source sequencing
 before another identity variant. Evidence: work/mantissa-candidates/,
 work/mantissa-probe{1,2,3}/ and work/mantissa-loop-probe/.
-
-## Music fade tick alignment
-
-The complete 104-byte tick callback remains assembly. One clean 9.5b time
-probe emits 101 bytes, matching the normalized opcode prefix through RET;
-the original has three further post-return alignment bytes (LEA EAX,[EAX+0]).
-Its undeclared externals remain rejected. No prefix is registered or counted.
-The arithmetic uses unsigned fixed-point wrapping and a logical seven-bit shift.
-Before acceptance, the C fields also need explicit IRQ-visible volatile accesses
-and snapshots, with truthful setter/task-remover clobber contracts.
-Next hypothesis: emit the tick followed by the accepted predicate in one C
-translation unit, obtaining compiler-generated alignment, then verify the whole
-module, both public offsets and all relocations before considering extraction.
-Evidence: work/fade-operations-candidates/tick1.c, work/fade-tick-probe1/ and
-work/next-fade-tick-module-hypothesis.txt. The new cancellation qualifier pins
-all 104 original tick bytes independently; that is reference evidence, not
-acceptance of this C probe.

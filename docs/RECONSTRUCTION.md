@@ -3656,3 +3656,67 @@ The conservative rate is the slower of that and 140/1,316 seconds:
 unclassified bytes with conservative rate give the upper. Research, failed
 probes and complete verification remain in elapsed work. This is an estimate,
 not a completion guarantee.
+
+
+The complete 104-byte IRQ fade tick callback now qualifies as C, including its
+three original compiler alignment bytes. A separate pinned watcom-9.5b-386
+profile changes only CPU selection to -3r and shares the verified 9.5b tools.
+The regular profile stays unchanged. Volatile field accesses and local snapshots
+follow the original order; unsigned 32-bit add/decrement and logical shift
+preserve wrapping. The shifted value is at most 0x1ffffff and fits the setter's
+32-bit int. Independent review traced setter/remover preservation of the live
+registers and accepted the final source and ABI.
+
+The full compiler object contains 107 code bytes. The callback occupies 0..103;
+a clearly named zero-returning alignment companion at 104 contains 31 C0 C3.
+An empty companion had aliased an existing return, so it did not supply the
+alignment context. The final companion is never placed or counted. The strict
+extractor checks all 27 records, complete CODE, two exact public offsets, eight
+externals and twelve FLAT-frame fixups before returning the complete callback.
+No relocation into the companion, altered companion body or extra linker work
+is accepted. Independent review confirmed the raw module and challenged a
+setter-to-remover external-ordinal mutation, which is rejected.
+
+Every state target is resolved through the complete 200-byte producer: all
+eleven DATA/CODE LE tuples, four calls, original target widths and full normalized
+opcode hash are checked. Altering both a fade-step operand and its LE tuple
+still fails the fixed DATA-base-plus-delta rule. The task pointer also agrees
+with the independent complete cancel writer. Eleven new module/producer/backend mutation
+tests and a profile-isolation test cover the accepted forms.
+
+Full qualification first rejected an incorrect public-wrapper setter binding.
+The corrected backend symbol is tied to the entire public wrapper and its LE
+record, its tail branch, and the fixed interior entry at container+0x488.
+Three regression tests reject wrapper targets and changed branch/entry metadata.
+The corrected source re-probes exactly and independent review confirms all four
+backend targets and the EAX status-return contract.
+
+All 302 fresh reference qualifications and 78 C/header/object snapshots pass.
+A fresh minimal current-source C build without originals, verifier or LE parser
+matches all five pinned complete hashes. The NASM-enabled suite runs 248 tests
+with one optional C integration skip; the separate C-mode production build
+provides that acceptance. The fresh audit checks all six profile flag tuples,
+tool identities and staged bytes, compiled inputs/objects and placed source bytes.
+Evidence: work/tick-accepted-qualification/, work/tick-accepted-build/,
+work/tick-accepted-isolated/, work/tick-accepted-isolation.json,
+work/tick-accepted-tests.log and work/tick-accepted-instruction-audit/.
+The old tick alignment blocker is removed; the mantissa remains unresolved.
+
+Seventy routine entries and eight data entries contribute 20,976 C instruction
+bytes and 27,176 C data bytes: 48,152 total (3.353054% of complete file sizes).
+Campaigns use 5,263 instruction bytes each; prologues use 5,225. Known remaining
+ASM is 887,352 bytes, with 500,560 bytes unclassified as code/data/padding.
+Remaining assembly including launcher and explicit NOPs is
+**97.690702 to 98.511166%** of instruction bytes.
+Accepted C has zero handwritten inline instruction bytes. Only the callback's
+416 placed bytes across editions add attribution; its companion adds none.
+
+At 2026-12-01T22:06:19+01:00, dated-rate extrapolation is 21.0 to 151.0
+continuous days, versus 20.6 to 154.9 at 2026-12-01T21:38:25+01:00. The broad
+rate from 1,668 bytes at 6698ad4 (2026-12-01T11:06:55+01:00) to 20,976 is
+0.488 bytes/second. The latest 416 bytes since bfcb51f
+(2026-12-01T21:38:48+01:00) give 0.252 bytes/second, including register,
+CPU/alignment, context and verifier research plus full checks. The conservative
+rate is the slower of that and 140/1,316 seconds: 0.106 bytes/second. Known
+ASM with broad rate gives the lower estimate; unclassified bytes with conservative
+rate give the upper. These include failed work and are estimates, not deadlines.

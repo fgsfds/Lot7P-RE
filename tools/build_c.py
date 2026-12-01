@@ -18,6 +18,7 @@ TOOL_HASHES = {
     "dosbox.exe": "c519d2bea066a11fae2c3c5baab4ec7c08db5b92200aa7dd7bc348682262e59e",
 }
 LEGACY_FLAGS = ("-4r", "-mf", "-s", "-ot", "-or")
+LEGACY_386_FLAGS = ("-3r", "-mf", "-s", "-ot", "-or")
 LEGACY_TOOL_HASHES = {
     "wcc386.exe": "5e6a7b26b2016eb979ead2d6874100aed9da1ddee1047a7a104824f8afbd19dc",
     "dos4gw.exe": "580f164bd05b438262267a7e03984529b56e3096ee158d5d2b0e6f159520d4c3",
@@ -30,6 +31,99 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/music_fade_tick.asm": {
+        "source": "src/c/music_fade_tick.c",
+        "symbol": "lot7p_music_fade_tick_",
+        "profile": "watcom-9.5b-386",
+        "size": 104,
+        "sha256": "2faecebdf4e34d697e79eabf1ec53f4426cfde5c7a6084eff17dabe91922173e",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 8,
+                "symbol": "_lot7p_fade_step",
+                "define": "FADE_STEP",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 14,
+                "symbol": "_lot7p_fade_accumulator",
+                "define": "FADE_ACCUMULATOR",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 22,
+                "symbol": "_lot7p_fade_ticks",
+                "define": "FADE_TICKS_REMAINING",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 28,
+                "symbol": "_lot7p_fade_accumulator",
+                "define": "FADE_ACCUMULATOR",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 37,
+                "symbol": "_lot7p_fade_target",
+                "define": "FADE_TARGET",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 42,
+                "symbol": "lot7p_backend_set_music_control_",
+                "define": "SET_MUSIC_CONTROL",
+                "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 49,
+                "symbol": "lot7p_remove_task_",
+                "define": "REMOVE_TASK",
+                "target_source": "src/game/remove_task.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 55,
+                "symbol": "_lot7p_music_fade_task",
+                "define": "MUSIC_FADE_TASK",
+                "target_source": "src/game/cancel_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 63,
+                "symbol": "_lot7p_fade_last",
+                "define": "FADE_LAST_VALUE",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 77,
+                "symbol": "_lot7p_fade_ticks",
+                "define": "FADE_TICKS_REMAINING",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 86,
+                "symbol": "_lot7p_fade_last",
+                "define": "FADE_LAST_VALUE",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 91,
+                "symbol": "lot7p_backend_set_music_control_",
+                "define": "SET_MUSIC_CONTROL",
+                "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+            }
+        ]
+    },
     "src/game/cancel_music_fade.asm": {
         "source": "src/c/cancel_music_fade.c",
         "symbol": "lot7p_cancel_music_fade_",
@@ -1679,10 +1773,11 @@ def compiler_profile(profile, wcc386, wcc386_95b=None, wcc386_901=None):
     if profile == "watcom-10.5":
         compiler, flags = Path(wcc386), FLAGS
         hashes = {name: TOOL_HASHES[name] for name in ("wcc386.exe", "w32run.exe")}
-    elif profile == "watcom-9.5b":
+    elif profile in ("watcom-9.5b", "watcom-9.5b-386"):
         if wcc386_95b is None:
             raise ValueError("watcom-9.5b replacements require --wcc386-95b")
-        compiler, flags, hashes = Path(wcc386_95b), LEGACY_FLAGS, LEGACY_TOOL_HASHES
+        compiler, hashes = Path(wcc386_95b), LEGACY_TOOL_HASHES
+        flags = LEGACY_386_FLAGS if profile == "watcom-9.5b-386" else LEGACY_FLAGS
     elif profile in ("watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"):
         if wcc386_901 is None:
             raise ValueError("watcom-9.01 replacements require --wcc386-901")
@@ -1761,9 +1856,9 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
     """Compile each leaf with its pinned profile; never fall back to assembly."""
     entries = REPLACEMENTS if entries is None else entries
     requested = {entry.get("profile", "watcom-10.5") for entry in entries.values()}
-    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"}:
+    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"}:
         raise ValueError("Unknown qualified compiler profile")
-    if "watcom-9.5b" in requested and wcc386_95b is None:
+    if requested & {"watcom-9.5b", "watcom-9.5b-386"} and wcc386_95b is None:
         raise ValueError("watcom-9.5b replacements require --wcc386-95b")
     if requested & {"watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"} and wcc386_901 is None:
         raise ValueError("watcom-9.01 replacements require --wcc386-901")

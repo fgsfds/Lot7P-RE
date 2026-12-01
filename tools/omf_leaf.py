@@ -133,6 +133,15 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('abs32',8),('abs32',14),('abs32',22),('abs32',28),
+                    ('abs32',37),('rel32',42),('rel32',49),('abs32',55),
+                    ('abs32',63),('abs32',77),('abs32',86),('rel32',91)]:
+        identities = [(b.symbol,b.define,b.target_source) for b in bindings]
+        if (any(identities[a] != identities[b] for a,b in ((1,3),(2,9),(8,10),(5,11))) or
+                any(len({getattr(bindings[i],key) for i in (0,1,2,4,5,6,7,8)}) != 8
+                    for key in ('symbol','define'))):
+            raise ValueError('Fade tick requires its eight distinct externals and exact repetitions')
+        return bindings
     if operands == [('abs32', 4), ('rel32', 17), ('abs32', 23)]:
         identities = [(item.symbol, item.define, item.target_source) for item in bindings]
         if (identities[0] != identities[2] or
@@ -400,6 +409,28 @@ def check_legacy_flat_records(blob, expected):
 
 
 CANCEL_FADE_TEMPLATE = bytes.fromhex("53528b150000000085d2740f89d031dbe800000000891d000000005a5bc3")
+FADE_TICK_TEMPLATE = bytes.fromhex("535152565789c2a1000000008b1d0000000001c38b0d00000000891d0000000085c97519a100000000e80000000089d0e800000000890d00000000eb228b3d0000000089d88d71ffc1e80789350000000039f8740aa300000000e8000000005f5e5a595bc38d4000")
+FADE_TICK_END_PUBLIC = 'lot7p_fade_tick_code_end_'
+FADE_TICK_END_CODE = bytes.fromhex('31c0c3')
+
+
+def tick_module_record_shape(symbol, bindings):
+    """Pin the complete 107-byte object before excluding the unplaced companion."""
+    def named(value):
+        raw = value.encode('ascii')
+        if not 1 <= len(raw) <= 255:
+            raise ValueError('Invalid tick module symbol')
+        return bytes([len(raw)])+raw
+    externals = list(dict.fromkeys(b.symbol for b in bindings))
+    shape = fade_record_shape(symbol,externals[0])
+    shape[8] = (0x99,bytes.fromhex('696b000000070201'))
+    shape[20] = (0x8c,b''.join(named(name)+b'\0' for name in externals))
+    shape[21] = (0xa1,b'\1'+bytes(4)+FADE_TICK_TEMPLATE+FADE_TICK_END_CODE)
+    shape[22] = (0x9d,b''.join(bytes((0xe4 if b.kind=='abs32' else 0xa4,
+                    b.offset,0x16,2,externals.index(b.symbol)+1)) for b in bindings))
+    shape[23] = (0x91,b'\2\1'+named(symbol)+bytes(5)+named(FADE_TICK_END_PUBLIC)+
+                         (104).to_bytes(4,'little')+b'\0')
+    return shape
 
 
 def cancel_fade_record_shape(symbol, pointer, remover):
@@ -527,6 +558,9 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if tuple(b.offset for b in bindings) == (8,14,22,28,37,42,49,55,63,77,86,91):
+        check_legacy_flat_records(blob,tick_module_record_shape(symbol,bindings))
+        return Mixed32Fragment(FADE_TICK_TEMPLATE,bindings)
     if tuple((item.kind, item.offset) for item in bindings) == (
             ('abs32', 4), ('rel32', 17), ('abs32', 23)):
         check_legacy_flat_records(blob, cancel_fade_record_shape(

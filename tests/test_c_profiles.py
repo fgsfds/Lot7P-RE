@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from build_c import (compiler_profile, stage_compiler, compile_replacements, FLAGS, LEGACY_FLAGS,
+from build_c import (compiler_profile, stage_compiler, compile_replacements, FLAGS, LEGACY_FLAGS, LEGACY_386_FLAGS,
                      TOOL_HASHES, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_386_FLAGS, RUNTIME_LOOP_FLAGS, RUNTIME_TOOL_HASHES)
 
 
@@ -136,12 +136,22 @@ class CompilerProfileTests(unittest.TestCase):
     def test_missing_profile_fails_before_any_job_or_source_copy(self):
         work = self.root / "jobs"
         with patch("build_c.subprocess.run") as run:
-            for profile in ("watcom-9.5b", "watcom-9.01", "watcom-9.01-386", "unqualified"):
+            for profile in ("watcom-9.5b", "watcom-9.5b-386", "watcom-9.01", "watcom-9.01-386", "unqualified"):
                 with self.subTest(profile=profile), self.assertRaises(ValueError):
                     compile_replacements(self.default, self.root/"absent-dosbox.exe", work,
                                          {"leaf.asm": {"profile": profile}})
             run.assert_not_called()
         self.assertFalse(work.exists())
+
+    def test_legacy_386_profile_keeps_regular_flags_and_tools(self):
+        _, flags, tools = compiler_profile("watcom-9.5b-386", self.default, self.legacy)
+        self.assertEqual(flags, LEGACY_386_FLAGS)
+        self.assertEqual(flags, ("-3r", "-mf", "-s", "-ot", "-or"))
+        _, regular, same_tools = compiler_profile("watcom-9.5b", self.default, self.legacy)
+        self.assertEqual(regular, LEGACY_FLAGS)
+        self.assertEqual(tools, same_tools)
+        with self.assertRaisesRegex(ValueError, "wcc386-95b"):
+            compiler_profile("watcom-9.5b-386", self.default)
 
     def test_runtime_frontend_and_codegen_are_both_pinned(self):
         for path in (self.runtime, self.runtime.with_name("386wcgl.exe")):

@@ -530,3 +530,32 @@ and three calls are checked, including original widths and overlapping writes.
 Other state targets use the verifier's existing DATA-base-plus-delta rule;
 the saved pointer uses its per-edition stored DATA offset and a 16-bit target
 record. The relative call must select the canonical remove_task entry.
+
+## Complete IRQ fade callback module
+
+The full 104-byte callback selects `watcom-9.5b-386`: `-3r -mf -s -ot -or`
+with the existing pinned 9.5b compiler and DOS/4GW. The regular 9.5b profile
+keeps its original flags. The probe CLI accepts the new profile; no extra
+compiler path is needed beyond `--wcc386-95b`.
+
+IRQ-visible fields are volatile and read once into register-constrained local
+snapshots in the original order. Unsigned 32-bit addition and decrement preserve
+wrapping, and logical shift by seven yields a value that fits the setter's int.
+Completion calls the setter, removes the saved task and clears the shared slot.
+All register contracts are empty; no machine instructions are written in C.
+
+The compiler emits a 107-byte module with callback public at zero and a named
+zero-returning layout companion at 104. That companion makes the compiler emit
+the original three alignment bytes after the callback's RET. The extractor pins
+the complete object: all 27 records, five segments, eight externals, twelve
+FLAT-frame fixups, both public offsets, every callback byte and the companion's
+31 C0 C3 body. Only then does it return the entire 104-byte callback. The final
+three companion bytes are unplaced and receive no C attribution.
+
+State targets are cross-checked through the complete independent 200-byte fade
+producer, including all eleven DATA/CODE relocation tuples, four calls and a
+normalized opcode-template hash. The shared task slot is also tied to the
+independent cancel writer. Each callback call must select its canonical routine.
+The backend setter is the interior entry named by the complete 32-byte public
+wrapper tail branch, rather than that wrapper itself. Both branch and canonical
+container offset 0x488 must agree. The existing single-public extractors retain their rejection rules.
