@@ -583,13 +583,17 @@ def qualify(reference, replacements):
                     if len(targets) != 1:
                         raise ValueError("Unknown or ambiguous C relative target")
                     target_row = targets[0]
+                    if binding.target_source != f"src/game/{target_row['source']}.asm":
+                        raise ValueError("Relative target must use its canonical assembly path")
                     target_edition = next(item for item in target_row["editions"]
                                           if (item["version"], item["name"]) == (version, name))
                     target = (mapping[0] + mapping[3] - 0x40c4 + target_row["offset"]
                               + target_edition.get("offset_delta", 0))
                     target_entry = REPLACEMENTS.get(binding.target_source)
-                    if target_entry and target_entry["symbol"] != binding.symbol:
-                        raise ValueError("C symbol binding selects a different target")
+                    if target_entry and (target_entry["symbol"] != binding.symbol or
+                                         target_entry.get("kind", "code") != "code" or
+                                         target_entry.get("le_object", 1) != 1):
+                        raise ValueError("C symbol binding does not identify the declared CODE target")
                     actual = start + binding.offset+4 + int.from_bytes(
                         code[binding.offset:binding.offset+4], "little", signed=True)
                     if actual != target:

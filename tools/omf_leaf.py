@@ -279,10 +279,11 @@ def extract_data_leaf(blob, symbol, *, expected_size=None):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
-    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4, 8, 19, 24):
+    if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4, 8, 15, 19, 24):
         raise ValueError("Only one observed relative operand is qualified")
-    data = _read_leaf(blob, symbol, bindings, target_relative=bindings[0].offset in (8, 19, 24))
+    data = _read_leaf(blob, symbol, bindings, target_relative=bindings[0].offset in (8, 15, 19, 24))
     shapes = {1: b"\xe9"+bytes(4),
+              15: bytes.fromhex("83f8307c0983f8397f0483e830c3e80000000083f8617c0983f8667f0483e857c3b810000000c3"),
               2: bytes.fromhex("52e80000000085c0741869106d4ec64181c239300000891089d0c1e81025ff7f00005ac3"),
               4: bytes.fromhex("5289c2e80000000085c0740289105ac3"),
               8: bytes.fromhex("5389c389d08b13e800000000ff43105bc3"),

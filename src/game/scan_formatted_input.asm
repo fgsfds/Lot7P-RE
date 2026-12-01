@@ -1089,6 +1089,11 @@ scan_formatted_input:
     pop edi
     pop esi
     ret
+%ifdef SCANNER_CORE_ONLY
+; Physical helper entries stay at the original offsets in the complete image.
+.branch_a31 equ 0xa31
+.branch_a58 equ 0xa58
+%else
 .branch_a31:
     cmp eax, 0x30
     jl short .branch_a3f
@@ -1123,3 +1128,4 @@ scan_formatted_input:
 .branch_a74:
     pop edx
     ret
+%endif

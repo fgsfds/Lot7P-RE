@@ -29,6 +29,32 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/scan_read_limited.asm": {
+        "source": "src/c/scan_read_limited.c",
+        "symbol": "lot7p_scan_read_limited_",
+        "profile": "watcom-9.01-386",
+        "size": 30,
+        "sha256": "ffe5107b172aad44a571b95842fa8f75523d83b7ac073e6403c063fcb83afc57",
+        "headers": [
+            "src/c/scanctx.h"
+        ]
+    },
+    "src/game/scan_decode_hex_digit.asm": {
+        "source": "src/c/scan_decode_hex_digit.c",
+        "symbol": "lot7p_scan_decode_hex_digit_",
+        "profile": "watcom-9.01-386",
+        "size": 39,
+        "sha256": "fa35a8e7498fb898dad16ee0bff9a5daeb588316eb3870c7c8382e816216dfc1",
+        "rel32": [
+            {
+                "offset": 15,
+                "symbol": "lot7p_ascii_lowercase_",
+                "define": "LOWERCASE_BYTE",
+                "target_source": "src/game/shared_library_2dcc0.asm"
+            }
+        ]
+    },
+
     "src/game/set_dos_error.asm": {
         "source": "src/c/set_dos_error.c",
         "symbol": "lot7p_set_dos_error_",

@@ -2537,7 +2537,7 @@
   {
     "source": "scan_formatted_input",
     "offset": 124243,
-    "size": 2678,
+    "size": 2609,
     "fields": [
       {
         "symbol": "CHARACTER_CLASS_TABLE",
@@ -2595,6 +2595,9 @@
         "calls": {
           "FUNCTION_3782C": 11698,
           "FUNCTION_2DCC0": -28090
+        },
+        "defines": {
+          "SCANNER_CORE_ONLY": 1
         }
       },
       {
@@ -2610,7 +2613,10 @@
           "FUNCTION_3782C": 11698,
           "FUNCTION_2DCC0": -25882
         },
-        "offset_delta": -33
+        "offset_delta": -33,
+        "defines": {
+          "SCANNER_CORE_ONLY": 1
+        }
       },
       {
         "version": "patched-1994-11-04",
@@ -2625,7 +2631,10 @@
           "FUNCTION_3782C": 11698,
           "FUNCTION_2DCC0": -28090
         },
-        "offset_delta": 45
+        "offset_delta": 45,
+        "defines": {
+          "SCANNER_CORE_ONLY": 1
+        }
       },
       {
         "version": "patched-1994-11-04",
@@ -2640,7 +2649,10 @@
           "FUNCTION_3782C": 11698,
           "FUNCTION_2DCC0": -25882
         },
-        "offset_delta": -7
+        "offset_delta": -7,
+        "defines": {
+          "SCANNER_CORE_ONLY": 1
+        }
       }
     ]
   },

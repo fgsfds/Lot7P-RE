@@ -3445,6 +3445,7 @@ ENGINE_HELPER_LAYOUTS = (
     + json.loads((ROOT / "tools/boot_variant_layouts.json").read_text())
     + json.loads((ROOT / "tools/campaign_logic_layouts.json").read_text())
     + json.loads((ROOT / "tools/initialized_literal_layouts.json").read_text())
+    + json.loads((ROOT / "tools/scanner_helper_layouts.json").read_text())
 )
 
 

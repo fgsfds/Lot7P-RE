@@ -266,3 +266,20 @@ compiler is needed. A one-leaf probe selects `--profile watcom-9.01-386` and
 passes the pinned 9.01 frontend through `--wcc386`, as for other runtime probes.
 Profile names and flags are recorded in the compiler evidence. The complete
 source-only C build now reports three profiles from two compiler versions.
+
+## Scanner tail helper boundaries
+
+The original 2,678-byte scanner module contains two complete trailing helpers:
+a 39-byte hexadecimal digit decoder and a 30-byte width-limited reader. The
+production manifest places the 2,609-byte core with `SCANNER_CORE_ONLY=1`, then
+these two disjoint complete helpers. Default assembly still emits all 2,678
+original bytes. Core calls retain their original helper entry offsets; no
+interior entry or shared fallthrough is replaced. Both helpers use the explicit
+`watcom-9.01-386` profile.
+
+The digit decoder's only relative operand is at offset 15. Its exact 39-byte
+zero-addend template, one ordered external, and TARGET-frame FIXUPP32 payload
+`A4 0F 56 01` are required. Qualification resolves the lowercase target in each
+reference. Every relative target must use its canonical `src/game/<name>.asm`
+path; registered C targets must match the declared symbol and CODE/object-1
+identity. Path aliases cannot bypass those registry checks.

@@ -2695,3 +2695,67 @@ The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
 These real checkpoints include elapsed investigation and update the previous
 estimate using the full instruction-byte uncertainty interval; future cases can
 change the rate.
+
+The scanner module now has two complete C tail helpers: the 39-byte hexadecimal
+digit decoder and 30-byte width-limited reader. The 2,609-byte formatted-input
+core remains assembly. Default assembly preserves the original 2,678-byte
+module; production selects the core-only macro and exactly two disjoint helper
+placements. All four editions retain their call displacements and original LE
+records. Default full assembly independently matches the references and equals
+core plus helpers; the regenerated manifest gives every scanner byte one owner.
+
+The decoder uses signed bounds before subtraction, returns 16 for an invalid
+digit, and calls the already qualified lowercase routine. Its 39-byte OMF
+shape requires one ordered external and TARGET-frame relative operand at 15
+with exact payload `A4 0F 56 01`. The reader preserves unsigned width decrement,
+including zero wrapping, the callback ABI, and the EOF flag check after callback.
+Existing engine initialization establishes valid flags and width before use.
+Independent C/ABI review accepted the complete boundaries and defined C behavior.
+Both helpers use the existing explicit Watcom 9.01 386 profile.
+
+Independent verifier review found that a relative target path alias could bypass
+the registered C symbol check. Qualification now requires the canonical source
+path and a matching registered CODE symbol in LE object 1. A synthetic complete
+qualification regression rejects wrong symbols, aliased paths and DATA/object-2
+targets. Mutation tests cover every decoder instruction/fixup byte, missing or
+duplicate fixups, operand offsets and symbols. Fixtures stub reference identity
+and LE parsing; real all-edition qualification runs separately.
+
+All 246 fresh reference qualifications pass. The NASM-enabled suite ran 170
+tests successfully with one optional C integration skip. The separate production
+build used a recorded minimal copy of current source and seven builder modules,
+without originals, verifier or LE parser, and matched all five complete hashes.
+All 64 registered source/header snapshots and isolated copy hashes still match
+current inputs. Evidence is retained under ignored
+`work/scanner-helper-final-qualification/`, `work/scanner-helper-final-build/`,
+`work/scanner-helper-final-isolated/`, `work/scanner-helper-final-isolation.json`,
+`work/scanner-helper-default-baseline/`, `work/scanner-helper-candidates/`,
+`work/scanner-helper-tests-final.log`, and
+`work/scanner-helper-final-instruction-audit/`.
+
+Fifty-six routine entries and eight data entries now contribute 14,932 C
+instruction bytes and 27,176 C data bytes: 42,108 bytes or 2.932181% of complete
+file sizes. The new helpers add 69 instruction bytes per game, 276 across all
+four games. Campaigns contain 3,752 C instruction bytes and prologues 3,714.
+The fresh audit records 893,396 known assembly instruction bytes and 500,560
+unclassified bytes. Remaining assembly is **98.356100 to 98.940157%** of emitted
+instruction bytes across all five outputs, including explicit NOPs. Accepted C
+contains zero handwritten inline instruction bytes. Compiler jobs ran serially
+and windowlessly; each owned DOSBox process exited before the next. Gameplay
+smoke was skipped.
+
+Historical Open Watcom `scnf.c` provides identification context for these
+`radix_value` and `cgetw` helpers: see the
+[initial source revision](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib/streamio/c/scnf.c).
+Candidate C was derived from the accepted assembly before that comparison;
+no upstream C was copied. Reference similarity does not replace exact-byte
+qualification. The remaining scanner core and parser/setter blockers receive
+no new C attribution.
+
+At 2026-12-01T16:49:32+01:00, dated progress-rate extrapolation gives about
+16.0 to 151.7 continuous days remaining. Growth from 1,668 C instruction bytes
+at `6698ad4` (2026-12-01T11:06:55+01:00) to 14,932 gives 0.645 bytes/second.
+The earlier `8f2be69` to `35806f2` interval remains 140 bytes in 1,316 seconds.
+These actual checkpoints include elapsed investigation and update the previous
+15.0 to 151.7 day estimate using the full instruction-byte uncertainty interval;
+future cases can change the rate.
