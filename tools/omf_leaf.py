@@ -138,9 +138,18 @@ def mixed32_bindings(records):
         if len({(item.symbol, item.define, item.target_source) for item in bindings}) != 1:
             raise ValueError("Text-byte calls must identify the same external")
         return bindings
+    repeated_input_call = operands == [('rel32', 10), ('rel32', 41), ('rel32', 79)]
+    if repeated_input_call:
+        identities = [(item.symbol, item.define, item.target_source) for item in bindings]
+        if (identities[1] != identities[2] or
+                bindings[0].symbol == bindings[1].symbol or
+                bindings[0].define == bindings[1].define):
+            raise ValueError("Checked-reader calls require errno then two identical reads")
+        return bindings
     if (operands not in ([('abs32', 9), ('abs32', 22), ('rel32', 27)],
                          [('abs32', 23), ('rel32', 33)],
                          [('abs32', 12), ('rel32', 26)],
+                         [('rel32', 12), ('rel32', 34), ('rel32', 76), ('rel32', 120)],
                          [('rel32', 4)], [('rel32', 8)], [('rel32', 13)], [('rel32', 4), ('rel32', 55)], [('rel32', 9), ('rel32', 18)],
                          [('rel32', 31), ('abs32', 57), ('rel32', 64), ('rel32', 85)]) or
             len({item.symbol for item in bindings}) != len(bindings) or
@@ -253,16 +262,27 @@ STREAM_MODE_TEMPLATE = bytes.fromhex("5289c2f6400d20751a8b4010e80000000085c0740e
 TEXT_BYTE_TEMPLATE = bytes.fromhex("535289c2ff4804837804007d09e80000000089c3eb0a8b00ff0231db8a0088c389d883fb0d751bff4a04837a04007d0989d0e800000000eb098b02ff028a000fb6c083f81a7509b8ffffffff804a0c105a5bc3")
 
 
+UNBUFFERED_BYTE_TEMPLATE = bytes.fromhex("5289c2e80000000085c07507b8ffffffffeb0dff4a04ff028b028a40ff0fb6c05ac3")
+
+
+READ_BYTE_TEMPLATE = bytes.fromhex("5289c2f6400c017516e800000000c70004000000b8ffffffff804a0c20eb19ff4804837804007d07e800000000eb098b008a000fb6c0ff02f6420c40752e83f80d751bff4a04837a04007d0989d0e800000000eb098b028a000fb6c0ff0283f81a7509b8ffffffff804a0c105ac3")
+
+
+REFILL_STREAM_TEMPLATE = bytes.fromhex("53515289c1837808007505e800000000f6410d207410f6410d06740ab800200000e80000000080610cfb8b410889018b410c25002400003d00240000752483791000751ec7410400000000e80000000083f8ff742a8b118802c7410401000000eb1df6410d047407bb01000000eb038b59148b118b4110e800000000894104837904007f13750680490c10eb0b80490c20c74104000000008b41045a595bc3")
+
+
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
     data = _read_leaf(blob, symbol, bindings, mixed=True)
-    templates = {(23, 33): FORMAT_BUFFER_TEMPLATE, (9, 22, 27): SCAN_WRAPPER_TEMPLATE,
-                 (31, 57, 64, 85): FORMAT_STREAM_TEMPLATE, (12, 26): PRINT_TEMPLATE,
-                 (4,): OPEN_STREAM_TEMPLATE, (9, 18): CLOSE_STREAM_TEMPLATE,
-                 (8,): TELL_STREAM_TEMPLATE, (13,): STREAM_MODE_TEMPLATE,
-                 (4, 55): ALLOCATE_STREAM_TEMPLATE, (14, 51): TEXT_BYTE_TEMPLATE}
-    if data != templates[tuple(item.offset for item in bindings)]:
-        raise ValueError("Only the observed zero-addend scanner wrapper is qualified")
+    templates = {(23, 33): (FORMAT_BUFFER_TEMPLATE,), (9, 22, 27): (SCAN_WRAPPER_TEMPLATE,),
+                 (31, 57, 64, 85): (FORMAT_STREAM_TEMPLATE,), (12, 26): (PRINT_TEMPLATE,),
+                 (4,): (OPEN_STREAM_TEMPLATE, UNBUFFERED_BYTE_TEMPLATE),
+                 (9, 18): (CLOSE_STREAM_TEMPLATE,), (8,): (TELL_STREAM_TEMPLATE,),
+                 (13,): (STREAM_MODE_TEMPLATE,), (4, 55): (ALLOCATE_STREAM_TEMPLATE,),
+                 (14, 51): (TEXT_BYTE_TEMPLATE,), (10, 41, 79): (READ_BYTE_TEMPLATE,),
+                 (12, 34, 76, 120): (REFILL_STREAM_TEMPLATE,)}
+    if data not in templates[tuple(item.offset for item in bindings)]:
+        raise ValueError("Only observed zero-addend mixed instruction templates are qualified")
     return Mixed32Fragment(data, bindings)
 
 

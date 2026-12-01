@@ -28,6 +28,98 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/read_unbuffered_byte.asm": {
+        "source": "src/c/read_unbuffered_byte.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_read_unbuffered_byte_",
+        "profile": "watcom-9.01",
+        "size": 34,
+        "sha256": "9e9d7c7562b0ce520588b710d1010f896137d3515f2e58c3eb71c5fe56561dda",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 4,
+                "symbol": "lot7p_refill_stream_",
+                "define": "REFILL_STREAM",
+                "target_source": "src/game/refill_stream.asm"
+            }
+        ]
+    },
+    "src/game/read_stream_byte.asm": {
+        "source": "src/c/read_stream_byte.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_read_stream_byte_",
+        "profile": "watcom-9.01",
+        "size": 110,
+        "sha256": "55a1d137db9c8fa4a23a4a00b02cd430d1a39c7042890c8a05ee704abded1d7e",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 10,
+                "symbol": "lot7p_errno_address_",
+                "define": "ERRNO_ADDRESS",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 41,
+                "symbol": "lot7p_read_unbuffered_byte_",
+                "define": "READ_UNBUFFERED_BYTE",
+                "target_source": "src/game/read_unbuffered_byte.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 79,
+                "symbol": "lot7p_read_unbuffered_byte_",
+                "define": "READ_UNBUFFERED_BYTE",
+                "target_source": "src/game/read_unbuffered_byte.asm"
+            }
+        ]
+    },
+    "src/game/refill_stream.asm": {
+        "source": "src/c/refill_stream.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_refill_stream_",
+        "profile": "watcom-9.01",
+        "size": 159,
+        "sha256": "8ea6945983b35d1188819235e13136b2adeaa04bbcd5e609a574480096d95df7",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 12,
+                "symbol": "lot7p_allocate_stream_buffer_",
+                "define": "ALLOCATE_STREAM_BUFFER",
+                "target_source": "src/game/allocate_stream_buffer.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 34,
+                "symbol": "lot7p_flush_streams_with_flags_",
+                "define": "FLUSH_STREAMS_WITH_FLAGS",
+                "target_source": "src/game/flush_streams_with_flags.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 76,
+                "symbol": "lot7p_read_console_input_",
+                "define": "READ_CONSOLE_INPUT",
+                "target_source": "src/game/read_console_input.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 120,
+                "symbol": "lot7p_read_stream_handle_",
+                "define": "READ_STREAM_HANDLE",
+                "target_source": "src/game/read_stream_handle.asm"
+            }
+        ]
+    },
     "src/game/shared_library_2dcc0.asm": {
         "source": "src/c/ascii_lowercase.c",
         "symbol": "lot7p_ascii_lowercase_",

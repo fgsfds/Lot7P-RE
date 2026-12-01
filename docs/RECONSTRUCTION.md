@@ -2076,3 +2076,47 @@ it does not claim to count only reachable instructions or to exclude all padding
 All registered C sources and declared headers were checked byte for byte against
 the Git index, normalizing checkout-only line endings before a fresh full
 reference qualification and complete C-mode build.
+
+The unbuffered-byte, checked-byte, and refill routines now compile to their
+complete 34-, 110-, and 159-byte spans under Watcom 9.01. The unbuffered helper
+refills, decrements the count, advances the cursor, and returns the preceding
+unsigned byte or EOF. The checked reader preserves access-error errno 4,
+byte-width flags, wrapped count/sign tests, binary mode, CR consumption, and
+control-Z EOF. Refill preserves allocation, conditional output flush, console
+versus handle input, buffer capacity selection, and EOF/error transitions.
+All three matched their first C candidates without inline instructions or new
+register pragmas. Existing packed stream layout and compatible call signatures
+are retained.
+
+The strict binding profiles require the full zero-addend instruction templates
+and TARGET-frame call operands at 4 (unbuffered), 10/41/79 (checked), and
+12/34/76/120 (refill). The checked reader's external sequence is errno/read/read,
+with its last two declarations identical. Refill requires four ordered distinct
+externals. Offset four admits only the existing 10-byte opener and the new
+34-byte unbuffered template. Qualification independently resolves every call in
+all four editions and rejects loader writes intersecting these routines.
+Regression fixtures reject every template/fixup byte mutation, extra/reordered
+externals, and divergent repeated declarations. An independent bounded review
+accepted the C/ABI and OMF patch; fixture tests do not execute DOS stream I/O.
+
+All 182 reference qualifications, five fresh whole-image C-mode hashes, and
+112 NASM-enabled tests pass (one C integration skip; full C production acceptance
+runs separately). All 48 registered C sources and declared headers match Git's
+index and staged compiler evidence byte for byte. Final evidence is retained
+under ignored `work/stream-input-qualification/`, `work/stream-input-build/`,
+`work/stream-input-tests.log`, and `work/stream-input-instruction-audit/`.
+Forty routine entries and eight data entries contribute 5,716 C instruction
+bytes plus 27,176 C data bytes, totaling 32,892 bytes (2.290427% of complete
+output sizes). Campaigns contain 1,448 C instruction bytes and prologues 1,410.
+The refreshed listing audit records 902,612 assembly instruction bytes and
+500,560 unclassified bytes, giving **99.370712–99.594290%** remaining emitted
+instruction assembly. Explicit NOPs remain included; directive data/padding and
+unresolved forms remain unknown. Accepted C has zero handwritten inline
+instructions. Compiler jobs run windowlessly and serially; gameplay smoke is skipped.
+
+At 2026-12-01T13:07:32+01:00, the same dated anchors used above give
+about 18.7–152.7 continuous days remaining. Growth from 1,668 C instruction bytes at
+`6698ad4` (2026-12-01 11:06:55 +01:00) to 5,716 yields about 0.559 bytes/second;
+the earlier 1,516-to-1,656-byte interval remains 140 bytes in 1,316 seconds.
+This is a progress-rate extrapolation over the full instruction-byte uncertainty
+range, not a schedule guarantee.

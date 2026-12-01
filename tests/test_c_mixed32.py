@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import qualify_c
 from build_c import compile_replacements
 from omf_leaf import (extract_mixed_leaf, extract_leaf, mixed32_bindings,
-                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, PRINT_TEMPLATE, OPEN_STREAM_TEMPLATE, CLOSE_STREAM_TEMPLATE, TELL_STREAM_TEMPLATE, ALLOCATE_STREAM_TEMPLATE, STREAM_MODE_TEMPLATE, TEXT_BYTE_TEMPLATE, template_bytes)
+                      Mixed32Fragment, SCAN_WRAPPER_TEMPLATE, FORMAT_BUFFER_TEMPLATE, FORMAT_STREAM_TEMPLATE, PRINT_TEMPLATE, OPEN_STREAM_TEMPLATE, CLOSE_STREAM_TEMPLATE, TELL_STREAM_TEMPLATE, ALLOCATE_STREAM_TEMPLATE, STREAM_MODE_TEMPLATE, TEXT_BYTE_TEMPLATE, UNBUFFERED_BYTE_TEMPLATE, READ_BYTE_TEMPLATE, REFILL_STREAM_TEMPLATE, template_bytes)
 from test_c_abs32 import absolute
 from test_c_leaf_omf import record
 
@@ -27,6 +27,54 @@ def wrapper(code=SCAN_WRAPPER_TEMPLATE, fixup=FIXUP, symbols=("read_", "unread_"
 
 
 class MixedReferenceTests(unittest.TestCase):
+    def test_input_chain_exact_forms_and_rejected_mutations(self):
+        for code, sites, names, indices in (
+                (UNBUFFERED_BYTE_TEMPLATE, (4,), ("refill_",), (0,)),
+                (READ_BYTE_TEMPLATE, (10, 41, 79), ("errno_", "read_"), (0, 1, 1)),
+                (REFILL_STREAM_TEMPLATE, (12, 34, 76, 120),
+                 ("allocate_", "flush_", "console_", "handle_"), (0, 1, 2, 3))):
+            bindings = [dict(kind="rel32", offset=site, symbol=names[index],
+                             define="CALL%d" % index,
+                             target_source="src/game/call%d.asm" % index)
+                        for site, index in zip(sites, indices)]
+            fixup = b"".join(bytes((0xa4, site, 0x56, index+1))
+                             for site, index in zip(sites, indices))
+            blob = wrapper(code=code, fixup=fixup, symbols=names)
+            fragment = extract_mixed_leaf(blob, "convert_", bindings)
+            bound = fragment.bind({"CALL%d" % i: 400+i*100 for i in set(indices)})
+            for site, index in zip(sites, indices):
+                self.assertEqual(int.from_bytes(bound[site:site+4], "little", signed=True),
+                                 400+index*100-site-4)
+            with self.assertRaises(ValueError):
+                extract_leaf(blob, "convert_")
+            for i in range(len(fixup)):
+                changed = bytearray(fixup)
+                changed[i] ^= 1
+                with self.subTest(sites=sites, fixup=i), self.assertRaises(ValueError):
+                    extract_mixed_leaf(wrapper(code=code, fixup=bytes(changed), symbols=names),
+                                       "convert_", bindings)
+            for i in range(len(code)):
+                changed = bytearray(code)
+                changed[i] ^= 1
+                with self.subTest(sites=sites, code=i), self.assertRaises(ValueError):
+                    extract_mixed_leaf(wrapper(code=bytes(changed), fixup=fixup, symbols=names),
+                                       "convert_", bindings)
+            for externals in (names+("unused_",), names[::-1] if len(names)>1 else ()):
+                with self.subTest(sites=sites, externals=externals), self.assertRaises(ValueError):
+                    extract_mixed_leaf(wrapper(code=code, fixup=fixup, symbols=externals),
+                                       "convert_", bindings)
+            if sites == (10, 41, 79):
+                for key in ("symbol", "define", "target_source", "kind", "offset"):
+                    changed = [dict(item) for item in bindings]
+                    changed[2][key] = changed[2][key]+1 if key == "offset" else changed[2][key]+"x"
+                    with self.subTest(field=key), self.assertRaises(ValueError):
+                        mixed32_bindings(changed)
+                for key in ("symbol", "define"):
+                    changed = [dict(item) for item in bindings]
+                    changed[0][key] = changed[1][key]
+                    with self.subTest(alias=key), self.assertRaises(ValueError):
+                        mixed32_bindings(changed)
+
     def test_text_byte_repeated_external_and_rejected_changes(self):
         bindings = [dict(kind="rel32", offset=site, symbol="read_", define="READ",
                          target_source="src/game/read.asm") for site in (14, 51)]
