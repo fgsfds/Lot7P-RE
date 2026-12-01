@@ -2235,3 +2235,64 @@ about 17.0–152.5 continuous days remaining. The accepted 1,668 C instruction byt
 0.612 bytes/second. The earlier `8f2be69` to `35806f2` interval remains
 140 bytes in 1,316 seconds. The estimate uses those measured rates and the full
 instruction-byte uncertainty range; future compiler cases can change it.
+
+The complete 346-byte stream item writer now qualifies in C. It preserves the
+wrapping size/count product and zero-product return before division, access
+errors, saved status bits, direct-write rounding, buffered copying and flushing,
+short-write errors, text-byte output, temporary buffering mode, and final item
+count. The original advances attempted binary chunks before checking the error
+flag; the C retains that behavior and returns zero on a new stream error.
+All byte-width flag accesses and full-width saved-status restoration match.
+
+The setup-order blocker is resolved by three empty register identities. The
+cursor identity returns EDI and conservatively invalidates ESI. A volatile local
+saves the original size; the EDX size identity then conservatively invalidates
+ESI before the count identity returns its value in ESI and invalidates the old
+EBX alias. The compiler emits the original cursor move, size store, and count
+move in that order. The declarations contain no instructions, fabricated values,
+or real calls. The volatile local retains the original single size store and
+final size read. No compiler flag changes or postcompile instruction shuffling
+were used. Independent C/ABI review accepted the complete source and contracts.
+
+The writer's strict OMF profile pins CODE payloads of 173, 171, and 2 bytes at
+0, 173, and 344. It requires two external batches of three and the complete
+zero-addend instruction template. Global call operands are
+22/66/138/147/191/221/275/309, with external order
+errno/allocate/write/errno/copy/flush/text/flush. Repeated errno and flush
+declarations must agree; all six distinct helpers have unique symbols,
+definitions, and canonical source paths. FIXUPP payloads are
+`A4 16 56 01 A4 42 56 02 A4 8A 56 03 A4 93 56 01` and
+`A4 12 56 04 A4 30 56 05 A4 66 56 06 A4 88 56 05`.
+The final `5E C3` tail has no relocations; a FIXUPP there is rejected.
+Existing public, group, segment, contiguity, addend, and single-record guards
+remain. Qualification independently resolves all eight targets in every edition,
+including the previously qualified communications-based copy address.
+Regression cases mutate every code and fixup byte, record boundaries/order,
+external batches, repeated identities, helper aliases, and the unrelocated tail.
+Independent object/verifier review accepted the profile. Synthetic OMF tests
+exercise parsing and rejection, not DOS behavior.
+
+All 194 fresh reference qualifications, five complete C-mode image hashes, and
+127 NASM-enabled tests pass (one C integration skip, with complete C production
+acceptance run separately). All 51 registered C sources and declared headers
+match the index and staged compiler evidence byte for byte. Final evidence is
+retained under ignored `work/item-writer-final-qualification/`,
+`work/item-writer-final-build/`, `work/block-writer-tests.log`, and
+`work/item-writer-final-instruction-audit/`. The exact research candidate and
+full template are in `work/block-write-saved-size-probe/`.
+Forty-three routine entries and eight data entries contribute 8,844 C instruction
+bytes plus 27,176 C data bytes: 36,020 bytes, or 2.508245% of complete file sizes.
+Campaigns contain 2,230 C instruction bytes and prologues contain 2,192.
+The refreshed listing audit records 899,484 known assembly instruction bytes and
+500,560 unclassified bytes, bounding remaining emitted instruction assembly at
+**99.026343–99.372271%** across all five files. Explicit NOPs remain counted and
+unknown directive bytes remain bounded; accepted C has zero handwritten inline
+instruction bytes. Compiler jobs ran windowlessly and serially with each own
+DOSBox process exited before the next. Gameplay smoke was skipped.
+
+At 2026-12-01T13:58:29+01:00, dated progress-rate extrapolation gives
+about 14.9–152.3 continuous days remaining. Growth from 1,668 C instruction bytes at
+`6698ad4` (2026-12-01 11:06:55 +01:00) to 8,844 yields about 0.697
+bytes/second. The earlier `8f2be69` to `35806f2` interval remains 140 bytes in
+1,316 seconds. The estimate uses these real dated checkpoints and the complete
+instruction-byte uncertainty range; future compiler cases can change the rate.

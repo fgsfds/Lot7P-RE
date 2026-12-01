@@ -111,6 +111,8 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
 
 
 MIXED_ASSEMBLY_TARGETS = {
+    "src/game/write_handle.asm": "lot7p_write_handle_",
+    "src/game/shared_library_2e64e.asm": "lot7p_write_text_byte_",
     "src/game/copy_bytes.asm": "lot7p_copy_bytes_",
     "src/game/raw_write_handle.asm": "lot7p_raw_write_handle_",
     "src/game/seek_handle.asm": "lot7p_seek_handle_",

@@ -133,6 +133,15 @@ def mixed32_bindings(records):
     bindings = tuple(Mixed32Binding(kinds[item.offset], item.offset, item.symbol,
                                     item.define, item.target_source) for item in base)
     operands = [(item.kind, item.offset) for item in bindings]
+    repeated_item_write = operands == [('rel32', site) for site in (22, 66, 138, 147, 191, 221, 275, 309)]
+    if repeated_item_write:
+        identities = [(item.symbol, item.define, item.target_source) for item in bindings]
+        unique = (0, 1, 2, 4, 5, 6)
+        if (identities[0] != identities[3] or identities[5] != identities[7] or
+                any(len({getattr(bindings[i], key) for i in unique}) != 6
+                    for key in ("symbol", "define", "target_source"))):
+            raise ValueError("Item writer requires errno/allocate/write/errno/copy/flush/text/flush")
+        return bindings
     repeated_text_call = operands == [('rel32', 14), ('rel32', 51)]
     if repeated_text_call:
         if len({(item.symbol, item.define, item.target_source) for item in bindings}) != 1:
@@ -285,8 +294,11 @@ FLUSH_STREAM_TEMPLATE = bytes.fromhex("5351525689c131f6f6400c027515e800000000c70
 
 READ_ITEMS_TEMPLATE = bytes.fromhex("56575589e583ec045052f6410c017516e800000000c7000400000031c080490c20e9dd0000000fafda85db750789d8e9cf00000083790800750789c8e800000000c745fc00000000f6410c400f848c00000089de8379040074228b790439f7760289f78b45f8017dfc89fb8b1129fee8000000000139017df829790485f60f84770000003b71147306f6410d04743f89f3f6410d04750d81fe00020000760580e7fe30db8b55f88b4110e80000000083f8ff750680490c20eb4185c0750680490c10eb370145f80145fc29c6eb8689c8e80000000085c07422e976ffffff8b75f88d141e89c8e8000000008806f6410c30750846ff45fc39d675e98b45fc31d2f775f489ec5d5f5ec3")
 
+WRITE_ITEMS_TEMPLATE = bytes.fromhex("56575589e583ec1089c78955f089def6410c027516e800000000c7000400000031c080490c20e9290100000faff285f6750789f0e91b01000083790800750789c8e8000000008b410cc745f80000000083e03080610ccf8945f4f6410c400f84930000008975fc83790400753d8b45fc3b4114723589c66681e600fe85f6750289c689fa89f38b4110e80000000039f07411e800000000c7000c00000080490c20eb3e83feff7539ebf38b71142b71043b75fc76038b75fc89fa89f38b01e800000000013101710480490d108b41043b41147406f6410d04740789c8e8000000000175f801f72975fc744ef6410c200f8472ffffffeb4231dbf6410d04740d80610dfbbb0100000080490d0131c089ca8a07e80000000047f6410c307508ff45f83b75f875e685db740f80610dfe89c880490d04e800000000f6410c207407c745f8000000008b45f431d209410c8b45f8f775f089ec5d5f5ec3")
+
 # Observed Watcom 9.01 records: CODE offset, payload size, declared externals.
 SPLIT_MIXED_LAYOUTS = {
+    (22, 66, 138, 147, 191, 221, 275, 309): ((0, 173, 3), (173, 171, 6), (344, 2, 6)),
     (17, 61, 112, 171, 209, 231): ((0, 175, 4), (175, 90, 6)),
 }
 
@@ -302,7 +314,8 @@ def extract_mixed_leaf(blob, symbol, declarations):
                  (14, 51): (TEXT_BYTE_TEMPLATE,), (10, 41, 79): (READ_BYTE_TEMPLATE,),
                  (12, 34, 76, 120): (REFILL_STREAM_TEMPLATE,),
                  (15, 71, 81, 137): (FLUSH_STREAM_TEMPLATE,),
-                 (17, 61, 112, 171, 209, 231): (READ_ITEMS_TEMPLATE,)}
+                 (17, 61, 112, 171, 209, 231): (READ_ITEMS_TEMPLATE,),
+                 (22, 66, 138, 147, 191, 221, 275, 309): (WRITE_ITEMS_TEMPLATE,)}
     if data not in templates[tuple(item.offset for item in bindings)]:
         raise ValueError("Only observed zero-addend mixed instruction templates are qualified")
     return Mixed32Fragment(data, bindings)

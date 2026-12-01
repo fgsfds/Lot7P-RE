@@ -28,6 +28,74 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/write_stream_items.asm": {
+        "source": "src/c/write_stream_items.c",
+        "headers": [
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_write_stream_items_",
+        "profile": "watcom-9.01",
+        "size": 346,
+        "sha256": "886f7e1470c71a8f277b56c7ba8296200f709556ab511bc84e829907fd58770f",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 22,
+                "symbol": "lot7p_errno_address_",
+                "define": "ERRNO_ADDRESS",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 66,
+                "symbol": "lot7p_allocate_stream_buffer_",
+                "define": "ALLOCATE_STREAM_BUFFER",
+                "target_source": "src/game/allocate_stream_buffer.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 138,
+                "symbol": "lot7p_write_handle_",
+                "define": "WRITE_HANDLE",
+                "target_source": "src/game/write_handle.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 147,
+                "symbol": "lot7p_errno_address_",
+                "define": "ERRNO_ADDRESS",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 191,
+                "symbol": "lot7p_copy_bytes_",
+                "define": "COPY_BYTES",
+                "target_source": "src/game/copy_bytes.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 221,
+                "symbol": "lot7p_flush_stream_",
+                "define": "FLUSH_STREAM",
+                "target_source": "src/game/flush_stream.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 275,
+                "symbol": "lot7p_write_text_byte_",
+                "define": "WRITE_TEXT_BYTE",
+                "target_source": "src/game/shared_library_2e64e.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 309,
+                "symbol": "lot7p_flush_stream_",
+                "define": "FLUSH_STREAM",
+                "target_source": "src/game/flush_stream.asm"
+            }
+        ]
+    },
     "src/game/read_stream_items.asm": {
         "source": "src/c/read_stream_items.c",
         "headers": [
