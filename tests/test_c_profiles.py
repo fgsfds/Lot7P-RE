@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from build_c import (compiler_profile, stage_compiler, compile_replacements, FLAGS, LEGACY_FLAGS, LEGACY_386_FLAGS, LEGACY_FRAME_FLAGS,
+from build_c import (compiler_profile, stage_compiler, compile_replacements, FLAGS, LEGACY_FLAGS, LEGACY_386_FLAGS, LEGACY_FRAME_FLAGS, LEGACY_486_FRAME_FLAGS,
                      TOOL_HASHES, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_386_FLAGS, RUNTIME_LOOP_FLAGS, RUNTIME_TOOL_HASHES)
 
 
@@ -152,6 +152,22 @@ class CompilerProfileTests(unittest.TestCase):
         self.assertEqual(tools, same_tools)
         with self.assertRaisesRegex(ValueError, "wcc386-95b"):
             compiler_profile("watcom-9.5b-386", self.default)
+
+    def test_486_frame_profile_pins_tools_and_keeps_386_profile_unchanged(self):
+        compiler,flags,tools=compiler_profile('watcom-9.5b-frame',self.default,self.legacy)
+        self.assertEqual(compiler,self.legacy)
+        self.assertEqual(flags,('-4r','-mf','-s','-ot','-or','-of+'))
+        self.assertEqual(flags,LEGACY_486_FRAME_FLAGS)
+        self.assertEqual(tools,LEGACY_TOOL_HASHES)
+        self.assertEqual(compiler_profile('watcom-9.5b-386-frame',self.default,self.legacy)[1],LEGACY_FRAME_FLAGS)
+        for path in (self.legacy,self.legacy.with_name('dos4gw.exe')):
+            original=path.read_bytes();path.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'tool identity'):compiler_profile('watcom-9.5b-frame',self.default,self.legacy)
+            path.write_bytes(original)
+        with patch('build_c.subprocess.run') as run,self.assertRaisesRegex(ValueError,'wcc386-95b'):
+            compile_replacements(self.default,self.root/'dosbox.exe',self.root/'486-frame-jobs',{'leaf.asm':{'profile':'watcom-9.5b-frame'}})
+        run.assert_not_called()
+        self.assertFalse((self.root/'486-frame-jobs').exists())
 
     def test_frame_profile_is_explicit_isolated_and_pins_both_legacy_tools(self):
         compiler,flags,tools=compiler_profile('watcom-9.5b-386-frame',self.default,self.legacy)

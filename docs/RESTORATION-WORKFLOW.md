@@ -916,3 +916,21 @@ Qualify both complete setter bodies and their distinct named entries against
 unique unsliced manifest placements. Reuse the independent full DATA anchor
 for slot identity. All sixteen original complete spans, calls and LE tuples
 must pass, followed by the fresh five-image isolated build and instruction audit.
+
+## 486 target with a forced frame and complete startup callback
+
+The additional watcom-9.5b-frame profile uses the same pinned frontend/DOS4GW
+with -4r -mf -s -ot -or -of+. The seven previous profiles retain their flags.
+The 386-target startup probe used MOVZX and emitted 88 entry/alignment bytes;
+the 486 target recovers the original XOR/byte-load and AND sequences, giving
+all 92 original bytes. Validate its complete 30-record,105-byte CODE module:
+two EXTDEF records split 7/1, LEDATA contexts70/35, eight fixups and publics0/96.
+Four alignment and nine companion bytes are unplaced and earn no attribution.
+
+The wrapper treats configure results as unsigned bytes in AL, masks upper bits
+before returning errors, passes the exact CODE callback to the accepted installer,
+and clears its volatile state only on success. Full initialized DATA and note
+initializer/BSS anchors fix all four globals; complete36/40/300/56-byte CODE
+hashes and unique unsliced canonical placements fix the callback and callees.
+All five LE tuples and three calls must match in all four editions, followed
+by fresh eight-profile qualification, isolated whole-image builds and audit.

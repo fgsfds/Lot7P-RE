@@ -1039,6 +1039,88 @@ def voice_callback_setter_target(blob,manifest,version,name,source='set_voice_ca
     require_no_intersecting_fixups(pages,target,40)
     return target
 
+
+VOICE_STARTUP_CODE_ANCHORS = {('retail-1.00', 'LAART000.DAT'): {'voice_support_35c70': [220272,
+                                                           36,
+                                                           '0c29ac24102bdc7294ca5d07faa741950726c91a198c92414978dbcbe163ea56'],
+                                   'voice_support_35c94': [220308,
+                                                           40,
+                                                           '6b1c274c7aad6347b49e2b88668fc2274286487766610d517af5a1c7654d6bb2'],
+                                   'voice_support_35ee4': [220900,
+                                                           300,
+                                                           'b4400c90babbf666dc7aca8e4600f8f106e03f3009d843dd9ed28f28c1bdec22'],
+                                   'voice_support_355dc': [218588,
+                                                           56,
+                                                           '69ab10bc87232d20539542f5431c117f9d890391dadc0b52405efcb665a39cf9']},
+ ('retail-1.00', 'LTART000.DAT'): {'voice_support_35c70': [188240,
+                                                           36,
+                                                           '5da55c32e57aff76d3c66f961389181ae751d8ce9378cf487feecb18799096a0'],
+                                   'voice_support_35c94': [188276,
+                                                           40,
+                                                           '96708e67a8a1ac5c4215f819049f2ad668da7786a79a8fff8157a416a6559a3a'],
+                                   'voice_support_35ee4': [188868,
+                                                           300,
+                                                           '65c8b46477bac512b315ace81281ce3fddbd104c38ad79c357530b63c17331c9'],
+                                   'voice_support_355dc': [186556,
+                                                           56,
+                                                           'bb4cdadb307fdb9908b9c9c0337217220cfc056a918edf18c05b2edee18b3984']},
+ ('patched-1994-11-04', 'LAART000.DAT'): {'voice_support_35c70': [219968,
+                                                                  36,
+                                                                  '1b933ae673e1038a737c791ecf2ce6bd0bbce3801f823310e21999bf65119670'],
+                                          'voice_support_35c94': [220004,
+                                                                  40,
+                                                                  '93b138013d3b49745f91c212a0ceb419ff0f25a932a135d78bf880eb692af9b7'],
+                                          'voice_support_35ee4': [220596,
+                                                                  300,
+                                                                  '437b478d007bbdf15413204dcfdc454128620c44debfcc86673ea9ac10d70602'],
+                                          'voice_support_355dc': [218284,
+                                                                  56,
+                                                                  'ef7ead1aea845d1307998db12a0e75b038f752976213b3d7b841bebe75f1ae79']},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'voice_support_35c70': [188208,
+                                                                  36,
+                                                                  '06cc9a17d9c62fe476a6f4800f763d462b05b862106637a82713afab8fcfab95'],
+                                          'voice_support_35c94': [188244,
+                                                                  40,
+                                                                  'ff9835843adf10c6275f7a86e595ba6b17734e0f5855d928c1783f5a7cb0d37e'],
+                                          'voice_support_35ee4': [188836,
+                                                                  300,
+                                                                  '97e948930bc5724cc7f094bf987ab2999786678c9d736027059ebb76daedc825'],
+                                          'voice_support_355dc': [186524,
+                                                                  56,
+                                                                  'd3ac3da47996639862e1cfba90f585c08322121db7eed70998f7dae339b63612']}}
+
+def voice_startup_targets(blob,manifest,version,name):
+    """Resolve startup state and complete foreign CODE entries independently."""
+    if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
+        raise ValueError('Voice startup requires a pinned reference')
+    layout,pages,data_at=parse(blob)
+    base=voice_initializer_targets(blob,manifest,version,name)['STATE_32FC']-88
+    note=music_note_record_base(blob,version,name)
+    targets={'STATE_36EC':base+(1096 if name=='LAART000.DAT' else 1084),
+             'STATE_336C':base+200,'STATE_F5DA9':note+621,'STATE_F5DAA':note+622}
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    for symbol,width in [('STATE_36EC',1),('STATE_336C',4),('STATE_F5DA9',1),('STATE_F5DAA',1)]:
+        target=targets[symbol]
+        if target<0 or target+width>layout.data_size or (symbol in ('STATE_36EC','STATE_336C') and (target+width>stored or target>0xffff)) or (symbol in ('STATE_F5DA9','STATE_F5DAA') and target<stored):
+            raise ValueError('Voice startup field outside its independent DATA/BSS bounds')
+        require_no_intersecting_fixups(pages,layout.code_pages*4096+target,width)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if len(images)!=1:raise ValueError('Missing unique voice startup image')
+    aliases={'voice_support_35c70':'FUNCTION_35C70','voice_support_35c94':'FUNCTION_35C94',
+             'voice_support_35ee4':'CODE_35EE4','voice_support_355dc':'FUNCTION_355DC'}
+    for source,(start,size,sha) in VOICE_STARTUP_CODE_ANCHORS[version,name].items():
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']=='src/game/'+source+'.asm']
+        if len(rows)!=1:raise ValueError('Missing unique complete startup CODE anchor')
+        piece,assembly=rows[0]
+        if (not 0<=start<=min(layout.code_size,len(blob)-data_at)-size
+                or piece['start']!=0 or piece['size']!=size or assembly['size']!=size or piece['offset']!=data_at+start
+                or hashlib.sha256(blob[data_at+start:data_at+start+size]).hexdigest()!=sha):
+            raise ValueError('Complete startup CODE anchor or entry differs')
+        targets[aliases[source]]=start
+    if set(targets)!=set(('STATE_36EC','STATE_336C','STATE_F5DA9','STATE_F5DAA',*aliases.values())):
+        raise ValueError('Incomplete startup CODE roles')
+    return targets
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -1052,7 +1134,29 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     validator_state=None
     voice_init_state=None
     callback_setter=None
+    voice_startup_state=None
     for binding in fragment.bindings:
+        if row.get('source')=='voice_support_35cbc':
+            from omf_leaf import VOICE_STARTUP_BINDINGS
+            if fragment.bindings!=VOICE_STARTUP_BINDINGS:raise ValueError('Wrong voice startup roles')
+            if voice_startup_state is None:
+                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                voice_startup_state=voice_startup_targets(blob,manifest,version,name)
+            target=voice_startup_state[binding.define]
+            if binding.kind=='abs32':
+                code=binding.define=='CODE_35EE4';obj=1 if code else 2;width=2 if binding.define in ('STATE_36EC','STATE_336C') else 4
+                if code:
+                    if target!=start+552:raise ValueError('Startup callback selects a different CODE entry')
+                elif edition.get('values',{}).get(binding.define)!=target:
+                    raise ValueError('Voice startup data differs from independent anchors')
+                if binding.define in defines and defines[binding.define]!=target:raise ValueError('Wrong startup absolute target')
+                defines[binding.define]=target;expected[binding.offset]=(obj,target,width)
+                fields.append(dict(symbol=binding.define,target=obj,width=width,delta=552 if code else None,sites=[binding.offset]))
+                absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=obj,target_offset=target,record_width=width))
+            else:
+                if defines.get(binding.define)!=target-start:raise ValueError('Wrong startup call destination')
+                relative_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,code_offset=target))
+            continue
         if row.get('source') in ('voice_support_355dc','voice_support_35614','voice_support_3564c','voice_support_35684'):
             from omf_leaf import VOICE_INSTALLER_BINDINGS
             role=row['source'].removeprefix('voice_support_')

@@ -281,7 +281,7 @@ priority-one entry is selected by runtime_platform_376e0. That walker marks a
 record before calling it. Locating the constructor is evidence toward the bound,
 not a completed proof of the count contract or callback parameter signatures.
 
-Three bounded probes under pinned watcom-9.5b-386-frame emit 208, 212 and 240
+Three 386-target probes under pinned watcom-9.5b-386-frame emit 208, 212 and 240
 entry/alignment bytes, each followed by a nine-byte unplaced companion. The
 first differs at +6: it loads the record pointer into EBX before the active/flag
 stores, uses immediate byte stores and scales the inner index with IMUL. Empty
@@ -294,7 +294,18 @@ into ESI and expands addressing into extra LEAs. Its larger loop also requires
 a near backward branch. All three raw objects remain unqualified: the strict
 extractor rejects undeclared externals and no production binder was changed.
 
-Stop source permutations. The next experiment needs compiler or preserved-source
+The separately accepted startup callback now supplies new compiler evidence:
+-4r with the same forced-frame/optimization options recovers its byte loads and
+casts exactly. One separately budgeted retry of initializer candidate1 with
+these 486 flags emits 224 entry/alignment bytes plus 9 companion bytes. Its first
+mismatch remains +6, an extra PUSH ESI; it allocates record/index to ECX/ESI and
+retains immediate flag stores. This retry is diagnostic and unqualified.
+The next bounded hypothesis is candidate2's already-tested AH/DL/ECX initial
+constraints under the now-qualified 486 frame profile, after confirming the
+bounded-count and callback contracts. Permit one probe of that combination.
+
+Stop further permutations outside that named hypothesis. Additional experiments
+need compiler or preserved-source
 evidence for the original EAX-record/EBX-subindex/EDX-address allocation and its
 LEA/add/SIB scaling instead of IMUL or extra LEAs, plus independent confirmation
 of the bounded count and callback contracts. All four complete assembly spans

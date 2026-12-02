@@ -161,6 +161,9 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands==[(b.kind,b.offset) for b in VOICE_STARTUP_BINDINGS]:
+        if bindings!=VOICE_STARTUP_BINDINGS:raise ValueError("Wrong voice startup declarations")
+        return bindings
     if operands==[(b.kind,b.offset) for b in PATCH_VALIDATOR_BINDINGS]:
         if bindings!=PATCH_VALIDATOR_BINDINGS:raise ValueError("Wrong validator declarations")
         return bindings
@@ -665,6 +668,32 @@ PATCH_VALIDATOR_BINDINGS=(
 
 
 
+
+VOICE_STARTUP_PUBLIC='lot7p_voice_support_35cbc_'
+VOICE_STARTUP_TEMPLATE=bytes.fromhex('5589e5c605000000000131c0a000000000e80000000084c0740925ff00000089ec5dc331c0a000000000e80000000084c0740925ff00000089ec5dc3b800000000e80000000085c07409b80800000089ec5dc3a30000000089ec5dc3')
+VOICE_STARTUP_BINDINGS=(
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 5, 'symbol': '_lot7p_voice_startup_active', 'define': 'STATE_36EC', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 13, 'symbol': '_lot7p_voice_selector_first', 'define': 'STATE_F5DA9', 'target_source': 'src/game/music_operation_316d0.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 18, 'symbol': 'lot7p_voice_configure_first_', 'define': 'FUNCTION_35C70', 'target_source': 'src/game/voice_support_35c70.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 38, 'symbol': '_lot7p_voice_selector_second', 'define': 'STATE_F5DAA', 'target_source': 'src/game/music_operation_316d0.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 43, 'symbol': 'lot7p_voice_configure_second_', 'define': 'FUNCTION_35C94', 'target_source': 'src/game/voice_support_35c94.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 61, 'symbol': 'lot7p_voice_startup_callback_', 'define': 'CODE_35EE4', 'target_source': 'src/game/voice_support_35ee4.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 66, 'symbol': 'lot7p_voice_support_355dc_', 'define': 'FUNCTION_355DC', 'target_source': 'src/game/voice_support_355dc.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 84, 'symbol': '_lot7p_voice_startup_state', 'define': 'STATE_336C', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm'}),
+)
+
+def voice_startup_record_shape():
+    shape=fade_record_shape(VOICE_STARTUP_PUBLIC,VOICE_STARTUP_BINDINGS[0].symbol)
+    shape[8]=(0x99,bytes.fromhex('6969000000070201'))
+    symbols=[b.symbol for b in VOICE_STARTUP_BINDINGS]
+    shape[20]=(0x8c,b''.join(bytes([len(x)])+x.encode('ascii')+b'\0' for x in symbols[:7]))
+    def fixes(group,base):return (0x9d,b''.join(bytes([0xe4 if b.kind=='abs32' else 0xa4,b.offset-base,0x16,2,symbols.index(b.symbol)+1]) for b in group))
+    shape[21]=(0xa1,b'\1'+bytes(4)+VOICE_STARTUP_TEMPLATE[:70]);shape[22]=fixes(VOICE_STARTUP_BINDINGS[:7],0)
+    shape[23:23]=[(0x8c,bytes([len(symbols[7])])+symbols[7].encode('ascii')+b'\0'),(0xa1,b'\1'+(70).to_bytes(4,'little')+VOICE_STARTUP_TEMPLATE[70:]+bytes.fromhex('8d442000')+VOICE_PAIR_END_CODE),fixes(VOICE_STARTUP_BINDINGS[7:],70)]
+    name=b'lot7p_voice_startup_end_'
+    shape[26]=(0x91,shape[26][1]+bytes([len(name)])+name+(96).to_bytes(4,'little')+b'\0')
+    return shape
+
 VOICE_INSTALLER_TEMPLATES={
     '355dc':bytes.fromhex('5589e5535289c389c2b800000000e80000000085c07417b80000000089dae80000000085c07407b808000000eb0231c08d65f85a5b5dc390'),
     '35614':bytes.fromhex('5589e5535289c389c2b800000000e80000000085c07417b80000000089dae80000000085c07407b808000000eb0231c08d65f85a5b5dc390'),
@@ -1031,6 +1060,10 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if bindings==VOICE_STARTUP_BINDINGS:
+        if symbol!=VOICE_STARTUP_PUBLIC:raise ValueError("Wrong voice startup public")
+        check_legacy_flat_records(blob,voice_startup_record_shape())
+        return Mixed32Fragment(VOICE_STARTUP_TEMPLATE,bindings)
     for role,canonical in VOICE_INSTALLER_BINDINGS.items():
         if bindings==canonical:
             if symbol!='lot7p_voice_support_'+role+'_':raise ValueError('Wrong voice installer public')

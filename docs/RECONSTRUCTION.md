@@ -4770,3 +4770,61 @@ at 2026-12-02T03:00:34+01:00 give 1.450077 bytes/sec, including all probes,
 ABI review, tests and gates. Conservative rate is min(latest,140/1316),
 0.106383 bytes/sec. Known ASM is the lower numerator and known ASM plus
 unclassified bytes the upper. These remain uncertain whole-goal estimates.
+
+
+The complete 92-byte voice_support_35cbc startup callback is now C in all four
+images. Its first 386-frame probe emits 88 entry/alignment bytes and uses MOVZX
+for byte loads and casts. The same source with -4r -mf -s -ot -or -of+ emits the
+original XOR/byte-load and AND sequences and matches all 92 original bytes. A
+new explicit watcom-9.5b-frame profile pins those flags to the existing 95b
+frontend and DOS4GW hashes; all seven prior profiles keep their exact flags.
+The probe's temporary profile override is replaced by this named production
+profile before fresh acceptance.
+
+The raw module has 30 records/five SEGDEFs,105 CODE bytes, two EXTDEFs split 7/1,
+LEDATA payloads 70/35 and eight exact fixups. Both publics are pinned at 0/96.
+Only the complete 92-byte original routine is placed. The four-byte alignment
+sequence and nine-byte forced-frame companion are unplaced. The C wrapper
+zero-extends each selector, interprets configure results as unsigned bytes in
+AL, returns their zero-extended error byte, maps installer failure to 8, and
+clears the volatile startup state only on success. Review confirms a poisoned
+upper EAX cannot leak into the returned byte error. The installer declaration
+matches the accepted C definition, and the 300-byte callback uses its unsigned
+EAX input and integer result as declared.
+
+All globals come from independent complete DATA/BSS anchors: the prior full
+voice DATA block fixes state at +200 and active byte at +1096 for campaigns or
++1084 for prologues; the full note initializer fixes selectors at base+621/+622.
+Bounds, target-record widths and all intersecting loader writes are checked.
+Complete 36/40/300/56-byte code hashes and unique unsliced manifest placements
+independently fix the two configure entries, callback and installer. The CODE
+callback is distinct from DATA operands. Review independently checks raw OMF,
+all four image contexts and wrong-entry/byte-poison counterexamples.
+
+Fresh acceptance passes 430 qualifications, 110 C/header/object snapshots and
+the isolated source-only build's five full pinned SHA-256s without originals,
+verifier or LE parser. All eight compiler profiles are checked. The NASM-enabled
+suite runs 373 tests with one optional C integration skip covered by the separate
+C build. Seven added tests cover the new profile's tool identities/isolation,
+full fixed object records and malformed membership/declarations, exact CODE/DATA
+roles, every byte of complete code anchors, unsliced canonical placements,
+bounds and intersecting DATA/BSS loader writes. Placement fixtures stub accepted
+DATA/note helpers; actual-image checks cover those full contexts separately.
+DOSBox Staging compiler jobs are serialized/windowless and reaped before the
+next launch. Gameplay smoke remains skipped as requested.
+
+There are 102 code-span and eight data registrations. Campaigns use 7,018 C
+instruction bytes each and prologues 6,980. Total verified C is 27,996 instruction
+plus 27,176 data bytes, 55,172 (3.841890% of 1,436,064 file bytes).
+Known ASM is 880,364 instruction bytes and 500,528 bytes remain unclassified.
+The fresh audit bounds remaining ASM including inline and launcher at
+96.917962% to 98.012901%. Handwritten C inline instruction bytes remain zero.
+
+At 2026-12-02T03:35:25+01:00, whole-goal extrapolation is 23.0 to 150.2 continuous
+work days, versus 22.7 to 150.3 at 2026-12-02T03:11:25+01:00. Broad rate is
+(27,996-1,668) placed bytes over elapsed time since 6698ad4 at
+2026-12-01T11:06:55+01:00, 0.443905 bytes/sec. The latest 368 bytes since 5a59e1e
+at 2026-12-02T03:11:26+01:00 give 0.255733 bytes/sec, including the larger
+initializer research, profile investigation, review and all gates. Conservative
+rate is min(latest,140/1316)=0.106383 bytes/sec. Known ASM is the lower numerator
+and known ASM plus unclassified bytes the upper. These remain uncertain estimates.
