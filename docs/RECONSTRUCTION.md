@@ -4446,3 +4446,63 @@ including the probe, multi-public verifier review, preflight, tests and complete
 acceptance. The conservative rate is min(latest,140/1316)=0.106383 bytes/sec.
 Known ASM supplies the lower numerator and known ASM plus unclassified bytes
 the upper. These are uncertain extrapolations for the entire goal.
+
+
+The complete 61-byte handle_length and 28-byte patch_file_seek wrappers are now C.
+Three initial length diagnostics emitted 63 bytes with extra copies around the
+restore call or a merged result return. The first patch wrapper diagnostic
+matched 28 bytes, but independent review found both candidates used a signed
+seek declaration incompatible with three existing C callers' unsigned interface.
+Those sources and the first patch acceptance run were not publishable evidence.
+
+The corrected patch source uses unsigned long seek(int,unsigned long,int),
+converts displacement to unsigned and interprets returned bits as signed only
+for the error test. Width/bit-pattern checks pin that conversion. It again
+matches all 28 bytes with the existing forced-frame profile. This concrete new
+ABI evidence justified one additional bounded length probe with unsigned
+positions, an explicit -1 early exit and a pinned signed result conversion. It
+matches all 61 bytes under the existing Watcom 9.01 profile without any register
+identities. The temporary length blocker is resolved and removed from attempts.
+
+Independent review accepted the corrected interfaces across all five C callers.
+Length returns immediately if the first seek fails. Otherwise it always attempts
+the restore, even if the end seek failed, ignores the restore result and returns
+the saved end bits. This retains original errno/side-effect ordering. Patch seek
+maps a signed-negative result to 16 and all others to 0. The primitive's actual
+register contract permits EAX/EBX/EDX changes and preserves ECX/ESI/EDI/EBP.
+Both C routines restore all required caller registers; the primitive stays ASM.
+
+Patch seek's full 27-record/five-segment 37-byte module is pinned before extracting
+its complete 28-byte entry. The companion at 28 emits nine bytes and is neither
+placed nor attributed; it supplies the original one-byte alignment. The only
+FLAT call operand is 4. Length's 23-record/five-segment module pins all 61 bytes,
+its public and three TARGET calls at 15/36/49 with one repeated canonical external.
+Eight new tests cover every fixed record byte, complete binding declarations,
+wrong publics, segment/extents, missing/duplicate/extra records, fixups and addends.
+The corrected-source gates were run fresh after the original job terminated;
+all owned compiler/DOSBox processes were reaped before another was launched.
+
+All 382 fresh qualifications and 98 C/header/object snapshots pass. The minimal
+current-source C build matches all five pinned full hashes without originals,
+verifier or LE parser and uses the same seven profiles. The NASM-enabled suite
+runs 336 tests with one optional C integration skip, covered by the separate C
+build. The 2,658-invocation instruction audit verifies every placement and hash.
+Production has 90 code-span and eight data registrations. Across all five images
+there are 24,716 C instruction bytes and 27,176 data bytes, 51,892 total
+(3.613488% of 1,436,064 file bytes). Campaigns use 6,198 C instruction
+bytes each and prologues 6,160. Known remaining ASM is 883,628 instruction bytes,
+with 500,544 bytes unclassified as code/data/padding. Remaining assembly including
+inline and launcher is bounded by 97.279004% to 98.245709%; handwritten
+C inline instruction bytes remain zero. Gameplay smoke tests were skipped;
+DOSBox Staging compiler jobs were windowless and serialized.
+
+At 2026-12-02T01:53:14+01:00, whole-goal extrapolation is 23.6 to 150.6 continuous
+work days, versus 23.4 to 150.6 at 2026-12-02T01:32:17+01:00. The broad rate is
+(24,716-1,668) placed instruction bytes over actual elapsed seconds since 6698ad4
+at 2026-12-01T11:06:55+01:00, 0.433404 bytes/sec. The latest 356 placed
+bytes since cfb0fd3 at 2026-12-02T01:32:18+01:00 give 0.283439 bytes/sec,
+including all failed probes, ABI review/correction and the discarded first gate,
+then complete final-source acceptance. The conservative rate is the smaller of
+that and 140/1316, 0.106383 bytes/sec. Known ASM supplies the lower numerator;
+known ASM plus unclassified bytes supplies the upper. These remain uncertain
+extrapolations for the entire goal.

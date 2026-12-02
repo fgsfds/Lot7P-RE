@@ -94,6 +94,8 @@ shapes require their own compiler evidence, tests, and whole-image acceptance.
 Include newly created source and test files in the preflight whitespace check:
 `git diff --check` skips untracked files. Use intent-to-add or inspect the staged
 diff before freezing inputs.
+Compare each new external C declaration with existing callers and definitions,
+in addition to tracing the assembly register contract, before freezing inputs.
 
 Freeze tracked inputs during builds. Save long diagnostics, source snapshots/hashes, tool identities, commands, and first mismatches in ignored scratch. Update `README.md` and `docs/RECONSTRUCTION.md` from current measured evidence. The integrator stages only the intended files, checks that the commit tree equals the verified source tree, and signs the commit as specified in `AGENTS.md`. Use a normal fast-forward push; with a connector, require `force=false` and the freshly inspected expected head. Do not use force pushes or force-with-lease. Stop and reconcile unexpected remote advancement or a non-fast-forward rejection. Verify the remote SHA and signature status afterward. After an authorized active-work push, the integrator follows the [CI observation procedure](RESTORATION-AGENTS.md#ci-observation-by-the-integrator) for the exact SHA. A configuration-only change does not start restoration or a CI watch by itself.
 
@@ -813,3 +815,23 @@ second public is accepted only within this exact wrapper module. Full reference
 qualification checks the canonical parser destination and absence of all
 intersecting LE writes in all four images. Attribution counts the complete
 18-byte union once per image, including the shared call/return only once.
+
+## File-length and patch-seek wrappers
+
+Both wrappers use the same unsigned 32-bit seek declaration as the existing
+stream callers: unsigned long seek(int,unsigned long,int), with EAX/EDX/EBX
+arguments and changes allowed in those registers. ECX is preserved by the
+primitive. Patch seek converts its displacement to unsigned bits, interprets
+the result through the pinned signed model and maps a negative result to 16.
+File length returns -1 on the first failed seek; otherwise it seeks to the end,
+always attempts restoration and returns the saved end result, ignoring restore
+status. Signed/unsigned conversions and scalar widths are pinned explicitly.
+
+The complete 28-byte patch wrapper is extracted only after all 27 records and 37
+emitted bytes are pinned. Its nine-byte companion at 28 is unplaced. Its single
+FLAT-frame call operand is 4. The full 61-byte file-length module pins all 23
+records and three TARGET-frame operands at 15/36/49 to the same canonical seek
+service. Both public identities, complete instruction streams, zero addends,
+segment/group declarations and all record contexts are checked. Full reference
+spans, direct targets and absence of intersecting LE writes qualify in all four
+images before fresh source-only hashes. The seek primitive remains assembly.

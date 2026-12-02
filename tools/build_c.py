@@ -32,6 +32,51 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/handle_length.asm": {
+        "source": "src/c/handle_length.c",
+        "symbol": "lot7p_handle_length_",
+        "profile": "watcom-9.01",
+        "size": 61,
+        "sha256": "f250e6307deefd67ef88f1acb4e04c3dca9f3ea3feb9c3e5f939447eaf6b47dc",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 15,
+                "symbol": "lot7p_seek_handle_",
+                "define": "SEEK_HANDLE",
+                "target_source": "src/game/seek_handle.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 36,
+                "symbol": "lot7p_seek_handle_",
+                "define": "SEEK_HANDLE",
+                "target_source": "src/game/seek_handle.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 49,
+                "symbol": "lot7p_seek_handle_",
+                "define": "SEEK_HANDLE",
+                "target_source": "src/game/seek_handle.asm"
+            }
+        ]
+    },
+    "src/game/patch_file_seek.asm": {
+        "source": "src/c/patch_file_seek.c",
+        "symbol": "lot7p_patch_file_seek_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 28,
+        "sha256": "8448575390d728fec32a8d0ed10d5d7b8c96cd33d96b2c32bab71219144af2b6",
+        "rel32": [
+            {
+                "offset": 4,
+                "symbol": "lot7p_seek_handle_",
+                "define": "SEEK_HANDLE",
+                "target_source": "src/game/seek_handle.asm"
+            }
+        ]
+    },
     "src/game/runtime_platform_3751e.asm": {
         "source": "src/c/integer_wrappers.c",
         "symbol": "lot7p_strtoul_",

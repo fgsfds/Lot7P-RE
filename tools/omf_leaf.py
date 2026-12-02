@@ -139,6 +139,10 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('rel32',15),('rel32',36),('rel32',49)]:
+        if bindings!=HANDLE_LENGTH_BINDINGS:
+            raise ValueError('File length requires three canonical calls to the same seek service')
+        return bindings
     if operands == [('abs32',34),('rel32',114),('rel32',170),('rel32',243)]:
         if bindings!=STRING_INTEGER_BINDINGS:
             raise ValueError('Integer parser requires its canonical table and repeated errno/radix calls')
@@ -335,6 +339,11 @@ def extract_data_leaf(blob, symbol, *, expected_size=None):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
+    if symbol==PATCH_SEEK_PUBLIC:
+        if bindings!=(PATCH_SEEK_BINDING,):
+            raise ValueError('Patch seek requires its canonical DOS seek binding')
+        check_legacy_flat_records(blob,patch_seek_record_shape())
+        return Rel32Fragment(PATCH_SEEK_TEMPLATE,bindings)
     if symbol==INTEGER_WRAPPER_PUBLIC:
         if bindings!=(INTEGER_WRAPPER_BINDING,):
             raise ValueError('Integer wrappers require their canonical shared parser call')
@@ -607,6 +616,40 @@ INTEGER_WRAPPER_SIGNED_PUBLIC='lot7p_strtol_'
 INTEGER_WRAPPER_BINDING=Rel32Binding(4,'lot7p_runtime_platform_373f0_','FUNCTION_373F0','src/game/runtime_platform_373f0.asm')
 INTEGER_WRAPPER_TEMPLATE=bytes.fromhex('5131c9e80000000059c351b901000000ebf1')
 
+PATCH_SEEK_PUBLIC='lot7p_patch_file_seek_'
+PATCH_SEEK_END_PUBLIC='lot7p_patch_seek_end_'
+PATCH_SEEK_BINDING=Rel32Binding(4,'lot7p_seek_handle_','SEEK_HANDLE','src/game/seek_handle.asm')
+PATCH_SEEK_TEMPLATE=bytes.fromhex('5589e5e80000000085c07d09b81000000089ec5dc331c089ec5dc390')
+
+HANDLE_LENGTH_PUBLIC='lot7p_handle_length_'
+HANDLE_LENGTH_TEMPLATE=bytes.fromhex('535152565789c1bb0100000031d2e80000000089c683f8ff741dbb0200000089c831d2e80000000089f289c731db89c8e80000000089f85f5e5a595bc3')
+HANDLE_LENGTH_BINDINGS=tuple(Mixed32Binding('rel32',site,'lot7p_seek_handle_',
+    'SEEK_HANDLE','src/game/seek_handle.asm') for site in (15,36,49))
+
+
+def handle_length_record_shape():
+    """Pin the full 61-byte module and all three TARGET-frame seek operands."""
+    shape=radix_digit_record_shape()
+    shape[6]=(0x99,bytes.fromhex('293d000000060201'))
+    raw=HANDLE_LENGTH_BINDINGS[0].symbol.encode('ascii')
+    shape[17]=(0x8c,bytes([len(raw)])+raw+b'\0')
+    shape[18]=(0xa1,bytes.fromhex('800100000000')+HANDLE_LENGTH_TEMPLATE)
+    shape[19]=(0x9d,bytes.fromhex('a40f5601a4245601a4315601'))
+    raw=HANDLE_LENGTH_PUBLIC.encode('ascii')
+    shape[20]=(0x91,b'\0\1'+bytes([len(raw)])+raw+bytes(5))
+    return shape
+
+
+def patch_seek_record_shape():
+    """Pin the full 37-byte flat module before excluding its framed companion."""
+    shape=fade_record_shape(PATCH_SEEK_PUBLIC,PATCH_SEEK_BINDING.symbol)
+    shape[8]=(0x99,bytes.fromhex('6925000000070201'))
+    shape[21]=(0xa1,b'\1'+bytes(4)+PATCH_SEEK_TEMPLATE+VOICE_PAIR_END_CODE)
+    shape[22]=(0x9d,bytes.fromhex('a404160201'))
+    raw=PATCH_SEEK_END_PUBLIC.encode('ascii')
+    shape[23]=(0x91,shape[23][1]+bytes([len(raw)])+raw+(28).to_bytes(4,'little')+b'\0')
+    return shape
+
 
 def integer_wrapper_record_shape():
     """The complete two-public module; both entries share one call/return tail."""
@@ -830,6 +873,11 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if bindings==HANDLE_LENGTH_BINDINGS:
+        if symbol!=HANDLE_LENGTH_PUBLIC:
+            raise ValueError('File length requires its canonical public')
+        check_legacy_flat_records(blob,handle_length_record_shape())
+        return Mixed32Fragment(HANDLE_LENGTH_TEMPLATE,bindings)
     if bindings==STRING_INTEGER_BINDINGS:
         if symbol!=STRING_INTEGER_PUBLIC:
             raise ValueError('Integer parser requires its canonical public')
