@@ -161,6 +161,9 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands==[(b.kind,b.offset) for b in MUSIC_ERROR_BINDINGS]:
+        if bindings!=MUSIC_ERROR_BINDINGS:raise ValueError('Wrong music error-message declarations')
+        return bindings
     if operands==[(b.kind,b.offset) for b in DMA_ERROR_BINDINGS]:
         if bindings!=DMA_ERROR_BINDINGS:raise ValueError('Wrong DMA error-message declarations')
         return bindings
@@ -350,23 +353,30 @@ class Mixed32Fragment:
         return data
 
 
-class DmaErrorFragment(Mixed32Fragment):
-    """The observed switch's six internal CODE relocations, including its table."""
-    internal_targets=((0,30),(4,49),(8,55),(12,61),(26,0),(45,0))
+class SwitchTableFragment(Mixed32Fragment):
+    """Bind a closed switch object's observed internal CODE targets."""
 
     def bind(self, defines):
         if isinstance(defines,dict):
             base=defines.get('CODE_BASE')
         else:
             values=[v[len('-DCODE_BASE='):] for v in defines if v.startswith('-DCODE_BASE=')]
-            if len(values)!=1:raise ValueError('Missing or ambiguous DMA CODE base')
+            if len(values)!=1:raise ValueError('Missing or ambiguous switch CODE base')
             base=int(values[0],0)
-        if type(base) is not int or not 0<=base<=(1<<32)-1-61:
-            raise ValueError('DMA switch CODE base outside unsigned reach')
+        if type(base) is not int or not 0<=base<=(1<<32)-1-max(delta for _,delta in self.internal_targets):
+            raise ValueError('Switch CODE base outside unsigned reach')
         code=bytearray(super().bind(defines))
         for site,delta in self.internal_targets:
             code[site:site+4]=(base+delta).to_bytes(4,'little')
         return bytes(code)
+
+
+class DmaErrorFragment(SwitchTableFragment):
+    internal_targets=((0,30),(4,49),(8,55),(12,61),(26,0),(45,0))
+
+
+class MusicErrorFragment(SwitchTableFragment):
+    internal_targets=tuple((4*i,delta) for i,delta in enumerate((106,97)+tuple(range(115,260,9))))+((93,0),)
 
 
 def bind_replacement(fragment, defines):
@@ -695,6 +705,31 @@ PATCH_VALIDATOR_BINDINGS=(
 
 
 
+MUSIC_ERROR_PUBLIC='lot7p_music_error_message_'
+MUSIC_ERROR_BINDINGS=(
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 98, 'symbol': '_lot7p_music_error_ok', 'define': 'STATE_FFC', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 107, 'symbol': '_lot7p_music_error_voices_unavailable', 'define': 'STATE_1000', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 116, 'symbol': '_lot7p_music_error_base_port', 'define': 'STATE_101C', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 125, 'symbol': '_lot7p_music_error_irq', 'define': 'STATE_1030', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 134, 'symbol': '_lot7p_music_error_dma', 'define': 'STATE_104C', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 143, 'symbol': '_lot7p_music_error_os_loaded', 'define': 'STATE_1068', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 152, 'symbol': '_lot7p_music_error_os_not_loaded', 'define': 'STATE_107C', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 161, 'symbol': '_lot7p_music_error_card_memory', 'define': 'STATE_109C', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 170, 'symbol': '_lot7p_music_error_dma_busy', 'define': 'STATE_10C8', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 179, 'symbol': '_lot7p_music_error_interrupt_handlers', 'define': 'STATE_10E8', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 188, 'symbol': '_lot7p_music_error_dma_response', 'define': 'STATE_1104', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 197, 'symbol': '_lot7p_music_error_card_not_found', 'define': 'STATE_1124', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 206, 'symbol': '_lot7p_music_error_card_in_use', 'define': 'STATE_1140', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 215, 'symbol': '_lot7p_music_error_multiplex_interrupts', 'define': 'STATE_1170', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 224, 'symbol': '_lot7p_music_error_timer', 'define': 'STATE_1194', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 233, 'symbol': '_lot7p_music_error_patch_format', 'define': 'STATE_11B0', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 242, 'symbol': '_lot7p_music_error_patch_version', 'define': 'STATE_11CC', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 251, 'symbol': '_lot7p_music_error_dos', 'define': 'STATE_11EC', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 260, 'symbol': '_lot7p_music_error_file_not_found', 'define': 'STATE_11F8', 'target_source': 'src/game/shared_data.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 269, 'symbol': '_lot7p_music_error_unknown', 'define': 'STATE_1208', 'target_source': 'src/game/shared_data.asm'}),
+)
+MUSIC_ERROR_TEMPLATE=bytes.fromhex('000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005589e54083f8120f87b30000002eff248500000000b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3')
+
 DMA_ERROR_PUBLIC='lot7p_dma_error_message_'
 DMA_ERROR_BINDINGS=tuple(Mixed32Binding('abs32',site,symbol,define,source) for site,symbol,define,source in (
     (31,'_lot7p_dma_error','DMA_ERROR','src/game/runtime_file_and_opl_data.asm'),
@@ -708,6 +743,25 @@ _dma_error_template=bytearray(DMA_ERROR_OBJECT_CODE[:76])
 for _site,_delta in DmaErrorFragment.internal_targets:_dma_error_template[_site:_site+4]=bytes(4)
 DMA_ERROR_TEMPLATE=bytes(_dma_error_template)
 del _dma_error_template,_site,_delta
+
+def music_error_record_shape():
+    shape=fade_record_shape(MUSIC_ERROR_PUBLIC,MUSIC_ERROR_BINDINGS[0].symbol)
+    shape[8]=(0x99,bytes.fromhex('6921010000070201'))
+    code=bytearray(MUSIC_ERROR_TEMPLATE)
+    for site,delta in MusicErrorFragment.internal_targets:code[site:site+4]=delta.to_bytes(4,'little')
+    code+=bytes.fromhex('8d40005589e531c089ec5dc3')
+    records=shape[:20]
+    groups=((0,156,0,7),(156,54,7,13),(210,54,13,19),(264,25,19,20))
+    for start,size,first,last in groups:
+        records.append((0x8c,b''.join(bytes([len(b.symbol)])+b.symbol.encode('ascii')+b'\0' for b in MUSIC_ERROR_BINDINGS[first:last])))
+        records.append((0xa1,b'\1'+start.to_bytes(4,'little')+code[start:start+size]))
+        fixes=b''.join(bytes([0xe4,site-start,0x14,2,1]) for site,_ in MusicErrorFragment.internal_targets if start<=site<start+size)
+        fixes+=b''.join(bytes([0xe4,b.offset-start,0x16,2,i+1]) for i,b in enumerate(MUSIC_ERROR_BINDINGS) if start<=b.offset<start+size)
+        records.append((0x9d,fixes))
+    name=MUSIC_ERROR_PUBLIC.encode('ascii');end=b'lot7p_music_error_end_'
+    records.append((0x91,b'\2\1'+bytes([len(name)])+name+(76).to_bytes(4,'little')+b'\0'+bytes([len(end)])+end+(280).to_bytes(4,'little')+b'\0'))
+    return records+shape[24:]
+
 
 def dma_error_record_shape():
     shape=fade_record_shape(DMA_ERROR_PUBLIC,DMA_ERROR_BINDINGS[0].symbol)
@@ -1128,6 +1182,10 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if bindings==MUSIC_ERROR_BINDINGS:
+        if symbol!=MUSIC_ERROR_PUBLIC:raise ValueError('Wrong music error-message public')
+        check_legacy_flat_records(blob,music_error_record_shape())
+        return MusicErrorFragment(MUSIC_ERROR_TEMPLATE,bindings)
     if bindings==DMA_ERROR_BINDINGS:
         if symbol!=DMA_ERROR_PUBLIC:raise ValueError('Wrong DMA error-message public')
         check_legacy_flat_records(blob,dma_error_record_shape())

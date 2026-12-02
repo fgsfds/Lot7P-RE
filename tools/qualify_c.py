@@ -1212,8 +1212,58 @@ def dma_error_message_targets(fragment,row,edition,start,version,name,defines,bl
     return expected,absolute,[]
 
 
+MUSIC_ERROR_TEXT_OFFSETS=(2540,2544,2572,2592,2620,2648,2668,2700,2744,2776,2804,2836,2864,2912,2948,2976,3004,3036,3048,3064)
+MUSIC_ERROR_TEXTS=(
+    b'Ok\0',b'No more voices available\0',b'Base port not found\0',
+    b'Invalid IRQ - run setgus\0',b'Invalid DMA - run setgus\0',b'OS already loaded\0',
+    b"Can't unload OS.  Not loaded\0",b'No more memory available on UltraSound card\0',
+    b'DMA channel busy (conflict?)\0',b'Too many interrupt handlers\0',
+    b'No response from DMA channel\0',b'UltraSound card not found\0',
+    b'Another program is using the UltraSound card\0',b'No more DOS multiplex interrupts\0',
+    b'Timer value must be 1 or 2\0',b'Invalid or malformed patch\0',
+    b'Old patch, run update program\0',b'DOS error\0',b'File not found\0',
+    b'Unknown error\0')
+
+
+def music_error_message_targets(fragment,row,edition,start,version,name,defines,blob):
+    """Anchor all twenty strings and distinguish the nineteen table destinations."""
+    from omf_leaf import MusicErrorFragment,MUSIC_ERROR_BINDINGS,MUSIC_ERROR_TEMPLATE
+    if (not isinstance(fragment,MusicErrorFragment) or fragment.internal_targets!=MusicErrorFragment.internal_targets
+            or fragment.bindings!=MUSIC_ERROR_BINDINGS or fragment.data!=MUSIC_ERROR_TEMPLATE
+            or defines.get('CODE_BASE')!=start):raise ValueError('Wrong complete music error-message fragment')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    anchor=runtime_error_text_targets(blob,manifest,version,name)
+    shared=anchor['UNKNOWN_MUSIC_DEVICE_NAME']-3383
+    layout,_,data_at=parse(blob);data_start=data_at+layout.code_pages*4096
+    if start<0 or start+277>layout.code_size:raise ValueError('Music switch outside CODE')
+    fields=[dict(symbol='MUSIC_ERROR_DISPATCH',target=1,width=4,delta=0,sites=[93])]
+    expected={};absolute=[]
+    for binding,offset,text in zip(fragment.bindings,MUSIC_ERROR_TEXT_OFFSETS,MUSIC_ERROR_TEXTS):
+        target=shared+offset
+        if (not 0<=target<=0xffff or target+len(text)>layout.data_size
+                or blob[data_start+target:data_start+target+len(text)]!=text
+                or edition.get('values',{}).get(binding.define)!=target
+                or (binding.define in defines and defines[binding.define]!=target)):
+            raise ValueError('Music error message differs from independently pinned DATA')
+        defines[binding.define]=target;expected[binding.offset]=(2,target,2)
+        fields.append(dict(symbol=binding.define,target=2,width=2,delta=None,sites=[binding.offset]))
+        absolute.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=2,target_offset=target,record_width=2))
+    for index,(site,delta) in enumerate(fragment.internal_targets):
+        target=start+delta;expected[site]=(1,target,4)
+        if index<19:fields.append(dict(symbol='TABLE_TARGET_'+str(index),target=1,width=4,delta=delta,sites=[site]))
+        absolute.append(dict(offset=site,symbol='CODE_BASE',target_source='src/game/music_runtime_error_message.asm',target_object=1,target_offset=target,record_width=4,internal=True))
+    if edition.get('fields',row['fields'])!=fields:raise ValueError('Music switch differs from complete LE field roles')
+    entry=REPLACEMENTS['src/game/music_runtime_error_message.asm']
+    if entry.get('entry_offset')!=76 or entry.get('data_ranges')!=[[0,76]]:raise ValueError('Music switch entry or constant attribution differs')
+    if 'MUSIC_ERROR_DISPATCH' in defines and defines['MUSIC_ERROR_DISPATCH']!=start:raise ValueError('Wrong music dispatch base')
+    defines['MUSIC_ERROR_DISPATCH']=start
+    return expected,absolute,[]
+
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
+    if row.get('source')=='music_runtime_error_message':
+        return music_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='dma_error_message':
         return dma_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -1666,6 +1716,28 @@ def require_expected_intersecting_fixups(pages, start, size, expected, *, unique
                 seen.add(address)
 
 
+def require_canonical_page_fixups(pages,start,size,expected):
+    """Require each dword's exact primary and, when crossing, continuation record."""
+    projections={}
+    for offset,target in expected.items():
+        if type(offset) is not int or not 0<=offset<=size-4:
+            raise ValueError('Relocation declaration outside complete C span')
+        address=start+offset
+        for page in range(address//4096,(address+3)//4096+1):
+            projections[page,address-page*4096]=target
+    seen=set()
+    for page_index,page in enumerate(pages):
+        for source,target,operand,width in page:
+            address=page_index*4096+source
+            if address<start+size and address+4>start:
+                key=page_index,source
+                if key in seen or projections.get(key)!=(target,operand,width):
+                    raise ValueError('Noncanonical, duplicate or mismatching C relocation projection')
+                seen.add(key)
+    if seen!=set(projections):raise ValueError('Missing C relocation primary or continuation record')
+    return len(seen)
+
+
 def qualify(reference, replacements):
     results = []
     for assembly, fragment in replacements.items():
@@ -1709,8 +1781,11 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
-                                                 unique=isinstance(fragment, (Mixed32Fragment, Abs32Fragment)))
+            if row['source']=='music_runtime_error_message':
+                physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
+            else:
+                require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
+                                                     unique=isinstance(fragment, (Mixed32Fragment, Abs32Fragment)))
             relative_targets = mixed_relative_targets
             if isinstance(fragment, Rel32Fragment):
                 for binding in fragment.bindings:
@@ -1744,6 +1819,8 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
+            if row['source']=='music_runtime_error_message':
+                results[-1]['le_physical_fixup_records']=physical_fixups
     return results
 
 

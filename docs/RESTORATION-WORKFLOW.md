@@ -981,3 +981,32 @@ counts overlap once, and rejects unordered, overlapping or out-of-bounds ranges.
 The complete span contributes 60 instruction bytes and 16 data bytes per game.
 Fresh all-profile qualification, isolated complete builds, listing audit and
 source/object snapshot proof are required before publishing coverage changes.
+
+## Complete music runtime error-message switch
+
+The complete 277-byte switch has a nineteen-entry, 76-byte compiler-generated
+jump table before its function entry. Signed input -1 selects the voice-limit
+message; 0 selects success, 1..17 select the remaining explicit errors, and every
+other input selects the fallback. This switch does not recurse through cached
+state. Pin the full 36-record forced-frame object, four EXTDEF/LEDATA/FIXUPP
+contexts, publics at 76/280 and all forty fixups. Three alignment bytes and a
+nine-byte companion are unplaced. Each game gains 201 C instruction bytes and
+76 C data bytes; data_ranges [[0,76]] keeps the table out of instruction totals.
+
+Twenty internal fixups select CODE: nineteen distinct table destinations and
+the dispatch operand. Twenty external operands select the exact message arrays
+within the independently pinned complete 4008-byte shared DATA parent. Preserve
+the canonical unsliced placement, original zero-terminated texts, stored DATA
+bounds and two-byte LE target records. Full routine comparison and intersecting
+loader-write checks remain mandatory in all four images.
+
+Retail LAART000.DAT has forty logical relocation roles encoded by forty-one
+physical LE records. The dword operand at span+143 starts at page offset 4095,
+so its primary and continuation are page48/source4095 and page49/source-1,
+with identical DATA target/offset/record width. The canonical projection check
+requires exactly both adjacent-page entries for a crossing dword, exactly one
+entry otherwise, and rejects missing, duplicate, mismatched or wrong-page
+projections. It rejects even a relocated page/source pair that computes the
+same address. This switch opts into the check explicitly; existing strict
+uniqueness checks for other accepted forms remain unchanged. Qualification
+reports forty logical roles separately from physical counts 41/40/40/40.

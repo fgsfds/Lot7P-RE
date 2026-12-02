@@ -33,6 +33,162 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/music_runtime_error_message.asm": {
+        "source": "src/c/music_error_message.c",
+        "symbol": "lot7p_music_error_message_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 277,
+        "entry_offset": 76,
+        "data_ranges": [
+            [
+                0,
+                76
+            ]
+        ],
+        "sha256": "ad6e1dc0a4d898bf6837f2ac9b6514583e8d21a2b4da4b03926c078d53986192",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 98,
+                "symbol": "_lot7p_music_error_ok",
+                "define": "STATE_FFC",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 107,
+                "symbol": "_lot7p_music_error_voices_unavailable",
+                "define": "STATE_1000",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 116,
+                "symbol": "_lot7p_music_error_base_port",
+                "define": "STATE_101C",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 125,
+                "symbol": "_lot7p_music_error_irq",
+                "define": "STATE_1030",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 134,
+                "symbol": "_lot7p_music_error_dma",
+                "define": "STATE_104C",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 143,
+                "symbol": "_lot7p_music_error_os_loaded",
+                "define": "STATE_1068",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 152,
+                "symbol": "_lot7p_music_error_os_not_loaded",
+                "define": "STATE_107C",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 161,
+                "symbol": "_lot7p_music_error_card_memory",
+                "define": "STATE_109C",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 170,
+                "symbol": "_lot7p_music_error_dma_busy",
+                "define": "STATE_10C8",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 179,
+                "symbol": "_lot7p_music_error_interrupt_handlers",
+                "define": "STATE_10E8",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 188,
+                "symbol": "_lot7p_music_error_dma_response",
+                "define": "STATE_1104",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 197,
+                "symbol": "_lot7p_music_error_card_not_found",
+                "define": "STATE_1124",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 206,
+                "symbol": "_lot7p_music_error_card_in_use",
+                "define": "STATE_1140",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 215,
+                "symbol": "_lot7p_music_error_multiplex_interrupts",
+                "define": "STATE_1170",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 224,
+                "symbol": "_lot7p_music_error_timer",
+                "define": "STATE_1194",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 233,
+                "symbol": "_lot7p_music_error_patch_format",
+                "define": "STATE_11B0",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 242,
+                "symbol": "_lot7p_music_error_patch_version",
+                "define": "STATE_11CC",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 251,
+                "symbol": "_lot7p_music_error_dos",
+                "define": "STATE_11EC",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 260,
+                "symbol": "_lot7p_music_error_file_not_found",
+                "define": "STATE_11F8",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 269,
+                "symbol": "_lot7p_music_error_unknown",
+                "define": "STATE_1208",
+                "target_source": "src/game/shared_data.asm"
+            }
+        ]
+    },
     "src/game/dma_error_message.asm": {
         "source": "src/c/dma_error_message.c",
         "symbol": "lot7p_dma_error_message_",
