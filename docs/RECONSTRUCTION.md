@@ -4828,3 +4828,61 @@ at 2026-12-02T03:11:26+01:00 give 0.255733 bytes/sec, including the larger
 initializer research, profile investigation, review and all gates. Conservative
 rate is min(latest,140/1316)=0.106383 bytes/sec. Known ASM is the lower numerator
 and known ASM plus unclassified bytes the upper. These remain uncertain estimates.
+
+
+The complete 56-byte dma_validate_channel is now C. The pinned Duke 3D Apogee
+DMA_VerifyChannel provides the same two-status-variable flow, eight descriptor
+records and error values. The first Watcom 9.5b-386 probe matches all 56 original
+bytes after binding the two operands. Its signed guard excludes negative and
+large positive channels before indexing, including INT_MIN and INT_MAX.
+Unavailable channels 2 and 4 return -1/error 2; other valid channels return
+zero/error zero. Out-of-range channels return -1/error 1. The volatile error
+is written on every path. The existing producer and new consumer declare
+compatible 32-byte descriptor structs. EBX and EDX are preserved.
+
+The adaptation is from icculus/duke3d revision
+f5145b2a745853fede7635d1a1704e69578809ea, source/audiolib/dma.c and dma.h.
+Apogee/James R. Dose copyright and GPL-2.0-or-later notices are retained in the
+C source. LICENSES/GPL-2.0.txt reproduces the upstream license verbatim; its
+Git blob is 2f3289afb5656e59023a4e13e7fa45bf77a51fe9, matching the pinned remote.
+A file-specific whitespace attribute preserves that license's trailing spaces
+without weakening checks on source files. The scoped provenance/modification
+record is in LICENSES/README.md. Full research copies retain the original notices.
+
+The exact object has 27 records/five SEGDEFs and 59 CODE bytes, canonical publics
+at 0/56 and two FLAT fixups. Only the complete original 56 bytes are placed;
+the three-byte companion is unplaced. The full 256-byte CODE descriptor table
+has its independently qualified e0831cc6... hash, unique unsliced placement and
+no intersecting loader writes. The full 2372-byte DATA block hashes independently
+fix the error at parent+120, with aligned stored-DATA bounds and no overlapping
+loader write. The two original LE tuples are CODE/width4 at +27 and DATA/width2
+at +46. Review independently checked all four images, raw object records and
+wrong-object/neighboring-zero-slot counterexamples.
+
+All 434 fresh qualifications and 111 C/header/object snapshots pass. The isolated
+source-only C build matches all five full pinned SHA-256s using the same eight
+profiles, without originals, verifier or LE parser. The NASM-enabled suite runs
+379 tests with one optional C integration skip covered by the separate C build.
+Six new tests cover fixed object bytes/membership/declarations, CODE/DATA roles,
+every byte of both full target anchors, unique unsliced placement, bounds and
+all intersecting four-byte loader writes. Synthetic placement fixtures stub
+only the pinned-image/parser interface; actual-image checks cover all four
+contexts separately. Compiler jobs remain windowless serialized DOSBox Staging
+processes reaped before the next launch. Gameplay smoke remains skipped.
+
+There are 103 code-span and eight data registrations. Campaigns use 7,074 C
+instruction bytes each and prologues 7,036. Total verified C is 28,220 instruction
+plus 27,176 data bytes, 55,396 (3.857488% of 1,436,064 file bytes).
+Known ASM is 880,140 instruction bytes and 500,528 bytes remain unclassified.
+The fresh audit bounds remaining ASM including inline and launcher at
+96.893302% to 97.997002%. Handwritten C inline instruction bytes remain zero.
+
+At 2026-12-02T04:09:00+01:00, whole-goal extrapolation is 23.5 to 150.2 continuous
+work days, versus 23.0 to 150.2 at 2026-12-02T03:35:25+01:00. Broad rate is
+(28,220-1,668) placed bytes over elapsed time since 6698ad4 at
+2026-12-01T11:06:55+01:00, 0.432972 bytes/sec. The latest 224 bytes since 1ff914c
+at 2026-12-02T03:35:25+01:00 give 0.111166 bytes/sec, including the intervening
+initializer/pitch research, source/licensing investigation, review and all gates.
+Conservative rate is min(latest,140/1316)=0.106383 bytes/sec. Known ASM is the
+lower numerator and known ASM plus unclassified bytes the upper. These remain
+uncertain whole-goal estimates.

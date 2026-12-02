@@ -934,3 +934,22 @@ initializer/BSS anchors fix all four globals; complete36/40/300/56-byte CODE
 hashes and unique unsliced canonical placements fix the callback and callees.
 All five LE tuples and three calls must match in all four editions, followed
 by fresh eight-profile qualification, isolated whole-image builds and audit.
+
+## Complete DMA channel validator
+
+The complete 56-byte validator rejects signed channels outside 0..7 before
+indexing the eight 32-byte descriptors. Unavailable channels return -1 with
+error 2; out-of-range channels use error 1; success returns zero and clears
+error. The error store occurs on every path. The read-only descriptor definition
+is compatible with its existing C producer. Pin the full 27-record, 59-byte
+module, both FLAT fixups, publics at 0/56 and three unplaced companion bytes.
+
+The full independently qualified 256-byte CODE table and its unique unsliced
+placement establish the channel source. The full 2372-byte DATA parent and its
+canonical placement establish the aligned zero-initialized error slot at +120.
+No loader write may intersect either target. CODE-table and DATA-error operands
+retain different target objects and record widths in all four editions.
+The historical Apogee counterpart supplies source context. Its notices and
+GPL-2.0-or-later terms are preserved; see LICENSES/README.md. The upstream GPL
+text is copied verbatim, with its original Git blob identity recorded. Only
+that license's trailing-space check is disabled to preserve its text.

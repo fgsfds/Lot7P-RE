@@ -26,3 +26,21 @@ and select mode zero or one; their signed conversion is pinned to the original
 
 This notice identifies that source's provenance; it does not assign this license
 to unrelated repository files.
+
+## Apogee DMA validator
+
+`src/c/dma_validate_channel.c` adapts `DMA_VerifyChannel` from James R. Dose's
+Apogee `DMA.C`, pinned to
+[`icculus/duke3d` revision f5145b2a745853fede7635d1a1704e69578809ea](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/dma.c).
+It retains the 1994 James R. Dose and 1994-1995 Apogee copyright notices and
+GPL-2.0-or-later terms. [GPL version 2](GPL-2.0.txt) is reproduced from that
+revision's [LICENSE.txt](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/LICENSE.txt).
+
+Modified on 2026-12-02: the standalone adaptation uses Lot7P public names,
+explicit fixed error values, a volatile error sink and the compatible existing
+32-byte unsigned-long descriptor type. It keeps the complete signed range
+check, status/error flow and unconditional error publication. Compile-time ABI
+checks and an unplaced companion support exact qualification. This provenance
+notice identifies the adapted validator; it does not assign its license to
+unrelated repository files. The full historical reference is retained with
+its notices under ignored research work.

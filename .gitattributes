@@ -3,3 +3,5 @@
 *.md text eol=lf
 *.py text eol=lf
 *.json text eol=lf
+# Preserve the upstream license text, including its trailing spaces.
+LICENSES/GPL-2.0.txt text eol=lf whitespace=-blank-at-eol

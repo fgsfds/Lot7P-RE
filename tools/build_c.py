@@ -33,6 +33,29 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/dma_validate_channel.asm": {
+        "source": "src/c/dma_validate_channel.c",
+        "symbol": "lot7p_dma_validate_channel_",
+        "profile": "watcom-9.5b-386",
+        "size": 56,
+        "sha256": "8b0249407cde1d7a3f94d0d6339421609297832201b5856f494d4d112b2f5a11",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 27,
+                "symbol": "_lot7p_dma_channels",
+                "define": "DMA_CHANNELS",
+                "target_source": "src/game/dma_channel_descriptors.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 46,
+                "symbol": "_lot7p_dma_error",
+                "define": "DMA_ERROR",
+                "target_source": "src/game/runtime_file_and_opl_data.asm"
+            }
+        ]
+    },
     "src/game/voice_support_35cbc.asm": {
         "source": "src/c/voice_support_35cbc.c",
         "symbol": "lot7p_voice_support_35cbc_",

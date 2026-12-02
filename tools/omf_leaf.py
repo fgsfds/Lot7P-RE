@@ -161,6 +161,9 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands==[(b.kind,b.offset) for b in DMA_VALIDATE_BINDINGS]:
+        if bindings!=DMA_VALIDATE_BINDINGS:raise ValueError("Wrong DMA validator declarations")
+        return bindings
     if operands==[(b.kind,b.offset) for b in VOICE_STARTUP_BINDINGS]:
         if bindings!=VOICE_STARTUP_BINDINGS:raise ValueError("Wrong voice startup declarations")
         return bindings
@@ -669,6 +672,24 @@ PATCH_VALIDATOR_BINDINGS=(
 
 
 
+
+DMA_VALIDATE_PUBLIC='lot7p_dma_validate_channel_'
+DMA_VALIDATE_TEMPLATE=bytes.fromhex('535231d231db85c07c0583f8077e07bb01000000eb11c1e00583b80000000000750abb02000000baffffffff891d0000000089d05a5bc390')
+DMA_VALIDATE_BINDINGS=(
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 27, 'symbol': '_lot7p_dma_channels', 'define': 'DMA_CHANNELS', 'target_source': 'src/game/dma_channel_descriptors.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 46, 'symbol': '_lot7p_dma_error', 'define': 'DMA_ERROR', 'target_source': 'src/game/runtime_file_and_opl_data.asm'}),
+)
+
+def dma_validate_record_shape():
+    shape=fade_record_shape(DMA_VALIDATE_PUBLIC,DMA_VALIDATE_BINDINGS[0].symbol)
+    shape[8]=(0x99,bytes.fromhex('693b000000070201'))
+    shape[20]=(0x8c,b''.join(bytes([len(b.symbol)])+b.symbol.encode('ascii')+b'\0' for b in DMA_VALIDATE_BINDINGS))
+    shape[21]=(0xa1,b'\1'+bytes(4)+DMA_VALIDATE_TEMPLATE+bytes.fromhex('31c0c3'))
+    shape[22]=(0x9d,bytes.fromhex('e41b160201e42e160202'))
+    name=b'lot7p_dma_validate_end_'
+    shape[23]=(0x91,shape[23][1]+bytes([len(name)])+name+(56).to_bytes(4,'little')+b'\0')
+    return shape
+
 VOICE_STARTUP_PUBLIC='lot7p_voice_support_35cbc_'
 VOICE_STARTUP_TEMPLATE=bytes.fromhex('5589e5c605000000000131c0a000000000e80000000084c0740925ff00000089ec5dc331c0a000000000e80000000084c0740925ff00000089ec5dc3b800000000e80000000085c07409b80800000089ec5dc3a30000000089ec5dc3')
 VOICE_STARTUP_BINDINGS=(
@@ -1060,6 +1081,10 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if bindings==DMA_VALIDATE_BINDINGS:
+        if symbol!=DMA_VALIDATE_PUBLIC:raise ValueError("Wrong DMA validator public")
+        check_legacy_flat_records(blob,dma_validate_record_shape())
+        return Mixed32Fragment(DMA_VALIDATE_TEMPLATE,bindings)
     if bindings==VOICE_STARTUP_BINDINGS:
         if symbol!=VOICE_STARTUP_PUBLIC:raise ValueError("Wrong voice startup public")
         check_legacy_flat_records(blob,voice_startup_record_shape())

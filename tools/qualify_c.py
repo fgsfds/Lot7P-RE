@@ -1121,6 +1121,52 @@ def voice_startup_targets(blob,manifest,version,name):
         raise ValueError('Incomplete startup CODE roles')
     return targets
 
+
+DMA_ERROR_DATA_ANCHORS = {('retail-1.00', 'LAART000.DAT'): (10092,
+                                   2372,
+                                   '68582b86a0c3ecb8e5557883d7dcdcf12f75897403cfc90640607f342d45b9da'),
+ ('retail-1.00', 'LTART000.DAT'): (9992,
+                                   2372,
+                                   '0ca15880b5a1806702510ce97ce044b5c05fc22a96007de4decd857660370faa'),
+ ('patched-1994-11-04', 'LAART000.DAT'): (18460,
+                                          2372,
+                                          '5dba9d25a0b53a6972f643ac602bcc5e98f189f511a71c42a2f6dd6a207c5209'),
+ ('patched-1994-11-04', 'LTART000.DAT'): (18692,
+                                          2372,
+                                          '8aba961d4522f56a375ec59c18609e97a18f3af12cb3f13d6dbf0b2cee6e13dd')}
+
+def dma_validator_targets(blob,manifest,version,name):
+    """Anchor the complete eight-channel CODE table and separate DATA error word."""
+    if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
+        raise ValueError('DMA validation requires a pinned reference')
+    layout,pages,data_at=parse(blob)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if len(images)!=1:raise ValueError('Missing unique DMA image')
+    def locate(source,size):
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(rows)!=1:raise ValueError('Missing unique complete DMA anchor')
+        piece,assembly=rows[0]
+        if piece['start']!=0 or piece['size']!=size or assembly['size']!=size:raise ValueError('Sliced or incomplete DMA anchor')
+        return piece['offset']
+    table=locate('src/game/dma_channel_descriptors.asm',256)-data_at
+    if (table%4 or not 0<=table<=min(layout.code_size,len(blob)-data_at)-256
+            or hashlib.sha256(blob[data_at+table:data_at+table+256]).hexdigest()!='e0831cc677e720e64523893974b6c63d036b186bfe403464bd2d7aba932916a2'):
+        raise ValueError('Complete DMA table differs or exceeds CODE')
+    require_no_intersecting_fixups(pages,table,256)
+    start,size,sha=DMA_ERROR_DATA_ANCHORS[version,name]
+    data_start=data_at+layout.code_pages*4096
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    parent=locate('src/game/runtime_file_and_opl_data.asm',2372)
+    if (size!=2372 or layout.data_pages<1 or not 1<=layout.final_page_size<=4096 or stored>layout.data_size
+            or data_start+stored>len(blob) or start<0 or start+size>stored or parent!=data_start+start
+            or hashlib.sha256(blob[parent:parent+size]).hexdigest()!=sha):
+        raise ValueError('Complete DMA error parent differs or exceeds DATA')
+    error=start+120
+    if error%4 or error>0xffff or error+4>layout.data_size or blob[data_start+error:data_start+error+4]!=bytes(4):
+        raise ValueError('DMA error outside aligned zero-initialized DATA')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+error,4)
+    return {'DMA_CHANNELS':table,'DMA_ERROR':error}
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -1135,7 +1181,23 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     voice_init_state=None
     callback_setter=None
     voice_startup_state=None
+    dma_state=None
     for binding in fragment.bindings:
+        if row.get('source')=='dma_validate_channel':
+            from omf_leaf import DMA_VALIDATE_BINDINGS
+            if fragment.bindings!=DMA_VALIDATE_BINDINGS:raise ValueError('Wrong DMA validation roles')
+            if dma_state is None:
+                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                dma_state=dma_validator_targets(blob,manifest,version,name)
+            target=dma_state[binding.define];table=binding.define=='DMA_CHANNELS';obj=1 if table else 2;width=4 if table else 2
+            if table:
+                if target!=start-332:raise ValueError('DMA validation selects a different CODE table')
+            elif edition.get('values',{}).get(binding.define)!=target:raise ValueError('DMA validation selects a different error slot')
+            if binding.define in defines and defines[binding.define]!=target:raise ValueError('Wrong DMA absolute target')
+            defines[binding.define]=target;expected[binding.offset]=(obj,target,width)
+            fields.append(dict(symbol=binding.define,target=obj,width=width,delta=-332 if table else None,sites=[binding.offset]))
+            absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=obj,target_offset=target,record_width=width))
+            continue
         if row.get('source')=='voice_support_35cbc':
             from omf_leaf import VOICE_STARTUP_BINDINGS
             if fragment.bindings!=VOICE_STARTUP_BINDINGS:raise ValueError('Wrong voice startup roles')
