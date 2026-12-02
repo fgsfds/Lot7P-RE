@@ -1060,3 +1060,22 @@ symbol/size contract. Require unique unsliced placements and full hashes; reject
 all loader writes intersecting either CODE anchor or the DATA slot. The caller
 must still match its complete bytes, one DATA tuple and both resolved calls in
 every edition. Wrong neighboring slots or interior entries must fail.
+
+## Complete heap-tail size lookup
+
+The 38-byte C routine reads the last free block's size only when the region
+list is nonempty, then compares its unsigned 32-bit endpoint plus eight against
+the program break. An empty free list points back to a live zero-sized sentinel.
+The original HEAP_LAST_REGION label identifies the sentinel's previous link;
+the C declaration names it last_free_block. Preserve EDX and return in EAX.
+
+Accept only the canonical three absolute operands at +3/+11/+24 and the exact
+23-record Watcom 9.01-386 object. Independently hash the complete 976-byte
+engine_data, 864-byte runtime_initialized_state and 2044-byte sound_driver_data
+parents in every edition, including unique unsliced placements and stored DATA
+bounds. The head is engine_data end minus 16, the previous-link slot is
+runtime_initialized_state plus 24, and the program break is sound_driver_data
+plus 1988. Validate all 32 sentinel/cursor bytes and the exact three DATA loader
+records at +0/+24/+28. Reject overlapping writes to the head/break and missing,
+duplicate or changed sentinel records. Selecting the adjacent next link must
+fail even though it initially contains the same pointer and target record.

@@ -5183,3 +5183,68 @@ and delayed result initialization; a separately justified 486 retry is bytewise
 unchanged. No C credit is assigned. The concise blocker is in
 docs/C-RESTORATION-ATTEMPTS.md; full primary source, notices/license, commands,
 objects and comparisons stay in work/tile-animation-research/.
+
+
+The complete 38-byte heap_tail_size is now C under the established Watcom
+9.01-386 profile, adding 152 instruction bytes across all four games. A direct
+C model produces all 38 bytes after binding its three DATA operands. Reader and
+writer tracing clarifies that HEAP_LAST_REGION is the free-list sentinel's
+previous link, distinct from the region-list tail; the C global names the last
+free block. A second compile changes only the semantic type/global names and
+retains identical instructions. The final source additionally documents its
+contract and renames the local pointer; fresh production compilation pins the
+entire 23-record object from that source, with no added compiler flags.
+
+The model returns zero for an empty region list. Otherwise it reads a live
+last-free-block size word, adds its flat address and eight using unsigned32
+wrapping, compares the program break, and returns the size only on equality.
+An empty free list uses a static zero-sized sentinel. Independent review traces
+allocate/release link maintenance, accepts pointer conversion and integer sum
+under the pinned 32-bit Watcom representation, and confirms EAX return/EDX
+preservation. No potentially out-of-bounds endpoint pointer is formed.
+
+The complete 976-byte engine_data, 864-byte runtime_initialized_state and
+2044-byte sound_driver_data parents are independently pinned per edition.
+Unique unsliced placements, full hashes, adjacency and stored DATA bounds
+select head at engine end-16, last-free link at initialized+24, and break at
+sound+1988. All 32 initial cursor/sentinel bytes and exact three DATA loader
+records at +0/+24/+28 are checked. Extra/overlapping, missing, duplicate or
+wrong sentinel records fail. The adjacent next link at +28 has the same initial
+pointer and relocation as the required previous link; selecting it is rejected.
+The caller retains DATA operands at +3/+11/+24 with two-byte LE target records.
+
+Eight new tests mutate every fixed OMF record byte, module boundaries,
+declarations/publics, each caller role, every byte of all three complete DATA
+parents, unique placement/slicing, extents, initial words, adjacency and all
+loader writes intersecting the head, break or sentinel prefix. Anchor fixtures
+stub only the pinned whole-file/parser/anchor-constant boundary; caller-role
+fixtures explicitly stub target resolution. Four actual complete C spans,
+twelve DATA operands and sixteen complete heap producer/consumer spans match
+the independently pinned images. Raw evidence, two commands, source/object
+hashes and complete records remain in work/heap-tail-research/EVIDENCE.JSON.
+
+All 462 qualifications and 118 C/header/object snapshots pass. The fresh
+isolated source-only build matches all five pinned hashes without originals,
+verifier or LE parser. All 421 NASM-enabled tests pass, with one optional C
+integration skip covered by the separate build. Compiler jobs use windowless
+DOSBox Staging and are reaped before the next launch; gameplay smoke is skipped.
+The listing audit remains separate from complete-file C attribution.
+
+There are 110 code-span and eight data registrations. Campaigns use 7,545 C
+instruction bytes each and prologues 7,507; each game has 6,886 C data bytes.
+Total C is 30,104 instruction plus 27,544 data bytes, 57,648
+(4.014306% of 1,436,064 complete-file bytes). Known ASM is 878,256
+instruction bytes and 500,160 remain unclassified. Remaining assembly including
+inline and launcher is 96.685895% to 97.862721%.
+Handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T17:50:49+01:00 gives whole-goal extrapolation of
+25.7 to 150.0 continuous work days, versus 25.5 to 150.0 at the
+floating-trim acceptance 2026-12-02T17:34:33+01:00. The cumulative rate
+(30,104-1,668) over active elapsed time since clock 847 is 0.395153 bytes/sec.
+The latest 152 bytes over active time since clock 71,833 yield 0.155738
+bytes/sec; conservative min(latest,140/1316) is 0.106383. Acceptance clock is
+72809 active seconds. Intervening publication, research, integration,
+review and gates are included; the explicit user pause remains excluded.
+Known ASM supplies the lower numerator and known ASM plus unclassified bytes
+the upper. These are uncertain linear estimates.

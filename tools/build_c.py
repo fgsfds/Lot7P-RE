@@ -33,6 +33,33 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/heap_tail_size.asm": {
+        "source": "src/c/heap_tail_size.c",
+        "symbol": "lot7p_heap_tail_size_",
+        "profile": "watcom-9.01-386",
+        "size": 38,
+        "sha256": "cdd16c5ccd12d6b1fcf70c4fbb07d45784301c4594f49eb73a9123222a2462a5",
+        "abs32": [
+            {
+                "offset": 3,
+                "symbol": "_lot7p_heap_block_head",
+                "define": "HEAP_BLOCK_HEAD",
+                "target_source": "src/game/engine_data.asm"
+            },
+            {
+                "offset": 11,
+                "symbol": "_lot7p_heap_last_free_block",
+                "define": "HEAP_LAST_REGION",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "offset": 24,
+                "symbol": "_lot7p_program_break",
+                "define": "PROGRAM_BREAK",
+                "target_source": "src/game/sound_driver_data.asm"
+            }
+        ]
+    },
     "src/game/copy_floating_result.asm": {
         "source": "src/c/copy_floating_result.c",
         "headers": ["src/c/fmtstate.h"],

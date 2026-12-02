@@ -117,8 +117,113 @@ def runtime_errno_target(blob,manifest,version,name):
     return slot
 
 
+HEAP_TAIL_DATA_ANCHORS = {('patched-1994-11-04', 'LAART000.DAT'): {'src/game/engine_data.asm': [14576,
+                                                                       976,
+                                                                       'c1f9beaead654a0f8345b3eda6c56b4e846bb30ae10aa2b19e9d3460a1db4623'],
+                                          'src/game/runtime_initialized_state.asm': [15552,
+                                                                                     864,
+                                                                                     '3783db1941bd1d1059b9323a5e8a4b7b00d40bee18029a25dd64c5f0bfa3d320'],
+                                          'src/game/sound_driver_data.asm': [16416,
+                                                                             2044,
+                                                                             'ddf9657bd43482f26565c5d105adfcc2a1bc883d053117bb330ab1a6011d3258']},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'src/game/engine_data.asm': [14808,
+                                                                       976,
+                                                                       'c1f9beaead654a0f8345b3eda6c56b4e846bb30ae10aa2b19e9d3460a1db4623'],
+                                          'src/game/runtime_initialized_state.asm': [15784,
+                                                                                     864,
+                                                                                     '7ff969c1ac11b3f78c8ac6baf0fa676e718fa7623fe2f3c8c3ce9b1dbc3848df'],
+                                          'src/game/sound_driver_data.asm': [16648,
+                                                                             2044,
+                                                                             'ddf9657bd43482f26565c5d105adfcc2a1bc883d053117bb330ab1a6011d3258']},
+ ('retail-1.00', 'LAART000.DAT'): {'src/game/engine_data.asm': [6208,
+                                                                976,
+                                                                'c1f9beaead654a0f8345b3eda6c56b4e846bb30ae10aa2b19e9d3460a1db4623'],
+                                   'src/game/runtime_initialized_state.asm': [7184,
+                                                                              864,
+                                                                              '085ce1e40a8424c216ab01bb1c33fe951e1cbb783e4903eea6b5aa0962284905'],
+                                   'src/game/sound_driver_data.asm': [8048,
+                                                                      2044,
+                                                                      'ddf9657bd43482f26565c5d105adfcc2a1bc883d053117bb330ab1a6011d3258']},
+ ('retail-1.00', 'LTART000.DAT'): {'src/game/engine_data.asm': [6108,
+                                                                976,
+                                                                'c1f9beaead654a0f8345b3eda6c56b4e846bb30ae10aa2b19e9d3460a1db4623'],
+                                   'src/game/runtime_initialized_state.asm': [7084,
+                                                                              864,
+                                                                              '1923cdbb58a814713828c1487f1c6930b09524a79cec0520916c7ebbae347af3'],
+                                   'src/game/sound_driver_data.asm': [7948,
+                                                                      2044,
+                                                                      'ddf9657bd43482f26565c5d105adfcc2a1bc883d053117bb330ab1a6011d3258']}}
+
+def heap_tail_targets(blob,manifest,version,name):
+    """Resolve heap globals from three complete independent initialized DATA parents."""
+    identity=TARGETS.get((version,name))
+    anchors=HEAP_TAIL_DATA_ANCHORS.get((version,name))
+    if blob is None or identity is None or anchors is None or hashlib.sha256(blob).hexdigest()!=identity:
+        raise ValueError('Heap tail requires a pinned reference and DATA anchors')
+    layout,pages,data_at=parse(blob)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if (manifest.get('format')!=1 or len(images)!=1 or images[0]['sha256']!=identity
+            or images[0]['size']!=len(blob)):
+        raise ValueError('Heap-tail manifest identity differs')
+    if layout.data_pages<1 or not 1<=layout.final_page_size<=4096:
+        raise ValueError('Heap-tail stored DATA pages differ')
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    data_start=data_at+layout.code_pages*4096
+    if stored>layout.data_size or data_start+stored>len(blob):
+        raise ValueError('Heap-tail DATA extent exceeds image')
+    for source,(begin,size,digest) in anchors.items():
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces']
+              if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(rows)!=1:raise ValueError('Missing unique complete heap DATA anchor')
+        piece,entry=rows[0]
+        if (piece['start']!=0 or piece['size']!=size or entry['size']!=size
+                or not 0<=begin<=stored-size or piece['offset']!=data_start+begin
+                or hashlib.sha256(blob[piece['offset']:piece['offset']+size]).hexdigest()!=digest):
+            raise ValueError('Complete heap DATA parent differs')
+    engine,engine_size,_=anchors['src/game/engine_data.asm']
+    initialized,initialized_size,_=anchors['src/game/runtime_initialized_state.asm']
+    sound,sound_size,_=anchors['src/game/sound_driver_data.asm']
+    if (engine_size,initialized_size,sound_size)!=(976,864,2044) or engine+engine_size!=initialized or initialized+initialized_size!=sound:
+        raise ValueError('Heap DATA parents or adjacency differ')
+    head=engine+engine_size-16;last=initialized+24;program_break=sound+1988
+    sentinel=initialized+20
+    initial=b''.join(n.to_bytes(4,'little') for n in (sentinel,0,0xffffffff,0,0,0,sentinel,sentinel))
+    if blob[data_start+initialized:data_start+initialized+32]!=initial:
+        raise ValueError('Heap cursor/sentinel initialization differs')
+    expected={offset:(2,sentinel,2) for offset in (0,24,28)}
+    require_canonical_page_fixups(pages,layout.code_pages*4096+initialized,32,expected)
+    for target in (head,last,program_break):
+        if target%4 or not 0<=target<=min(stored,layout.data_size)-4:
+            raise ValueError('Heap global is not an aligned stored DATA dword')
+    for target in (head,program_break):
+        if blob[data_start+target:data_start+target+4]!=bytes(4):
+            raise ValueError('Heap head/program break initial value differs')
+        require_no_intersecting_fixups(pages,layout.code_pages*4096+target,4)
+    return {'HEAP_BLOCK_HEAD':head,'HEAP_LAST_REGION':last,'PROGRAM_BREAK':program_break}
+
+
 def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve the observed CS alphabet load and require its exact LE declaration."""
+    if row.get('source')=='heap_tail_size':
+        from omf_leaf import HEAP_TAIL_BINDINGS,HEAP_TAIL_TEMPLATE
+        if fragment.bindings!=HEAP_TAIL_BINDINGS or fragment.data!=HEAP_TAIL_TEMPLATE:
+            raise ValueError('Wrong complete heap-tail fragment')
+        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        targets=heap_tail_targets(blob,manifest,version,name)
+        fields=[dict(symbol=b.define,target=2,width=2,delta=None,sites=[b.offset]) for b in fragment.bindings]
+        if edition.get('fields',row['fields'])!=fields:
+            raise ValueError('Heap-tail DATA relocation roles differ')
+        expected={};absolute=[]
+        for binding in fragment.bindings:
+            target=targets[binding.define]
+            if (edition.get('values',{}).get(binding.define)!=target
+                    or (binding.define in defines and defines[binding.define]!=target)):
+                raise ValueError('Heap-tail definition differs from independent DATA parent')
+            defines[binding.define]=target;expected[binding.offset]=(2,target,2)
+            absolute.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,
+                                 target_object=2,target_offset=target,record_width=2))
+        return expected,absolute
+
     binding, = fragment.bindings
     if binding.offset==1:
         from omf_leaf import ERRNO_ADDRESS_BINDING

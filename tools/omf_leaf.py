@@ -78,6 +78,9 @@ class Abs32Binding:
 def abs32_bindings(records):
     bindings = tuple(Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
                      for item in rel32_bindings(records))
+    if len(bindings)==3:
+        if bindings!=HEAP_TAIL_BINDINGS:raise ValueError('Wrong heap-tail absolute declarations')
+        return bindings
     if len(bindings)==1 and bindings[0].offset==1:
         if bindings!=(ERRNO_ADDRESS_BINDING,):raise ValueError('Wrong errno address declaration')
         return bindings
@@ -448,6 +451,43 @@ def extract_relocatable_leaf(blob, symbol, declarations):
     return Rel32Fragment(data, bindings)
 
 
+
+HEAP_TAIL_PUBLIC='lot7p_heap_tail_size_'
+HEAP_TAIL_TEMPLATE=bytes.fromhex('52833d00000000007418a1000000008b1001c283c2083b150000000075048b00eb0231c05ac3')
+HEAP_TAIL_BINDINGS=(
+    Abs32Binding(**{'offset': 3, 'symbol': '_lot7p_heap_block_head', 'define': 'HEAP_BLOCK_HEAD', 'target_source': 'src/game/engine_data.asm'}),
+    Abs32Binding(**{'offset': 11, 'symbol': '_lot7p_heap_last_free_block', 'define': 'HEAP_LAST_REGION', 'target_source': 'src/game/runtime_initialized_state.asm'}),
+    Abs32Binding(**{'offset': 24, 'symbol': '_lot7p_program_break', 'define': 'PROGRAM_BREAK', 'target_source': 'src/game/sound_driver_data.asm'}),
+)
+
+def heap_tail_record_shape():
+    return [
+        (0x80,bytes.fromhex('064c4541462e43')),
+        (0x88,bytes.fromhex('80a1')),
+        (0x88,bytes.fromhex('809b33734f63')),
+        (0x88,bytes.fromhex('80fe44010243')),
+        (0x96,bytes.fromhex('0004434f4445044441544103425353064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('2926000000060201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000070301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000a0401')),
+        (0x9a,bytes.fromhex('05ff02ff03ff04ff05')),
+        (0x8c,bytes.fromhex('165f6c6f7437705f686561705f626c6f636b5f68656164001b5f6c6f7437705f686561705f6c6173745f667265655f626c6f636b00145f6c6f7437705f70726f6772616d5f627265616b00')),
+        (0xa1,bytes.fromhex('80010000000052833d00000000007418a1000000008b1001c283c2083b150000000075048b00eb0231c05ac3')),
+        (0x9d,bytes.fromhex('e4035601e40b5602e4185603')),
+        (0x91,bytes.fromhex('0001156c6f7437705f686561705f7461696c5f73697a655f0000000000')),
+        (0x88,bytes.fromhex('809f6d6174683372')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+
 UNSIGNED_TEXT_TEMPLATE = bytes.fromhex(
     "5156575589e583ec2889c18955fc89dfc645d800bb0100000089d689c831d2f7f7"
     "2e8a920000000089c888541dd831d2f7f74389c185c075e24b8a541dd8881646"
@@ -456,6 +496,11 @@ UNSIGNED_TEXT_TEMPLATE = bytes.fromhex(
 
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
+    if symbol==HEAP_TAIL_PUBLIC or bindings==HEAP_TAIL_BINDINGS:
+        if symbol!=HEAP_TAIL_PUBLIC or bindings!=HEAP_TAIL_BINDINGS:
+            raise ValueError("Wrong canonical heap-tail absolute bindings")
+        check_legacy_flat_records(blob,heap_tail_record_shape())
+        return Abs32Fragment(HEAP_TAIL_TEMPLATE,bindings)
     if bindings==(ERRNO_ADDRESS_BINDING,):
         if symbol!=ERRNO_ADDRESS_PUBLIC:raise ValueError('Wrong errno address public')
         check_legacy_flat_records(blob,errno_address_record_shape())
