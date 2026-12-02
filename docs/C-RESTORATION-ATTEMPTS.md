@@ -241,32 +241,50 @@ as C; the separately accepted address-halving helper is unchanged.
 
 The complete 120-byte music_operation_32384 remains assembly. Its sole direct
 caller in music_operation_327a8 passes a sample pointer in EAX and note bits in
-EDX, selecting this helper when the sample's unsigned word at +0x1c differs
-from 0x400. The other input word is at +0x18. The helper uses wrapping 32-bit
-subtraction/multiplication, an arithmetic right shift by ten, a nonnegative
-index clamp, and a saturation branch at 128. The two interpolation paths split
-at index 95 and retain separate return epilogues. Table layout and reachable
-sample/note bounds still need independent qualification before production use.
+EDX, selecting the helper when the sample's unsigned word at +0x1c differs from
+0x400. The other input word is at +0x18. The sample record is packed with a
+73-byte stride, so the typed 30-byte prefix must have byte alignment. Arithmetic
+uses explicit 32-bit wrapping subtraction/multiplication and target-asserted
+signed casts/arithmetic shifts. Negative indices clamp to zero; indices>=128
+read the limit slot. Two return paths split at index 95 and preserve the original
+arithmetic ordering.
 
-A defined-arithmetic C probe under pinned watcom-9.5b-386-frame emits 112 bytes
-including alignment, followed by an unplaced nine-byte companion. Its first
-meaningful mismatch is +5: MOVZX EBX,[EAX+0x18] replaces the original XOR EBX,EBX
-and MOV BX,[EAX+0x18]. The scale load also uses MOVZX, and product/index/table
-registers differ. A second bounded probe uses volatile word fields and empty
-EBX/EAX/EDX register identities. It emits 116 bytes plus the same nine-byte
-companion; the initial MOVZX mismatch remains, with an additional index copy
-and different later allocation. Neither raw object qualifies; the strict
-extractor rejects their undeclared externals, and no binder was relaxed.
+Full independent DATA blocks in all four images establish a 129-word access
+span: 127 pitch entries, the separate limit word at +508, then the live IRQ-depth
+word at +512. Index 127 reads both state words; the shifted second lookup cannot
+be represented by a 127-element C array. runtime_platform_375fc's physical
+STATE_36E8 address is exactly table+512 in every edition. The corrected scratch
+model uses one volatile 129-word region and bounded indices 0..128. Its first and
+second access ordering is preserved. These are corrections to unaccepted probe
+models; no prior production declaration or attribution depended on them.
 
-All four complete accepted assembly placements were reassembled and compared
-against independently hash-pinned current-source full images. Source, command,
-compiler/tool hashes, raw OMF bytes, fixups, public boundaries and diagnostics
-are retained in work/pitch-interpolation-research/ and
-work/pitch-interpolation-probe{1,2}/; EVIDENCE.JSON records both raw sizes and
-the four full-image/span hashes. No helper bytes earn C attribution. Stop
-source permutations until compiler or preserved-source evidence explains the
-clear/partial-load encoding family and allocation. Then test one bounded
-hypothesis after independently tracing the complete pitch-table layout.
+Two initial 386-frame probes emitted 112/116 entry/alignment bytes plus a nine-byte
+companion. MOVZX at +5, scale/product/index allocation and later table registers
+differed. The newly qualified 486 forced-frame profile supplies separate compiler
+evidence for the original clear/partial-load instruction family. One corrected
+packed/129-word probe under that profile emits 137 total CODE bytes: 115 through
+the final return, 13 alignment bytes and 9 companion bytes, with the next public
+at 128. The first mismatch is +7, where scale preparation clears ECX instead of
+using EAX. One separately budgeted EAX-scale identity recovers all first 22 bytes,
+including the original partial AX load and AND, but +22 copies EDX to ECX and
+multiplies there; the original multiplies in EDX first. Index/table register
+allocation still differs. This probe has 120 bytes through its final return,
+8 alignment bytes and 9 companion bytes, with the next public also at 128.
+Neither 137-byte object qualifies; the strict extractor rejects undeclared
+externals, and the original span/padding remain unchanged.
+
+The extra bounded 486 hypotheses are exhausted. Stop source permutations until
+compiler liveness or preserved-source evidence explains product/index lifetimes
+and later table registers. Do not infer acceptance from the 22 matching bytes or
+from total entry size. The full pinned DATA blocks and 129-word spans, all four
+original 120-byte spans, packed sample-field producers/consumer and IRQ-word
+identity are recorded in work/pitch-interpolation-research/TABLE-AND-ABI.JSON.
+EVIDENCE.JSON covers all four probes and exact commands/tool hashes; raw records,
+code/public bounds and compiler help are retained in the associated research and
+probe directories. The pinned compiler help confirms CPU and optimization flags
+but lists no explicit function-alignment option. Compiler/help jobs were
+windowless serialized DOSBox Staging processes and reaped before the next launch.
+No production code, builder, registration or C attribution changed.
 
 ## Voice runtime initializer loop allocation
 
