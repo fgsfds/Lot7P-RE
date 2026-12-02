@@ -267,3 +267,40 @@ the four full-image/span hashes. No helper bytes earn C attribution. Stop
 source permutations until compiler or preserved-source evidence explains the
 clear/partial-load encoding family and allocation. Then test one bounded
 hypothesis after independently tracing the complete pitch-table layout.
+
+## Voice runtime initializer loop allocation
+
+The complete 216-byte initialize_voice_runtime remains assembly. Its 32-record
+region ends exactly at ACTIVE_VOICE_COUNT: 32*221=7,072 bytes. Each record has
+fifteen ten-byte subrecords at +67, and its trailing DWORD is at +217. A packed
+C model asserts both strides and preserves the original volatile field-store
+order. The probe's explicit voice-count precondition is 0..32; before production
+qualification, independently trace count writes and constructor order. The only
+incoming loader reference is in the six-byte runtime callback table, whose
+priority-one entry is selected by runtime_platform_376e0. That walker marks a
+record before calling it. Locating the constructor is evidence toward the bound,
+not a completed proof of the count contract or callback parameter signatures.
+
+Three bounded probes under pinned watcom-9.5b-386-frame emit 208, 212 and 240
+entry/alignment bytes, each followed by a nine-byte unplaced companion. The
+first differs at +6: it loads the record pointer into EBX before the active/flag
+stores, uses immediate byte stores and scales the inner index with IMUL. Empty
+AH/DL/ECX/EAX identities recover the original initial flag/register preparation
+in probe two, but +35 moves the record pointer from EAX to EBX; inner loop
+allocation and address scaling still differ. Probe three explicitly constrains
+the inner index and factor-five address term and preserves the original increment
+between DWORD and byte stores. It adds PUSH ESI at +6, spills the outer index
+into ESI and expands addressing into extra LEAs. Its larger loop also requires
+a near backward branch. All three raw objects remain unqualified: the strict
+extractor rejects undeclared externals and no production binder was changed.
+
+Stop source permutations. The next experiment needs compiler or preserved-source
+evidence for the original EAX-record/EBX-subindex/EDX-address allocation and its
+LEA/add/SIB scaling instead of IMUL or extra LEAs, plus independent confirmation
+of the bounded count and callback contracts. All four complete assembly spans
+were reassembled and matched against the five-output checkpoint's pinned full
+image hashes. Sources, exact commands, compiler/tool hashes, full OMF records,
+public boundaries, raw code and four-edition span/incoming-reference evidence
+are in work/voice-runtime-init-research/ and work/voice-runtime-init-probe{1,2,3}/.
+No initializer bytes earn C attribution. The port-rebasing routine was inspected
+but not probed; its LOOP and NOP branch layout needs its own compiler evidence.
