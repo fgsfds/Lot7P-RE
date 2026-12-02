@@ -1159,3 +1159,18 @@ the relative close target by -9. Deduplicate only identical provenance at the
 same placement. Compare canonical regenerated invocations and placements and
 build all five hashes from that manifest in an isolated source-only tree.
 Count placed invocations separately from unused manifest records.
+
+
+## Floating-format callback initializer
+
+Qualify the complete 21-byte initializer as two pointer assignments and RET.
+Pin its 23 OMF records and four absolute fields +2/+6/+12/+16, with LE roles
+DATA/width2, CODE/width4, DATA/width2, CODE/width4. Independently anchor the
+complete initialized DATA parent and adjacent pointer slots +24/+28, plus the
+complete 215-byte output formatter and 14-byte input scanner. Require unique
+unsliced placements, stored-object bounds, full hashes, exact slot loader
+records and no intersecting writes in either handler. Validate caller records
+by physical page and signed source offset, rejecting a displaced-page alias
+even when its flattened address is unchanged. The scanner C declaration must
+agree with its existing definition. The output declaration is address-only;
+do not infer its call ABI or credit the assembly formatter body to this C leaf.

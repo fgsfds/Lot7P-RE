@@ -78,6 +78,9 @@ class Abs32Binding:
 def abs32_bindings(records):
     bindings = tuple(Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
                      for item in rel32_bindings(records))
+    if len(bindings)==4:
+        if bindings!=RUNTIME_CALLBACK_INIT_BINDINGS:raise ValueError("Wrong runtime callback initializer declarations")
+        return bindings
     if len(bindings)==3:
         if bindings!=HEAP_TAIL_BINDINGS:raise ValueError('Wrong heap-tail absolute declarations')
         return bindings
@@ -661,8 +664,51 @@ UNSIGNED_TEXT_TEMPLATE = bytes.fromhex(
     "84d275f48b45fc89ec5d5f5e59c3")
 
 
+
+RUNTIME_CALLBACK_INIT_PUBLIC='lot7p_initialize_runtime_callbacks_'
+RUNTIME_CALLBACK_INIT_TEMPLATE=bytes.fromhex('c7050000000000000000c7050000000000000000c3')
+RUNTIME_CALLBACK_INIT_BINDINGS=(
+    Abs32Binding(**{'offset': 2, 'symbol': '_lot7p_float_output_callback', 'define': 'FLOAT_OUTPUT_CALLBACK', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm'}),
+    Abs32Binding(**{'offset': 6, 'symbol': 'lot7p_format_floating_argument_', 'define': 'FLOAT_OUTPUT_HANDLER', 'target_source': 'src/game/format_floating_argument.asm'}),
+    Abs32Binding(**{'offset': 12, 'symbol': '_lot7p_float_input_callback', 'define': 'FLOAT_INPUT_CALLBACK', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm'}),
+    Abs32Binding(**{'offset': 16, 'symbol': 'lot7p_scan_floating_argument_', 'define': 'FLOAT_INPUT_HANDLER', 'target_source': 'src/game/scan_floating_argument.asm'}),
+)
+
+def runtime_callback_init_record_shape():
+    return [
+        (0x80,bytes.fromhex('064c4541462e43')),
+        (0x88,bytes.fromhex('80a1')),
+        (0x88,bytes.fromhex('809b33734f63')),
+        (0x88,bytes.fromhex('80fe44010243')),
+        (0x96,bytes.fromhex('0004434f4445044441544103425353064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('2915000000060201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000070301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000a0401')),
+        (0x9a,bytes.fromhex('05ff02ff03ff04ff05')),
+        (0x8c,bytes.fromhex('1c5f6c6f7437705f666c6f61745f6f75747075745f63616c6c6261636b001f6c6f7437705f666f726d61745f666c6f6174696e675f617267756d656e745f001b5f6c6f7437705f666c6f61745f696e7075745f63616c6c6261636b001d6c6f7437705f7363616e5f666c6f6174696e675f617267756d656e745f00')),
+        (0xa1,bytes.fromhex('800100000000c7050000000000000000c7050000000000000000c3')),
+        (0x9d,bytes.fromhex('e4025601e4065602e40c5603e4105604')),
+        (0x91,bytes.fromhex('0001236c6f7437705f696e697469616c697a655f72756e74696d655f63616c6c6261636b735f0000000000')),
+        (0x88,bytes.fromhex('809f6d6174683372')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
+    if symbol==RUNTIME_CALLBACK_INIT_PUBLIC or bindings==RUNTIME_CALLBACK_INIT_BINDINGS:
+        if symbol!=RUNTIME_CALLBACK_INIT_PUBLIC or bindings!=RUNTIME_CALLBACK_INIT_BINDINGS:
+            raise ValueError("Wrong canonical runtime callback initializer bindings")
+        check_legacy_flat_records(blob,runtime_callback_init_record_shape())
+        return Abs32Fragment(RUNTIME_CALLBACK_INIT_TEMPLATE,bindings)
     if symbol==HEAP_TAIL_PUBLIC or bindings==HEAP_TAIL_BINDINGS:
         if symbol!=HEAP_TAIL_PUBLIC or bindings!=HEAP_TAIL_BINDINGS:
             raise ValueError("Wrong canonical heap-tail absolute bindings")

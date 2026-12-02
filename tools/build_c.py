@@ -33,6 +33,39 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/initialize_runtime_callbacks.asm": {
+        "source": "src/c/initialize_runtime_callbacks.c",
+        "symbol": "lot7p_initialize_runtime_callbacks_",
+        "profile": "watcom-9.01-386",
+        "size": 21,
+        "sha256": "7db690c70ddc5a882e8d39d79b3ce278c988f3c0cbfeaf3b50b4375b4b188f78",
+        "abs32": [
+            {
+                "offset": 2,
+                "symbol": "_lot7p_float_output_callback",
+                "define": "FLOAT_OUTPUT_CALLBACK",
+                "target_source": "src/game/runtime_voice_music_fpu_data.asm"
+            },
+            {
+                "offset": 6,
+                "symbol": "lot7p_format_floating_argument_",
+                "define": "FLOAT_OUTPUT_HANDLER",
+                "target_source": "src/game/format_floating_argument.asm"
+            },
+            {
+                "offset": 12,
+                "symbol": "_lot7p_float_input_callback",
+                "define": "FLOAT_INPUT_CALLBACK",
+                "target_source": "src/game/runtime_voice_music_fpu_data.asm"
+            },
+            {
+                "offset": 16,
+                "symbol": "lot7p_scan_floating_argument_",
+                "define": "FLOAT_INPUT_HANDLER",
+                "target_source": "src/game/scan_floating_argument.asm"
+            }
+        ]
+    },
     "src/game/close_runtime_streams_body.asm": {
         "source": "src/c/close_runtime_streams_from.c",
         "headers": [

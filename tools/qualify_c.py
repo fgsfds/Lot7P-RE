@@ -202,8 +202,72 @@ def heap_tail_targets(blob,manifest,version,name):
     return {'HEAP_BLOCK_HEAD':head,'HEAP_LAST_REGION':last,'PROGRAM_BREAK':program_break}
 
 
+
+RUNTIME_CALLBACK_CODE_ANCHORS = {('retail-1.00', 'LAART000.DAT'): {'format_floating_argument': [227460, 215, '727caa2e643d6cc1aeb34bf35795f6915bdb0d2439a230db5c333f61f0334325'], 'scan_floating_argument': [227743, 14, 'f9f4195ecd4e81e27f8111f709ff4e79a34b0a875b804413cc82017124082ce0']}, ('retail-1.00', 'LTART000.DAT'): {'format_floating_argument': [195428, 215, '727caa2e643d6cc1aeb34bf35795f6915bdb0d2439a230db5c333f61f0334325'], 'scan_floating_argument': [195711, 14, 'f9f4195ecd4e81e27f8111f709ff4e79a34b0a875b804413cc82017124082ce0']}, ('patched-1994-11-04', 'LAART000.DAT'): {'format_floating_argument': [227156, 215, '727caa2e643d6cc1aeb34bf35795f6915bdb0d2439a230db5c333f61f0334325'], 'scan_floating_argument': [227439, 14, 'f9f4195ecd4e81e27f8111f709ff4e79a34b0a875b804413cc82017124082ce0']}, ('patched-1994-11-04', 'LTART000.DAT'): {'format_floating_argument': [195396, 215, '727caa2e643d6cc1aeb34bf35795f6915bdb0d2439a230db5c333f61f0334325'], 'scan_floating_argument': [195679, 14, 'f9f4195ecd4e81e27f8111f709ff4e79a34b0a875b804413cc82017124082ce0']}}
+
+
+def runtime_callback_init_targets(blob,manifest,version,name):
+    """Anchor the two DATA slots and both complete CODE handlers independently."""
+    identity=TARGETS.get((version,name))
+    if blob is None or identity is None or hashlib.sha256(blob).hexdigest()!=identity:
+        raise ValueError('Runtime callbacks require a pinned reference')
+    layout,pages,data_at=parse(blob)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if manifest.get('format')!=1 or len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Runtime callback manifest identity differs')
+    def locate(source,size):
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(rows)!=1:raise ValueError('Runtime callback anchor must have one placement')
+        piece,entry=rows[0]
+        if piece['start']!=0 or piece['size']!=size or entry['size']!=size:
+            raise ValueError('Runtime callback anchor must be complete and unsliced')
+        return piece['offset']
+    begin,size,digest=VOICE_INIT_DATA_ANCHORS[version,name]
+    parent=locate('src/game/runtime_voice_music_fpu_data.asm',size)
+    if layout.data_pages<1 or not 1<=layout.final_page_size<=4096:raise ValueError('Invalid callback DATA pages')
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    data_start=data_at+layout.code_pages*4096
+    if (stored>layout.data_size or data_start+stored>len(blob) or begin<0 or begin+size>stored
+            or parent!=data_start+begin or hashlib.sha256(blob[parent:parent+size]).hexdigest()!=digest):
+        raise ValueError('Complete callback DATA parent differs or exceeds stored DATA')
+    if (begin+24)%4 or begin+32>0x10000:raise ValueError('Callback pointer slots are unaligned or exceed target width')
+    old={i:(1,int.from_bytes(blob[parent+24+i:parent+28+i],'little'),4) for i in (0,4)}
+    require_canonical_page_fixups(pages,layout.code_pages*4096+begin+24,8,old)
+    targets={'FLOAT_OUTPUT_CALLBACK':(2,begin+24,2),'FLOAT_INPUT_CALLBACK':(2,begin+28,2)}
+    for source,define in [('format_floating_argument','FLOAT_OUTPUT_HANDLER'),('scan_floating_argument','FLOAT_INPUT_HANDLER')]:
+        start,length,digest=RUNTIME_CALLBACK_CODE_ANCHORS[version,name][source]
+        at=locate('src/game/'+source+'.asm',length)
+        if (not 0<=start<=layout.code_size-length or at!=data_at+start or at+length>len(blob)
+                or hashlib.sha256(blob[at:at+length]).hexdigest()!=digest):
+            raise ValueError('Complete callback CODE handler differs or exceeds CODE')
+        require_no_intersecting_fixups(pages,start,length)
+        targets[define]=(1,start,4)
+    scanner=REPLACEMENTS.get('src/game/scan_floating_argument.asm')
+    if (not scanner or scanner['symbol']!='lot7p_scan_floating_argument_' or scanner['size']!=14
+            or scanner.get('kind','code')!='code' or scanner.get('le_object',1)!=1):
+        raise ValueError('Runtime input callback C contract differs')
+    return targets
+
+
 def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve the observed CS alphabet load and require its exact LE declaration."""
+    if row.get('source')=='initialize_runtime_callbacks':
+        from omf_leaf import RUNTIME_CALLBACK_INIT_BINDINGS,RUNTIME_CALLBACK_INIT_TEMPLATE
+        if fragment.bindings!=RUNTIME_CALLBACK_INIT_BINDINGS or fragment.data!=RUNTIME_CALLBACK_INIT_TEMPLATE:
+            raise ValueError('Wrong complete runtime callback initializer')
+        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        targets=runtime_callback_init_targets(blob,manifest,version,name)
+        expected={};absolute=[];fields=[]
+        for binding in fragment.bindings:
+            obj,target,width=targets[binding.define]
+            fields.append(dict(symbol=binding.define,target=obj,width=width,delta=target-start if obj==1 else None,sites=[binding.offset]))
+            if ((obj==2 and edition.get('values',{}).get(binding.define)!=target)
+                    or (binding.define in defines and defines[binding.define]!=target)):
+                raise ValueError('Runtime callback initializer definition differs from independent anchor')
+            defines[binding.define]=target;expected[binding.offset]=(obj,target,width)
+            absolute.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=obj,target_offset=target,record_width=width))
+        if edition.get('fields',row['fields'])!=fields:raise ValueError('Runtime callback LE roles differ')
+        return expected,absolute
     if row.get('source')=='heap_tail_size':
         from omf_leaf import HEAP_TAIL_BINDINGS,HEAP_TAIL_TEMPLATE
         if fragment.bindings!=HEAP_TAIL_BINDINGS or fragment.data!=HEAP_TAIL_TEMPLATE:
@@ -2100,7 +2164,7 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            if row['source']=='music_runtime_error_message':
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks'):
                 physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
             else:
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
@@ -2142,7 +2206,7 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
-            if row['source']=='music_runtime_error_message':
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks'):
                 results[-1]['le_physical_fixup_records']=physical_fixups
             if row['source']=='close_runtime_streams_body':
                 manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())

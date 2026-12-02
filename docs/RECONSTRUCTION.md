@@ -5509,3 +5509,61 @@ review, integration and corrected scratch gates are included; the explicit
 user pause remains excluded. Known ASM supplies the lower numerator, with
 unclassified bytes added for the upper. These are uncertain linear estimates
 from actual accepted checkpoints, not a promised completion date.
+
+
+The complete 21-byte initialize_runtime_callbacks is now C under the existing
+Watcom 9.01-386 profile, adding 84 instruction bytes across four games. Two
+function-pointer assignments emit the original direct stores and RET without
+register clobbers. The input declaration matches the accepted scanner C. The
+output formatter is declared only to take its address and is still assembly;
+this source neither calls it through the opaque declaration nor claims C
+attribution for its 215-byte body. Function pointers are asserted four bytes.
+
+The closed 23-record OMF form pins four absolute operands at +2/+6/+12/+16.
+They select DATA/width2, CODE/width4, DATA/width2, CODE/width4, respectively.
+Independent anchors hash the complete 1336/1324-byte initialized DATA parent,
+including adjacent callback slots +24/+28, and both complete handlers (215-byte
+formatter and 14-byte scanner). Placements must be unique, unsliced and within
+stored DATA or CODE. Existing slot loader records are required exactly; all
+loader writes intersecting either CODE handler are rejected. Caller metadata
+must agree with independently resolved addresses, classes and target widths.
+
+Independent review accepted the source and identified a physical-page gap in
+the local caller checks: moving a record to the next page with source-4096
+preserved its flattened address. The caller now uses canonical page projection
+validation. A regression passes the four normal records and rejects each
+independently displaced record, with only synthetic oracle/layout/manifest
+plumbing stubbed. Nine new tests also reject fixed-record/declaration changes,
+neighboring slots, altered roles, missing/duplicate loader records, intersecting
+writes, sliced/duplicate/shifted parents and changed scanner contracts. Review
+accepted the correction. Full-reference evidence separately checks four spans,
+sixteen canonical LE records and twelve complete DATA/handler contexts in
+work/runtime-callback-init-research/EVIDENCE.JSON. The initial generic probe
+failed its undeclared binder; the emitted object qualifies only through the
+new strict binder and complete production gates.
+
+All 482 qualifications and 123 C/header/object snapshots pass. The 466-test
+suite passes with one optional C integration skip covered by the separate
+isolated C build. All 864 isolated source/build inputs match the frozen tree;
+all five complete output hashes match without originals, verifier or LE parser.
+The eight compiler profiles and assembly manifest are unchanged. Compiler jobs
+use windowless DOSBox Staging, with exited processes reaped before the next
+launch; gameplay smoke is skipped.
+
+There are 115 code-span and eight data registrations. Campaigns use 7,773 C
+instruction bytes and prologues 7,735 each; each game uses 6,886 C data bytes.
+Total C is 31,016 instruction plus 27,544 data bytes, 58,560
+(4.077813% of 1,436,064 complete-file bytes). Known ASM is 877,344
+instruction bytes; 500,160 bytes remain unclassified. Remaining ASM, including
+inline and launcher, is 96.585495% to 97.797972%.
+Handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T19:42:38+01:00 gives whole-goal extrapolation of
+27.2 to 199.3 continuous work days, versus 26.9 to 149.9 at shared-close
+acceptance 2026-12-02T19:25:08+01:00. Cumulative rate (31,016-1,668) since active
+clock 847 is 0.373047 bytes/sec. The latest 84 bytes since active clock 78,468
+yield 0.080000 bytes/sec; conservative min(latest,140/1316) is 0.080000.
+Current acceptance clock is 79518 active seconds. Publication, tracing,
+review, integration and gates are included; the explicit user pause remains
+excluded. Known ASM supplies the lower numerator; unclassified bytes are added
+for the upper. These remain uncertain linear estimates from accepted work.
