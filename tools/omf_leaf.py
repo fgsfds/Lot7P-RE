@@ -167,6 +167,9 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands==[(b.kind,b.offset) for b in CLOSE_STREAMS_BODY_BINDINGS]:
+        if bindings!=CLOSE_STREAMS_BODY_BINDINGS:raise ValueError("Wrong shared close-helper declarations")
+        return bindings
     if operands==[(b.kind,b.offset) for b in STANDARD_INIT_BINDINGS]:
         if bindings!=STANDARD_INIT_BINDINGS:raise ValueError("Wrong standard-stream initializer declarations")
         return bindings
@@ -610,6 +613,43 @@ def standard_init_record_shape():
         (0xa1,bytes.fromhex('8001000000005352ba00000000eb1db808000000e8000000008950048b1d00000000891883c21aa300000000837a0c0075dd802500000000f8800d00000000045a5bc3')),
         (0x9d,bytes.fromhex('e4035601a40f5602e4185603e4225603e42e5604e4355604')),
         (0x91,bytes.fromhex('0001226c6f7437705f696e697469616c697a655f7374616e646172645f73747265616d735f0000000000')),
+        (0x88,bytes.fromhex('809f6d6174683372')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+
+
+CLOSE_STREAMS_BODY_PUBLIC='lot7p_close_runtime_streams_from_'
+CLOSE_STREAMS_BODY_TEMPLATE=bytes.fromhex('5351526bc01ab90000000031d201c1a100000000eb1d8b188b4004f6400d40750439c8720cf6400c037406e8000000004289d885c075df89d05a595bc3')
+CLOSE_STREAMS_BODY_BINDINGS=(
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 7, 'symbol': '_lot7p_standard_streams', 'define': 'STANDARD_STREAMS', 'target_source': 'src/game/runtime_initialized_state.asm'}),
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 16, 'symbol': '_lot7p_stream_list', 'define': 'STREAM_LIST', 'target_source': 'src/game/runtime_initialized_state.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 44, 'symbol': 'lot7p_close_stream_', 'define': 'FUNCTION_25284', 'target_source': 'src/game/close_stream.asm'}),
+)
+
+def close_streams_body_record_shape():
+    return [
+        (0x80,bytes.fromhex('064c4541462e43')),
+        (0x88,bytes.fromhex('80a1')),
+        (0x88,bytes.fromhex('809b33734f63')),
+        (0x88,bytes.fromhex('80fe44010243')),
+        (0x96,bytes.fromhex('0004434f4445044441544103425353064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('293d000000060201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000070301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000a0401')),
+        (0x9a,bytes.fromhex('05ff02ff03ff04ff05')),
+        (0x8c,bytes.fromhex('175f6c6f7437705f7374616e646172645f73747265616d7300125f6c6f7437705f73747265616d5f6c69737400136c6f7437705f636c6f73655f73747265616d5f00')),
+        (0xa1,bytes.fromhex('8001000000005351526bc01ab90000000031d201c1a100000000eb1d8b188b4004f6400d40750439c8720cf6400c037406e8000000004289d885c075df89d05a595bc3')),
+        (0x9d,bytes.fromhex('e4075601e4105602a42c5603')),
+        (0x91,bytes.fromhex('0001216c6f7437705f636c6f73655f72756e74696d655f73747265616d735f66726f6d5f0000000000')),
         (0x88,bytes.fromhex('809f6d6174683372')),
         (0x8a,bytes.fromhex('00')),
     ]
@@ -1467,6 +1507,11 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol==CLOSE_STREAMS_BODY_PUBLIC or bindings==CLOSE_STREAMS_BODY_BINDINGS:
+        if symbol!=CLOSE_STREAMS_BODY_PUBLIC or bindings!=CLOSE_STREAMS_BODY_BINDINGS:
+            raise ValueError("Wrong canonical shared close-helper roles")
+        check_legacy_flat_records(blob,close_streams_body_record_shape())
+        return Mixed32Fragment(CLOSE_STREAMS_BODY_TEMPLATE,bindings)
     if symbol==STANDARD_INIT_PUBLIC or bindings==STANDARD_INIT_BINDINGS:
         if symbol!=STANDARD_INIT_PUBLIC or bindings!=STANDARD_INIT_BINDINGS:
             raise ValueError("Wrong canonical standard-stream initializer roles")

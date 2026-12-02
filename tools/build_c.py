@@ -33,6 +33,40 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/close_runtime_streams_body.asm": {
+        "source": "src/c/close_runtime_streams_from.c",
+        "headers": [
+            "src/c/strglob.h",
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_close_runtime_streams_from_",
+        "profile": "watcom-9.01-386",
+        "size": 61,
+        "sha256": "1617273c76a1fbbe7bdce68485d07ec1856170e163546142959ce6d4b4c54b01",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 7,
+                "symbol": "_lot7p_standard_streams",
+                "define": "STANDARD_STREAMS",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 16,
+                "symbol": "_lot7p_stream_list",
+                "define": "STREAM_LIST",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 44,
+                "symbol": "lot7p_close_stream_",
+                "define": "FUNCTION_25284",
+                "target_source": "src/game/close_stream.asm"
+            }
+        ]
+    },
     "src/game/initialize_standard_streams.asm": {
         "source": "src/c/initialize_standard_streams.c",
         "headers": [

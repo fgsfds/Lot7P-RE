@@ -1137,3 +1137,25 @@ When recording startup callback evidence, distinguish its 95 stored bytes from
 the final pointer byte supplied by the LE zero-filled page tail. The complete
 48-byte initializer table lies within the stored portion; do not claim the
 entire 96-byte callback source is an unsliced stored placement.
+
+
+## Shared stream-close helper and retained entries
+
+Keep the two original entry thunks as nine assembly bytes. Their EAX arguments
+0 and 5 converge on the genuine helper prologue at +9. Qualify the entire
+61-byte C helper and compare the complete 70-byte original context; credit
+only 61 C bytes. Require unique unsliced contiguous entry/helper placements,
+exact thunk bytes, original bounds and no loader writes into the thunks.
+
+Pin the 23-record Watcom 9.01-386 object, array/root fields +7/+16 and public
+close call +44. Reuse the independently anchored standard-array/root and close
+resolvers. Full-context DATA fields +16/+25 retain widths 2/4 and call +53.
+Cache next before close unlinks/frees the current node; use unsigned address
+comparison and preserve the original callee physical register contract.
+
+Regeneration must verify the complete 70-byte assembly composition while
+recording standalone entries/body provenance, adjusting CODE_BASE by +9 and
+the relative close target by -9. Deduplicate only identical provenance at the
+same placement. Compare canonical regenerated invocations and placements and
+build all five hashes from that manifest in an isolated source-only tree.
+Count placed invocations separately from unused manifest records.

@@ -5224,14 +5224,14 @@
       "size": 61
     },
     {
-      "source": "src/game/close_runtime_streams.asm",
+      "source": "src/game/close_runtime_streams_entries.asm",
       "defines": [
         "-DFUNCTION_25284=-63143",
         "-DCODE_BASE=215339",
         "-DSTANDARD_STREAMS=7300",
         "-DSTREAM_LIST=996640"
       ],
-      "size": 70
+      "size": 9
     },
     {
       "source": "src/game/delete_file.asm",
@@ -15211,14 +15211,14 @@
       "size": 61
     },
     {
-      "source": "src/game/close_runtime_streams.asm",
+      "source": "src/game/close_runtime_streams_entries.asm",
       "defines": [
         "-DFUNCTION_25284=-63206",
         "-DCODE_BASE=183466",
         "-DSTANDARD_STREAMS=7200",
         "-DSTREAM_LIST=998320"
       ],
-      "size": 70
+      "size": 9
     },
     {
       "source": "src/game/delete_file.asm",
@@ -25218,14 +25218,14 @@
       "size": 61
     },
     {
-      "source": "src/game/close_runtime_streams.asm",
+      "source": "src/game/close_runtime_streams_entries.asm",
       "defines": [
         "-DFUNCTION_25284=-63207",
         "-DCODE_BASE=215035",
         "-DSTANDARD_STREAMS=15668",
         "-DSTREAM_LIST=1006640"
       ],
-      "size": 70
+      "size": 9
     },
     {
       "source": "src/game/delete_file.asm",
@@ -35183,14 +35183,14 @@
       "size": 61
     },
     {
-      "source": "src/game/close_runtime_streams.asm",
+      "source": "src/game/close_runtime_streams_entries.asm",
       "defines": [
         "-DFUNCTION_25284=-63254",
         "-DCODE_BASE=183434",
         "-DSTANDARD_STREAMS=15900",
         "-DSTREAM_LIST=1007068"
       ],
-      "size": 70
+      "size": 9
     },
     {
       "source": "src/game/delete_file.asm",
@@ -40287,6 +40287,46 @@
         "-DOPERATOR_OFFSETS=15218"
       ],
       "size": 2408
+    },
+    {
+      "source": "src/game/close_runtime_streams_body.asm",
+      "defines": [
+        "-DFUNCTION_25284=-63152",
+        "-DCODE_BASE=215348",
+        "-DSTANDARD_STREAMS=7300",
+        "-DSTREAM_LIST=996640"
+      ],
+      "size": 61
+    },
+    {
+      "source": "src/game/close_runtime_streams_body.asm",
+      "defines": [
+        "-DFUNCTION_25284=-63215",
+        "-DCODE_BASE=183475",
+        "-DSTANDARD_STREAMS=7200",
+        "-DSTREAM_LIST=998320"
+      ],
+      "size": 61
+    },
+    {
+      "source": "src/game/close_runtime_streams_body.asm",
+      "defines": [
+        "-DFUNCTION_25284=-63216",
+        "-DCODE_BASE=215044",
+        "-DSTANDARD_STREAMS=15668",
+        "-DSTREAM_LIST=1006640"
+      ],
+      "size": 61
+    },
+    {
+      "source": "src/game/close_runtime_streams_body.asm",
+      "defines": [
+        "-DFUNCTION_25284=-63263",
+        "-DCODE_BASE=183443",
+        "-DSTANDARD_STREAMS=15900",
+        "-DSTREAM_LIST=1007068"
+      ],
+      "size": 61
     }
   ],
   "images": [
@@ -42694,8 +42734,14 @@
         {
           "assembly": 451,
           "start": 0,
-          "size": 70,
+          "size": 9,
           "offset": 324395
+        },
+        {
+          "assembly": 2684,
+          "start": 0,
+          "size": 61,
+          "offset": 324404
         },
         {
           "assembly": 452,
@@ -46639,8 +46685,14 @@
         {
           "assembly": 1102,
           "start": 0,
-          "size": 70,
+          "size": 9,
           "offset": 277162
+        },
+        {
+          "assembly": 2685,
+          "start": 0,
+          "size": 61,
+          "offset": 277171
         },
         {
           "assembly": 1103,
@@ -50680,8 +50732,14 @@
         {
           "assembly": 1763,
           "start": 0,
-          "size": 70,
+          "size": 9,
           "offset": 323579
+        },
+        {
+          "assembly": 2686,
+          "start": 0,
+          "size": 61,
+          "offset": 323588
         },
         {
           "assembly": 1764,
@@ -54643,8 +54701,14 @@
         {
           "assembly": 2412,
           "start": 0,
-          "size": 70,
+          "size": 9,
           "offset": 276618
+        },
+        {
+          "assembly": 2687,
+          "start": 0,
+          "size": 61,
+          "offset": 276627
         },
         {
           "assembly": 2413,

@@ -2029,6 +2029,34 @@ def scan_float_relative_target(fragment,binding,row,defines,start,blob,manifest,
                 code_offset=target,interior_offset=589)
 
 
+def close_streams_entry_context(blob,manifest,version,name,mapping,helper_start):
+    """Preserve both original ASM entry thunks around the complete shared C helper."""
+    identity=TARGETS.get((version,name))
+    if blob is None or identity is None or hashlib.sha256(blob).hexdigest()!=identity:
+        raise ValueError('Shared close context requires a pinned reference')
+    old=[r for r in ENGINE_HELPER_LAYOUTS if r['source']=='close_runtime_streams']
+    if len(old)!=1 or old[0]['size']!=70:raise ValueError('Missing complete original close context')
+    editions=[e for e in old[0]['editions'] if (e['version'],e['name'])==(version,name)]
+    if len(editions)!=1:raise ValueError('Missing original close-context edition')
+    start=mapping[0]+mapping[3]-0x40c4+old[0]['offset']+editions[0].get('offset_delta',0)
+    layout,pages,data_at=parse(blob)
+    if helper_start!=start+9 or not 0<=start<=min(layout.code_size,len(blob)-data_at)-70:
+        raise ValueError('Shared close helper does not start at original context+9')
+    if blob[data_at+start:data_at+start+9]!=bytes.fromhex('31c0eb05b805000000'):
+        raise ValueError('Original close entries or arguments differ')
+    require_no_intersecting_fixups(pages,start,9)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if manifest.get('format')!=1 or len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Shared close context manifest identity differs')
+    for source,size,at in [('src/game/close_runtime_streams_entries.asm',9,start),('src/game/close_runtime_streams_body.asm',61,helper_start)]:
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(rows)!=1:raise ValueError('Shared close context needs one prefix and one helper placement')
+        piece,entry=rows[0]
+        if piece['start']!=0 or piece['size']!=size or entry['size']!=size or piece['offset']!=data_at+at:
+            raise ValueError('Shared close context placement is sliced or not contiguous')
+    return dict(code_offset=start,size=70,assembly_prefix_bytes=9,c_helper_bytes=61,entry_offsets=[0,4],helper_offset=9)
+
+
 def qualify(reference, replacements):
     results = []
     for assembly, fragment in replacements.items():
@@ -2116,6 +2144,9 @@ def qualify(reference, replacements):
                                            for offset, target in sorted(expected_fixups.items())]))
             if row['source']=='music_runtime_error_message':
                 results[-1]['le_physical_fixup_records']=physical_fixups
+            if row['source']=='close_runtime_streams_body':
+                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                results[-1]['full_entry_context']=close_streams_entry_context(blob,manifest,version,name,mapping,start)
     return results
 
 

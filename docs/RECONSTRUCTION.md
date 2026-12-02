@@ -5451,3 +5451,61 @@ Intervening publication, model tracing, integration, review and gates are includ
 the explicit user pause remains excluded. Known ASM supplies the lower numerator
 and known ASM plus unclassified bytes the upper. These remain uncertain linear
 estimates from actual accepted checkpoints.
+
+
+The complete shared stream-close helper is now C under Watcom 9.01-386,
+adding 61 instruction bytes per game, 244 total. Both original entry thunks
+remain assembly: first=0 at +0 and first=5 at +4 converge on the genuine
+prologue at +9. Acceptance compares all 70 original bytes, retaining exactly
+9 ASM bytes and qualifying the complete 61-byte prologue-to-RET function.
+No thunk or partial-prefix bytes are credited to C.
+
+The helper caches the next list node before closing the current stream and
+increments its count for every active stream selected by the original flags
+or unsigned address threshold. The entry arguments are within the 20-record
+standard array. Address comparison uses unsigned integers across allocations;
+the public close chain preserves EBX/ECX/EDX. Independent review accepted the
+boundary, first=0/5 callers, packed layout and cached-next lifetime. The strict
+23-record OMF form pins array/root operands at +7/+16 and close call +44.
+Full-context DATA fixups at +16/+25 retain target widths 2/4; call +53 selects
+the canonical close_stream entry. All loader pointers into the context select
+entry +0; direct rel32 byte-pattern scans found no transfers into the context.
+Four full 70-byte comparisons and 24 complete callee/data contexts are recorded
+in work/close-runtime-streams-research/EVIDENCE.JSON. The initial generic probe
+failed its undeclared binder; its emitted object is separately qualified by
+the new strict binder, not counted as an accepted generic probe.
+
+Manifest regeneration checks the original 70-byte composition while recording
+the standalone 9/61-byte placements. Exact duplicate provenance is deduplicated;
+distinct overlapping sources remain distinct. The regenerated manifest matches
+all canonical invocations and placements and independently builds all five
+assembly-mode hashes without the reference archive, verifier or LE parser.
+Scratch gates were corrected for launcher reference layout and a stale count:
+2,688 manifest records include 26 unused records; 2,662 are placed and audited.
+These corrections changed no production source after the acceptance freeze.
+
+All 478 qualifications and 122 C/header/object snapshots pass. All 457 tests
+pass with one optional C integration skip covered by the separate isolated C
+build. Its 863 frozen source/build inputs produce all five pinned complete
+hashes without originals, verifier or LE parser. Eight compiler profiles are
+unchanged. Windowless DOSBox jobs are serialized and reaped before the next
+launch; gameplay smoke remains skipped.
+
+There are 114 code-span and eight data registrations. Campaigns use 7,752 C
+instruction bytes each; prologues use 7,714. Each game uses 6,886 C data bytes.
+Total C is 30,932 instruction plus 27,544 data bytes, 58,476
+(4.071963% of 1,436,064 complete-file bytes). Known assembly is
+877,428 instruction bytes; 500,160 bytes remain unclassified. Remaining ASM,
+including the launcher and inline, is 96.594742% to
+97.803936%. Handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T19:25:08+01:00 gives a whole-goal extrapolation of
+26.9 to 149.9 continuous work days, versus 26.4 to 149.9 at initializer
+acceptance 2026-12-02T18:49:32+01:00. Cumulative rate (30,932-1,668) since active
+clock 847 is 0.377011 bytes/sec. Latest 244 bytes since active clock 76,332
+yield 0.114232 bytes/sec; conservative min(latest,140/1316) is 0.106383.
+Current acceptance clock is 78468 active seconds. Publication, research,
+review, integration and corrected scratch gates are included; the explicit
+user pause remains excluded. Known ASM supplies the lower numerator, with
+unclassified bytes added for the upper. These are uncertain linear estimates
+from actual accepted checkpoints, not a promised completion date.
