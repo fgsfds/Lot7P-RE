@@ -5248,3 +5248,68 @@ bytes/sec; conservative min(latest,140/1316) is 0.106383. Acceptance clock is
 review and gates are included; the explicit user pause remains excluded.
 Known ASM supplies the lower numerator and known ASM plus unclassified bytes
 the upper. These are uncertain linear estimates.
+
+
+The complete 14-byte scan_floating_argument is now C under the established
+Watcom 9.5b-386 profile, adding 56 instruction bytes across four games. It passes
+NULL as the parser's end-pointer and stores its native ST0 double into the
+caller's eight-byte slot. Independent review traces the NUL-terminated scanner
+scratch, separate double destination, EBX/ECX/ESI/EDI/EBP preservation and one
+x87 result. The wrapper holds the destination in EBX and stores/pops ST0 with
+the original FSTP. It contains no handwritten instructions.
+
+The initial Watcom 9.01-386 soft-float probe rejects the x87 return declaration
+with E1121. Its partial 17-byte object is invalid and unused. The unchanged
+source under the existing 9.5b-386 native profile emits all 14 original bytes.
+No new compiler profile is added. All 28 OMF records are pinned after the
+existing four-byte source-timestamp normalization. The sole fixup is the call
+at +6. Later floating-support EXTDEF declarations have no fixups, addends,
+instructions or additional production dependencies.
+
+The call selects parser offset +589 inside the complete 1021-byte
+runtime_float_3af65 CODE parent. Unique unsliced placement, full per-edition
+hash, exact entry prologue and all four canonical DATA relocation records are
+checked independently. Entry+1, parent entry, extra/overlapping writes, missing,
+duplicate or altered records fail. Eight new tests cover every fixed OMF byte,
+timestamp variance, boundaries, declarations/public, caller/interior roles,
+every complete parent byte, placement/extents and every intersecting loader
+write. Anchor fixtures stub only whole-file identity/parser/anchor constants;
+caller-role fixtures explicitly stub target resolution.
+
+Four complete C wrapper spans and twelve complete parser/callback/scanner
+context spans match pinned images. The same batch preserves four full original
+voice predicates and their DATA operands, with three failed compiler probes:
+the 486 profile matches 22 body bytes but omits original two-byte padding; an
+unplaced companion aligns at32 with ten LEA bytes, and the 386 profile changes
+AND EAX,255 to MOVZX EAX,AL before aligning at20. Its three-probe budget is
+exhausted. No partial voice span or C attribution is accepted. The concise
+blocker is in docs/C-RESTORATION-ATTEMPTS.md; raw sources, commands, objects,
+compiler logs and original comparisons are recorded in
+work/scan-float-research/EVIDENCE.JSON and work/voice-idle-research/.
+
+All 466 qualifications and 119 C/header/object snapshots pass. The fresh
+isolated source-only build matches all five pinned hashes without originals,
+verifier or LE parser. All 429 NASM-enabled tests pass, with one optional C
+integration skip covered by that build. Compiler jobs use windowless DOSBox
+Staging and are reaped before subsequent launches; gameplay smoke is skipped.
+The listing audit remains separate from complete-file C attribution.
+
+There are 111 code-span and eight data registrations. Campaigns use 7,559 C
+instruction bytes each and prologues 7,521; each game has 6,886 C data bytes.
+Total C is 30,160 instruction plus 27,544 data bytes, 57,704
+(4.018205% of 1,436,064 complete-file bytes). Known ASM is 878,200
+instruction bytes and 500,160 remain unclassified. Remaining assembly including
+inline and launcher is 96.679731% to 97.858745%.
+Handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T18:05:45+01:00 gives whole-goal extrapolation of
+26.0 to 255.3 continuous work days, versus 25.7 to 150.0 at heap-tail
+acceptance 2026-12-02T17:50:49+01:00. The cumulative rate (30,160-1,668) over
+active elapsed time since clock 847 is 0.391062 bytes/sec. The latest 56 bytes
+over active time since clock 72,809 yield 0.062500 bytes/sec; conservative
+min(latest,140/1316) is 0.062500. Acceptance clock is 73705 active seconds.
+Intervening publication, both compiler investigations, integration, review and
+gates are included; the explicit user pause remains excluded. Known ASM supplies
+the lower numerator and known ASM plus unclassified bytes the upper. These
+remain uncertain linear estimates; this smaller accepted batch changes the
+short-interval rate while the cumulative estimate moves much less.

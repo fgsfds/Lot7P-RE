@@ -1957,6 +1957,73 @@ def require_canonical_page_fixups(pages,start,size,expected):
     return len(seen)
 
 
+SCAN_FLOAT_CODE_ANCHORS = {('patched-1994-11-04', 'LAART000.DAT'): [241205,
+                                          1021,
+                                          '60768764ca9e70513ae90c467d2bf5658fee34d97427fe05f981a8715da9649b',
+                                          {916: (2, 4972, 2),
+                                           923: (2, 4972, 2),
+                                           931: (2, 4976, 2),
+                                           1016: (2, 22664, 2)}],
+ ('patched-1994-11-04', 'LTART000.DAT'): [209445,
+                                          1021,
+                                          'dc4564a0aff11e7ba223be3bc8b67286b8a314527358f04b17a2b67530a78399',
+                                          {916: (2, 5160, 2),
+                                           923: (2, 5160, 2),
+                                           931: (2, 5164, 2),
+                                           1016: (2, 22884, 2)}],
+ ('retail-1.00', 'LAART000.DAT'): [241509,
+                                   1021,
+                                   'da0b58a3bea4f9a0fb037ce3f3988b8c22b956cc548f5a619060d3b0e8a0c741',
+                                   {916: (2, 5548, 2),
+                                    923: (2, 5548, 2),
+                                    931: (2, 5552, 2),
+                                    1016: (2, 14296, 2)}],
+ ('retail-1.00', 'LTART000.DAT'): [209477,
+                                   1021,
+                                   '191f7110eb7ef21a3c926c00af2be1e7aacc03cc59959e98bd7f6868ab45eebf',
+                                   {916: (2, 5404, 2),
+                                    923: (2, 5404, 2),
+                                    931: (2, 5408, 2),
+                                    1016: (2, 14184, 2)}]}
+
+def scan_float_call_target(blob,manifest,version,name):
+    """Resolve the exact native-double parser entry inside its complete runtime CODE parent."""
+    identity=TARGETS.get((version,name));anchor=SCAN_FLOAT_CODE_ANCHORS.get((version,name))
+    if blob is None or identity is None or anchor is None or hashlib.sha256(blob).hexdigest()!=identity:
+        raise ValueError('Floating parser requires a pinned reference')
+    layout,pages,data_at=parse(blob)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if manifest.get('format')!=1 or len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Floating parser manifest identity differs')
+    rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces']
+          if manifest['assemblies'][p['assembly']]['source']=='src/game/runtime_float_3af65.asm']
+    if len(rows)!=1:raise ValueError('Floating parser requires one complete runtime parent')
+    piece,entry=rows[0];start,size,digest,fixups=anchor
+    if (size!=1021 or piece['start']!=0 or piece['size']!=size or entry['size']!=size
+            or not 0<=start<=min(layout.code_size,len(blob)-data_at)-size
+            or piece['offset']!=data_at+start or hashlib.sha256(blob[data_at+start:data_at+start+size]).hexdigest()!=digest):
+        raise ValueError('Complete floating parser CODE parent differs')
+    require_canonical_page_fixups(pages,start,size,fixups)
+    target=start+589
+    if blob[data_at+target:data_at+target+14]!=bytes.fromhex('535156575589e583ec28528945f4'):
+        raise ValueError('Floating parser entry prologue differs')
+    return target
+
+
+def scan_float_relative_target(fragment,binding,row,defines,start,blob,manifest,version,name):
+    from omf_leaf import SCAN_FLOAT_BINDING,SCAN_FLOAT_TEMPLATE
+    if (row.get('source')!='scan_floating_argument' or fragment.data!=SCAN_FLOAT_TEMPLATE
+            or fragment.bindings!=(SCAN_FLOAT_BINDING,) or binding!=SCAN_FLOAT_BINDING):
+        raise ValueError('Wrong complete floating-input wrapper role')
+    target=scan_float_call_target(blob,manifest,version,name)
+    if defines.get(binding.define)!=target-start:
+        raise ValueError('Floating-input call selects a different parser entry')
+    actual=start+binding.offset+4+int.from_bytes(fragment.bind(defines)[binding.offset:binding.offset+4],'little',signed=True)
+    if actual!=target:raise ValueError('Bound floating parser call differs')
+    return dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,
+                code_offset=target,interior_offset=589)
+
+
 def qualify(reference, replacements):
     results = []
     for assembly, fragment in replacements.items():
@@ -2008,6 +2075,10 @@ def qualify(reference, replacements):
             relative_targets = mixed_relative_targets
             if isinstance(fragment, Rel32Fragment):
                 for binding in fragment.bindings:
+                    if row['source']=='scan_floating_argument':
+                        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                        relative_targets.append(scan_float_relative_target(fragment,binding,row,defines,start,blob,manifest,version,name))
+                        continue
                     targets = [item for item in ENGINE_HELPER_LAYOUTS
                                if item["source"] == Path(binding.target_source).stem]
                     if len(targets) != 1:

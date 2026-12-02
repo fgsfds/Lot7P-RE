@@ -1079,3 +1079,19 @@ plus 1988. Validate all 32 sentinel/cursor bytes and the exact three DATA loader
 records at +0/+24/+28. Reject overlapping writes to the head/break and missing,
 duplicate or changed sentinel records. Selecting the adjacent next link must
 fail even though it initially contains the same pointer and target record.
+
+## Native floating-input wrapper
+
+The complete 14-byte scanner wrapper passes a NULL end-pointer to the native
+parser, then stores and pops its ST0 result into the caller's eight-byte slot.
+The parser preserves EBX/ECX/ESI/EDI/EBP and returns through the x87 stack.
+Use the established Watcom 9.5b-386 profile. The 9.01 soft-float profile rejects
+that return contract with E1121; its partial object does not qualify.
+
+Pin all 28 OMF records, permitting only the existing source-timestamp variance.
+The sole call operand at +6 must select offset +589 in the complete 1021-byte
+runtime_float_3af65 parent. Require its unique unsliced CODE placement, full
+per-edition hash, exact entry prologue and all four canonical DATA relocation
+records, including every intersecting write. Reject entry shifts, added writes
+and duplicate/missing records. The object also declares unused floating-point
+support externals; they have no fixups and cannot add instructions or bindings.

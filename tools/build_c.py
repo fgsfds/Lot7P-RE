@@ -33,6 +33,21 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/scan_floating_argument.asm": {
+        "source": "src/c/scan_floating_argument.c",
+        "symbol": "lot7p_scan_floating_argument_",
+        "profile": "watcom-9.5b-386",
+        "size": 14,
+        "sha256": "b8438c2f1114d9ef5168b6d36d345e2c7828310cb9bfa3ecb064f6994c603a93",
+        "rel32": [
+            {
+                "offset": 6,
+                "symbol": "lot7p_parse_floating_text_",
+                "define": "FUNCTION_3B1B2",
+                "target_source": "src/game/runtime_float_3af65.asm"
+            }
+        ]
+    },
     "src/game/heap_tail_size.asm": {
         "source": "src/c/heap_tail_size.c",
         "symbol": "lot7p_heap_tail_size_",

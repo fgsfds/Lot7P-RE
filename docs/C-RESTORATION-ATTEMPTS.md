@@ -537,3 +537,21 @@ No external binding or production C attribution is claimed. Four full original
 spans and all sixteen DATA relocation roles pass independent image checks.
 work/tile-animation-research/EVIDENCE.JSON records the pinned primary source,
 four commands, source/object hashes, raw OMF records, full CODE and references.
+
+## Voice idle predicate alignment
+
+The complete 24-byte voice_support_3608c remains assembly. Straight C under
+Watcom 9.5b -4r -mf -s -ot -or -of+ matches its 22-byte body, but the single
+function object omits the original two-byte MOV EAX,EAX alignment instruction.
+Adding an unplaced empty C companion emits 39 CODE bytes and places the next
+public at32, using ten bytes of LEA padding rather than the required two.
+Changing only -4r to -3r emits27 CODE bytes with the companion at20: it replaces
+AND EAX,255 with MOVZX EAX,AL, shortening the body before any padding.
+
+The three-probe budget is exhausted. A further attempt needs compiler-policy
+evidence that retains the 486 byte-extension choice while using the original
+four-byte function boundary. Do not qualify the 22-byte prefix as the complete
+24-byte original span. All four original spans and their DATA operand at+5
+match the pinned images. The diagnostic source, three commands, full objects
+and original checks remain under work/voice-idle-research/ and the combined
+work/scan-float-research/EVIDENCE.JSON. No voice-predicate C credit is assigned.

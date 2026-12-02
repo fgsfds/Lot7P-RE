@@ -414,6 +414,11 @@ def extract_data_leaf(blob, symbol, *, expected_size=None):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
+    if symbol==SCAN_FLOAT_PUBLIC or bindings==(SCAN_FLOAT_BINDING,):
+        if symbol!=SCAN_FLOAT_PUBLIC or bindings!=(SCAN_FLOAT_BINDING,):
+            raise ValueError("Wrong canonical floating-input parser call")
+        check_legacy_flat_records(blob,scan_float_record_shape())
+        return Rel32Fragment(SCAN_FLOAT_TEMPLATE,bindings)
     if symbol==ERRNO_INVALID_PUBLIC:
         if bindings!=(ERRNO_INVALID_BINDING,):raise ValueError('Wrong errno failure call')
         check_legacy_flat_records(blob,errno_invalid_record_shape())
@@ -484,6 +489,44 @@ def heap_tail_record_shape():
         (0x9d,bytes.fromhex('e4035601e40b5602e4185603')),
         (0x91,bytes.fromhex('0001156c6f7437705f686561705f7461696c5f73697a655f0000000000')),
         (0x88,bytes.fromhex('809f6d6174683372')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+
+
+SCAN_FLOAT_PUBLIC='lot7p_scan_floating_argument_'
+SCAN_FLOAT_TEMPLATE=bytes.fromhex('5389d331d2e800000000dd1b5bc3')
+SCAN_FLOAT_BINDING=Rel32Binding(**{'offset': 6, 'symbol': 'lot7p_parse_floating_text_', 'define': 'FUNCTION_3B1B2', 'target_source': 'src/game/runtime_float_3af65.asm'})
+
+def scan_float_record_shape():
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('690e000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('1a6c6f7437705f70617273655f666c6f6174696e675f746578745f00')),
+        (0xa1,bytes.fromhex('01000000005389d331d2e800000000dd1b5bc3')),
+        (0x9d,bytes.fromhex('a406160201')),
+        (0x91,bytes.fromhex('02011d6c6f7437705f7363616e5f666c6f6174696e675f617267756d656e745f0000000000')),
+        (0x8c,bytes.fromhex('095f666c74757365645f00135f5f696e69745f3338375f656d756c61746f7200065f5f3830383700')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
         (0x8a,bytes.fromhex('00')),
     ]
 
