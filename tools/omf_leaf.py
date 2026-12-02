@@ -167,6 +167,9 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands==[(b.kind,b.offset) for b in REOPEN_STREAM_BINDINGS]:
+        if bindings!=REOPEN_STREAM_BINDINGS:raise ValueError("Wrong reopen-stream declarations")
+        return bindings
     if operands==[(b.kind,b.offset) for b in ENVIRONMENT_BINDINGS]:
         if bindings!=ENVIRONMENT_BINDINGS:raise ValueError('Wrong environment declarations')
         return bindings
@@ -527,6 +530,44 @@ def scan_float_record_shape():
         (0x8c,bytes.fromhex('095f666c74757365645f00135f5f696e69745f3338375f656d756c61746f7200065f5f3830383700')),
         (0x88,bytes.fromhex('809f6d61746833383772')),
         (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+
+
+REOPEN_STREAM_PUBLIC='lot7p_reopen_stream_'
+REOPEN_STREAM_TEMPLATE=bytes.fromhex('515689c689d9a10000000085c0750fe800000000c7000400000031c0eb263b480474048b00ebe4f6410c03740789c8e80000000089f031db81610c00400000e8000000005e59c3')
+REOPEN_STREAM_BINDINGS=(
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 7, 'symbol': '_lot7p_stream_list', 'define': 'STREAM_LIST', 'target_source': 'src/game/runtime_initialized_state.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 16, 'symbol': 'lot7p_errno_address_', 'define': 'ERRNO_ADDRESS', 'target_source': 'src/game/errno_address.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 48, 'symbol': 'lot7p_close_stream_internal_', 'define': 'CLOSE_STREAM_INTERNAL', 'target_source': 'src/game/close_stream_internal.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 64, 'symbol': 'lot7p_open_stream_handle_', 'define': 'OPEN_STREAM_HANDLE', 'target_source': 'src/game/open_stream_handle.asm'}),
+)
+
+def reopen_stream_record_shape():
+    return [
+        (0x80,bytes.fromhex('064c4541462e43')),
+        (0x88,bytes.fromhex('80a1')),
+        (0x88,bytes.fromhex('809b33734f63')),
+        (0x88,bytes.fromhex('80fe44010243')),
+        (0x96,bytes.fromhex('0004434f4445044441544103425353064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('2947000000060201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000070301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000a0401')),
+        (0x9a,bytes.fromhex('05ff02ff03ff04ff05')),
+        (0x8c,bytes.fromhex('125f6c6f7437705f73747265616d5f6c69737400146c6f7437705f6572726e6f5f616464726573735f001c6c6f7437705f636c6f73655f73747265616d5f696e7465726e616c5f00196c6f7437705f6f70656e5f73747265616d5f68616e646c655f00')),
+        (0xa1,bytes.fromhex('800100000000515689c689d9a10000000085c0750fe800000000c7000400000031c0eb263b480474048b00ebe4f6410c03740789c8e80000000089f031db81610c00400000e8000000005e59c3')),
+        (0x9d,bytes.fromhex('e4075601a4105602a4305603a4405604')),
+        (0x91,bytes.fromhex('0001146c6f7437705f72656f70656e5f73747265616d5f0000000000')),
+        (0x88,bytes.fromhex('809f6d6174683372')),
         (0x8a,bytes.fromhex('00')),
     ]
 
@@ -1383,6 +1424,11 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol==REOPEN_STREAM_PUBLIC or bindings==REOPEN_STREAM_BINDINGS:
+        if symbol!=REOPEN_STREAM_PUBLIC or bindings!=REOPEN_STREAM_BINDINGS:
+            raise ValueError("Wrong canonical reopen-stream roles")
+        check_legacy_flat_records(blob,reopen_stream_record_shape())
+        return Mixed32Fragment(REOPEN_STREAM_TEMPLATE,bindings)
     if bindings==ENVIRONMENT_BINDINGS:
         if symbol!=ENVIRONMENT_PUBLIC:raise ValueError('Wrong environment lookup public')
         check_legacy_flat_records(blob,environment_record_shape())

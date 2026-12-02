@@ -1095,3 +1095,24 @@ per-edition hash, exact entry prologue and all four canonical DATA relocation
 records, including every intersecting write. Reject entry shifts, added writes
 and duplicate/missing records. The object also declares unused floating-point
 support externals; they have no fixups and cannot add instructions or bindings.
+
+## Registered stream reopen and compiler diagnostics
+
+The complete 71-byte reopen routine searches the registered list, reports
+EBADF for an unknown slot, conditionally closes a live slot, masks flags to
+0x4000, and opens that same slot with sharing mode zero. The close helper
+preserves the live path, mode and slot registers. Packed stream/global headers
+are shared with their existing C producers and consumers.
+
+Pin all 23 OMF records and the exact root operand at +7 plus calls at
++16/+48/+64. Reuse the independent initialized-data/BSS stream-root resolver
+and canonical qualified C entries for errno, internal close and handle open.
+Changing a root, callee, relocation role or declaration must fail.
+
+Before extracting an object, require successful batch status and nonempty
+compiler diagnostics without error/fatal diagnostics or nonzero error totals.
+The captured 9.01 E1121 job was already marked FAILED and rejected; its partial
+object and earlier zero-error summary are not successful compilation evidence.
+Regression tests additionally simulate OK status with that late error and
+assert that neither extraction nor accepted evidence runs. Do not describe
+the synthetic status as an observed compiler success.

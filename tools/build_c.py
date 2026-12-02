@@ -33,6 +33,47 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/reopen_stream.asm": {
+        "source": "src/c/reopen_stream.c",
+        "headers": [
+            "src/c/strglob.h",
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_reopen_stream_",
+        "profile": "watcom-9.01-386",
+        "size": 71,
+        "sha256": "724749dcadf4147aa086fa9cd134f7cb846fca171dcc32cf1b36d5b8e8ac94b9",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 7,
+                "symbol": "_lot7p_stream_list",
+                "define": "STREAM_LIST",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 16,
+                "symbol": "lot7p_errno_address_",
+                "define": "ERRNO_ADDRESS",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 48,
+                "symbol": "lot7p_close_stream_internal_",
+                "define": "CLOSE_STREAM_INTERNAL",
+                "target_source": "src/game/close_stream_internal.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 64,
+                "symbol": "lot7p_open_stream_handle_",
+                "define": "OPEN_STREAM_HANDLE",
+                "target_source": "src/game/open_stream_handle.asm"
+            }
+        ]
+    },
     "src/game/scan_floating_argument.asm": {
         "source": "src/c/scan_floating_argument.c",
         "symbol": "lot7p_scan_floating_argument_",
@@ -3213,6 +3254,21 @@ def leaf_storage(entry):
     return storage
 
 
+def require_compile_success(directory):
+    """Require batch success and error-free diagnostics before reading an object."""
+    directory=Path(directory)
+    if (directory/'STATUS.TXT').read_text(encoding='ascii').strip()!='OK':
+        raise ValueError(f"C compilation failed; see {directory / 'COMPILE.LOG'}")
+    log=directory/'COMPILE.LOG'
+    if not log.is_file():
+        raise ValueError(f'Missing compiler diagnostics; see {log}')
+    diagnostics=log.read_bytes()
+    if not diagnostics.strip():
+        raise ValueError(f'Missing compiler diagnostics; see {log}')
+    if re.search(rb'(?im)(?:^[ \t]*|:[ \t]*)(?:fatal[ \t]+)?error[!:]|\b[1-9][0-9]*[ \t]+errors?\b',diagnostics):
+        raise ValueError(f'C compiler reported errors; see {log}')
+
+
 def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wcc386_901=None):
     """Compile each leaf with its pinned profile; never fall back to assembly."""
     entries = REPLACEMENTS if entries is None else entries
@@ -3261,8 +3317,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
             subprocess.run(command, env=environment, stdout=log, stderr=subprocess.STDOUT,
                            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
                            check=True, timeout=120)
-        if (directory / "STATUS.TXT").read_text(encoding="ascii").strip() != "OK":
-            raise ValueError(f"C compilation failed; see {directory / 'COMPILE.LOG'}")
+        require_compile_success(directory)
         obj = (directory / "LEAF.OBJ").read_bytes()
         fragment = (extract_relocatable_leaf(obj, entry["symbol"], entry["rel32"])
                     if entry.get("rel32") else

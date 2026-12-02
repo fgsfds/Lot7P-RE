@@ -555,3 +555,16 @@ four-byte function boundary. Do not qualify the 22-byte prefix as the complete
 match the pinned images. The diagnostic source, three commands, full objects
 and original checks remain under work/voice-idle-research/ and the combined
 work/scan-float-research/EVIDENCE.JSON. No voice-predicate C credit is assigned.
+
+Independent policy research pins Open Watcom descendant commit
+dc1725f92cab73f92deec27a8d18c70bd3c96cfc. x86proc.c calls DepthAlign(PROC_ALIGN);
+x86enc2.c selects byte alignment when OptForSize>0, otherwise16 for486+ and4
+for386. x86ver.c keeps the AND extension only for486 through pre-P6 when
+OptForSize<=50. coptions.c maps -ot to0, -os to100, and default to50. The
+published policy therefore predicts that omitting -ot can preserve AND but
+places the companion at+22, still missing the original+24 boundary and8B C0.
+The existing9.5b objects confirm the two tested CPU/time branches; the source
+is a descendant, so a historical override remains unverified. No additional
+compiler probe ran. Source links, hashes and the bounded conclusion are saved
+in work/voice-alignment-policy/EVIDENCE.md. Further work still needs direct
+historical policy or module-placement evidence.

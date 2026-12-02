@@ -5313,3 +5313,75 @@ gates are included; the explicit user pause remains excluded. Known ASM supplies
 the lower numerator and known ASM plus unclassified bytes the upper. These
 remain uncertain linear estimates; this smaller accepted batch changes the
 short-interval rate while the cumulative estimate moves much less.
+
+
+The complete 71-byte reopen_stream is now C under the established Watcom
+9.01-386 profile, adding 284 instruction bytes across four games. Its first
+probe matches all 71 bytes after binding the list root and three calls. It
+searches the registered list, sets errno 4 for an unknown slot, conditionally
+closes a live slot, retains flag 0x4000 and reopens the same slot with sharing 0.
+Shared packed stream/global declarations preserve the 26-byte slot and fields.
+Independent review traces the close helper's EAX-only physical clobber, live
+path/mode/slot registers, retained link, and open/failure slot cleanup.
+
+All 23 OMF records and all four binding roles are pinned. The list operand
+at +7 retains DATA object 2/width 4 and uses the existing independent initialized
+DATA-to-BSS stream-root resolver. Calls at +16/+48/+64 select the canonical
+qualified errno getter, internal close and handle-open C entries. No new
+compiler profile or target-resolver rule is needed. Four complete C spans,
+four list operands, twelve calls and twenty-four full callee/constructor/data
+context spans match pinned images. Raw commands, source/object hashes, complete
+records and resolved targets remain in work/reopen-stream-research/EVIDENCE.JSON.
+
+Four new object/role tests mutate every fixed record byte, missing/duplicate/
+trailing records, canonical declarations/public, neighboring roots/calls,
+relocation role fields and C target symbols. Caller-role fixtures explicitly
+stub only the established stream-global resolver; all three CODE roles use
+the real canonical helper metadata. Existing stream-global anchor tests remain
+in the suite.
+
+The builder now checks nonempty compiler diagnostics for error/fatal messages
+and nonzero error totals, in addition to successful batch status, before object
+extraction or evidence. Seven regression tests include the captured late E1121
+after a zero-error summary, missing/empty logs, fatal/count forms, clean and
+warning paths, and a simulated OK status plus partial object. The actual prior
+9.01 probe was marked FAILED and already rejected; no observed success-status
+compiler failure is claimed. The initial explanation of that status was
+corrected. After the first frozen run drained, the guard docstring was corrected
+and the full gates repeated from the final tracked inputs. The functional unit
+suite was not repeated for that docstring-only change.
+
+Independent voice-alignment policy research reads pinned Open Watcom descendant
+dc1725f92cab73f92deec27a8d18c70bd3c96cfc. The published procedure/extension
+policies explain the existing 486/386 probes but predict no same-segment +24
+boundary with the required AND extension. Historical override/module placement
+remains unverified; no further compiler probe or C credit is assigned. The
+concise blocker and detailed source links/hashes are retained in the attempts
+document and work/voice-alignment-policy/EVIDENCE.md.
+
+All 470 qualifications and 120 C/header/object snapshots pass from the final
+inputs. The fresh isolated source-only build matches all five pinned hashes
+without originals, verifier or LE parser. All 440 NASM-enabled tests pass, with
+one optional C integration skip covered by the separate build. Compiler jobs
+use windowless DOSBox Staging and are reaped before subsequent launches;
+gameplay smoke is skipped. The listing audit remains separate from complete-file
+C attribution.
+
+There are 112 code-span and eight data registrations. Campaigns use 7,630 C
+instruction bytes each and prologues 7,592; each game has 6,886 C data bytes.
+Total C is 30,444 instruction plus 27,544 data bytes, 57,988
+(4.037982% of 1,436,064 complete-file bytes). Known ASM is 877,916
+instruction bytes and 500,160 remain unclassified. Remaining assembly including
+inline and launcher is 96.648465% to 97.838582%.
+Handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T18:29:35+01:00 gives whole-goal extrapolation of
+26.2 to 149.9 continuous work days, versus 26.0 to 255.3 at floating-input
+acceptance 2026-12-02T18:05:45+01:00. The cumulative rate (30,444-1,668) over
+active elapsed time since clock 847 is 0.387357 bytes/sec. The latest 284 bytes
+over active time since clock 73,705 yield 0.198601 bytes/sec; conservative
+min(latest,140/1316) is 0.106383. Acceptance clock is 75135 active seconds.
+Intervening publication, diagnostic work, policy investigation, integration,
+review, initial gates and repeated final gates are included; the explicit user
+pause remains excluded. Known ASM supplies the lower numerator and known ASM
+plus unclassified bytes the upper. These remain uncertain linear estimates.
