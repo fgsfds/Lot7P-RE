@@ -2,7 +2,9 @@
 #pragma pack(push, 1)
 struct lot7p_sound_driver_data {
     unsigned long initial_words[8];
-    unsigned char zero_initialized_20[28];
+    /* Runtime allocation output slot, used through void ** by audio setup. */
+    void *audio_records;
+    unsigned char zero_initialized_24[24];
     long state_3c;
     unsigned char zero_initialized_40[8];
     unsigned long initial_48[3];
@@ -29,11 +31,11 @@ struct lot7p_sound_driver_data {
 };
 #pragma pack(pop)
 typedef char lot7p_sound_driver_widths[
-    (sizeof(unsigned long) == 4 && sizeof(long) == 4 && sizeof(unsigned short) == 2 &&
+    (sizeof(void *) == 4 && sizeof(unsigned long) == 4 && sizeof(long) == 4 && sizeof(unsigned short) == 2 &&
      sizeof(struct lot7p_sound_driver_data) == 2044) ? 1 : -1];
 struct lot7p_sound_driver_data lot7p_sound_driver_defaults = {
     {0, 0xff, 1, 0x100, 1, 16, 0, 0x80808080UL},
-    {0}, 1, {0}, {0xfff, 1, 8}, {0}, 1, {0}, 0xff, {0},
+    0, {0}, 1, {0}, {0xfff, 1, 8}, {0}, 1, {0}, 0xff, {0},
     {{0, 3}, {1, 4}, {2, 5}, {6, 9}, {7, 10}, {8, 11},
      {12, 15}, {13, 16}, {14, 17}},
     {0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21},

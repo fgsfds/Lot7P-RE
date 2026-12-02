@@ -1277,3 +1277,23 @@ return declarations and all overlapping LE writes. Keep source/header/ABI
 declarations identical for both registrations, ordered flag-byte operations
 and no restrict. Count the shared RET once under its preceding procedure.
 Require two fresh matching compiler modules and all five source-only hashes.
+
+
+## Compiler-generated stack checks for pointer helpers
+
+`watcom-9.5b-386-stack` uses `-3r -mf -ot -or` and the existing pinned
+9.5b/DOS4GW tools. Other profiles retain `-s`. Require exact 37/46-byte
+helpers and all 27 OMF records, compiler PUSH 8/12 plus __CHK, and canonical
+FLAT rel32 operands 6/16 or 6/31. Bind compiler external __CHK only to the
+complete stack_probe entry, then the declared allocation/release routine.
+No manual prefix, custom stack effect or unobserved linker work is accepted.
+
+Preserve pointer output/failure semantics and release-before-clear order.
+The allocation size uses the existing unsigned-long declaration. Void** slots
+must be live pointer objects, aligned and outside released allocations.
+The initialized audio slot is the typed void* field at sound_driver_data+0x20;
+its complete 2044-byte storage must remain exact. The other slot is assembly
+BSS. Register-only EBX identities emit no instructions; a conservative EAX
+clobber at the successful-call boundary prevents early argument copying.
+Require all editions' full spans, call targets/caller state, no overlapping
+LE writes, fresh typed-data compilation and all five source-only hashes.

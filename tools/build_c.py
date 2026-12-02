@@ -19,6 +19,7 @@ TOOL_HASHES = {
 }
 LEGACY_FLAGS = ("-4r", "-mf", "-s", "-ot", "-or")
 LEGACY_386_FLAGS = ("-3r", "-mf", "-s", "-ot", "-or")
+LEGACY_386_STACK_FLAGS = ("-3r", "-mf", "-ot", "-or")
 LEGACY_FRAME_FLAGS = LEGACY_386_FLAGS + ("-of+",)
 LEGACY_486_FRAME_FLAGS = LEGACY_FLAGS + ("-of+",)
 LEGACY_TOOL_HASHES = {
@@ -34,6 +35,48 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/release_pointer.asm": {
+        "source": "src/c/release_pointer.c",
+        "symbol": "lot7p_release_pointer_",
+        "profile": "watcom-9.5b-386-stack",
+        "size": 46,
+        "sha256": "e18626eaf2339e6bd448d40c4b37ac896557b8c56bb9e9617fe12a4ed3702bba",
+        "rel32": [
+            {
+                "offset": 6,
+                "symbol": "__CHK",
+                "define": "CHECK_STACK",
+                "target_source": "src/game/stack_probe.asm"
+            },
+            {
+                "offset": 31,
+                "symbol": "lot7p_release_memory_",
+                "define": "FREE_MEMORY",
+                "target_source": "src/game/release_memory.asm"
+            }
+        ]
+    },
+    "src/game/allocate_pointer.asm": {
+        "source": "src/c/allocate_pointer.c",
+        "symbol": "lot7p_allocate_pointer_",
+        "profile": "watcom-9.5b-386-stack",
+        "size": 37,
+        "sha256": "9237e93db910f236b8d2456f78025d9a242ea85f95a14ee23b4e87997917ba86",
+        "rel32": [
+            {
+                "offset": 6,
+                "symbol": "__CHK",
+                "define": "CHECK_STACK",
+                "target_source": "src/game/stack_probe.asm"
+            },
+            {
+                "offset": 16,
+                "symbol": "lot7p_allocate_memory_",
+                "define": "ALLOCATE_MEMORY",
+                "target_source": "src/game/allocate_memory.asm"
+            }
+        ]
+    },
     "src/game/floating_power_stack.asm": {
         "source": "src/c/floating_power_stack.c",
         "symbol": "lot7p_power_stack_",
@@ -3414,12 +3457,12 @@ def compiler_profile(profile, wcc386, wcc386_95b=None, wcc386_901=None):
     if profile == "watcom-10.5":
         compiler, flags = Path(wcc386), FLAGS
         hashes = {name: TOOL_HASHES[name] for name in ("wcc386.exe", "w32run.exe")}
-    elif profile in ("watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-frame"):
+    elif profile in ("watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-386-stack", "watcom-9.5b-frame"):
         if wcc386_95b is None:
             raise ValueError("watcom-9.5b replacements require --wcc386-95b")
         compiler, hashes = Path(wcc386_95b), LEGACY_TOOL_HASHES
         flags = {"watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
-                 "watcom-9.5b-386-frame": LEGACY_FRAME_FLAGS, "watcom-9.5b-frame": LEGACY_486_FRAME_FLAGS}[profile]
+                 "watcom-9.5b-386-frame": LEGACY_FRAME_FLAGS, "watcom-9.5b-386-stack": LEGACY_386_STACK_FLAGS, "watcom-9.5b-frame": LEGACY_486_FRAME_FLAGS}[profile]
     elif profile in ("watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"):
         if wcc386_901 is None:
             raise ValueError("watcom-9.01 replacements require --wcc386-901")
@@ -3514,9 +3557,9 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
     """Compile each leaf with its pinned profile; never fall back to assembly."""
     entries = REPLACEMENTS if entries is None else entries
     requested = {entry.get("profile", "watcom-10.5") for entry in entries.values()}
-    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-frame", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"}:
+    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-386-stack", "watcom-9.5b-frame", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"}:
         raise ValueError("Unknown qualified compiler profile")
-    if requested & {"watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-frame"} and wcc386_95b is None:
+    if requested & {"watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-386-stack", "watcom-9.5b-frame"} and wcc386_95b is None:
         raise ValueError("watcom-9.5b replacements require --wcc386-95b")
     if requested & {"watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"} and wcc386_901 is None:
         raise ValueError("watcom-9.01 replacements require --wcc386-901")

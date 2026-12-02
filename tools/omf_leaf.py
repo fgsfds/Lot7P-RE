@@ -602,8 +602,81 @@ def native_fpu_wrapper_record_shape(role):
     return list(NATIVE_FPU_WRAPPERS[role]["records"])
 
 
+STACK_POINTER_HELPERS = {
+    'allocate': dict(public='lot7p_allocate_pointer_',template=bytes.fromhex('6808000000e8000000005389c389d0e80000000085c07507b8ffffffff5bc3890331c05bc3'),
+        bindings=tuple(Rel32Binding(**b) for b in [{'offset': 6, 'symbol': '__CHK', 'define': 'CHECK_STACK', 'target_source': 'src/game/stack_probe.asm'}, {'offset': 16, 'symbol': 'lot7p_allocate_memory_', 'define': 'ALLOCATE_MEMORY', 'target_source': 'src/game/allocate_memory.asm'}]),records=[
+            (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80aa4f53323230')),
+            (0x88,bytes.fromhex('809b33664f70')),
+            (0x88,bytes.fromhex('80fe44010043')),
+            (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80e9')),
+            (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+            (0x96,bytes.fromhex('055f54455854')),
+            (0x99,bytes.fromhex('6925000000070201')),
+            (0x88,bytes.fromhex('80fe4f01')),
+            (0x96,bytes.fromhex('05434f4e5354')),
+            (0x99,bytes.fromhex('a900000000080301')),
+            (0x96,bytes.fromhex('06434f4e535432')),
+            (0x99,bytes.fromhex('a900000000090301')),
+            (0x96,bytes.fromhex('055f44415441')),
+            (0x99,bytes.fromhex('a9000000000a0301')),
+            (0x96,bytes.fromhex('045f425353')),
+            (0x99,bytes.fromhex('a9000000000b0401')),
+            (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+            (0x9a,bytes.fromhex('05')),
+            (0x8c,bytes.fromhex('055f5f43484b00166c6f7437705f616c6c6f636174655f6d656d6f72795f00')),
+            (0xa1,bytes.fromhex('01000000006808000000e8000000005389c389d0e80000000085c07507b8ffffffff5bc3890331c05bc3')),
+            (0x9d,bytes.fromhex('a406160201a410160202')),
+            (0x91,bytes.fromhex('0201176c6f7437705f616c6c6f636174655f706f696e7465725f0000000000')),
+            (0x88,bytes.fromhex('809f6d61746833383772')),
+            (0x88,bytes.fromhex('809f656d75333837')),
+            (0x8a,bytes.fromhex('00')),
+        ]),
+    'release': dict(public='lot7p_release_pointer_',template=bytes.fromhex('680c000000e800000000535289c28b1885db7508b8ffffffff5a5bc389d8e800000000c7020000000031c05a5bc3'),
+        bindings=tuple(Rel32Binding(**b) for b in [{'offset': 6, 'symbol': '__CHK', 'define': 'CHECK_STACK', 'target_source': 'src/game/stack_probe.asm'}, {'offset': 31, 'symbol': 'lot7p_release_memory_', 'define': 'FREE_MEMORY', 'target_source': 'src/game/release_memory.asm'}]),records=[
+            (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80aa4f53323230')),
+            (0x88,bytes.fromhex('809b33664f70')),
+            (0x88,bytes.fromhex('80fe44010043')),
+            (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80e9')),
+            (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+            (0x96,bytes.fromhex('055f54455854')),
+            (0x99,bytes.fromhex('692e000000070201')),
+            (0x88,bytes.fromhex('80fe4f01')),
+            (0x96,bytes.fromhex('05434f4e5354')),
+            (0x99,bytes.fromhex('a900000000080301')),
+            (0x96,bytes.fromhex('06434f4e535432')),
+            (0x99,bytes.fromhex('a900000000090301')),
+            (0x96,bytes.fromhex('055f44415441')),
+            (0x99,bytes.fromhex('a9000000000a0301')),
+            (0x96,bytes.fromhex('045f425353')),
+            (0x99,bytes.fromhex('a9000000000b0401')),
+            (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+            (0x9a,bytes.fromhex('05')),
+            (0x8c,bytes.fromhex('055f5f43484b00156c6f7437705f72656c656173655f6d656d6f72795f00')),
+            (0xa1,bytes.fromhex('0100000000680c000000e800000000535289c28b1885db7508b8ffffffff5a5bc389d8e800000000c7020000000031c05a5bc3')),
+            (0x9d,bytes.fromhex('a406160201a41f160202')),
+            (0x91,bytes.fromhex('0201166c6f7437705f72656c656173655f706f696e7465725f0000000000')),
+            (0x88,bytes.fromhex('809f6d61746833383772')),
+            (0x88,bytes.fromhex('809f656d75333837')),
+            (0x8a,bytes.fromhex('00')),
+        ]),
+}
+
+def stack_pointer_record_shape(role):
+    return list(STACK_POINTER_HELPERS[role]["records"])
+
+
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
+    for role,entry in STACK_POINTER_HELPERS.items():
+        if symbol==entry["public"] or bindings==entry["bindings"]:
+            if symbol!=entry["public"] or bindings!=entry["bindings"]:
+                raise ValueError("Wrong canonical stack-checked pointer bindings")
+            check_legacy_flat_records(blob,stack_pointer_record_shape(role))
+            return Rel32Fragment(entry["template"],bindings)
     for role,entry in NATIVE_FPU_WRAPPERS.items():
         if symbol==entry["public"] or bindings==(entry["binding"],):
             if symbol!=entry["public"] or bindings!=(entry["binding"],):

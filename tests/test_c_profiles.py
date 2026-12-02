@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from build_c import (compiler_profile, stage_compiler, compile_replacements, FLAGS, LEGACY_FLAGS, LEGACY_386_FLAGS, LEGACY_FRAME_FLAGS, LEGACY_486_FRAME_FLAGS,
+from build_c import (compiler_profile, stage_compiler, compile_replacements, FLAGS, LEGACY_FLAGS, LEGACY_386_FLAGS, LEGACY_386_STACK_FLAGS, LEGACY_FRAME_FLAGS, LEGACY_486_FRAME_FLAGS,
                      TOOL_HASHES, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_386_FLAGS, RUNTIME_NATIVE_386_FLAGS, RUNTIME_LOOP_FLAGS, RUNTIME_TOOL_HASHES)
 
 
@@ -93,6 +93,23 @@ class CompilerProfileTests(unittest.TestCase):
             path.write_bytes(original)
         with patch("build_c.subprocess.run") as run,self.assertRaisesRegex(ValueError,"wcc386-901"):
             compile_replacements(self.default,self.root/"dosbox.exe",self.root/"jobs",{"leaf.asm":{"profile":"watcom-9.01-386-native"}})
+        run.assert_not_called()
+
+    def test_stack_checked_386_profile_is_explicit_and_pinned(self):
+        compiler,flags,hashes=compiler_profile("watcom-9.5b-386-stack",self.default,wcc386_95b=self.legacy)
+        self.assertEqual(compiler,self.legacy)
+        self.assertEqual(flags,("-3r","-mf","-ot","-or"))
+        self.assertEqual(flags,LEGACY_386_STACK_FLAGS)
+        self.assertEqual(hashes,LEGACY_TOOL_HASHES)
+        for profile in ("watcom-9.5b","watcom-9.5b-386","watcom-9.5b-386-frame","watcom-9.5b-frame"):
+            self.assertIn("-s",compiler_profile(profile,self.default,wcc386_95b=self.legacy)[1])
+        for path in (self.legacy,self.legacy.with_name("dos4gw.exe")):
+            original=path.read_bytes();path.write_bytes(b"changed")
+            with self.subTest(tool=path.name),self.assertRaisesRegex(ValueError,"tool identity"):
+                compiler_profile("watcom-9.5b-386-stack",self.default,wcc386_95b=self.legacy)
+            path.write_bytes(original)
+        with patch("build_c.subprocess.run") as run,self.assertRaisesRegex(ValueError,"wcc386-95b"):
+            compile_replacements(self.default,self.root/"dosbox.exe",self.root/"jobs",{"leaf.asm":{"profile":"watcom-9.5b-386-stack"}})
         run.assert_not_called()
 
     def test_loop_profile_is_explicit_pinned_and_preflighted(self):

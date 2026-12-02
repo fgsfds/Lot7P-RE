@@ -6045,3 +6045,80 @@ seconds. Previous publication, new source investigation/probe, integration,
 review and complete gates are included; the explicit user pause is excluded.
 Known ASM supplies the lower numerator, with unclassified bytes added for
 the upper. These are uncertain linear extrapolations, not calendar deadlines.
+
+
+The complete allocation-pointer (37 bytes) and release-pointer (46 bytes)
+helpers are now C, adding 332 instruction bytes across four games. The new
+watcom-9.5b-386-stack profile uses -3r -mf -ot -or with the existing pinned
+9.5b/DOS4GW pair. It retains automatic stack checking; established profiles
+keep -s. The compiler emits PUSH 8/CALL __CHK or PUSH 12/CALL __CHK itself. No
+handwritten instructions, fake stack effects or manual prefix are introduced.
+
+The first experimental 9.01 stack-enabled allocation probe emits 37 bytes but
+jumps to a shared epilogue at byte 29 instead of original POP EBX/RET. The
+9.5b speed profile duplicates that epilogue and matches all 37 bytes. The first
+release probe emits 41 bytes without an EBX snapshot. A register-only identity
+restores 46 bytes but moves the EAX argument copy before the null guard, first
+differing at byte 17. A second EBX identity conservatively clobbers EAX after
+the guard, deferring that copy and reproducing all 46 original bytes. The
+release three-variant budget is closed. Experimental flag overrides were
+process-local and labeled separately; no accepted profile was silently changed.
+
+Allocation takes EAX slot/EDX size, returns -1 without touching the slot on
+failure, otherwise stores the allocation and returns 0. Its unsigned-long
+allocator declaration matches existing C declarations. Release reads a pointer,
+returns -1 on null, otherwise frees it before clearing the slot and returning 0.
+Both preserve all GP registers except EAX. The stack probe swaps EAX with its
+argument, calls the stack-limit check, restores EAX and consumes its argument.
+Full stack-probe/limit and allocator/release contexts, four full audio dispatch
+caller spans covering 16 direct calls, and all eight helper spans are retained.
+The rel32 E8/E9/long-Jcc byte-pattern scan finds entry-only callers, and no
+LE CODE pointers into the helpers. Callers use aligned globals, outside the
+allocations being released, within the four virtual DATA extents.
+
+Tracing finds STATE_1F90 at sound_driver_data+0x20. That initialized C data
+region was previously modeled as a 28-byte zero array. It is refined into a
+four-byte void* audio_records field plus 24 zero bytes, preserving the complete
+2044-byte data object and every original byte. This makes the helper's void**
+access valid for the declared C object. The other slot is an assembly BSS
+pointer global with no C data overlap. Pointer, long and int widths are pinned.
+Independent high-effort review checks pointer effective type, lifetime, helper
+and implicit-check ABI, transitive clobbers and empty register identities.
+
+Each strict 27-record OMF form pins the complete CODE span, stack-size immediate,
+public at 0, __CHK as external 1, allocator/release as external 2 and exactly two
+zero-addend FLAT rel32 fixups at 6/16 or 6/31. Binding requires both canonical
+symbols/definitions/target sources; extra linker work or altered records fail.
+Only four source-timestamp bytes may vary. Four new helper tests mutate fixed
+record bytes and boundaries, either declaration, extra externals/fixups and
+all overlapping loader writes; synthetic fixtures stub LE parsing/layout and
+one-byte callees. Actual target proof comes from pinned reference qualification.
+A new profile test pins flags/tool hashes, missing-profile preflight and
+unchanged established -s profiles.
+
+All 518 qualifications and 132 current-source compiler objects pass. The
+505-test suite passes with one optional C integration test skipped; a separate
+fresh isolated C build covers all ten profiles and matches all five complete
+hashes. Its 872 source/build inputs exclude originals and verifier/parser.
+The refined data object still contributes 2044 bytes per game and no added
+C data credit. A fresh NASM audit covers 2,662 placed invocations. Compiler
+jobs run windowlessly, serially and are reaped; no gameplay smoke tests run.
+
+There are 124 code and eight data replacements. Campaigns use 8,167 C
+instruction bytes and prologues 8,129, each with 6,886 C data bytes. Across
+all five files there are 32,592 C instruction bytes plus 27,544 C data bytes,
+60,136 total (4.187557% of 1,436,064 whole-file bytes).
+Known ASM is 875,776 bytes; unclassified bytes remain 500,152. Remaining ASM
+including inline and launcher is 96.412027% to
+97.686082%; handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T22:44:07+01:00 gives an approximate entire-goal
+estimate of 29.4 to 149.7 continuous work days, versus 29.1 to 149.7
+at format-module acceptance 2026-12-02T22:14:30+01:00. The cumulative accepted
+rate (32,592 - 1,668) since active clock 847 is 0.345288 bytes/sec. Latest 332
+bytes since active clock 88,630 yield 0.186832 bytes/sec; conservative
+min(latest,140/1316) is 0.106383. Acceptance active clock is 90407
+seconds. Previous publication, five probes, source/data investigation, review,
+integration and complete gates are included; the explicit user pause is
+excluded. Known ASM supplies the lower numerator, with unclassified bytes
+added for the upper. These are uncertain linear extrapolations, not deadlines.
