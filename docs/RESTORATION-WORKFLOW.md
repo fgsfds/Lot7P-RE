@@ -1116,3 +1116,24 @@ object and earlier zero-error summary are not successful compilation evidence.
 Regression tests additionally simulate OK status with that late error and
 assert that neither extraction nor accepted evidence runs. Do not describe
 the synthetic status as an observed compiler success.
+
+## Standard-stream startup initializer
+
+The complete 61-byte initializer links the five initially active packed stream
+records and stops at zero flags in slot 5 of the 20-record array. Startup clears
+BSS and earlier callbacks leave these records unchanged. Each eight-byte node
+allocation must succeed for valid original startup; the allocator can return
+zero and the original has no recovery branch. Preserve that stated contract.
+
+Use the existing packed stream/global headers and the allocator's physical
+EAX-only clobber. Pin all 23 OMF records and six binding roles: array +3,
+allocator call +15, list root +24/+34, and stderr flags +46/+53. The array and
+flag relocations retain two-byte target records; the BSS root uses four-byte
+records. Resolve stderr as array base +2*26+13, byte 1 of the third flags dword,
+through the independently verified 20-record array and end marker. Reject a
+neighboring slot/byte, changed relocation roles or noncanonical allocator.
+
+When recording startup callback evidence, distinguish its 95 stored bytes from
+the final pointer byte supplied by the LE zero-filled page tail. The complete
+48-byte initializer table lies within the stored portion; do not claim the
+entire 96-byte callback source is an unsliced stored placement.

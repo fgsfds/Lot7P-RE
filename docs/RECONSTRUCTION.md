@@ -5385,3 +5385,69 @@ Intervening publication, diagnostic work, policy investigation, integration,
 review, initial gates and repeated final gates are included; the explicit user
 pause remains excluded. Known ASM supplies the lower numerator and known ASM
 plus unclassified bytes the upper. These remain uncertain linear estimates.
+
+
+The complete 61-byte initialize_standard_streams is now C under the established
+Watcom 9.01-386 profile, adding 244 instruction bytes across four games. Its
+first probe reproduces the entire routine after binding the stream array,
+allocator, BSS list root and stderr flag byte. Shared packed headers preserve
+26-byte stream records and eight-byte list nodes. The allocator's physical
+contract modifies EAX alone, preserving the cursor across the call.
+
+Independent review traces BSS clearing and startup callback order. The five
+initial flags are 1,2,2,3,2; slot 5 is zero within the 20-record array. Earlier
+callbacks do not populate the records/root, and the dispatcher marks completed
+callbacks. Valid original startup requires five successful eight-byte node
+allocations: the allocator can return zero, and the original unconditionally
+stores through its result. This replacement preserves that allocation-success
+contract and does not claim new low-memory recovery.
+
+The complete 23-record OMF shape and six binding roles are pinned. The array
+operand at +3 retains DATA/width2, the allocator call is at +15, the two BSS root
+operands at +24/+34 use width4, and stderr operands at +46/+53 use width2. The
+existing independent initialized-array/end-marker and BSS-root resolvers are
+reused. The new field rule selects base+2*26+13, byte 1 of stderr's flags dword.
+The complete array proof bounds that byte and rejects intersecting loader writes.
+Wrong neighboring slots/bytes, altered field roles and a different allocator
+entry are rejected. No new compiler profile is added.
+
+Four new tests mutate every fixed module byte and record boundary, declarations,
+publics, all six operands and repeated groups, neighboring fields/slots, widths,
+loader roles and canonical allocator identity. Caller-role fixtures explicitly
+stub only the existing stream-global and standard-array resolvers; CODE target
+metadata remains real. Full reference checks separately verify all four contexts.
+
+Four complete C spans, twenty DATA operands, four calls and twenty-four complete
+allocator/startup/data context spans match the pinned images. Each callback
+table has 95 stored bytes plus one pointer byte supplied by the LE zero-filled
+page tail. The evidence validates that stored extent, zero byte and complete
+48-byte initializer table separately; it does not claim an unsliced 96-byte
+stored placement. Commands, full objects, source hashes, flags and comparisons
+remain in work/standard-stream-init-research/EVIDENCE.JSON.
+
+All 474 qualifications and 121 C/header/object snapshots pass. The fresh
+isolated source-only build matches all five pinned hashes without originals,
+verifier or LE parser. All 444 NASM-enabled tests pass, with one optional C
+integration skip covered by that build. All 121 compiler logs contain no errors.
+Compiler jobs use windowless DOSBox Staging and are reaped before subsequent
+launches; gameplay smoke is skipped. The listing audit remains separate from
+complete-file C attribution.
+
+There are 113 code-span and eight data registrations. Campaigns use 7,691 C
+instruction bytes each and prologues 7,653; each game has 6,886 C data bytes.
+Total C is 30,688 instruction plus 27,544 data bytes, 58,232
+(4.054972% of 1,436,064 complete-file bytes). Known ASM is 877,672
+instruction bytes and 500,160 remain unclassified. Remaining assembly including
+inline and launcher is 96.621604% to 97.821259%.
+Handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T18:49:32+01:00 gives whole-goal extrapolation of
+26.4 to 149.9 continuous work days, versus 26.2 to 149.9 at stream-reopen
+acceptance 2026-12-02T18:29:35+01:00. The cumulative rate (30,688-1,668) over
+active elapsed time since clock 847 is 0.384447 bytes/sec. The latest 244 bytes
+over active time since clock 75,135 yield 0.203843 bytes/sec; conservative
+min(latest,140/1316) is 0.106383. Acceptance clock is 76332 active seconds.
+Intervening publication, model tracing, integration, review and gates are included;
+the explicit user pause remains excluded. Known ASM supplies the lower numerator
+and known ASM plus unclassified bytes the upper. These remain uncertain linear
+estimates from actual accepted checkpoints.

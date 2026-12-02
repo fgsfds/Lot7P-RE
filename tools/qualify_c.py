@@ -1823,11 +1823,13 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             continue
         if (binding.target_source == "src/game/runtime_initialized_state.asm" and
                 binding.define in ("DEFAULT_STREAM_TRANSLATION", "STREAM_LIST", "STATE_F3520",
-                                   "STATE_1C84", "STATE_1E8C")):
+                                   "STATE_1C84", "STATE_1E8C", "STANDARD_STREAMS", "STANDARD_STREAM_BUFFER_FLAGS")):
             symbol = {"DEFAULT_STREAM_TRANSLATION":"_lot7p_default_stream_translation",
                       "STREAM_LIST":"_lot7p_stream_list",
                       "STATE_F3520":"_lot7p_stream_list",
                       "STATE_1C84":"_lot7p_standard_streams",
+                      "STANDARD_STREAMS":"_lot7p_standard_streams",
+                      "STANDARD_STREAM_BUFFER_FLAGS":"_lot7p_stderr_buffer_flags",
                       "STATE_1E8C":"_lot7p_standard_streams_end"}[binding.define]
             group = [item for item in fragment.bindings if item.define == binding.define]
             if any((item.kind, item.symbol, item.target_source) != ("abs32", symbol,
@@ -1840,6 +1842,9 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
                            "STATE_1E8C":"STANDARD_STREAMS_END"}.get(binding.define, binding.define)
             if target_name not in stream_globals:
                 stream_globals.update(runtime_standard_stream_targets(blob, manifest, version, name))
+                if target_name=='STANDARD_STREAM_BUFFER_FLAGS':
+                    # Third packed record (stderr), byte 1 of its flags dword.
+                    stream_globals[target_name]=(stream_globals['STANDARD_STREAMS'][0]+2*26+13,2)
             target, width = stream_globals[target_name]
             if (edition.get("values", {}).get(binding.define) != target or
                     (binding.define in defines and defines[binding.define] != target)):

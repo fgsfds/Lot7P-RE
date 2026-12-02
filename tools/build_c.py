@@ -33,6 +33,61 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/initialize_standard_streams.asm": {
+        "source": "src/c/initialize_standard_streams.c",
+        "headers": [
+            "src/c/strglob.h",
+            "src/c/stream.h"
+        ],
+        "symbol": "lot7p_initialize_standard_streams_",
+        "profile": "watcom-9.01-386",
+        "size": 61,
+        "sha256": "32686ae5a9be41bbd455a559962d1f3024d0777f37170fffe3f0a4e38637cd33",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 3,
+                "symbol": "_lot7p_standard_streams",
+                "define": "STANDARD_STREAMS",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 15,
+                "symbol": "lot7p_allocate_memory_",
+                "define": "FUNCTION_23658",
+                "target_source": "src/game/allocate_memory.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 24,
+                "symbol": "_lot7p_stream_list",
+                "define": "STREAM_LIST",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 34,
+                "symbol": "_lot7p_stream_list",
+                "define": "STREAM_LIST",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 46,
+                "symbol": "_lot7p_stderr_buffer_flags",
+                "define": "STANDARD_STREAM_BUFFER_FLAGS",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 53,
+                "symbol": "_lot7p_stderr_buffer_flags",
+                "define": "STANDARD_STREAM_BUFFER_FLAGS",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            }
+        ]
+    },
     "src/game/reopen_stream.asm": {
         "source": "src/c/reopen_stream.c",
         "headers": [
