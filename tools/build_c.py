@@ -32,6 +32,52 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/patch_file_close.asm": {
+        "source": "src/c/patch_file_close.c",
+        "symbol": "lot7p_patch_file_close_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 28,
+        "sha256": "3e867d79ea0c10c6302b32fabf916fb6959ed6930dbf8fdfc986408d2bd87464",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 4,
+                "symbol": "lot7p_dos_close_",
+                "define": "FUNCTION_3AE38",
+                "target_source": "src/game/dos_close_open_helpers.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 10,
+                "symbol": "_lot7p_patch_file_error",
+                "define": "PATCH_FILE_ERROR",
+                "target_source": "src/game/validate_patch_file.asm"
+            }
+        ]
+    },
+    "src/game/patch_file_open.asm": {
+        "source": "src/c/patch_file_open.c",
+        "symbol": "lot7p_patch_file_open_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 44,
+        "sha256": "d9e738b97a446d23f746e84679239c947a608935db4fc8afa963e896acd9c8b9",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 14,
+                "symbol": "lot7p_dos_open_",
+                "define": "FUNCTION_3AE47",
+                "target_source": "src/game/dos_close_open_helpers.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 20,
+                "symbol": "_lot7p_patch_file_error",
+                "define": "PATCH_FILE_ERROR",
+                "target_source": "src/game/validate_patch_file.asm"
+            }
+        ]
+    },
     "src/game/handle_length.asm": {
         "source": "src/c/handle_length.c",
         "symbol": "lot7p_handle_length_",

@@ -835,3 +835,21 @@ service. Both public identities, complete instruction streams, zero addends,
 segment/group declarations and all record contexts are checked. Full reference
 spans, direct targets and absence of intersecting LE writes qualify in all four
 images before fresh source-only hashes. The seek primitive remains assembly.
+
+## Patch-file open and close
+
+The complete 44-byte open and 28-byte close wrappers publish a volatile unsigned
+16-bit error field. Open returns its initialized handle on success or the
+negated signed-short error after promotion to 32-bit int. Close maps a nonzero
+low status word to 16 and otherwise preserves the complete result bit pattern.
+Compile-time width and signed-representation guards pin these conversions.
+
+Both exact 27-record/five-segment modules require their canonical public,
+service/error externals, zero addends and full FLAT call/store fixups. The
+complete independent 36-byte DOS service block pins close at offset 0 and open
+at 15, both mapper calls and its publisher LE field. The complete 232-byte patch
+header validator pins three fields, ten calls and every opcode. Its error word
+must also equal the independent note-record initializer base+618 in bounded,
+aligned BSS with no loader writes. Source LE record width 4 remains distinct
+from the two-byte memory store. The underlying service/validator stay assembly;
+neither earns C attribution from these wrapper checks.

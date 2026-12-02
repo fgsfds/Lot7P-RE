@@ -890,6 +890,46 @@ def music_note_record_base(blob, version, name):
     return base
 
 
+PATCH_IO_ANCHORS={'dos_close_open_helpers': {'size': 36, 'fields': [{'symbol': 'STATE_37D4', 'target': 2, 'width': 2, 'delta': None, 'sites': [31]}], 'calls': [['FUNCTION_3B3C8', 9], ['FUNCTION_3B3C8', 25]], 'template': b'Sf\x8b\xd8\xb4>\xcd!\xe8\x00\x00\x00\x00[\xc3\x92\xb4=\xcd!r\x02\x89\x03\xe8\x00\x00\x00\x00\xc3\xa3\x00\x00\x00\x00\xc3'}, 'validate_patch_file': {'size': 232, 'fields': [{'symbol': 'PATCH_FILE_ERROR', 'target': 2, 'width': 4, 'delta': None, 'sites': [23]}, {'symbol': 'PATCH_FILE_SIGNATURE', 'target': 2, 'width': 2, 'delta': None, 'sites': [97]}, {'symbol': 'PATCH_FILE_VERSION', 'target': 2, 'width': 2, 'delta': None, 'sites': [133]}], 'calls': [['PATCH_FILE_OPEN', 9], ['PATCH_FILE_READ', 61], ['PATCH_FILE_CLOSE', 74], ['COMPARE_STRING_LIMIT', 104], ['PATCH_FILE_CLOSE', 115], ['COMPARE_PATCH_VERSION', 141], ['PATCH_FILE_CLOSE', 152], ['PATCH_FILE_READ', 183], ['PATCH_FILE_CLOSE', 196], ['PATCH_FILE_CLOSE', 216]], 'template': b'U\x89\xe5SQV\x89\xd6\xe8\x00\x00\x00\x00\x89\xc1\x85\xc0}\x12\xf7\xd8f\xa3\x00\x00\x00\x00\xb8\x10\x00\x00\x00\xe9\xb9\x00\x00\x00\x83\xf8\xffu\r\xb8\x11\x00\x00\x00\x8de\xf4^Y[]\xc3\xbb\x81\x00\x00\x00\xe8\x00\x00\x00\x00f=\x81\x00t\x14\x89\xc8\xe8\x00\x00\x00\x00\xb8\x0e\x00\x00\x00\x8de\xf4^Y[]\xc3\xbb\x08\x00\x00\x00\xba\x00\x00\x00\x00\x89\xf0\xe8\x00\x00\x00\x00\x85\xc0t\x14\x89\xc8\xe8\x00\x00\x00\x00\xb8\x0e\x00\x00\x00\x8de\xf4^Y[]\xc3\xba\x00\x00\x00\x00\x8dF\x08\xe8\x00\x00\x00\x00\x85\xc0}\x14\x89\xc8\xe8\x00\x00\x00\x00\xb8\x0f\x00\x00\x00\x8de\xf4^Y[]\xc3\xbb?\x00\x00\x00\x8d\x96\x81\x00\x00\x00\x89\xc8\xe8\x00\x00\x00\x00f=?\x00t\x14\x89\xc8\xe8\x00\x00\x00\x00\xb8\x0e\x00\x00\x00\x8de\xf4^Y[]\xc3\x89\xc8\xe8\x00\x00\x00\x001\xc0\x8de\xf4^Y[]\xc3\x8b\xc0'}}
+
+def patch_io_targets(blob,version,name):
+    """Validate complete independent DOS services and patch-header consumer."""
+    if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
+        raise ValueError('Patch IO requires a pinned image')
+    layout,pages,data_at=parse(blob);mapping=MAP_LOAD_LAYOUT[version,name];out={}
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    if layout.data_pages<1 or not 1<=layout.final_page_size<=4096 or stored>layout.data_size or data_at+layout.code_pages*4096+stored>len(blob):
+        raise ValueError('Patch IO DATA bounds differ')
+    for source,spec in PATCH_IO_ANCHORS.items():
+        rows=[r for r in ENGINE_HELPER_LAYOUTS if r['source']==source]
+        if len(rows)!=1 or rows[0]['size']!=spec['size']:raise ValueError('Missing complete patch IO anchor')
+        row=rows[0];editions=[e for e in row['editions'] if (e['version'],e['name'])==(version,name)]
+        if len(editions)!=1:raise ValueError('Missing unique patch IO edition')
+        e=editions[0]
+        if e.get('size',row['size'])!=spec['size'] or e.get('fields',row['fields'])!=spec['fields']:raise ValueError('Patch IO anchor layout differs')
+        start=mapping[0]+mapping[3]-0x40c4+row['offset']+e.get('offset_delta',0)
+        if not 0<=start<=min(layout.code_size,len(blob)-data_at)-spec['size']:raise ValueError('Patch IO anchor outside CODE')
+        code=bytearray(blob[data_at+start:data_at+start+spec['size']]);expected={}
+        for f in spec['fields']:
+            target=e.get('values',{}).get(f['symbol'])
+            if type(target) is not int or not 0<=target<=layout.data_size-4 or (f['width']==2 and target>65535):raise ValueError('Patch IO field outside DATA')
+            for site in f['sites']:
+                if int.from_bytes(code[site:site+4],'little')!=target:raise ValueError('Patch IO operand differs')
+                code[site:site+4]=bytes(4);expected[site]=(2,target,f['width'])
+            if f['symbol']=='PATCH_FILE_ERROR':out['error']=target
+        for symbol,site in spec['calls']:
+            target=e.get('calls',{}).get(symbol)
+            if type(target) is not int or not 0<=start+target<layout.code_size or int.from_bytes(code[site:site+4],'little',signed=True)!=target-site-4:raise ValueError('Patch IO anchor call differs')
+            code[site:site+4]=bytes(4)
+        if bytes(code)!=spec['template']:raise ValueError('Complete patch IO anchor bytes differ')
+        compare_fixups(pages,start,spec['size'],expected,'patch IO anchor')
+        require_expected_intersecting_fixups(pages,start,spec['size'],expected,unique=True)
+        out[source]=start
+    if out['error']!=music_note_record_base(blob,version,name)+618 or out['error']%2 or not stored<=out['error']<=layout.data_size-2:
+        raise ValueError('Patch error differs from independent bounded BSS layout')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+out['error'],2)
+    return out
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -901,6 +941,20 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     fade_state = None
     runtime_error_text = None
     for binding in fragment.bindings:
+        if row.get('source') in ('patch_file_open','patch_file_close'):
+            role=row['source'].removeprefix('patch_file_');anchors=patch_io_targets(blob,version,name)
+            if binding.kind=='abs32':
+                if (binding.symbol,binding.define,binding.target_source,binding.offset)!=('_lot7p_patch_file_error','PATCH_FILE_ERROR','src/game/validate_patch_file.asm',20 if role=='open' else 10):raise ValueError('Wrong patch error binding')
+                target=anchors['error']
+                if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):raise ValueError('Patch error definition differs')
+                defines[binding.define]=target;fields.append(dict(symbol=binding.define,target=2,width=4,delta=None,sites=[binding.offset]));expected[binding.offset]=(2,target,4)
+                absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=2,target_offset=target,record_width=4))
+            else:
+                if (binding.symbol,binding.define,binding.target_source,binding.offset)!=('lot7p_dos_'+role+'_','FUNCTION_3AE47' if role=='open' else 'FUNCTION_3AE38','src/game/dos_close_open_helpers.asm',14 if role=='open' else 4):raise ValueError('Wrong patch service binding')
+                target=anchors['dos_close_open_helpers']+(15 if role=='open' else 0)
+                if defines.get(binding.define)!=target-start:raise ValueError('Wrong patch service entry')
+                relative_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,code_offset=target))
+            continue
         if row.get('source')=='music_operation_33940':
             if (binding.kind,binding.offset,binding.symbol,binding.define,binding.target_source,binding.symbol_addend)!=('abs32',18,'_lot7p_music_note_records','STATE_F5B42','src/game/music_operation_316d0.asm',6):
                 raise ValueError('Note field requires the canonical record base and exact +6 addend')

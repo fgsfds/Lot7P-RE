@@ -4506,3 +4506,53 @@ then complete final-source acceptance. The conservative rate is the smaller of
 that and 140/1316, 0.106383 bytes/sec. Known ASM supplies the lower numerator;
 known ASM plus unclassified bytes supplies the upper. These remain uncertain
 extrapolations for the entire goal.
+
+
+The complete patch_file_open (44 bytes) and patch_file_close (28 bytes) wrappers
+are now C. Both first probes match every normalized instruction under the
+existing forced-frame profile. The unsigned DOS service status is truncated only
+for the volatile 16-bit error store/test. Open reads its output handle only when
+the DOS success path initialized it; otherwise a signed-short error promotes to
+32-bit int before negation, including the safe -32768-to 32768 case. Close maps
+a nonzero low word to 16 and otherwise preserves the full EAX result bits.
+Scalar/pointer widths and signed-representation conversions are pinned. Review
+accepted the actual DOS mapper ABI, handle initialization and all error paths.
+
+Each module has 27 records/five segments and exactly two externals. Full CODE,
+public, groups, segments, zero compiler addends and canonical FLAT fixups are
+pinned. The independent 36-byte dos_close_open_helpers anchor validates close at 0,
+open at 15, both mapper calls, its separate publisher operand and unique LE tuple.
+The independent 232-byte validate_patch_file anchor checks all opcodes, ten calls
+and all three exact LE tuples. PATCH_FILE_ERROR must agree with that consumer
+and the independently initialized note-array base+618, remain aligned/bounded
+in BSS and have no intersecting loader writes. The four error targets are
+1007014/1008694/1017014/1017442. Moving operands and LE records jointly still
+fails the independent base relation. CODE and stored/virtual DATA bounds and
+metadata uniqueness are checked. These anchors remain assembly and earn no C
+credit. Six new tests cover both full modules, every fixed record byte, every
+anchor byte, malformed records, metadata, bounds, LE intersections/widths and
+joint error redirection. Independent review checked all four pinned images.
+
+All 390 qualifications and 100 C/header/object snapshots pass. A minimal fresh
+source-only C build without originals, verifier or LE parser matches all five
+pinned full hashes with the same seven compiler profiles. The NASM-enabled suite
+runs 342 tests with one optional C integration skip, covered by that C build.
+The full 2,658-invocation listing audit verifies every image placement. There are
+92 code-span and eight data registrations: 25,004 instruction bytes plus 27,176
+data bytes, 52,180 total (3.633543% of 1,436,064 file bytes). Campaigns
+contain 6,270 C instruction bytes each and prologues 6,232. Known remaining ASM is
+883,340 instruction bytes; 500,544 bytes remain unclassified as code/data/padding.
+Remaining assembly including inline and launcher is bounded by
+97.247298% to 98.225267%; handwritten C inline instruction bytes remain zero.
+Compiler DOSBox Staging jobs were windowless and serialized, with owned
+processes reaped before another launch. Requested gameplay smoke was skipped.
+
+At 2026-12-02T02:08:31+01:00, whole-goal extrapolation is 23.7 to 150.6 continuous
+work days, versus 23.6 to 150.6 at 2026-12-02T01:53:14+01:00. The broad rate is
+(25,004-1,668) placed instruction bytes over actual elapsed seconds since 6698ad4
+at 2026-12-01T11:06:55+01:00, 0.431381 bytes/sec. The latest 288 placed bytes
+since da38ecf at 2026-12-02T01:53:14+01:00 give 0.314068 bytes/sec,
+including probes, independent service/global tracing, review, verifier tests and
+all acceptance work. The slower rate is min(latest,140/1316)=0.106383 bytes/sec.
+Known ASM is the lower numerator; known ASM plus unclassified bytes is the upper.
+These are uncertain extrapolations for the entire remaining goal.

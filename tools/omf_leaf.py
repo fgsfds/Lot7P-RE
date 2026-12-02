@@ -139,6 +139,9 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands in ([("rel32",14),("abs32",20)],[("rel32",4),("abs32",10)]):
+        if bindings not in PATCH_IO_BINDINGS.values():raise ValueError("Patch IO requires canonical service and error bindings")
+        return bindings
     if operands == [('rel32',15),('rel32',36),('rel32',49)]:
         if bindings!=HANDLE_LENGTH_BINDINGS:
             raise ValueError('File length requires three canonical calls to the same seek service')
@@ -616,6 +619,22 @@ INTEGER_WRAPPER_SIGNED_PUBLIC='lot7p_strtol_'
 INTEGER_WRAPPER_BINDING=Rel32Binding(4,'lot7p_runtime_platform_373f0_','FUNCTION_373F0','src/game/runtime_platform_373f0.asm')
 INTEGER_WRAPPER_TEMPLATE=bytes.fromhex('5131c9e80000000059c351b901000000ebf1')
 
+PATCH_IO_PUBLICS={'open': 'lot7p_patch_file_open_', 'close': 'lot7p_patch_file_close_'}
+PATCH_IO_TEMPLATES={'open': b'U\x89\xe5SR\x83\xec\x04\x8d]\xf41\xd2\xe8\x00\x00\x00\x00f\xa3\x00\x00\x00\x00f\x85\xc0u\x05\x8bE\xf4\xeb\x03\x98\xf7\xd8\x8de\xf8Z[]\xc3', 'close': b'U\x89\xe5\xe8\x00\x00\x00\x00f\xa3\x00\x00\x00\x00f\x85\xc0t\x05\xb8\x10\x00\x00\x00\x89\xec]\xc3'}
+PATCH_IO_BINDINGS={
+'open':(Mixed32Binding('rel32',14,'lot7p_dos_open_','FUNCTION_3AE47','src/game/dos_close_open_helpers.asm'),Mixed32Binding('abs32',20,'_lot7p_patch_file_error','PATCH_FILE_ERROR','src/game/validate_patch_file.asm'),),
+'close':(Mixed32Binding('rel32',4,'lot7p_dos_close_','FUNCTION_3AE38','src/game/dos_close_open_helpers.asm'),Mixed32Binding('abs32',10,'_lot7p_patch_file_error','PATCH_FILE_ERROR','src/game/validate_patch_file.asm'),),
+}
+
+def patch_io_record_shape(role):
+    bs=PATCH_IO_BINDINGS[role];code=PATCH_IO_TEMPLATES[role]
+    shape=fade_record_shape(PATCH_IO_PUBLICS[role],bs[0].symbol)
+    shape[8]=(0x99,b"\x69"+len(code).to_bytes(4,"little")+bytes.fromhex("070201"))
+    raw=bs[1].symbol.encode("ascii");shape[20]=(0x8c,shape[20][1]+bytes([len(raw)])+raw+b"\0")
+    shape[21]=(0xa1,b"\1"+bytes(4)+code)
+    shape[22]=(0x9d,bytes([0xa4,bs[0].offset,0x16,2,1,0xe4,bs[1].offset,0x16,2,2]))
+    return shape
+
 PATCH_SEEK_PUBLIC='lot7p_patch_file_seek_'
 PATCH_SEEK_END_PUBLIC='lot7p_patch_seek_end_'
 PATCH_SEEK_BINDING=Rel32Binding(4,'lot7p_seek_handle_','SEEK_HANDLE','src/game/seek_handle.asm')
@@ -873,6 +892,11 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    for role,canonical in PATCH_IO_BINDINGS.items():
+        if bindings==canonical:
+            if symbol!=PATCH_IO_PUBLICS[role]:raise ValueError("Wrong patch IO public")
+            check_legacy_flat_records(blob,patch_io_record_shape(role))
+            return Mixed32Fragment(PATCH_IO_TEMPLATES[role],bindings)
     if bindings==HANDLE_LENGTH_BINDINGS:
         if symbol!=HANDLE_LENGTH_PUBLIC:
             raise ValueError('File length requires its canonical public')
