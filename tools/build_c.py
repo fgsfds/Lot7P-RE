@@ -33,6 +33,33 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/shared_library_2dc62.asm": {
+        "source": "src/c/run_exit_callbacks.c",
+        "symbol": "lot7p_run_exit_callbacks_",
+        "profile": "watcom-9.01-386",
+        "size": 44,
+        "sha256": "86f9b5434c2aacc32d4d86506ed05c04339deba6807c02a63471bcf184356a18",
+        "abs32": [
+            {
+                "offset": 4,
+                "symbol": "_lot7p_exit_callback_count",
+                "define": "STATE_F349C",
+                "target_source": "src/game/shared_library_2dc8e.asm"
+            },
+            {
+                "offset": 12,
+                "symbol": "_lot7p_exit_callback_count",
+                "define": "STATE_F349C",
+                "target_source": "src/game/shared_library_2dc8e.asm"
+            },
+            {
+                "offset": 32,
+                "symbol": "_lot7p_exit_callbacks",
+                "define": "STATE_F34A0",
+                "target_source": "src/game/shared_library_2dc8e.asm"
+            }
+        ]
+    },
     "src/game/shared_library_2dc8e.asm": {
         "source": "src/c/register_exit_callback.c",
         "symbol": "lot7p_register_exit_callback_",

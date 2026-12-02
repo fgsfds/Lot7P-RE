@@ -5671,3 +5671,75 @@ checksum/music-clear/port probes, redundant setter requalification, publication,
 policy research, review, integration and gates are included. The explicit user
 pause remains excluded. Known ASM supplies the lower numerator, adding
 unclassified bytes for the upper. These remain uncertain linear estimates.
+
+
+The complete 44-byte exit dispatcher (shared_library_2dc62) is now C under
+Watcom 9.01-386, adding 176 instruction bytes across four games. It captures
+the count, disables further registrations by setting it to 32, and calls the
+registered prefix in reverse order. The original contract requires count 0..32
+and callable entries in that prefix; it adds no new recovery for invalid or
+reentered shutdown state.
+
+The source traverses the byte representation of the whole 32-element array,
+using &array rather than a pointer to its first four-byte element. Offsets are
+bounded 0..124 after decrement and remain aligned to actual function-pointer
+elements; the cast reads the matching object type. The local signed index
+decreases only from 1..32, without overflow. Callback declarations agree with
+the registrar's void(void) function-pointer type. Register-only identities
+retain the EAX target and EBX index and emit no handwritten instructions.
+The target is captured before decrementing the index and calling it.
+
+Three initial probes emit 35 bytes (one counter/memory-indirect call),48 bytes
+(ECX index copied to EBX), and 44 bytes with DEC scheduled before the target
+load. The integrator budgets one additional probe for that observed ordering
+mismatch: moving the existing target identity to the capture statement emits
+the exact 44-byte sequence. There are no new flags, post-extraction instruction
+rewrites, reordered slices or prefix credit. Commands and all four raw objects
+remain under work/exit-callback-dispatch-research/.
+
+The strict 23-record OMF module pins count operands +4/+12 and callback-table
+operand +32, all DATA/width4. Qualification reuses the independent complete
+startup, initialized DATA and registration state anchors. Review accepts the
+C traversal and ABI, then identifies a local dispatcher-only evidence gap:
+changing the registrar's INC to DEC preserved its old placement/alias checks.
+The shared state anchor now compares all 50 bound registrar bytes and its six
+canonical physical records as well. Regressions stub synthetic identity and
+startup plumbing, mutate each registrar byte, explicitly change INC to DEC,
+and displace each of its six records to a wrong page. Full-reference checks
+separately use the real startup checker. The reviewer accepts the correction.
+
+Five new tests reject altered module bytes, declarations, equal-size third-
+probe ordering, grouped field roles, changed targets, missing/duplicate/wrong-
+page records and the registrar mutations. All 14 exit-specific tests pass.
+Four complete dispatcher spans, twelve caller LE records and twelve complete
+startup/DATA/registrar contexts match in
+work/exit-callback-dispatch-research/EVIDENCE.JSON. Its evidence uses the fresh
+acceptance compile of the tracked source. The initial generic probe reports
+an undeclared binder, not accepted production qualification.
+
+All 490 qualifications and 125 C/header/object snapshots pass. The 480-test suite
+passes with one optional C integration skip covered by the separate isolated C
+build. Its 866 frozen source/build inputs reproduce all five complete hashes
+without originals, verifier or LE parser. Compiler profiles and the assembly
+manifest are unchanged. Windowless DOSBox jobs are serialized and reaped before
+the next launch; gameplay smoke is skipped. A scratch snapshot count update
+temporarily changed an unrelated strlen interior offset from124 to125; it was
+corrected to124 before that check ran, without changing production inputs.
+
+There are 117 code-span and eight data registrations. Campaigns use 7,867 C
+instruction bytes each; prologues use 7,829. Each game has 6,886 C data bytes.
+Total C is 31,392 instruction plus 27,544 data bytes, 58,936
+(4.103995% of 1,436,064 complete-file bytes). Known ASM is 876,968
+instruction bytes and 500,160 remain unclassified. Remaining assembly including
+inline and launcher is 96.544101% to 97.771278%.
+Handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T20:32:10+01:00 gives whole-goal extrapolation of
+27.9 to 149.8 continuous work days, versus 27.7 to 150.1 at registration
+acceptance 2026-12-02T20:14:01+01:00. Cumulative rate (31,392-1,668) since active
+clock 847 is 0.364073 bytes/sec. Latest 176 bytes since active clock 81,401 yield
+0.161616 bytes/sec; conservative min(latest,140/1316) is 0.106383.
+Acceptance clock is 82490 active seconds. Publication, all four probes,
+review, integration and gates are included; the explicit user pause remains
+excluded. Known ASM supplies the lower numerator, adding unclassified bytes
+for the upper. These remain uncertain linear estimates from accepted work.

@@ -301,11 +301,34 @@ def exit_callback_targets(blob,manifest,version,name):
     initial=int.from_bytes(blob[parent+32:parent+36],'little')
     if initial>=layout.code_size:raise ValueError('Initial exit dispatcher is outside CODE')
     require_canonical_page_fixups(pages,layout.code_pages*4096+slot,4,{0:(1,initial,4)})
+    from omf_leaf import EXIT_REGISTER_TEMPLATE
+    registration=bytearray(EXIT_REGISTER_TEMPLATE)
+    for site,target in ((3,slot),(7,start),(13,count),(22,count),(28,count),(35,table)):
+        registration[site:site+4]=target.to_bytes(4,'little')
+    if blob[data_at+start+44:data_at+start+94]!=registration:
+        raise ValueError('Complete exit registrar state transition differs')
+    require_canonical_page_fixups(pages,start+44,50,{3:(2,slot,2),7:(1,start,4),13:(2,count,4),22:(2,count,4),28:(2,count,4),35:(2,table,4)})
     return {'STATE_1C30':(2,slot,2),'CODE_2DC62':(1,start,4),'STATE_F349C':(2,count,4),'STATE_F34A0':(2,table,4)}
 
 
 def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve the observed CS alphabet load and require its exact LE declaration."""
+    if row.get('source')=='shared_library_2dc62':
+        from omf_leaf import EXIT_DISPATCH_BINDINGS,EXIT_DISPATCH_C_TEMPLATE
+        if fragment.bindings!=EXIT_DISPATCH_BINDINGS or fragment.data!=EXIT_DISPATCH_C_TEMPLATE:
+            raise ValueError('Wrong complete exit-dispatch fragment')
+        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        targets=exit_callback_targets(blob,manifest,version,name)
+        fields=[dict(symbol='STATE_F349C',target=2,width=4,delta=None,sites=[4,12]),dict(symbol='STATE_F34A0',target=2,width=4,delta=None,sites=[32])]
+        if edition.get('fields',row['fields'])!=fields:raise ValueError('Exit dispatch LE roles differ')
+        expected={};absolute=[]
+        for binding in fragment.bindings:
+            obj,target,width=targets[binding.define]
+            if (obj,width)!=(2,4) or edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
+                raise ValueError('Exit dispatch definition differs from independent state anchor')
+            defines[binding.define]=target;expected[binding.offset]=(obj,target,width)
+            absolute.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=obj,target_offset=target,record_width=width))
+        return expected,absolute
     if row.get('source')=='shared_library_2dc8e':
         from omf_leaf import EXIT_REGISTER_BINDINGS,EXIT_REGISTER_TEMPLATE
         if fragment.bindings!=EXIT_REGISTER_BINDINGS or fragment.data!=EXIT_REGISTER_TEMPLATE:
@@ -2237,7 +2260,7 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62'):
                 physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
             else:
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
@@ -2279,7 +2302,7 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62'):
                 results[-1]['le_physical_fixup_records']=physical_fixups
             if row['source']=='close_runtime_streams_body':
                 manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())

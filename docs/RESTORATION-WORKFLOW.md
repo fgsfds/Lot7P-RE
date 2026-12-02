@@ -1191,3 +1191,21 @@ this as a direct-target check rather than proof against arbitrary pointers.
 Reject shifted/sliced anchors, changed roles, missing/duplicate/wrong-page
 records, intersecting writes and unexpected direct aliases. Keep the callback
 function-pointer size asserted and compare the freshly compiled tracked source.
+
+
+## Reverse exit callback dispatch
+
+Qualify the complete 44-byte dispatcher, its 23 OMF records and three DATA/width4
+operands at +4/+12/+32. Preserve count 0..32, set global count 32 before callbacks,
+and call the valid registered prefix in reverse order. Character traversal uses
+the representation of &whole_array, yielding aligned element offsets 0..124.
+Keep the callback function-pointer type compatible with registration. Register-
+only identities may retain EAX target and EBX index without handwritten code;
+capture the target before the index decrement. Accept only the actual compiled
+order, without extraction-time instruction rewriting.
+
+For dispatcher-only qualification, the shared state anchor must compare the
+entire 50-byte registrar and all six canonical physical records. Placement and
+relocated aliases alone do not prove its increment/limit state transition.
+Reject an INC-to-DEC mutation and wrong-page registrar records even with oracle
+identity stubbed. Retain the complete startup/DATA/registrar context gates.
