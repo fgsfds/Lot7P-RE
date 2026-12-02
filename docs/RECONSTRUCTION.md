@@ -5821,3 +5821,43 @@ caller tracing, the additional alias/caller investigation after the first gate
 completion, extended review, integration and gates are included; the explicit user
 pause remains excluded. Known ASM supplies the lower numerator, adding
 unclassified bytes for the upper. These remain uncertain linear estimates.
+
+
+A compiler investigation adds no C attribution. Generic list removal remains
+90 assembly bytes. Four complete originals and sixteen complete caller contexts
+match, with 36 direct calls to entry+0 and no intersecting loader writes. The
+new packed-slot/9.5b-386 baseline compiles cleanly to 98 bytes. Three subsequent
+hint variants emit 91/97/89-byte partial objects but fail compilation with E1122
+for the EBP pragma after an earlier zero-error summary. Their sizes were first
+discussed as raw diagnostics before checking the logs. That interpretation is
+corrected: they are rejected compilations, not near-qualified candidates. The
+existing production guard rejected each; no rejected object was integrated.
+
+A legal fifth-parameter variant compiles cleanly to 94 bytes. A separate volatile
+pointer member/plain snapshot form produces the identical 94 bytes, still lacking
+the original EBP allocation and volatile stack reload. Independent research pins
+Open Watcom descendant dc1725f92cab73f92deec27a8d18c70bd3c96cfc: correctly tagged
+volatile operands cannot be scoreboard-forwarded, and EBP is fixed for pragma
+inputs. Those rules cannot establish the older 9.5b loss point. The four-job
+cycle and two-job policy follow-up are closed pending new period/source evidence.
+All outcomes, batch statuses and actual compiler-guard results are in
+work/list-remove-research/EVIDENCE.JSON; pinned policy and clean negative
+follow-up are in work/list-remove-volatile-policy/EVIDENCE.md.
+
+A separate dual-register port-pair hypothesis tests the previous ADD/LEA
+policy. The pinned 9.5b compiler rejects its __int64 declaration with E1009 and
+its width assertion with E1020, producing no object. It earns no code credit
+or ABI conclusion. The scratch diagnostic reader was repaired to check for
+an object before reading it; the production guard is unchanged. No further
+spelling/flags sweep ran. Its rejection is recorded in
+work/fpu-port-pair-research/EVIDENCE.JSON.
+
+Production source, registrations, manifest and coverage are unchanged from
+1cea282952470369cbcc9bbb438c0f7e2e2450ac. Existing acceptance remains 494 C
+qualifications, 485 tests with one optional skip, and five exact image hashes.
+Remaining ASM including inline and launcher stays 96.526518% to 97.759918%.
+The last accepted whole-goal estimate remains 28.2 to 149.8 continuous work days
+at 2026-12-02T20:55:18+01:00. No new C acceptance rate is inferred from these
+zero-delta investigations; their elapsed time belongs to the next accepted
+interval. Windowless compiler jobs were serialized and reaped; gameplay
+smoke was skipped.

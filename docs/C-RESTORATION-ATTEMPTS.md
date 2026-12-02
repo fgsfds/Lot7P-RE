@@ -114,29 +114,41 @@ frames. No decoder probe is registered or earns C attribution.
 
 ## Audio list removal
 
-The complete 90-byte `shared_library_2dc08` remains assembly. All four original
-spans match; no LE writes intersect them. Caller link offsets select aligned
-pointer fields (usually 0 and 4). The helper repairs predecessor/successor links,
-updates the list endpoints and clears both fields in the removed node. Aliasing
-requires rereading the fields after each endpoint or neighbor write.
+The complete 90-byte `shared_library_2dc08` remains assembly. All four originals
+and sixteen complete caller contexts match; 36 direct calls select entry +0
+and no LE write intersects the helper. It repairs neighboring links/endpoints
+and clears both node fields. Aliasing requires rereads after each write.
 
-A C reconstruction with an explicit volatile pointer temporary emitted 91 bytes
-under regular 9.01, 93 under 10.5 size flags; marking the stack parameter register
-did not change the 9.01 object. They retain EBP frames instead of the original
-ESP frame. The first meaningful 9.01 mismatch is byte 3.
+Earlier 9.01/10.5 probes retained EBP frames. Earlier 9.5b 4r probes emitted
+92/94 bytes with different homes and spills. Duke 3D's pinned
+[Apogee LL_RemoveNode](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/ll_man.c)
+is semantic corroboration; its copyright/license and source remain in
+work/list-unlink-candidates/. It is not matching-object/compiler evidence.
 
-Duke 3D's [Apogee LL_RemoveNode source](https://github.com/icculus/duke3d/blob/f5145b2a745853fede7635d1a1704e69578809ea/source/audiolib/ll_man.c)
-provides the same link operations with nested OFFSET expressions and signed
-integer offsets. Its copyright/license notice and pinned revision are retained
-in ignored work/list-unlink-candidates/. It is semantic corroboration, not a
-matching original object. That structure emitted 79 bytes with 9.01. Pinned
-9.5b time flags recovered the ESP frame but emitted 92 bytes with different
-parameter homes/spills; the explicit-temporary variant emitted 94. Both first
-differ at byte 7. No candidate is registered. Next hypothesis: establish the
-audio library's original compiler/options using preserved metadata before
-another allocation variant. The port's GCC makefile does not establish them.
-Evidence: work/list-unlink-probe{1,2,3}/, work/list-unlink-duke-probe/,
-work/list-unlink-{duke95,local95}-probe/, work/runtime-next-evidence/REFERENCES.JSON.
+The accepted list insertion supplied a new 9.5b-386 leaf ABI and packed-slot
+model. Its removal baseline compiles cleanly to 98 bytes. Three register-hint
+variants emitted partial objects of 91/97/89 bytes, but all are compiler
+failures: E1122 rejects the EBP pragma after an earlier zero-error summary.
+The production guard rejected every one. Those raw sizes cannot establish a
+near match, valid ABI or successful compilation; their earlier diagnostic-only
+interpretation is corrected in work/list-remove-research/EVIDENCE.JSON.
+
+Removing the illegal EBP interface and marking the fifth parameter register
+compiles cleanly to 94 bytes. A policy-grounded volatile pointer member read
+into a plain snapshot before the EBX identity also compiles cleanly to the
+identical 94 bytes. Both first differ at byte 2, omitting original EBP allocation,
+and copy EDX into EBX instead of reloading the volatile stack slot. No C bytes
+are credited. The renewed four-job cycle and two-job follow-up are closed.
+
+Pinned Open Watcom descendant dc1725f92cab73f92deec27a8d18c70bd3c96cfc excludes
+properly tagged volatile reads from scoreboarding/copy forwarding. It also marks
+EBP fixed and rejects that input register in CallState. It cannot establish
+where the older 9.5b path loses the reload. Next work needs period compiler
+policy or a legal source mechanism for both EBP allocation and the stack read,
+not an invalid pragma, flags sweep, padding or byte rewriting. Primary links,
+source/object/tool/log hashes and the negative follow-up are in
+work/list-remove-volatile-policy/EVIDENCE.md. Full six-job diagnostics and exact
+original/caller comparisons are in work/list-remove-research/EVIDENCE.JSON.
 
 ## Packet checksum
 
@@ -632,3 +644,12 @@ Evidence: work/fpu-port-probe-research/ and
 work/fpu-probe-codegen-policy/EVIDENCE.md. The policy source is a descendant;
 it does not establish the original compiler's identity. No compiler ran in
 the independent policy investigation.
+
+
+The register-pair follow-up to the FPU port probe is also closed without C
+credit. Pinned 9.5b rejects the `unsigned __int64` declaration (E1009) and its
+width assertion (E1020); no object is produced. This does not establish a
+working pair-return ABI or general 64-bit-language support. No alternative
+spelling/profile sweep ran. The production compile guard rejected the job;
+the scratch diagnostic reader was corrected to check object existence before
+reading. Evidence: work/fpu-port-pair-research/EVIDENCE.JSON.
