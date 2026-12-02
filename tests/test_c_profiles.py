@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from build_c import (compiler_profile, stage_compiler, compile_replacements, FLAGS, LEGACY_FLAGS, LEGACY_386_FLAGS, LEGACY_FRAME_FLAGS, LEGACY_486_FRAME_FLAGS,
-                     TOOL_HASHES, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_386_FLAGS, RUNTIME_LOOP_FLAGS, RUNTIME_TOOL_HASHES)
+                     TOOL_HASHES, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_386_FLAGS, RUNTIME_NATIVE_386_FLAGS, RUNTIME_LOOP_FLAGS, RUNTIME_TOOL_HASHES)
 
 
 class CompilerProfileTests(unittest.TestCase):
@@ -77,6 +77,23 @@ class CompilerProfileTests(unittest.TestCase):
             path.write_bytes(original)
         with self.assertRaisesRegex(ValueError,"wcc386-901"):
             compiler_profile("watcom-9.01-386", self.default)
+
+    def test_native_386_profile_keeps_software_profiles_unchanged(self):
+        compiler,flags,hashes=compiler_profile("watcom-9.01-386-native",self.default,wcc386_901=self.runtime)
+        self.assertEqual(compiler,self.runtime)
+        self.assertEqual(flags,("-3r","-ms","-fpi","-s","-or"))
+        self.assertEqual(flags,RUNTIME_NATIVE_386_FLAGS)
+        self.assertEqual(hashes,RUNTIME_TOOL_HASHES)
+        for profile in ("watcom-9.01","watcom-9.01-386","watcom-9.01-loops"):
+            self.assertIn("-fpc",compiler_profile(profile,self.default,wcc386_901=self.runtime)[1])
+        for path in (self.runtime,self.runtime.with_name("386wcgl.exe")):
+            original=path.read_bytes();path.write_bytes(b"changed")
+            with self.subTest(tool=path.name),self.assertRaisesRegex(ValueError,"tool identity"):
+                compiler_profile("watcom-9.01-386-native",self.default,wcc386_901=self.runtime)
+            path.write_bytes(original)
+        with patch("build_c.subprocess.run") as run,self.assertRaisesRegex(ValueError,"wcc386-901"):
+            compile_replacements(self.default,self.root/"dosbox.exe",self.root/"jobs",{"leaf.asm":{"profile":"watcom-9.01-386-native"}})
+        run.assert_not_called()
 
     def test_loop_profile_is_explicit_pinned_and_preflighted(self):
         compiler,flags,hashes=compiler_profile("watcom-9.01-loops",self.default,wcc386_901=self.runtime)

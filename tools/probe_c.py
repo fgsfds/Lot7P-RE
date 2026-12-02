@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from build_c import (ROOT, FLAGS, TOOL_HASHES, LEGACY_FLAGS, LEGACY_386_FLAGS, LEGACY_FRAME_FLAGS, LEGACY_486_FRAME_FLAGS, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_386_FLAGS, RUNTIME_LOOP_FLAGS, RUNTIME_TOOL_HASHES, compile_replacements, extract_leaf, extract_data_leaf,
+from build_c import (ROOT, FLAGS, TOOL_HASHES, LEGACY_FLAGS, LEGACY_386_FLAGS, LEGACY_FRAME_FLAGS, LEGACY_486_FRAME_FLAGS, LEGACY_TOOL_HASHES, RUNTIME_FLAGS, RUNTIME_386_FLAGS, RUNTIME_NATIVE_386_FLAGS, RUNTIME_LOOP_FLAGS, RUNTIME_TOOL_HASHES, compile_replacements, extract_leaf, extract_data_leaf,
                      extract_relocatable_leaf, extract_absolute_leaf, extract_mixed_leaf, bind_replacement)
 from omf_leaf import rel32_bindings, abs32_bindings, mixed32_bindings
 
@@ -46,7 +46,7 @@ def main():
     parser.add_argument("--nasm", type=Path, required=True)
     parser.add_argument("--wcc386", type=Path, required=True)
     parser.add_argument("--dosbox", type=Path, required=True)
-    parser.add_argument("--profile", choices=("watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-frame", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"), default="watcom-10.5")
+    parser.add_argument("--profile", choices=("watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-frame", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"), default="watcom-10.5")
     parser.add_argument("--kind", choices=("code", "data"), default="code")
     parser.add_argument("--storage", choices=("code", "data"), default="code", help="OMF CODE or writable DATA leaf")
     parser.add_argument("--header", type=Path, action="append", default=[], help="declared src/ header staged with the candidate")
@@ -64,11 +64,12 @@ def main():
     name = assembly.relative_to(ROOT).as_posix()
     flags = {"watcom-10.5": FLAGS, "watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS, "watcom-9.5b-386-frame": LEGACY_FRAME_FLAGS, "watcom-9.5b-frame": LEGACY_486_FRAME_FLAGS,
              "watcom-9.01": RUNTIME_FLAGS, "watcom-9.01-386": RUNTIME_386_FLAGS,
+             "watcom-9.01-386-native": RUNTIME_NATIVE_386_FLAGS,
              "watcom-9.01-loops": RUNTIME_LOOP_FLAGS}[args.profile]
     hashes = (dict(LEGACY_TOOL_HASHES, **{"dosbox.exe": TOOL_HASHES["dosbox.exe"]})
               if args.profile in ("watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-frame") else
               dict(RUNTIME_TOOL_HASHES, **{"dosbox.exe": TOOL_HASHES["dosbox.exe"]})
-              if args.profile in ("watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops") else TOOL_HASHES)
+              if args.profile in ("watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops") else TOOL_HASHES)
     report = dict(status="failed", production_qualified=False, candidate=str(candidate),
                   candidate_sha256=digest(candidate), assembly=name,
                   assembly_sha256=digest(assembly), symbol=args.symbol, kind=args.kind,
@@ -101,7 +102,7 @@ def main():
             entries[name][binding_mode] = declarations
         compiled = compile_replacements(args.wcc386, args.dosbox, work, entries,
                                         wcc386_95b=args.wcc386 if args.profile in ("watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-frame") else None,
-                                        wcc386_901=args.wcc386 if args.profile in ("watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops") else None)
+                                        wcc386_901=args.wcc386 if args.profile in ("watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops") else None)
         actual = bind_replacement(compiled[name], ["-D"+value for value in args.define])
         if actual != expected:
             raise ValueError("Bound compiler bytes differ from assembly")

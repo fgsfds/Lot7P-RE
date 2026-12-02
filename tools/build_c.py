@@ -27,12 +27,20 @@ LEGACY_TOOL_HASHES = {
 }
 RUNTIME_FLAGS = ("-4r", "-ms", "-fpc", "-s", "-or")
 RUNTIME_386_FLAGS = ("-3r", "-ms", "-fpc", "-s", "-or")
+RUNTIME_NATIVE_386_FLAGS = ("-3r", "-ms", "-fpi", "-s", "-or")
 RUNTIME_LOOP_FLAGS = RUNTIME_FLAGS + ("-ol",)
 RUNTIME_TOOL_HASHES = {
     "wcc386.exe": "55c7fe3e85109317fc79bfb95f10305c98d94338ed18dbef2b95566cef416fac",
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/binary64_split_exponent.asm": {
+        "source": "src/c/binary64_split_exponent.c",
+        "symbol": "lot7p_split_binary64_exponent_",
+        "profile": "watcom-9.01-386-native",
+        "size": 79,
+        "sha256": "506993abcf011418f36d46efe539039b08f1be117d3b868dd9055d93762face4"
+},
     "src/game/shared_library_2dbe0.asm": {
         "source": "src/c/list_insert.c",
         "symbol": "lot7p_list_insert_",
@@ -3381,11 +3389,12 @@ def compiler_profile(profile, wcc386, wcc386_95b=None, wcc386_901=None):
         compiler, hashes = Path(wcc386_95b), LEGACY_TOOL_HASHES
         flags = {"watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
                  "watcom-9.5b-386-frame": LEGACY_FRAME_FLAGS, "watcom-9.5b-frame": LEGACY_486_FRAME_FLAGS}[profile]
-    elif profile in ("watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"):
+    elif profile in ("watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"):
         if wcc386_901 is None:
             raise ValueError("watcom-9.01 replacements require --wcc386-901")
         compiler = Path(wcc386_901)
         flags = {"watcom-9.01": RUNTIME_FLAGS, "watcom-9.01-386": RUNTIME_386_FLAGS,
+                 "watcom-9.01-386-native": RUNTIME_NATIVE_386_FLAGS,
                  "watcom-9.01-loops": RUNTIME_LOOP_FLAGS}[profile]
         hashes = RUNTIME_TOOL_HASHES
     else:
@@ -3474,11 +3483,11 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
     """Compile each leaf with its pinned profile; never fall back to assembly."""
     entries = REPLACEMENTS if entries is None else entries
     requested = {entry.get("profile", "watcom-10.5") for entry in entries.values()}
-    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-frame", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"}:
+    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-frame", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"}:
         raise ValueError("Unknown qualified compiler profile")
     if requested & {"watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-frame"} and wcc386_95b is None:
         raise ValueError("watcom-9.5b replacements require --wcc386-95b")
-    if requested & {"watcom-9.01", "watcom-9.01-386", "watcom-9.01-loops"} and wcc386_901 is None:
+    if requested & {"watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"} and wcc386_901 is None:
         raise ValueError("watcom-9.01 replacements require --wcc386-901")
     storage = {name: leaf_storage(entry) for name, entry in entries.items()}
     headers = {name: header_inputs(entry) for name, entry in entries.items()}

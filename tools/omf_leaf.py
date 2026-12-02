@@ -449,7 +449,42 @@ def list_insert_record_shape():
     ]
 
 
+BINARY64_SPLIT_PUBLIC='lot7p_split_binary64_exponent_'
+BINARY64_SPLIT_TEMPLATE=bytes.fromhex('50525589e583ec088b45108945f88b451431d28945fcd9eedc5d10dfe09e7421668b55fe6681e2f07f0fb7d2668165fe0f80c1fa0466814dfee03f81eafe0300008b45188910dd45f8c95a58c20c00')
+
+def binary64_split_record_shape():
+    # Native 9.01 emits two unused support externals; no FIXUPP is permitted.
+    return [
+        (0x80,bytes.fromhex('064c4541462e43')),
+        (0x88,bytes.fromhex('80a1')),
+        (0x88,bytes.fromhex('809b33734f70')),
+        (0x88,bytes.fromhex('80fe44010243')),
+        (0x96,bytes.fromhex('0004434f4445044441544103425353064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('294f000000060201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000070301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000a0401')),
+        (0x9a,bytes.fromhex('05ff02ff03ff04ff05')),
+        (0xa1,bytes.fromhex('80010000000050525589e583ec088b45108945f88b451431d28945fcd9eedc5d10dfe09e7421668b55fe6681e2f07f0fb7d2668165fe0f80c1fa0466814dfee03f81eafe0300008b45188910dd45f8c95a58c20c00')),
+        (0x91,bytes.fromhex('00011e6c6f7437705f73706c69745f62696e61727936345f6578706f6e656e745f0000000000')),
+        (0x8c,bytes.fromhex('135f5f696e69745f3338375f656d756c61746f7200065f5f3830383700')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+
 def extract_leaf(blob, symbol):
+    if symbol==BINARY64_SPLIT_PUBLIC:
+        check_legacy_flat_records(blob,binary64_split_record_shape())
+        return BINARY64_SPLIT_TEMPLATE
     if symbol==LIST_INSERT_PUBLIC:
         check_legacy_flat_records(blob,list_insert_record_shape())
         return LIST_INSERT_TEMPLATE

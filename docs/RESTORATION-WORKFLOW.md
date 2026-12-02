@@ -1227,3 +1227,21 @@ Task sorting adds three calls, also reversing offsets/endpoints for prepend.
 Preserve RET 4 cleanup. Register-only address/offset identities emit no handwritten code.
 Compare all four complete helpers and twenty-four full caller contexts, including
 68 direct calls to entry+0 and no intersecting loader writes.
+
+
+## Native 9.01 binary64 helper
+
+`watcom-9.01-386-native` uses `-3r -ms -fpi -s -or` with the existing pinned
+9.01 frontend/code-generator pair. The software-FPU profiles retain `-fpc`.
+The binary64 exponent helper has stack arguments, callee cleanup of 12 bytes,
+a native ST0 result and preserved GPRs. Require its exact 23-record OMF form:
+one full 79-byte CODE public at zero, two unused support EXTDEFs and no fixups.
+No external code is linked. Any altered or additional records fail.
+
+The typed union relies on the qualified little-endian binary64 target. Preserve
+its asserted widths, nonnegative exponent shift, word masks and store order.
+The decimal formatter excludes zero and unordered comparisons before calling;
+this is a private bit-field split, not a general subnormal-normalizing frexp.
+Compare all four full spans and caller contexts, reject every intersecting LE
+write, and retain native x87 return/stack behavior. Fresh source-only five-image
+hash acceptance is required before attribution.

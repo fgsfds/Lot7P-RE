@@ -5861,3 +5861,63 @@ at 2026-12-02T20:55:18+01:00. No new C acceptance rate is inferred from these
 zero-delta investigations; their elapsed time belongs to the next accepted
 interval. Windowless compiler jobs were serialized and reaped; gameplay
 smoke was skipped.
+
+
+The complete 79-byte binary64 exponent-splitting helper is now C in all four
+images, adding 316 C instruction bytes. The separate watcom-9.01-386-native
+profile uses -3r -ms -fpi -s -or with the same pinned 9.01 frontend and code
+generator. Existing software profiles keep -fpc. The first 9.5b-386 probe
+emitted 89 bytes without the original EBP frame; the frame profile emitted
+82 bytes with EBP first and a different epilogue. The third diagnostic probe
+used process-local native 9.01 flags and emitted all 79 matching bytes. Only
+then was the distinct production profile introduced; experimental output was
+never attributed to the existing software profile.
+
+The helper takes a stack double and pointer, preserves GPRs, returns one x87
+ST0 value and removes 12 argument bytes. A size-asserted little-endian binary64
+union exposes four 16-bit words. For ordered nonzero input it extracts the
+11-bit exponent, subtracts 1022 and replaces the exponent field with 0x3fe.
+The masked value is nonnegative during the signed shift, with no overflow.
+This private operation does not normalize subnormals like general frexp.
+The formatter excludes zero and masked unordered comparisons before calling,
+and converts negative values with FCHS. A rel32 E8/E9/long-Jcc byte-pattern
+scan finds one entry call per image; no LE CODE pointers into the helper or
+intersecting loader writes exist. Four complete 539-byte caller contexts and
+all four pinned identities are retained in scratch. Independent high-effort
+review accepts the representation, precondition and native return ABI.
+
+Strict extraction pins all 23 checksummed OMF records, the complete CODE span,
+zero public offset, two unused support EXTDEFs and no FIXUPP. It performs no
+instruction rewriting and no linking of those unreferenced symbols. Five
+new tests reject every fixed record-byte mutation, changed boundaries/publics,
+added support externals/fixups and every overlapping four-byte LE write; they
+also pin the complete 316-byte attribution. The additional profile test checks
+flags, both tool identities, missing-tool preflight and unchanged soft profiles.
+
+All 498 qualifications and 127 current-source compiler objects pass. The
+491-test suite passes with one optional C integration test skipped; a separate
+fresh isolated C build covers all nine actual profiles and matches all four
+games plus launcher, with neither originals nor verifier/parser available.
+Its 868 build inputs are frozen, and a fresh NASM-listing audit covers all
+2,662 placed invocations. No DOSBox gameplay smoke tests were run; compiler
+jobs ran windowlessly and synchronously reaped before the next launch.
+
+There are 119 code and eight data replacements. Campaigns use 7,986 C
+instruction bytes and prologues 7,948, each with 6,886 C data bytes. Across
+all five files there are 31,868 C instruction bytes plus 27,544 C data bytes,
+59,412 total (4.137142% of 1,436,064 whole-file bytes).
+Known ASM is 876,500 bytes and unclassified bytes remain 500,152. Remaining
+ASM including inline and launcher is 96.491730% to
+97.737483%; handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T21:42:44+01:00 gives an approximate entire-goal estimate
+of 28.8 to 149.8 continuous work days, versus 28.2 to 149.8 at list
+insertion acceptance on 2026-12-02T20:55:18+01:00. The cumulative accepted
+rate (31,868 - 1,668) since active clock 847 is 0.351666 bytes/sec.
+Latest 316 bytes since active clock 83,879 yield 0.111072 bytes/sec;
+conservative min(latest, 140/1316) is 0.106383. Acceptance active clock is
+86724 seconds. This includes intervening failed removal/port research,
+previous publication, present research/review and full gates; the explicit
+user pause remains excluded. Known ASM supplies the lower numerator and
+known ASM plus unclassified bytes the upper. These are uncertain linear
+extrapolations of accepted work, not calendar deadlines.
