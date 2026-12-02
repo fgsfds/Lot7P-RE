@@ -509,3 +509,31 @@ Raw sources, commands and records remain under work/option-parser-research/
 and work/option-has-probe{1,2,3}/. EVIDENCE.JSON includes sixteen complete original
 span/LE checks covering both readers, their argument constructor and the exact
 comparator in all four pinned images. These experiments earn no C attribution.
+
+## Tile animation offset compiler scheduling
+
+The complete 144-byte tile_animation_offset remains assembly. Build engine
+animateoffs in icculus/buildengine f3dce0a10bff90e1ed5cf8ec186b3731237a86da,
+engine.c, confirms the signed tick shift, oscillating/forward/backward cases
+and nonzero frame-count guards. Its copyright notice, modification notice and
+BUILDLIC.TXT accompany the diagnostic adaptation in ignored scratch.
+
+Unchanged C under Watcom 10.5 -3r -mf -s -os emits 122 bytes, adds ESI, keeps
+the result in EDX and tick in EBX, and merges returns. Watcom 9.01 with
+-3r -ms -fpc -s -or emits 121 bytes, also keeps the result in EDX, and uses
+CDQ rather than the original SAR EDX,31. Watcom 9.5b -3r -mf -s -ot -or
+recovers the original registers and separate returns, but emits 152 bytes.
+Its first meaningful mismatch is +5: MOVSX precedes the zero-result setup,
+which is delayed until after the second flags load. Index-times-four uses a
+seven-byte scaled LEA rather than three-byte SHL; doubled count likewise uses
+a seven-byte scaled LEA instead of three-byte base-plus-index LEA.
+
+One separately bounded unchanged-source -4r retry tested whether the CPU cost
+model selects the original two shorter instructions. Its entire 152-byte CODE
+is unchanged. These three initial profiles and one cost-model retry are
+exhausted. Further probes need source-lifetime or compiler-policy evidence
+addressing both scheduling and address arithmetic; CPU choice alone did not.
+No external binding or production C attribution is claimed. Four full original
+spans and all sixteen DATA relocation roles pass independent image checks.
+work/tile-animation-research/EVIDENCE.JSON records the pinned primary source,
+four commands, source/object hashes, raw OMF records, full CODE and references.

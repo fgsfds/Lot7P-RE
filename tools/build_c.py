@@ -33,6 +33,14 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/copy_floating_result.asm": {
+        "source": "src/c/copy_floating_result.c",
+        "headers": ["src/c/fmtstate.h"],
+        "symbol": "lot7p_copy_floating_result_",
+        "profile": "watcom-9.01-386",
+        "size": 68,
+        "sha256": "ffebba9724b0f1fce44b86e1da5bfab9db65788101dc27c26be0fd368e6bf6f5"
+    },
     "src/game/find_environment_value.asm": {
         "source": "src/c/find_environment_value.c",
         "symbol": "lot7p_find_environment_value_",

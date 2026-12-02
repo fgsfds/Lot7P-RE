@@ -5125,3 +5125,61 @@ the explicit pause. The acceptance clock is 69867 active seconds.
 Conservative rate is min(latest,140/1316)=0.106383 bytes/sec. Known ASM is the
 lower numerator; known ASM plus unclassified bytes the upper. These remain
 uncertain estimates; the larger accepted batch reduces the short-interval bound.
+
+
+The complete 68-byte copy_floating_result is now C under the established
+Watcom 9.01 386 profile, adding 272 instruction bytes across four games. It
+honors alternate form, locates the NUL or exponent, trims general-format
+fractional zeroes and the decimal point, then moves the suffix forward through
+NUL. Its first direct C probe matches all 68 bytes with no helper calls, loader
+relocations, new compiler flags or new OMF binding forms. The shared fmtstate.h
+fixes flags/conversion at 0x14/0x15. Four complete original spans plus twenty
+complete caller/producer spans match pinned images; the direct caller's call
+resolves to this helper in every edition. Evidence is retained in
+work/copy-float-result-research/EVIDENCE.JSON.
+
+Independent review accepts the completed in-buffer formatter domain. The
+40-byte scratch ends with a forced NUL at 39; leading spaces are skipped.
+Finite fixed/exponential mantissas contain a point, so backward trimming stops
+at that point even for zero. Special literals and '*' overflow output are
+nonempty. Unsupported conversions bypass the helper. Destination never exceeds
+suffix and each byte is read before overwriting, including safe forward overlap.
+The original converter separately has a huge-precision signed-length overflow
+path before this helper, e.g. INT_MAX general precision and zero. No global
+capacity guarantee or unrelated converter fix is claimed by this replacement.
+
+All 458 qualifications and 117 C/header/object snapshots pass. The isolated
+source-only current build matches all five pinned whole-file hashes, with no
+originals, LE parser or verifier. All 413 NASM-enabled tests pass, with one
+optional C integration skip covered by that separate fresh build. Compiler
+jobs used windowless DOSBox Staging and were reaped before subsequent launches;
+gameplay smoke was skipped. The NASM-listing instruction audit remains separate
+from whole-file C attribution.
+
+There are 109 code-span and eight data registrations. Campaigns use 7,507 C
+instruction bytes each and prologues 7,469; each game has 6,886 C data bytes.
+Total C is 29,952 instruction plus 27,544 data bytes, 57,496
+(4.003721% of 1,436,064 complete-file bytes). Known ASM is 878,408
+instruction bytes and 500,160 remain unclassified. Remaining assembly including
+inline and launcher is 96.702629% to 97.873513%.
+Handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T17:34:33+01:00 gives whole-goal extrapolation of
+25.5 to 150.0 continuous work days, versus 25.1 to 150.0 at the
+environment lookup's actual acceptance 2026-12-02T17:01:47+01:00. The cumulative
+rate (29,952-1,668) over active elapsed time since clock 847 is0.398445
+bytes/sec. The latest 272 bytes over active time since clock 69,867 yield
+0.138352 bytes/sec; the conservative rate min(latest,140/1316) is
+0.106383. Acceptance clock is71833 active seconds. Intervening active
+publication, tile-animation probes, review and gates are included; the explicit
+user pause remains excluded. Known ASM supplies the lower numerator and known
+ASM plus unclassified bytes the upper. These are uncertain linear estimates.
+
+The same batch tested Build animateoffs from primary source commit
+f3dce0a10bff90e1ed5cf8ec186b3731237a86da. All four original 144-byte spans and
+sixteen DATA relocation roles match, but none of four bounded compiler probes
+matches. Watcom 9.5b recovers registers/returns while retaining two longer LEAs
+and delayed result initialization; a separately justified 486 retry is bytewise
+unchanged. No C credit is assigned. The concise blocker is in
+docs/C-RESTORATION-ATTEMPTS.md; full primary source, notices/license, commands,
+objects and comparisons stay in work/tile-animation-research/.
