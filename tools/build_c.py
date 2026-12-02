@@ -1856,16 +1856,17 @@ REPLACEMENTS = {
         "symbol": "lot7p_format_parse_specifier_",
         "profile": "watcom-9.01",
         "size": 250,
-        "sha256": "91bc011406c5ca1e7a250c0307441b272a53a56ad83520eba21b7b153e1a3a7c",
-        "mixed32": [
-            {
-                "kind": "rel32",
-                "offset": 16,
-                "symbol": "lot7p_format_parse_flags_",
-                "define": "FUNCTION_2E08D",
-                "target_source": "src/game/shared_library_2e08d.asm"
-            }
-        ]
+        "sha256": "75ae26ce0448331df59d0163fe7ca5b7de0e4d2dce72d003122f57d8d8d32404"
+    },
+    "src/game/shared_library_2e08d.asm": {
+        "source": "src/c/format_parse_specifier.c",
+        "headers": [
+            "src/c/fmtstate.h"
+        ],
+        "symbol": "lot7p_format_parse_flags_",
+        "profile": "watcom-9.01",
+        "size": 70,
+        "sha256": "c37d2a475a76b70db1d427c6128f60757287c40fa6de1741252749f6e2ee04e9"
     },
     "src/game/shared_library_2e64e.asm": {
         "source": "src/c/write_stream_character.c",

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse
-from omf_leaf import FADE_TICK_TEMPLATE
+from omf_leaf import FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
 from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups, COMMUNICATIONS_COPY_OFFSETS, RUNTIME_GLOBALS
 
 
@@ -2217,6 +2217,44 @@ def close_streams_entry_context(blob,manifest,version,name,mapping,helper_start)
     return dict(code_offset=start,size=70,assembly_prefix_bytes=9,c_helper_bytes=61,entry_offsets=[0,4],helper_offset=9)
 
 
+FORMAT_PARSER_SOURCES=('src/game/shared_library_2df93.asm','src/game/shared_library_2e08d.asm')
+
+def format_parser_module_context(blob,manifest,version,name):
+    """Validate both compiler-bounded parsers and their one shared RET together."""
+    if hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
+        raise ValueError('Unpinned format parser reference')
+    if manifest.get('format')!=1:raise ValueError('Unsupported format parser manifest')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if len(images)!=1 or images[0]['sha256']!=TARGETS[version,name] or images[0]['size']!=len(blob):
+        raise ValueError('Wrong unique format parser image')
+    layout,pages,data_at=parse(blob);placements=[]
+    for source,size in zip(FORMAT_PARSER_SOURCES,(250,70)):
+        matches=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(matches)!=1:raise ValueError('Wrong unique complete format parser placement')
+        piece,assembly=matches[0]
+        if piece['start']!=0 or piece['size']!=size or assembly['size']!=size:
+            raise ValueError('Sliced format parser procedure')
+        if not data_at<=piece['offset']<=data_at+layout.code_size-size:
+            raise ValueError('Format parser outside CODE')
+        rows=[r for r in ENGINE_HELPER_LAYOUTS if r['source']==Path(source).stem]
+        if len(rows)!=1 or rows[0]['size']!=size or rows[0]['fields']:
+            raise ValueError('Wrong complete format parser layout')
+        row=rows[0];editions=[e for e in row['editions'] if (e['version'],e['name'])==(version,name)]
+        if len(editions)!=1 or editions[0].get('size',size)!=size or editions[0].get('fields'):
+            raise ValueError('Wrong format parser edition')
+        calls={'FUNCTION_2E08D':250} if size==250 else {'FUNCTION_2E08C':-1}
+        if editions[0]['calls']!=calls:raise ValueError('Wrong format parser call/shared-return declaration')
+        mapping=MAP_LOAD_LAYOUT[version,name]
+        expected=mapping[0]+mapping[3]-0x40c4+row['offset']+editions[0].get('offset_delta',0)
+        if piece['offset']-data_at!=expected:raise ValueError('Format parser manifest/layout disagree')
+        placements.append(piece['offset'])
+    first,second=placements
+    if second!=first+250 or blob[first:first+320]!=FORMAT_PARSER_MODULE_TEMPLATE:
+        raise ValueError('Format parser module/shared RET differs')
+    require_no_intersecting_fixups(pages,first-data_at,320)
+    return dict(code_offset=first-data_at,size=320,procedure_offsets=[0,250],procedure_sizes=[250,70],shared_return_offset=249,internal_call_operand=16)
+
+
 def qualify(reference, replacements):
     results = []
     for assembly, fragment in replacements.items():
@@ -2304,6 +2342,9 @@ def qualify(reference, replacements):
                                            for offset, target in sorted(expected_fixups.items())]))
             if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62'):
                 results[-1]['le_physical_fixup_records']=physical_fixups
+            if assembly in FORMAT_PARSER_SOURCES:
+                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                results[-1]['full_module_context']=format_parser_module_context(blob,manifest,version,name)
             if row['source']=='close_runtime_streams_body':
                 manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
                 results[-1]['full_entry_context']=close_streams_entry_context(blob,manifest,version,name,mapping,start)

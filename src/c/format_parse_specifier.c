@@ -48,3 +48,17 @@ const unsigned char *lot7p_format_parse_specifier(const unsigned char *format, c
     }
     return format;
 }
+
+const unsigned char *lot7p_format_parse_flags(const unsigned char *format, struct lot7p_output_state *state)
+{
+    state->flags=0;
+    for (;;) {
+        if (*format=='-') state->flags|=8;
+        else if (*format=='#') state->flags|=1;
+        else if (*format=='+') { state->flags|=4; state->flags&=0xfd; }
+        else if (*format==' ') { if (!(state->flags&4)) state->flags|=2; }
+        else if (*format=='0') state->padding='0';
+        else return format;
+        ++format;
+    }
+}

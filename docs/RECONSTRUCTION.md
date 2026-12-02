@@ -5979,3 +5979,69 @@ is 87578 seconds. Previous publication, new probes, integration,
 review and complete gates are included; the explicit user pause is excluded.
 Known ASM supplies the lower numerator, with unclassified bytes added for the
 upper. These remain uncertain linear extrapolations, not calendar deadlines.
+
+
+The complete 70-byte format-flag scanner is now C under the established
+Watcom 9.01 profile, adding 280 C instruction bytes across four games. It
+is compiled in the same translation unit as the already accepted 250-byte
+specifier parser. The first combined probe emits all 320 original bytes
+exactly, including the internal call and shared predecessor return.
+
+The scanner clears flags, consumes '-', '#', '+', space and '0', and returns
+the first unrecognized format character. Plus sets mask 0x04 then clears 0x02;
+space sets 0x02 only when 0x04 is clear. Zero sets padding to '0'. Memory operations
+retain the original order, with no restrict or speculative alias promises.
+The source retains the existing compatible EAX/EDX flag-scanner declaration,
+return in EAX and EAX-only clobber contract, with the shared typed state header.
+Independent high-effort review checks the formatter's EAX/EDX/EBX arguments,
+existing vararg cursor and arithmetic semantics, aliasing and flag sequencing.
+
+The 629-byte object has 23 exact checksummed records, LEDATA chunks at 0/171,
+publics at 0/250 and no externals/fixups. The call operand at 16 targets 250;
+the short JNE at 311 lands on the RET at 249, after the predecessor's POPs.
+The scanner is its entire compiler-bounded 70-byte procedure despite sharing
+that RET. Strict extraction validates the entire module before selecting the
+250-byte or 70-byte procedure; there is no synthetic anchor, added instruction,
+arbitrary prefix, instruction rewriting or fallback. The previous zero-addend
+external-call template is replaced by the compiler-resolved internal call.
+Both production registrations use the same source and header. Two fresh
+compilations produce identical complete object modules.
+
+Qualification additionally requires each whole 320-byte reference context,
+the canonical 250/70-byte layouts and placements, exact edition call/shared-
+return declarations, adjacency, RET byte and all intersecting loader writes.
+It records both procedure offsets, internal call operand and shared return.
+Eight procedure qualifications cover four such full contexts. A rel32 byte-
+pattern scan finds only the parent call to scanner entry; no LE CODE pointers
+into the scanner exist. Five new tests mutate every module record byte and
+boundary, every full-context byte, slices, offsets, duplicate placements,
+call declarations and overlapping LE writes, and prove no attribution overlap.
+Synthetic context fixtures stub LE parsing and reference identity; actual
+canonical bytes/placement evidence comes from pinned-image qualification.
+
+All 510 qualifications and 130 current-source compiler objects pass. The
+500-test suite passes with one optional C integration test skipped; the
+separate fresh isolated C build covers all nine profiles and matches all
+five complete hashes. Its 870 source/build inputs exclude originals and the
+verifier/parser. A fresh NASM-listing audit covers 2,662 placed invocations.
+Compiler jobs run windowlessly, serially and are reaped before the next;
+no DOSBox gameplay smoke tests were run.
+
+There are 122 code and eight data replacements. Campaigns use 8,084 C
+instruction bytes and prologues 8,046, each with 6,886 C data bytes. Across
+all five files this is 32,260 C instruction bytes plus 27,544 C data bytes,
+59,804 total (4.164438% of 1,436,064 whole-file bytes).
+Known ASM is 876,108 bytes and unclassified bytes remain 500,152. Remaining
+ASM including inline and launcher is 96.448576% to
+97.709653%; handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T22:14:30+01:00 gives an approximate whole-goal
+estimate of 29.1 to 149.7 continuous work days, versus 29.0 to 149.8
+at native-wrapper acceptance 2026-12-02T21:56:58+01:00. Cumulative accepted
+rate (32,260 - 1,668) since active clock 847 is 0.348496 bytes/sec. Latest 280
+bytes since active clock 87,578 yield 0.266160 bytes/sec; conservative
+min(latest,140/1316) is 0.106383. Acceptance active clock is 88630
+seconds. Previous publication, new source investigation/probe, integration,
+review and complete gates are included; the explicit user pause is excluded.
+Known ASM supplies the lower numerator, with unclassified bytes added for
+the upper. These are uncertain linear extrapolations, not calendar deadlines.

@@ -1260,3 +1260,20 @@ leaving base ST0 and exponent ST1. Native calls leave one ST0 result; RET 8/16
 removes arguments. The C declarations conservatively permit all six GP
 clobbers and rely on EBP preservation. Compare every full wrapper, canonical
 callee and intersecting LE record, then require five fresh source-only hashes.
+
+
+## Combined specifier and flag parsers
+
+Compile the 250-byte specifier parser and 70-byte flag scanner together under
+the existing Watcom 9.01 profile. Strictly pin their full 23-record, 320-byte
+module, LEDATA offsets 0/171, public offsets 0/250 and no externals/fixups.
+Extract only the two complete compiler-bounded procedures. The compiler's
+resolved call operand at 16 reaches 250; the scanner's short JNE at 311 reaches
+RET 249 after the preceding function's POPs. No synthetic anchor is needed.
+
+Both reference qualifications must independently check the entire module,
+complete canonical layouts, unsliced adjacent placements, edition call/shared-
+return declarations and all overlapping LE writes. Keep source/header/ABI
+declarations identical for both registrations, ordered flag-byte operations
+and no restrict. Count the shared RET once under its preceding procedure.
+Require two fresh matching compiler modules and all five source-only hashes.
