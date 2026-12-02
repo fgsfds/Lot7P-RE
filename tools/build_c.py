@@ -35,6 +35,28 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/midi_channel_payload_lengths.asm": {
+        "source": "src/c/midi_payload_lengths.c",
+        "symbol": "_lot7p_midi_payload_lengths",
+        "kind": "data",
+        "size": 64,
+        "sha256": "9ae358644f9c24f35d395aaafd197c6090925ab7043df6af5f0d5ba0b2b61648"
+    },
+    "src/game/runtime_vector_get.asm": {
+        "source": "src/c/runtime_vector_get.c",
+        "symbol": "lot7p_runtime_vector_get_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 12,
+        "sha256": "14d2627bd27d32ae6a50e5e74bf142ed5523a0e94ee4687b43d52aee8433dd6f",
+        "rel32": [
+            {
+                "offset": 4,
+                "symbol": "lot7p_get_interrupt_vector_",
+                "define": "GET_INTERRUPT_VECTOR",
+                "target_source": "src/game/get_interrupt_vector.asm"
+            }
+        ]
+    },
     "src/game/release_pointer.asm": {
         "source": "src/c/release_pointer.c",
         "symbol": "lot7p_release_pointer_",

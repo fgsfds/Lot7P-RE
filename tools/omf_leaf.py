@@ -669,8 +669,48 @@ def stack_pointer_record_shape(role):
     return list(STACK_POINTER_HELPERS[role]["records"])
 
 
+VECTOR_GET_PUBLIC='lot7p_runtime_vector_get_'
+VECTOR_GET_TEMPLATE=bytes.fromhex('5589e5e80000000089ec5dc3')
+VECTOR_GET_BINDING=Rel32Binding(**{'offset': 4, 'symbol': 'lot7p_get_interrupt_vector_', 'define': 'GET_INTERRUPT_VECTOR', 'target_source': 'src/game/get_interrupt_vector.asm'})
+
+def vector_get_record_shape():
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('690c000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('69000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('1b6c6f7437705f6765745f696e746572727570745f766563746f725f00')),
+        (0xa1,bytes.fromhex('01000000005589e5e80000000089ec5dc3')),
+        (0x9d,bytes.fromhex('a404160201')),
+        (0x91,bytes.fromhex('0201196c6f7437705f72756e74696d655f766563746f725f6765745f0000000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
+    if symbol==VECTOR_GET_PUBLIC or bindings==(VECTOR_GET_BINDING,):
+        if symbol!=VECTOR_GET_PUBLIC or bindings!=(VECTOR_GET_BINDING,):raise ValueError("Wrong canonical vector-get binding")
+        check_legacy_flat_records(blob,vector_get_record_shape())
+        return Rel32Fragment(VECTOR_GET_TEMPLATE,bindings)
     for role,entry in STACK_POINTER_HELPERS.items():
         if symbol==entry["public"] or bindings==entry["bindings"]:
             if symbol!=entry["public"] or bindings!=entry["bindings"]:

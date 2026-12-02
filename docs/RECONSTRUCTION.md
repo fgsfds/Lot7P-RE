@@ -6122,3 +6122,70 @@ seconds. Previous publication, five probes, source/data investigation, review,
 integration and complete gates are included; the explicit user pause is
 excluded. Known ASM supplies the lower numerator, with unclassified bytes
 added for the upper. These are uncertain linear extrapolations, not deadlines.
+
+
+The complete 12-byte interrupt-vector getter wrapper is now C under the
+established Watcom 9.5b-386-frame profile, adding 48 C instruction bytes
+across four games. A size-asserted six-byte __far pointer models the native
+EAX offset and low-DX selector result. The wrapper performs no pointer
+construction, arithmetic or dereference. It forwards the full EAX vector
+argument, restores EBP and leaves the callee's unspecified upper EDX bits
+untouched. The observed caller stores EAX as a dword and DX as a word and
+keeps EBX/ECX live, which the native 55-byte getter preserves. The first
+probe matches the entire wrapper. Its strict 27-record OMF form pins a
+single zero-addend FLAT rel32 at operand 4, canonical native getter target,
+public at zero and all CODE bytes. Only source timestamp bytes may vary.
+
+The readonly 64-byte MIDI payload-length table is also C: 16 unsigned-long
+dwords indexed by status nibble. The first Watcom 10.5 probe emits all 64
+bytes in CODE with one public and no externals/fixups. The parser zero-
+extends a status byte or reads running status initialized to zero and only
+written from a zero-extended byte. After SAR 4, the index is 0..15. FF meta
+handling bypasses the lookup. Four full reader contexts each contain one
+width-four LE CODE reference to the table base. The four table placements
+add 256 C data bytes; they add no C instruction credit and remove 256 former
+unclassified bytes. All eight complete new spans have no intersecting
+loader writes. Independent high-effort review checks native far-return ABI,
+caller data widths, reader bounds and object binding; the wrapper has four
+entry-only rel32 byte-pattern callers and no LE CODE pointers into its body.
+
+Four vector tests challenge every fixed record byte/boundary, canonical
+binding identity, extra linker work and all overlapping LE writes, and pin
+48-byte instruction attribution. Their synthetic reference fixture stubs
+identity/LE/layout and a one-byte callee. A fifth test pins the complete 64-
+byte table and 256-byte data-only attribution. Actual full callee/reader
+proof comes from the four pinned images, not synthetic fixture extents.
+
+Three preceding real-mode driver wrapper probes remain unaccepted. Their
+59/33/40-byte outputs do not reproduce the original 43-byte prologue and
+zero-size frame. The closed blocker and next evidence requirement are in
+C-RESTORATION-ATTEMPTS.md; no diagnostic profile was introduced to production.
+
+All 526 qualifications and 134 fresh compiler objects pass. The 510-test suite
+passes with one optional C integration test skipped; a separate isolated C
+build covers all ten profiles and matches all five complete hashes. Its 874
+source/build inputs exclude originals and verifier/parser. A fresh NASM
+listing audit covers 2,662 placed invocations. Compiler jobs ran windowlessly,
+serially and were reaped; no DOSBox gameplay smoke tests were run.
+
+There are 125 code and nine data replacements. Campaigns use 8,179 C
+instruction bytes and prologues 8,141, each with 6,950 C data bytes. Across
+all five files this is 32,640 C instruction bytes plus 27,800 C data bytes,
+60,440 total (4.208726% of 1,436,064 whole-file bytes).
+Known ASM is 875,728 bytes and unclassified bytes remain 499,896. Remaining
+ASM including inline and launcher is 96.406743% to
+97.682253%; handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T23:08:34+01:00 gives an approximate entire-goal
+estimate of 29.8 to 486.6 continuous work days, versus 29.4 to 149.7
+at stack-pointer acceptance 2026-12-02T22:44:07+01:00. Cumulative accepted
+instruction rate (32,640 - 1,668) since active clock 847 is 0.340251 bytes/sec.
+Latest 48 instruction bytes since active clock 90,407 yield 0.032720
+bytes/sec; conservative min(latest,140/1316) is 0.032720. Acceptance
+active clock is 91874 seconds. The upper estimate is sensitive to this
+small instruction checkpoint: it includes three failed driver probes, the
+new wrapper/table work, review, previous publication and full gates; the
+256 new data bytes are not counted as instruction progress. The explicit
+user pause is excluded. Known ASM supplies the lower numerator, with
+unclassified bytes added for the upper. These remain uncertain linear
+extrapolations, not calendar deadlines.

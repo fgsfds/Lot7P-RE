@@ -1297,3 +1297,20 @@ BSS. Register-only EBX identities emit no instructions; a conservative EAX
 clobber at the successful-call boundary prevents early argument copying.
 Require all editions' full spans, call targets/caller state, no overlapping
 LE writes, fresh typed-data compilation and all five source-only hashes.
+
+
+## Native far-pointer vector getter and MIDI lengths
+
+The 12-byte getter wrapper uses `watcom-9.5b-386-frame`. Its asserted six-byte
+__far pointer return uses EAX offset/low DX selector. Preserve raw registers,
+including unspecified upper EDX; the caller stores only DX and EAX. No pointer
+arithmetic, construction or dereference is needed. Pin all 27 OMF records,
+canonical public/native getter, and sole FLAT rel32 operand at 4. Added linker
+work and any other record/byte changes fail; only source timestamps vary.
+
+The MIDI table is 16 readonly four-byte unsigned-long counts in CODE under
+Watcom 10.5, with no externals/fixups. Trace zero-extended status/running-status
+provenance and nibble bounds; pin the full 64 bytes and each edition's table-
+base CODE reference. Attribute its 256 placed bytes as C data, separate from
+the wrapper's 48 instruction bytes. Require fresh five-image source-only
+hashes and a listing audit before updating coverage.

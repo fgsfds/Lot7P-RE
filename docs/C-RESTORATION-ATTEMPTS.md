@@ -653,3 +653,16 @@ working pair-return ABI or general 64-bit-language support. No alternative
 spelling/profile sweep ran. The production compile guard rejected the job;
 the scratch diagnostic reader was corrected to check object existence before
 reading. Evidence: work/fpu-port-pair-research/EVIDENCE.JSON.
+
+
+## Real-mode driver wrapper frame
+
+The complete 43-byte driver_function_20 remains assembly. Three clean 9.01
+probes are closed: -3r -ms -fpc -od emits 59 bytes with segment saves/result
+spill (first mismatch byte 1); -or -of emits 33 without a frame (byte 1);
+-or -of+ plus a zero-instruction EDX packet identity emits 40, putting EBP
+before __CHK rather than after GP saves (byte 0), with a different epilogue.
+None reproduces original SUB ESP,0. All four reference spans are pinned.
+Next work needs period compiler prologue/frame policy or source evidence,
+not another flags sweep or synthetic stack effect. Diagnostic flags were
+process-local; no accepted profile changed. Evidence: work/driver-wrapper-research/EVIDENCE.JSON.
