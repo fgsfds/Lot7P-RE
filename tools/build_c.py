@@ -32,6 +32,82 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/voice_support_356c8.asm": {
+        "source": "src/c/voice_support_356c8.c",
+        "symbol": "lot7p_voice_support_356c8_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 32,
+        "sha256": "fd678924f2b006df450f5e913304c9444bcebcbb951c81c323c57cf8dc942d55",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 7,
+                "symbol": "_lot7p_voice_callback_words",
+                "define": "STATE_3324",
+                "target_source": "src/game/runtime_voice_music_fpu_data.asm",
+                "symbol_addend": 40
+            },
+            {
+                "kind": "rel32",
+                "offset": 12,
+                "symbol": "lot7p_set_voice_callback_alternate_",
+                "define": "SET_VOICE_CALLBACK_ALTERNATE",
+                "target_source": "src/game/set_voice_callback_alternate.asm",
+                "symbol_addend": 0
+            }
+        ]
+    },
+    "src/game/voice_support_356e8.asm": {
+        "source": "src/c/voice_support_356e8.c",
+        "symbol": "lot7p_voice_support_356e8_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 32,
+        "sha256": "fd678924f2b006df450f5e913304c9444bcebcbb951c81c323c57cf8dc942d55",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 7,
+                "symbol": "_lot7p_voice_callback_words",
+                "define": "STATE_3320",
+                "target_source": "src/game/runtime_voice_music_fpu_data.asm",
+                "symbol_addend": 36
+            },
+            {
+                "kind": "rel32",
+                "offset": 12,
+                "symbol": "lot7p_set_voice_callback_alternate_",
+                "define": "SET_VOICE_CALLBACK_ALTERNATE",
+                "target_source": "src/game/set_voice_callback_alternate.asm",
+                "symbol_addend": 0
+            }
+        ]
+    },
+    "src/game/voice_support_35708.asm": {
+        "source": "src/c/voice_support_35708.c",
+        "symbol": "lot7p_voice_support_35708_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 32,
+        "sha256": "fd678924f2b006df450f5e913304c9444bcebcbb951c81c323c57cf8dc942d55",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 7,
+                "symbol": "_lot7p_voice_callback_words",
+                "define": "STATE_32FC",
+                "target_source": "src/game/runtime_voice_music_fpu_data.asm",
+                "symbol_addend": 0
+            },
+            {
+                "kind": "rel32",
+                "offset": 12,
+                "symbol": "lot7p_set_voice_callback_alternate_",
+                "define": "SET_VOICE_CALLBACK_ALTERNATE",
+                "target_source": "src/game/set_voice_callback_alternate.asm",
+                "symbol_addend": 0
+            }
+        ]
+    },
+
     "src/game/initialize_voice_callbacks.asm": {
         "source": "src/c/initialize_voice_callbacks.c",
         "symbol": "lot7p_initialize_voice_callbacks_",

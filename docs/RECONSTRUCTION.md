@@ -4661,3 +4661,53 @@ at 2026-12-02T02:33:30+01:00 give 0.357282 bytes/sec, including the unsuccessful
 pitch probes, initializer review and all gates. The conservative rate is
 min(latest,140/1316)=0.106383 bytes/sec. Known ASM is the lower numerator and
 known ASM plus unclassified bytes the upper. Estimates remain uncertain.
+
+
+Three complete 32-byte callback wrappers are now C: voice_support_356c8,
+voice_support_356e8 and voice_support_35708. They select indices 10/9/0 in the
+same eleven-word volatile callback region used by initialize_voice_callbacks.
+Each passes the callback's full 32 bits to the foreign alternate setter,
+preserves EDX and translates any nonzero result to eight. Their declarations
+are compatible with the accepted initializer. The setter changes only EAX;
+its original save/restore and interrupt handling remain assembly.
+
+The first probe matches the complete 32-byte 356c8 span. Production acceptance
+freshly compiles all three C files. Each full 27-record/five-segment object has
+41 CODE bytes, exact publics 0/32, two canonical FLAT fixups and a nine-byte
+unplaced companion. Exact raw array addends are 40/36/0; physical targets are
+bound once. Only the three canonical declaration tuples are accepted. Slots
+are anchored by the complete independently pinned initialized-data block from
+the prior checkpoint. The complete 40-byte alternate setter must match its
+unique complete manifest placement and independently declared routine entry,
+with no intersecting loader writes. The primary setter is byte-identical but
+40 bytes earlier. Review independently checked all twelve original calls and
+slot operands, including the identical-body counterexample; changing either
+anchor entry/placement or the call fails qualification or full pinned bytes.
+
+All 410 fresh qualifications and 105 C/header/object snapshots pass. The
+isolated current-source C build matches all five full pinned SHA-256s without
+originals, verifier or LE parser, using the same seven profiles. The NASM-enabled
+suite runs 360 tests with one optional C integration skip, covered by the
+separate C build. Six new tests check full fixed object records, membership,
+canonical declarations, addend binding, slot/call roles, complete setter bytes,
+bounds, exact entry identity and every intersecting four-byte loader write.
+Slot-role fixtures stub the previously tested DATA helper and setter target;
+actual-image checks cover all twelve placements separately. DOSBox Staging
+compiler jobs remain serialized/windowless with owned processes reaped before
+the next launch. Requested gameplay smoke remains skipped.
+
+There are 97 code-span and eight data registrations. Campaigns use 6,690 C
+instruction bytes each and prologues 6,652. Total verified C is 26,684 instruction
+plus 27,176 data bytes, 53,860 (3.750529% of 1,436,064 file bytes).
+Known ASM is 881,676 instruction bytes and 500,528 bytes remain unclassified.
+The fresh listing audit bounds remaining ASM, including inline and launcher,
+at 97.062398% to 98.106024%. Handwritten C inline instructions remain zero.
+
+At 2026-12-02T03:00:33+01:00, whole-goal extrapolation is 23.3 to 150.4 continuous
+work days, versus 23.5 to 150.4 at 2026-12-02T02:50:40+01:00. The broad rate is
+(26,684-1,668) placed instruction bytes over elapsed time since 6698ad4 at
+2026-12-01T11:06:55+01:00, 0.437205 bytes/sec. The latest 384 bytes since
+9d420c6 at 2026-12-02T02:50:57+01:00 give 0.666667 bytes/sec, including source,
+ABI/entry tracing, review and all gates. Conservative rate is
+min(latest,140/1316)=0.106383 bytes/sec. Known ASM is the lower numerator and
+known ASM plus unclassified bytes the upper. These remain uncertain estimates.

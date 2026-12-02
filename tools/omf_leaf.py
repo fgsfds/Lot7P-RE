@@ -124,6 +124,13 @@ class Mixed32Binding:
 
 def mixed32_bindings(records):
     required={'kind','offset','symbol','define','target_source'}
+    callback_form=(isinstance(records,list) and len(records)==2 and
+        all(isinstance(item,dict) and set(item)==required|{'symbol_addend'} and
+            type(item['offset']) is int and type(item['symbol_addend']) is int for item in records))
+    if callback_form:
+        bindings=tuple(Mixed32Binding(**item) for item in records)
+        if bindings not in VOICE_CALLBACK_WRAPPER_BINDINGS.values():raise ValueError('Wrong callback wrapper declarations')
+        return bindings
     voice_form=(isinstance(records,list) and len(records)==13 and
         all(isinstance(item,dict) and set(item)==required|{'symbol_addend'} and
             type(item['offset']) is int and type(item['symbol_addend']) is int
@@ -649,6 +656,28 @@ PATCH_VALIDATOR_BINDINGS=(
 )
 
 
+
+VOICE_CALLBACK_WRAPPER_TEMPLATE=bytes.fromhex('5589e55289c2b800000000e80000000085c07405b8080000008d65fc5a5dc390')
+VOICE_CALLBACK_WRAPPER_BINDINGS={
+    '356c8':(Mixed32Binding('abs32',7,'_lot7p_voice_callback_words','STATE_3324','src/game/runtime_voice_music_fpu_data.asm',40),Mixed32Binding('rel32',12,'lot7p_set_voice_callback_alternate_','SET_VOICE_CALLBACK_ALTERNATE','src/game/set_voice_callback_alternate.asm',0)),
+    '356e8':(Mixed32Binding('abs32',7,'_lot7p_voice_callback_words','STATE_3320','src/game/runtime_voice_music_fpu_data.asm',36),Mixed32Binding('rel32',12,'lot7p_set_voice_callback_alternate_','SET_VOICE_CALLBACK_ALTERNATE','src/game/set_voice_callback_alternate.asm',0)),
+    '35708':(Mixed32Binding('abs32',7,'_lot7p_voice_callback_words','STATE_32FC','src/game/runtime_voice_music_fpu_data.asm',0),Mixed32Binding('rel32',12,'lot7p_set_voice_callback_alternate_','SET_VOICE_CALLBACK_ALTERNATE','src/game/set_voice_callback_alternate.asm',0)),
+}
+
+def voice_callback_wrapper_record_shape(role):
+    bindings=VOICE_CALLBACK_WRAPPER_BINDINGS[role]
+    public='lot7p_voice_support_'+role+'_'
+    shape=fade_record_shape(public,bindings[0].symbol)
+    shape[8]=(0x99,bytes.fromhex('6929000000070201'))
+    symbols=[b.symbol for b in bindings]
+    shape[20]=(0x8c,b''.join(bytes([len(x)])+x.encode('ascii')+b'\0' for x in symbols))
+    raw=bytearray(VOICE_CALLBACK_WRAPPER_TEMPLATE);raw[7:11]=bindings[0].symbol_addend.to_bytes(4,'little')
+    shape[21]=(0xa1,b'\1'+bytes(4)+raw+VOICE_PAIR_END_CODE)
+    shape[22]=(0x9d,bytes.fromhex('e407160201a40c160202'))
+    name=b'lot7p_voice_callback_wrapper_end_'
+    shape[23]=(0x91,shape[23][1]+bytes([len(name)])+name+(32).to_bytes(4,'little')+b'\0')
+    return shape
+
 VOICE_INIT_PUBLIC='lot7p_initialize_voice_callbacks_'
 VOICE_INIT_TEMPLATE=bytes.fromhex('5589e55231d28915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008d65fc5a5dc38bc0')
 VOICE_INIT_BINDINGS=(
@@ -967,6 +996,11 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    for role,canonical in VOICE_CALLBACK_WRAPPER_BINDINGS.items():
+        if bindings==canonical:
+            if symbol!='lot7p_voice_support_'+role+'_':raise ValueError('Wrong callback wrapper public')
+            check_legacy_flat_records(blob,voice_callback_wrapper_record_shape(role))
+            return Mixed32Fragment(VOICE_CALLBACK_WRAPPER_TEMPLATE,bindings)
     if bindings==VOICE_INIT_BINDINGS:
         if symbol!=VOICE_INIT_PUBLIC:raise ValueError('Wrong voice initializer public')
         check_legacy_flat_records(blob,voice_init_record_shape())

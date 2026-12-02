@@ -887,3 +887,16 @@ region at +88 and depth at +84; full hashes, exact unsliced DATA placement,
 bounds, alignment and absence of intersecting loader writes are required.
 The independent note initializer anchors the four-byte IO state at base+640
 inside aligned BSS. All thirteen original LE tuples must qualify in all editions.
+
+## Complete callback-slot wrappers
+
+The three 32-byte voice_support_356c8/356e8/35708 wrappers pass the original
+callback bits to the alternate interrupt-guarded setter, returning zero on
+success or eight for any nonzero result. Their compatible eleven-word array
+declaration selects indices 10/9/0. Exact 27-record, 41-byte modules retain
+canonical addends 40/36/0, one absolute field and one relative call, publics at
+0/32 and nine-byte unplaced companions. Reuse the independent complete DATA
+anchor for each slot. Independently qualify the full 40-byte alternate setter
+and its unique unsliced manifest placement, not just an identical body at the
+primary setter entry. Every original wrapper call and LE tuple must match in
+all four images. The setter remains assembly and earns no C attribution.

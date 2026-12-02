@@ -1010,6 +1010,33 @@ def voice_initializer_targets(blob,manifest,version,name):
         raise ValueError('Voice callback operand exceeds DATA record width')
     return targets
 
+
+def voice_callback_setter_target(blob,manifest,version,name):
+    """Select the complete alternate setter, including its exact original entry."""
+    if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
+        raise ValueError('Callback setter requires a pinned reference')
+    rows=[r for r in ENGINE_HELPER_LAYOUTS if r['source']=='set_voice_callback_alternate']
+    if len(rows)!=1 or rows[0]['size']!=40 or rows[0]['fields']!=[]:
+        raise ValueError('Missing unique complete alternate callback setter')
+    row=rows[0];editions=[e for e in row['editions'] if (e['version'],e['name'])==(version,name)]
+    if len(editions)!=1 or editions[0].get('size',40)!=40 or editions[0].get('fields',[])!=[] or editions[0].get('calls',{})!={}:
+        raise ValueError('Invalid complete callback setter edition')
+    layout,pages,data_at=parse(blob);mapping=MAP_LOAD_LAYOUT[version,name]
+    target=mapping[0]+mapping[3]-0x40c4+row['offset']+editions[0].get('offset_delta',0)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if len(images)!=1:raise ValueError('Missing callback setter image')
+    pieces=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces']
+            if manifest['assemblies'][p['assembly']]['source']=='src/game/set_voice_callback_alternate.asm']
+    if len(pieces)!=1:raise ValueError('Missing unique alternate setter placement')
+    piece,assembly=pieces[0]
+    template=bytes.fromhex('5589e55389c3833800740485d2750b669cfa8913669d31c0eb05b8010000008d65fc5b5dc38d4000')
+    if (not 0<=target<=min(layout.code_size,len(blob)-data_at)-40
+            or piece['start']!=0 or piece['size']!=40 or assembly['size']!=40 or piece['offset']!=data_at+target
+            or blob[data_at+target:data_at+target+40]!=template):
+        raise ValueError('Complete alternate setter or canonical entry differs')
+    require_no_intersecting_fixups(pages,target,40)
+    return target
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -1022,7 +1049,26 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     runtime_error_text = None
     validator_state=None
     voice_init_state=None
+    callback_setter=None
     for binding in fragment.bindings:
+        if row.get('source') in ('voice_support_356c8','voice_support_356e8','voice_support_35708'):
+            from omf_leaf import VOICE_CALLBACK_WRAPPER_BINDINGS
+            role=row['source'].removeprefix('voice_support_')
+            if fragment.bindings!=VOICE_CALLBACK_WRAPPER_BINDINGS[role]:raise ValueError('Wrong callback wrapper roles')
+            manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+            if binding.kind=='abs32':
+                if voice_init_state is None:voice_init_state=voice_initializer_targets(blob,manifest,version,name)
+                target=voice_init_state[binding.define];base=voice_init_state['STATE_32FC']
+                if target!=base+binding.symbol_addend or edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
+                    raise ValueError('Callback wrapper selects a different slot')
+                defines[binding.define]=target;expected[7]=(2,target,2)
+                fields.append(dict(symbol=binding.define,target=2,width=2,delta=None,sites=[7]))
+                absolute_targets.append(dict(offset=7,symbol=binding.symbol,target_source=binding.target_source,target_object=2,target_offset=target,record_width=2,symbol_offset=base,symbol_addend=binding.symbol_addend))
+            else:
+                if callback_setter is None:callback_setter=voice_callback_setter_target(blob,manifest,version,name)
+                if defines.get(binding.define)!=callback_setter-start:raise ValueError('Callback wrapper selects a different setter entry')
+                relative_targets.append(dict(offset=12,symbol=binding.symbol,target_source=binding.target_source,code_offset=callback_setter))
+            continue
         if row.get('source')=='initialize_voice_callbacks':
             from omf_leaf import VOICE_INIT_BINDINGS
             if fragment.bindings!=VOICE_INIT_BINDINGS:raise ValueError('Wrong voice initializer binding roles')
