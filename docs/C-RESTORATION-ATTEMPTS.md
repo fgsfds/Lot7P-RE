@@ -666,3 +666,43 @@ None reproduces original SUB ESP,0. All four reference spans are pinned.
 Next work needs period compiler prologue/frame policy or source evidence,
 not another flags sweep or synthetic stack effect. Diagnostic flags were
 process-local; no accepted profile changed. Evidence: work/driver-wrapper-research/EVIDENCE.JSON.
+
+
+## Formatted-output engine callback allocation
+
+The complete 485-byte shared_library_2ddae remains assembly. The first model
+assertion fails; corrected 28-byte state plus explicit padding compiles cleanly
+under -4r -ms -fpc -s -or to 496 bytes. GP-only outer contracts emit 506;
+typedef callback/direct-helper contracts leave that output unchanged, and a
+typed callback parameter with preserved ECX emits 508. These four clean probes
+receive the correct external ABI but keep callback ESI/arguments ECX instead
+of original callback ECX/arguments ESI, with extra segment saves/local storage.
+No header/callback unification or source registration was integrated.
+The [vendor 11.0c guide](https://openwatcom.org/ftp/archive/11.0c/docs/cuserguide.pdf#page=280) documents typedef aux contracts, but applying that annotation in
+this 9.01 source did not fix allocation. Next work needs period indirect-call
+and segment-preservation policy evidence before another variant. All four
+complete reference spans have no intersecting LE writes. Evidence and primary
+source report: work/format-engine-research/EVIDENCE.JSON and
+work/format-callback-abi-research/EVIDENCE.md. A separate future mixed strategy
+would need an explicit callback-call boundary, compatible state/callback
+types, whole-span matching and inline-instruction attribution.
+
+
+## Floating-argument formatter selector lifetime
+
+The complete 215-byte format_floating_argument remains assembly. Under
+-4r -ms -fpc -s -or, clean probes emit 211 bytes with segment saves, 223 with
+GP-only callees/volatile flag/CH identity but a spilled far-result selector,
+242 with period FP_SEG, and 228 with explicit no-clobber extraction. The
+period I86.H lines 220-221 primitive is zero-instruction, but its EAX:DX argument
+setup still spills the live argument cursor and changes allocation. An
+independent 217-byte __segment/:> probe returns the buffer offset as selector,
+so it is semantically rejected. A mixed DS-read intrinsic emits 216, still
+differing in allocation/order; its four inline bytes per span would remain
+ASM even on acceptance. Rejected syntax/assembler jobs earn no partial credit.
+No state-header refinement, callback declaration or production registration
+was integrated. Next work needs period selector/lifetime/codegen evidence;
+no cast guessing, hidden opcodes or postcompile byte rewriting. Four complete
+reference spans have no intersecting LE writes. Evidence:
+work/float-argument-research/EVIDENCE.JSON and
+work/float-argument-segment-research/EVIDENCE.md.

@@ -6189,3 +6189,50 @@ new wrapper/table work, review, previous publication and full gates; the
 user pause is excluded. Known ASM supplies the lower numerator, with
 unclassified bytes added for the upper. These remain uncertain linear
 extrapolations, not calendar deadlines.
+
+
+Formatted-output compiler research is closed without new production credit.
+The full 485-byte engine has four clean diagnostics of 496/506/506/508 bytes,
+after the initial layout assertion failed. Its external register ABI was
+already correct: the mismatch is internal callback/argument allocation,
+segment preservation and stack locals. Typed callback aux evidence from the
+vendor 11.0c guide does not establish equivalent 901 behavior; the annotation
+trial did not change the 506-byte output. Any future C engine must first unify
+the stream/buffer callback signatures and full state schema. Those proposed
+header changes were never integrated.
+
+The complete 215-byte floating argument helper has clean 211/223/242/228/216-
+byte diagnostics. Two root jobs fail compiler syntax/assembler checks and
+supply no accepted partial object. A separate 217-byte segment-expression
+probe has a wrong selector and is explicitly semantically rejected. The
+period 9.01 I86.H FP_SEG pragma is zero-instruction; its EAX:DX setup nevertheless
+changes the argument cursor lifetime/allocation. Narrow no-clobber metadata
+removes unnecessary saves but does not recover original bytes. The two-byte
+DS intrinsic, used twice, is explicit mixed ASM; its 216-byte candidate still
+differs and was not registered. It would earn only 211 C instruction bytes
+per 215-byte span if a future whole-span match qualified, leaving four inline
+ASM bytes. No mixed C source or attribution support was added in this cycle.
+
+Pinned references cover four full 485-byte and four full 215-byte spans, with
+no intersecting LE writes. Primary documentation, period header hashes,
+source/object/diagnostic files and first differences are retained under
+work/format-engine-research, work/format-callback-abi-research,
+work/float-argument-research and work/float-argument-segment-research.
+The concise unresolved notes name the next evidence requirement and close
+these source/contract experiments; no flags sweep is carried forward.
+
+All 874 accepted source/build inputs remain byte-identical to the isolated
+vector-get checkpoint. Its five pinned complete hashes remain the current
+production acceptance evidence; no new source build is claimed for this
+documentation checkpoint. Counts remain 125 code/nine data registrations,
+32,640 C instruction bytes, 27,800 C data bytes and 60,440 total C bytes.
+Known ASM remains 875,728 bytes with 499,896 unclassified bytes. Remaining ASM,
+including inline and launcher, stays 96.406743% to 97.682253%; accepted C still
+contains zero handwritten inline instruction bytes. No gameplay smoke tests
+ran; each compiler process was windowless, serialized and reaped.
+
+The last instruction-acceptance estimate remains 29.8 to 486.6 continuous work
+days from actual acceptance 2026-12-02T23:08:34+01:00 and active clock 91,874.
+This research adds no accepted instruction delta, so it supplies no new
+instruction-completion checkpoint for interpolation. The full goal remains
+active and incomplete; the local compiler blockers do not block other work.
