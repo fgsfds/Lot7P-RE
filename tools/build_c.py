@@ -32,6 +32,21 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/runtime_platform_3751e.asm": {
+        "source": "src/c/integer_wrappers.c",
+        "symbol": "lot7p_strtoul_",
+        "profile": "watcom-9.01",
+        "size": 18,
+        "sha256": "26423caf44e9cd3df2fbaa268d3dbd534bc2a612ffc8adf45213f8f2c9b47d0c",
+        "rel32": [
+            {
+                "offset": 4,
+                "symbol": "lot7p_runtime_platform_373f0_",
+                "define": "FUNCTION_373F0",
+                "target_source": "src/game/runtime_platform_373f0.asm"
+            }
+        ]
+    },
     "src/game/runtime_platform_373f0.asm": {
         "source": "src/c/string_to_integer.c",
         "symbol": "lot7p_runtime_platform_373f0_",

@@ -4400,3 +4400,49 @@ bytes/sec. The latest 1,208 placed bytes since 0205ac1 at
 acceptance refresh. The slower rate is min(latest,140/1316)=0.106383 bytes/sec.
 Known ASM gives the lower numerator; known ASM plus unclassified bytes gives
 the upper. These remain uncertain estimates for the entire goal.
+
+
+The complete 18-byte runtime_platform_3751e span is now C. It exposes unsigned
+and signed conversion entries at offsets 0 and 10, sharing the call/POP ECX/RET
+tail at offset 3. The first clean Watcom 9.01 probe recovers the original backward
+JMP automatically from two ordinary C functions. There is no handwritten inline
+instruction or padding companion. The compatible parser prototype forwards
+EAX/EDX/EBX and selects mode 0/1 in ECX; all four parser argument registers may
+change. Each entry saves ECX and the shared exit restores it. Width checks and
+the pinned 32-bit signed conversion model preserve the returned EAX bit pattern.
+Independent review accepted both ABI contracts and the cast for this compiler.
+Historical attribution/license scope now includes integer_wrappers.c.
+
+The canonical-primary-public extractor validates all 23 records, five segments,
+two public names/offsets/zero types, the single zero-addend TARGET A4045601 call
+and every one of 18 instruction bytes. A signed public moved to the shared tail
+or a jump into an operand fails. Other public names and bindings cannot opt into
+this module; previous single-public forms are unchanged. Four new tests mutate
+every fixed record byte and reject malformed/duplicated/extra records, wrong
+publics, call declarations, fixup contexts and boundary/jump changes.
+
+All 374 fresh qualifications and 96 C/header/object snapshots pass. A minimal
+source-only C build without originals, verifier or LE parser matches all five
+pinned full hashes, using the same seven profiles. The NASM-enabled suite runs
+328 tests with one optional C integration skip, covered by the separate C build.
+The full 2,658-invocation listing audit checks every image placement. Production
+now has 88 code-span and eight data registrations. The new span contains two
+public routine entries; shared bytes count once. Across all five outputs this
+is 24,360 C instruction bytes plus 27,176 C data bytes, 51,536 total
+(3.588698% of 1,436,064 file bytes). Campaigns use 6,109 C instruction
+bytes each and prologues 6,071. Known remaining ASM is 883,984 instruction bytes,
+with 500,544 bytes unclassified as code/data/padding. Remaining assembly including
+inline and launcher is bounded by 97.318197% to 98.270977%; handwritten
+C inline instruction bytes remain zero. DOSBox Staging compiler jobs were
+windowless and serialized; owned processes were reaped before another launch.
+Gameplay smoke tests were skipped as requested.
+
+At 2026-12-02T01:32:17+01:00, whole-goal extrapolation is 23.4 to 150.6 continuous
+work days, versus 23.2 to 150.6 at 2026-12-02T01:22:32+01:00. The broad rate is
+(24,360-1,668) placed instruction bytes over actual elapsed seconds since 6698ad4
+at 2026-12-01T11:06:55+01:00, 0.437040 bytes/sec. The latest 72 placed
+bytes since 717c032 at 2026-12-02T01:22:33+01:00 give 0.123288 bytes/sec,
+including the probe, multi-public verifier review, preflight, tests and complete
+acceptance. The conservative rate is min(latest,140/1316)=0.106383 bytes/sec.
+Known ASM supplies the lower numerator and known ASM plus unclassified bytes
+the upper. These are uncertain extrapolations for the entire goal.

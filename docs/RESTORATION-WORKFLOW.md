@@ -794,3 +794,22 @@ independent full character-table/data anchor. Its one LE tuple must be object 2,
 width 2 at source 34; all three calls must select canonical errno/radix entries.
 The prior generic binding forms remain unchanged. Full original spans, every
 intersecting LE write and fresh source-only image hashes must pass.
+
+## Shared signed and unsigned integer wrappers
+
+The complete 18-byte runtime_platform_3751e span contains both conversion
+wrappers. Their public entries are at offsets 0 and 10; the signed entry jumps
+back to the shared call at offset 3, then both use the same POP ECX/RET. The
+three-argument wrappers preserve incoming ECX while forwarding EAX/EDX/EBX and
+selecting mode zero or one in ECX. The restored parser may modify all four
+argument registers. Width checks and the pinned signed conversion model retain
+the original EAX result bits. Historical source attribution/license coverage
+includes the new source file.
+
+A canonical-primary-public extractor pins the complete 23-record/five-segment
+module, both public names/offsets/types, all 18 bytes and the sole TARGET-frame
+relative fixup at 4. Generic single-public relative forms remain unchanged; a
+second public is accepted only within this exact wrapper module. Full reference
+qualification checks the canonical parser destination and absence of all
+intersecting LE writes in all four images. Attribution counts the complete
+18-byte union once per image, including the shared call/return only once.
