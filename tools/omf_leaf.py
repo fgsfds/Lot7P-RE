@@ -78,6 +78,9 @@ class Abs32Binding:
 def abs32_bindings(records):
     bindings = tuple(Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
                      for item in rel32_bindings(records))
+    if len(bindings)==6:
+        if bindings!=EXIT_REGISTER_BINDINGS:raise ValueError("Wrong exit-registration declarations")
+        return bindings
     if len(bindings)==4:
         if bindings!=RUNTIME_CALLBACK_INIT_BINDINGS:raise ValueError("Wrong runtime callback initializer declarations")
         return bindings
@@ -702,8 +705,52 @@ def runtime_callback_init_record_shape():
     ]
 
 
+
+EXIT_REGISTER_PUBLIC='lot7p_register_exit_callback_'
+EXIT_REGISTER_TEMPLATE=bytes.fromhex('52c7050000000000000000833d00000000207d178b1500000000ff05000000008904950000000031c0eb05b8ffffffff5ac3')
+EXIT_REGISTER_BINDINGS=(
+    Abs32Binding(**{'offset': 3, 'symbol': '_lot7p_exit_dispatch', 'define': 'STATE_1C30', 'target_source': 'src/game/runtime_initialized_state.asm'}),
+    Abs32Binding(**{'offset': 7, 'symbol': 'lot7p_run_exit_callbacks_', 'define': 'CODE_2DC62', 'target_source': 'src/game/shared_library_2dc62.asm'}),
+    Abs32Binding(**{'offset': 13, 'symbol': '_lot7p_exit_callback_count', 'define': 'STATE_F349C', 'target_source': 'src/game/shared_library_2dc62.asm'}),
+    Abs32Binding(**{'offset': 22, 'symbol': '_lot7p_exit_callback_count', 'define': 'STATE_F349C', 'target_source': 'src/game/shared_library_2dc62.asm'}),
+    Abs32Binding(**{'offset': 28, 'symbol': '_lot7p_exit_callback_count', 'define': 'STATE_F349C', 'target_source': 'src/game/shared_library_2dc62.asm'}),
+    Abs32Binding(**{'offset': 35, 'symbol': '_lot7p_exit_callbacks', 'define': 'STATE_F34A0', 'target_source': 'src/game/shared_library_2dc62.asm'}),
+)
+
+def exit_register_record_shape():
+    return [
+        (0x80,bytes.fromhex('064c4541462e43')),
+        (0x88,bytes.fromhex('80a1')),
+        (0x88,bytes.fromhex('809b33734f63')),
+        (0x88,bytes.fromhex('80fe44010243')),
+        (0x96,bytes.fromhex('0004434f4445044441544103425353064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('2932000000060201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000070301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000a0401')),
+        (0x9a,bytes.fromhex('05ff02ff03ff04ff05')),
+        (0x8c,bytes.fromhex('145f6c6f7437705f657869745f646973706174636800196c6f7437705f72756e5f657869745f63616c6c6261636b735f001a5f6c6f7437705f657869745f63616c6c6261636b5f636f756e7400155f6c6f7437705f657869745f63616c6c6261636b7300')),
+        (0xa1,bytes.fromhex('80010000000052c7050000000000000000833d00000000207d178b1500000000ff05000000008904950000000031c0eb05b8ffffffff5ac3')),
+        (0x9d,bytes.fromhex('e4035601e4075602e40d5603e4165603e41c5603e4235604')),
+        (0x91,bytes.fromhex('00011d6c6f7437705f72656769737465725f657869745f63616c6c6261636b5f0000000000')),
+        (0x88,bytes.fromhex('809f6d6174683372')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
+    if symbol==EXIT_REGISTER_PUBLIC or bindings==EXIT_REGISTER_BINDINGS:
+        if symbol!=EXIT_REGISTER_PUBLIC or bindings!=EXIT_REGISTER_BINDINGS:raise ValueError("Wrong canonical exit-registration bindings")
+        check_legacy_flat_records(blob,exit_register_record_shape())
+        return Abs32Fragment(EXIT_REGISTER_TEMPLATE,bindings)
     if symbol==RUNTIME_CALLBACK_INIT_PUBLIC or bindings==RUNTIME_CALLBACK_INIT_BINDINGS:
         if symbol!=RUNTIME_CALLBACK_INIT_PUBLIC or bindings!=RUNTIME_CALLBACK_INIT_BINDINGS:
             raise ValueError("Wrong canonical runtime callback initializer bindings")

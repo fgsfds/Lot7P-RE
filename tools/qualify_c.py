@@ -249,8 +249,81 @@ def runtime_callback_init_targets(blob,manifest,version,name):
     return targets
 
 
+
+EXIT_CALLBACK_ANCHORS = {('retail-1.00', 'LAART000.DAT'): [187490, 996508, 7184, '085ce1e40a8424c216ab01bb1c33fe951e1cbb783e4903eea6b5aa0962284905'], ('retail-1.00', 'LTART000.DAT'): [155458, 998188, 7084, '1923cdbb58a814713828c1487f1c6930b09524a79cec0520916c7ebbae347af3'], ('patched-1994-11-04', 'LAART000.DAT'): [187186, 1006508, 15552, '3783db1941bd1d1059b9323a5e8a4b7b00d40bee18029a25dd64c5f0bfa3d320'], ('patched-1994-11-04', 'LTART000.DAT'): [155426, 1006936, 15784, '7ff969c1ac11b3f78c8ac6baf0fa676e718fa7623fe2f3c8c3ce9b1dbc3848df']}
+EXIT_DISPATCH_TEMPLATE=bytes.fromhex('53528b1d0000000089dac7050000000020000000c1e20285d2740e83ea048b82000000004bffd0ebee5a5bc3')
+
+
+def exit_callback_targets(blob,manifest,version,name):
+    """Anchor registration's stored dispatcher slot and zero-initialized BSS state."""
+    identity=TARGETS.get((version,name))
+    if blob is None or identity is None or hashlib.sha256(blob).hexdigest()!=identity:
+        raise ValueError('Exit callbacks require a pinned reference')
+    layout,pages,data_at=parse(blob)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if manifest.get('format')!=1 or len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Exit callback manifest identity differs')
+    def locate(source,size):
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(rows)!=1:raise ValueError('Exit callback anchor must have one placement')
+        piece,entry=rows[0]
+        if piece['start']!=0 or piece['size']!=size or entry['size']!=size:raise ValueError('Exit callback anchor is sliced')
+        return piece['offset']
+    start,count,parent_base,parent_digest=EXIT_CALLBACK_ANCHORS[version,name]
+    table=count+4
+    if (locate('src/game/shared_library_2dc62.asm',44)!=data_at+start
+            or locate('src/game/shared_library_2dc8e.asm',50)!=data_at+start+44
+            or not 0<=start<=min(layout.code_size,len(blob)-data_at)-94):
+        raise ValueError('Exit dispatcher/registration context is not complete and adjacent')
+    code=bytearray(EXIT_DISPATCH_TEMPLATE)
+    code[4:8]=code[12:16]=count.to_bytes(4,'little');code[32:36]=table.to_bytes(4,'little')
+    if blob[data_at+start:data_at+start+44]!=code:raise ValueError('Complete exit dispatcher differs')
+    require_canonical_page_fixups(pages,start,44,{4:(2,count,4),12:(2,count,4),32:(2,table,4)})
+    runtime_errno_target(blob,manifest,version,name) # Full startup hash and BSS-zeroing contract.
+    boot=data_at+layout.entry
+    end=int.from_bytes(blob[boot+495:boot+499],'little');begin=int.from_bytes(blob[boot+500:boot+504],'little')
+    require_canonical_page_fixups(pages,layout.entry+494,28,{1:(2,end,4),6:(2,begin,2)})
+    if count%4 or not begin<=count<table+128<=end<=layout.data_size:
+        raise ValueError('Exit count/32-entry table exceed aligned zeroed BSS')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+count,132)
+    # All direct relocated references into this BSS state belong to these two routines.
+    expected_refs=[(start+o,count,4) for o in (4,12,57,66,72)]+[(start+o,table,4) for o in (32,79)]
+    actual_refs=[(i*4096+source,target,width) for i,page in enumerate(pages) for source,obj,target,width in page if obj==2 and count<=target<table+128]
+    if sorted(actual_refs)!=sorted(expected_refs):raise ValueError('Exit count/table have unexpected relocated aliases')
+    parent=locate('src/game/runtime_initialized_state.asm',864)
+    if layout.data_pages<1 or not 1<=layout.final_page_size<=4096:raise ValueError('Invalid exit callback DATA pages')
+    stored=(layout.data_pages-1)*4096+layout.final_page_size;data_start=data_at+layout.code_pages*4096
+    if (stored>layout.data_size or data_start+stored>len(blob) or parent_base<0 or parent_base+864>stored
+            or parent!=data_start+parent_base or hashlib.sha256(blob[parent:parent+864]).hexdigest()!=parent_digest):
+        raise ValueError('Complete exit dispatcher DATA parent differs')
+    slot=parent_base+32
+    if slot%4 or slot>0xffff:raise ValueError('Exit dispatcher slot exceeds aligned target width')
+    initial=int.from_bytes(blob[parent+32:parent+36],'little')
+    if initial>=layout.code_size:raise ValueError('Initial exit dispatcher is outside CODE')
+    require_canonical_page_fixups(pages,layout.code_pages*4096+slot,4,{0:(1,initial,4)})
+    return {'STATE_1C30':(2,slot,2),'CODE_2DC62':(1,start,4),'STATE_F349C':(2,count,4),'STATE_F34A0':(2,table,4)}
+
+
 def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve the observed CS alphabet load and require its exact LE declaration."""
+    if row.get('source')=='shared_library_2dc8e':
+        from omf_leaf import EXIT_REGISTER_BINDINGS,EXIT_REGISTER_TEMPLATE
+        if fragment.bindings!=EXIT_REGISTER_BINDINGS or fragment.data!=EXIT_REGISTER_TEMPLATE:
+            raise ValueError('Wrong complete exit-registration fragment')
+        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        targets=exit_callback_targets(blob,manifest,version,name)
+        expected={};absolute=[];fields={}
+        for binding in fragment.bindings:
+            obj,target,width=targets[binding.define]
+            field=fields.setdefault(binding.define,dict(symbol=binding.define,target=obj,width=width,delta=target-start if obj==1 else None,sites=[]))
+            field['sites'].append(binding.offset)
+            if ((obj==2 and edition.get('values',{}).get(binding.define)!=target)
+                    or (binding.define in defines and defines[binding.define]!=target)):
+                raise ValueError('Exit registration definition differs from independent anchor')
+            defines[binding.define]=target;expected[binding.offset]=(obj,target,width)
+            absolute.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=obj,target_offset=target,record_width=width))
+        if edition.get('fields',row['fields'])!=list(fields.values()):raise ValueError('Exit registration LE roles differ')
+        return expected,absolute
     if row.get('source')=='initialize_runtime_callbacks':
         from omf_leaf import RUNTIME_CALLBACK_INIT_BINDINGS,RUNTIME_CALLBACK_INIT_TEMPLATE
         if fragment.bindings!=RUNTIME_CALLBACK_INIT_BINDINGS or fragment.data!=RUNTIME_CALLBACK_INIT_TEMPLATE:
@@ -2164,7 +2237,7 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e'):
                 physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
             else:
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
@@ -2206,7 +2279,7 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e'):
                 results[-1]['le_physical_fixup_records']=physical_fixups
             if row['source']=='close_runtime_streams_body':
                 manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())

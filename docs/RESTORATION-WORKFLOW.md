@@ -1174,3 +1174,20 @@ by physical page and signed source offset, rejecting a displaced-page alias
 even when its flattened address is unchanged. The scanner C declaration must
 agree with its existing definition. The output declaration is address-only;
 do not infer its call ABI or credit the assembly formatter body to this C leaf.
+
+
+## Exit callback registration
+
+Qualify the entire 50-byte registrar and all six absolute operands. Pin the
+23-record Watcom 9.01-386 module. Independently compare the full 44-byte exit
+dispatcher, 864-byte initialized DATA parent and 721-byte startup constructor.
+Require the stored dispatcher at parent+32, zeroed aligned BSS count followed
+by 32 four-byte callback slots, and canonical physical records in all contexts.
+The signed count is valid only under its traced 0..32 state invariant: startup
+zeroes it, registration increments below capacity, and dispatch sets32 before
+callbacks. Registration always installs dispatch even when capacity is full.
+Validate the exact seven direct relocated references into count/table; describe
+this as a direct-target check rather than proof against arbitrary pointers.
+Reject shifted/sliced anchors, changed roles, missing/duplicate/wrong-page
+records, intersecting writes and unexpected direct aliases. Keep the callback
+function-pointer size asserted and compare the freshly compiled tracked source.

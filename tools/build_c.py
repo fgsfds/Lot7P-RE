@@ -33,6 +33,51 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/shared_library_2dc8e.asm": {
+        "source": "src/c/register_exit_callback.c",
+        "symbol": "lot7p_register_exit_callback_",
+        "profile": "watcom-9.01-386",
+        "size": 50,
+        "sha256": "778ea40d742ff8046f8ce766c8f35b1e342da0941bec047bcb252002c6f60626",
+        "abs32": [
+            {
+                "offset": 3,
+                "symbol": "_lot7p_exit_dispatch",
+                "define": "STATE_1C30",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "offset": 7,
+                "symbol": "lot7p_run_exit_callbacks_",
+                "define": "CODE_2DC62",
+                "target_source": "src/game/shared_library_2dc62.asm"
+            },
+            {
+                "offset": 13,
+                "symbol": "_lot7p_exit_callback_count",
+                "define": "STATE_F349C",
+                "target_source": "src/game/shared_library_2dc62.asm"
+            },
+            {
+                "offset": 22,
+                "symbol": "_lot7p_exit_callback_count",
+                "define": "STATE_F349C",
+                "target_source": "src/game/shared_library_2dc62.asm"
+            },
+            {
+                "offset": 28,
+                "symbol": "_lot7p_exit_callback_count",
+                "define": "STATE_F349C",
+                "target_source": "src/game/shared_library_2dc62.asm"
+            },
+            {
+                "offset": 35,
+                "symbol": "_lot7p_exit_callbacks",
+                "define": "STATE_F34A0",
+                "target_source": "src/game/shared_library_2dc62.asm"
+            }
+        ]
+    },
     "src/game/initialize_runtime_callbacks.asm": {
         "source": "src/c/initialize_runtime_callbacks.c",
         "symbol": "lot7p_initialize_runtime_callbacks_",

@@ -606,3 +606,29 @@ independent216-byte initializer proving the bounded32-record BSS array.
 Evidence: work/music-note-updates-research/EVIDENCE.JSON. Two separate setter
 probes only requalify the already registered music_operation_33940 and earn
 no new credit; their redundant status is recorded under music-note-set-research.
+
+
+## FPU port probe: address dataflow and epilogue
+
+The complete 95-byte runtime_platform_37680 remains assembly. All three probes
+use the established 9.5b 486 forced-frame profile. The first emits 101 bytes,
+including duplicated return epilogues and LEA address setup. A single-exit
+source emits 91 bytes but swaps the two port registers and retains LEAs.
+Register-only base identities emit 95 bytes yet leave both LEAs based on EAX
+and add different register copies. Equal length does not qualify the routine.
+The three-probe budget is closed; no prefix credit is assigned.
+
+The physical write helper modifies EAX/EDX; read modifies EAX alone. The C
+sources preserve unsigned low-16-bit port wrapping. Independent research pins
+Open Watcom descendant dc1725f92cab73f92deec27a8d18c70bd3c96cfc: Add4 first
+selects ADD when input/result registers coincide, then allows LEA for a
+register plus absolute constant on 286+ regardless of size/time policy.
+The observed LEAs still use EAX, so another flag-only sweep misses the proven
+dataflow issue. A new probe needs a truthful source/ABI mechanism making EBX
+and ECX the arithmetic inputs, or independently evidenced period compiler.
+Primary source: [386table.c](https://github.com/open-watcom/open-watcom-v2/blob/dc1725f92cab73f92deec27a8d18c70bd3c96cfc/bld/cg/intel/386/c/386table.c)
+and [x86ver.c](https://github.com/open-watcom/open-watcom-v2/blob/dc1725f92cab73f92deec27a8d18c70bd3c96cfc/bld/cg/intel/c/x86ver.c).
+Evidence: work/fpu-port-probe-research/ and
+work/fpu-probe-codegen-policy/EVIDENCE.md. The policy source is a descendant;
+it does not establish the original compiler's identity. No compiler ran in
+the independent policy investigation.
