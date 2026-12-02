@@ -1518,6 +1518,78 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/select_music_device.asm": {
+        "source": "src/c/select_music_device.c",
+        "symbol": "lot7p_select_music_device_",
+        "profile": "watcom-9.5b-386",
+        "size": 108,
+        "entry_offset": 32,
+        "data_ranges": [
+            [
+                0,
+                32
+            ]
+        ],
+        "sha256": "f086a96539d4dbaaff144c069b0c519fc6930df342cc9dcc8b6c7f0e844d3073",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 36,
+                "symbol": "_lot7p_music_device",
+                "define": "MUSIC_DEVICE",
+                "target_source": "src/game/set_music_control.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 54,
+                "symbol": "_lot7p_music_configuration",
+                "define": "MUSIC_CONFIGURATION",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 59,
+                "symbol": "lot7p_configure_music_callbacks_0_",
+                "define": "FUNCTION_247BC",
+                "target_source": "src/game/configure_music_callbacks_0.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 66,
+                "symbol": "_lot7p_music_configuration",
+                "define": "MUSIC_CONFIGURATION",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 71,
+                "symbol": "lot7p_configure_music_callbacks_1_",
+                "define": "FUNCTION_24870",
+                "target_source": "src/game/configure_music_callbacks_1.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 78,
+                "symbol": "_lot7p_music_configuration",
+                "define": "MUSIC_CONFIGURATION",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 83,
+                "symbol": "lot7p_configure_music_callbacks_2_",
+                "define": "FUNCTION_24910",
+                "target_source": "src/game/configure_music_callbacks_2.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 101,
+                "symbol": "_lot7p_music_error",
+                "define": "MUSIC_ERROR",
+                "target_source": "src/game/start_music_fade.asm"
+            }
+        ]
+    },
     "src/game/music_operation_04.asm": {
             "source": "src/c/music_operation_04.c",
             "symbol": "lot7p_music_operation_04_",

@@ -6323,3 +6323,60 @@ The interval uses known ASM for its lower numerator and adds unclassified bytes
 for the upper. Data conversions do not enter instruction pace. Time includes
 intervening formatter/animation research, publication, review and acceptance.
 These remain uncertain linear estimates, not calendar deadlines. Goal active.
+
+
+The complete 108-byte music-device selector is now C under the existing
+Watcom 9.5b-386 profile. It adds 304 C instruction and 128 C data bytes across
+four games. The selector stores the complete signed device value, forwards
+the full EDX port argument through EBX and selects three native configuration
+helpers. Error/result register-only identities recover the native error path
+without handwritten instructions. The first incomplete external-record model
+is rejected by Watcom E1044; its partial output receives no credit. A complete
+eleven-slot callback-address model has asserted size 44 and function-pointer
+width four. C only takes its address; it never invokes a generic slot.
+
+The entire 111-byte compiler CODE module has a strict 27-record form, six
+externals, seventeen fixup roles, public +32 and unplaced companion +108.
+The complete placed module has a 32-byte compiler switch table and 76
+instruction/alignment bytes. Nine internal OMF fixups cover the eight table
+entries and CS dispatch; eight external fixups cover five DATA references
+and three direct native helper calls. Four complete references retain fourteen
+canonical public LE records. Device/error targets use independent accepted
+anchors. The full aligned 44-byte BSS record is independently bracketed by
+FADE_STEP+4 and FADE_TICKS_REMAINING-44, with stored-DATA/BSS extent checks.
+All three full installer contexts, their pinned hashes and canonical physical
+LE records are checked in every edition. Their bodies and the 44-byte record
+earn no C attribution. Independent medium-effort ABI and verifier reviews
+accept the frozen candidate and production checks.
+
+Six new regression tests challenge every fixed object byte/record, all
+external roles, helper entry/placement/hash, public CODE/DATA width and target,
+record gap/alignment/extent, and physical-only wrong-page relocation aliases.
+Synthetic fixtures isolate identity and existing state anchors; real original
+semantics, full native bodies and loader records come from fresh qualification.
+All 534 qualifications, 136 compiler/header/object snapshots and 522 tests pass
+(one optional C test skipped). A separate fresh isolated current-source C build
+uses all ten profiles and matches all five complete pinned hashes. Its 876
+build inputs and 1,000 frozen source/tool/test inputs match acceptance. The
+listing audit covers 2,662 placed invocations. No gameplay smoke ran; DOSBox
+compiler processes were windowless, serialized and reaped before new launches.
+
+Accepted registrations are 127 code and nine data. Campaigns use 8,331 C
+instruction bytes and prologues 8,293; each uses 7,014 C data bytes. Totals are
+33,248 C instruction plus 28,056 C data bytes, 61,304 combined
+(4.268891% of 1,436,064 complete-file bytes). Known ASM is 875,120
+and unclassified bytes 499,640. Remaining assembly including inline and launcher
+is 96.339809-97.638650% of instruction bytes.
+Accepted C still contains zero handwritten inline instruction bytes.
+
+Approximate full-goal work remaining is 31.2-149.6 continuous work days,
+using actual acceptance 2026-12-03T00:54:23+01:00 and goal-active clock
+98,223. Broad instruction pace is (33,248-1,668)/(98,223-847) =
+0.324310 bytes/sec. The latest 304 accepted instruction bytes over
+1,145 active seconds give 0.265502;
+the conservative rate is min(latest,140/1316) = 0.106383. Known ASM supplies
+the lower numerator, with unclassified bytes added for the upper. Data credit
+does not affect instruction pace. These are uncertain linear estimates rather
+than calendar deadlines. The goal remains incomplete. The user requested wrap-up
+and pause during the running acceptance build; restoration stops after this
+checkpoint until the user resumes it.

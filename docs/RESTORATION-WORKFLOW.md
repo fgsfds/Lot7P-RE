@@ -1332,3 +1332,19 @@ LE records. Resolve device/error through independent anchors, and require all
 twelve canonical public CODE/width4 and DATA/width2 relocation records.
 Reject sliced/duplicate/displaced placements and wrong-page aliases even if
 their flattened address is unchanged. Fresh five-image acceptance is required.
+
+## Music-device selector
+
+Qualify the whole 108-byte selector: 32 compiler table bytes and 76 instruction/
+alignment bytes. Pin the complete 111-byte 9.5b-386 object, its 27 records,
+six externals, seventeen fixup roles and publics +32/+108. Exclude the unplaced
+three-byte companion. Preserve both full-width inputs and EBX save/restore.
+
+Use the eleven-slot, size-asserted 44-byte callback-address model only by
+address in C. Independently bracket its aligned BSS extent with FADE_STEP+4
+and FADE_TICKS_REMAINING-44, beyond stored DATA and within the DATA object.
+Check all three complete native installer placements, hashes and canonical
+physical LE records. Keep public CODE/width4, configuration DATA/width4 and
+device/error DATA/width2 roles distinct. Record declarations and unconverted
+installer contexts earn no additional C attribution. Require all five fresh
+source-only output hashes before updating coverage.

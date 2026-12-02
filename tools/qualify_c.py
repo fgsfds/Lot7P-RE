@@ -1568,6 +1568,156 @@ MUSIC_OPERATION04_FIELDS=[{'delta': None, 'sites': [36], 'symbol': 'MUSIC_DEVICE
  {'delta': 87, 'sites': [24], 'symbol': 'TABLE_TARGET_6', 'target': 1, 'width': 4},
  {'delta': 87, 'sites': [28], 'symbol': 'TABLE_TARGET_7', 'target': 1, 'width': 4}]
 
+SELECT_MUSIC_HELPER_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/configure_music_callbacks_0.asm': (149068,
+                                                                                       180,
+                                                                                       '4c34468996125241b44b6e79da7b61a8fb643784003b4c3e4f00a86801d41aee'),
+                                          'src/game/configure_music_callbacks_1.asm': (149248,
+                                                                                       160,
+                                                                                       '8b3f69932e3dc08b3fdfca71bcd230d4d396904f0b39f04a6abf5a12883b8a64'),
+                                          'src/game/configure_music_callbacks_2.asm': (149408,
+                                                                                       128,
+                                                                                       'c0101c7539caa732f4e4bb65aedd6a79b7a7038340bbb48303e8ea8c4161cdfa')},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'src/game/configure_music_callbacks_0.asm': (117356,
+                                                                                       180,
+                                                                                       'c3b7d8ff6a5881fb2c6742eff3a60a493b8f870738cc54b3e8a19fa4aadab6cc'),
+                                          'src/game/configure_music_callbacks_1.asm': (117536,
+                                                                                       160,
+                                                                                       'd0996fdd0bfb9ac60009cf87bf75daad7b2d34bb53401383a6719c9f6599725e'),
+                                          'src/game/configure_music_callbacks_2.asm': (117696,
+                                                                                       128,
+                                                                                       '6b3328e7b46f9923926ad84f28e5cf4c973f34d9a50903b10da913ac916fd2a5')},
+ ('retail-1.00', 'LAART000.DAT'): {'src/game/configure_music_callbacks_0.asm': (149436,
+                                                                                180,
+                                                                                'eb62880a4d1a57be1f258ace4cfdc9791b446c2b30efebb38acd4c959efe7996'),
+                                   'src/game/configure_music_callbacks_1.asm': (149616,
+                                                                                160,
+                                                                                'e8fbfef5fa21844974c6570938ffb6d63d39fcdadaa59e57007436321f549f9a'),
+                                   'src/game/configure_music_callbacks_2.asm': (149776,
+                                                                                128,
+                                                                                '4bd2fe87685df753a8908c68e3032f6b5ac0138b082298a63688b849649eb776')},
+ ('retail-1.00', 'LTART000.DAT'): {'src/game/configure_music_callbacks_0.asm': (117436,
+                                                                                180,
+                                                                                '8541707ef8c6bb2928a2a322859fdaf487b105e8603dd1390fa1e1e07239397e'),
+                                   'src/game/configure_music_callbacks_1.asm': (117616,
+                                                                                160,
+                                                                                'aae7812ad12911a452a594de2bc15ec413aad547d017450db54823a502edd42c'),
+                                   'src/game/configure_music_callbacks_2.asm': (117776,
+                                                                                128,
+                                                                                'a5f6d13e4820b846b34c5e22c1d274dbaec3a50cb166dc7330c2a70687d30a3c')}}
+SELECT_MUSIC_HELPER_ROLES={'src/game/configure_music_callbacks_0.asm': ((27, 2, 2),
+                                              (43, 1, 4),
+                                              (50, 1, 4),
+                                              (57, 1, 4),
+                                              (64, 1, 4),
+                                              (71, 1, 4),
+                                              (126, 1, 4),
+                                              (133, 1, 4),
+                                              (168, 2, 2)),
+ 'src/game/configure_music_callbacks_1.asm': ((28, 2, 2),
+                                              (36, 1, 4),
+                                              (43, 1, 4),
+                                              (50, 1, 4),
+                                              (57, 1, 4),
+                                              (64, 1, 4),
+                                              (71, 1, 4),
+                                              (78, 1, 4),
+                                              (116, 1, 4),
+                                              (123, 1, 4),
+                                              (150, 2, 2)),
+ 'src/game/configure_music_callbacks_2.asm': ((27, 2, 2),
+                                              (36, 1, 4),
+                                              (43, 1, 4),
+                                              (50, 1, 4),
+                                              (57, 1, 4),
+                                              (64, 1, 4),
+                                              (71, 1, 4),
+                                              (78, 1, 4),
+                                              (117, 2, 2))}
+SELECT_MUSIC_FIELDS=[{'delta': None, 'sites': [36], 'symbol': 'MUSIC_DEVICE', 'target': 2, 'width': 2},
+ {'delta': 0, 'sites': [49], 'symbol': 'SELECT_MUSIC_DEVICE_TABLE', 'target': 1, 'width': 4},
+ {'delta': 4600, 'sites': [54, 66, 78], 'symbol': 'MUSIC_CONFIGURATION', 'target': 2, 'width': 4},
+ {'delta': None, 'sites': [101], 'symbol': 'MUSIC_ERROR', 'target': 2, 'width': 2},
+ {'delta': 53, 'sites': [0], 'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4},
+ {'delta': 53, 'sites': [4], 'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4},
+ {'delta': 53, 'sites': [8], 'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4},
+ {'delta': 65, 'sites': [12], 'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4},
+ {'delta': 65, 'sites': [16], 'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4},
+ {'delta': 77, 'sites': [20], 'symbol': 'TABLE_TARGET_5', 'target': 1, 'width': 4},
+ {'delta': 89, 'sites': [24], 'symbol': 'TABLE_TARGET_6', 'target': 1, 'width': 4},
+ {'delta': 89, 'sites': [28], 'symbol': 'TABLE_TARGET_7', 'target': 1, 'width': 4}]
+
+def select_music_context(blob,manifest,version,name,start):
+    """Check three full callback installers and independently bracket the BSS record."""
+    key=version,name;identity=TARGETS.get(key)
+    if identity is None or hashlib.sha256(blob).hexdigest()!=identity or manifest.get('format')!=1:
+        raise ValueError('Music selector requires a pinned reference')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==key]
+    if len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Music selector image identity differs')
+    layout,pages,data_at=parse(blob);bound=min(layout.code_size,len(blob)-data_at)
+    def locate(source,size,at):
+        matches=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(matches)!=1:raise ValueError('Music selector needs unique full placements')
+        p,a=matches[0]
+        if p['start']!=0 or p['size']!=size or a['size']!=size or p['offset']!=data_at+at or not 0<=at<=bound-size:
+            raise ValueError('Sliced or displaced music selector context')
+    locate('src/game/select_music_device.asm',108,start)
+    targets={}
+    for number,(source,(at,size,digest)) in enumerate(SELECT_MUSIC_HELPER_ANCHORS[key].items()):
+        locate(source,size,at);code=blob[data_at+at:data_at+at+size]
+        if hashlib.sha256(code).hexdigest()!=digest:raise ValueError('Complete music installer bytes differ')
+        expected={}
+        for site,obj,width in SELECT_MUSIC_HELPER_ROLES[source]:
+            target=int.from_bytes(code[site:site+4],'little');limit=layout.code_size if obj==1 else layout.data_size
+            if not 0<=target<=limit-4 or (width==2 and target>0xffff):raise ValueError('Music installer target outside object')
+            expected[site]=(obj,target,width)
+        require_canonical_page_fixups(pages,at,size,expected)
+        call={'src/game/configure_music_callbacks_0.asm':'FUNCTION_247BC','src/game/configure_music_callbacks_1.asm':'FUNCTION_24870','src/game/configure_music_callbacks_2.asm':'FUNCTION_24910'}[source]
+        targets[call]=at
+    state=fade_state_targets(blob,version,name)
+    configuration=state['FADE_STEP'][0]+4
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    if (state['FADE_STEP'][1]!=4 or state['FADE_TICKS_REMAINING'][1]!=4 or
+            configuration!=state['FADE_TICKS_REMAINING'][0]-44 or configuration%4 or
+            layout.data_pages<1 or not 1<=layout.final_page_size<=4096 or
+            configuration<stored or configuration+44>layout.data_size):
+        raise ValueError('Music configuration is not the full aligned44-byte BSS gap')
+    targets.update(MUSIC_CONFIGURATION=configuration,MUSIC_ERROR=fade_state_targets(blob,version,name,return_error=True),
+                   MUSIC_DEVICE=music_backend_control_target(blob,version,name,return_device=True))
+    return targets
+
+
+def select_music_targets(fragment,row,edition,start,version,name,defines,blob):
+    from omf_leaf import SelectMusicFragment,SELECT_MUSIC_BINDINGS,SELECT_MUSIC_TEMPLATE
+    if (type(fragment) is not SelectMusicFragment or fragment.data!=SELECT_MUSIC_TEMPLATE or
+            fragment.internal_targets!=SelectMusicFragment.internal_targets or fragment.bindings!=SELECT_MUSIC_BINDINGS or defines.get('CODE_BASE')!=start):
+        raise ValueError('Wrong complete music selector fragment')
+    entry=REPLACEMENTS['src/game/select_music_device.asm']
+    if (row['source']!='select_music_device' or row['size']!=108 or edition.get('size',108)!=108 or
+            edition.get('fields',row['fields'])!=SELECT_MUSIC_FIELDS or entry.get('entry_offset')!=32 or entry.get('data_ranges')!=[[0,32]]):
+        raise ValueError('Music selector layout, roles or attribution differ')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    targets=select_music_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
+    for b in fragment.bindings:
+        target=targets[b.define]
+        if b.kind=='rel32':
+            if edition.get('calls',{}).get(b.define)!=target-start or defines.get(b.define)!=target-start:raise ValueError('Music selector native call differs')
+            relative.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,code_offset=target))
+        else:
+            declared=(MAP_LOAD_LAYOUT[version,name][6]+4600 if b.define=='MUSIC_CONFIGURATION' else edition.get('values',{}).get(b.define))
+            if declared!=target or (b.define in defines and defines[b.define]!=target):raise ValueError('Music selector DATA role differs')
+            width=4 if b.define=='MUSIC_CONFIGURATION' else 2
+            defines[b.define]=target;expected[b.offset]=(2,target,width)
+            absolute.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,target_object=2,target_offset=target,record_width=width))
+    for site,delta in fragment.internal_targets:
+        expected[site]=(1,start+delta,4)
+        absolute.append(dict(offset=site,symbol='CODE_BASE',target_source='src/game/select_music_device.asm',target_object=1,target_offset=start+delta,record_width=4,internal=True))
+    if 'SELECT_MUSIC_DEVICE_TABLE' in defines and defines['SELECT_MUSIC_DEVICE_TABLE']!=start:raise ValueError('Wrong music selector table base')
+    defines['SELECT_MUSIC_DEVICE_TABLE']=start
+    _,pages,_=parse(blob);require_canonical_page_fixups(pages,start,108,expected)
+    return expected,absolute,relative
+
+
 def music_operation04_context(blob,manifest,version,name,start):
     """Anchor both native interiors through the full unsliced backend and all LE writes."""
     key=version,name;identity=TARGETS.get(key)
@@ -1813,6 +1963,8 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
         return expected,absolute,relative
     if row.get('source')=='music_runtime_error_message':
         return music_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
+    if row.get('source')=='select_music_device':
+        return select_music_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='music_operation_04':
         return music_operation04_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='dma_error_message':
