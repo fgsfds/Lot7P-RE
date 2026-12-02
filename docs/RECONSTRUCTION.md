@@ -5567,3 +5567,35 @@ Current acceptance clock is 79518 active seconds. Publication, tracing,
 review, integration and gates are included; the explicit user pause remains
 excluded. Known ASM supplies the lower numerator; unclassified bytes are added
 for the upper. These remain uncertain linear estimates from accepted work.
+
+
+A bounded engine/audio compiler investigation adds no new C attribution.
+packet_checksum remains68 assembly bytes:95b4r natural source gives74, a
+low-byte-write/compound source gives67 with changed registers, and9.01 4r
+gives68 with a different short-argument prologue and allocation. The complete
+56-byte music_operation_33908 also remains assembly:95b4r frame gives42,
+386 frame with an identity retains the54-byte body and2-byte padding but
+swaps base/index setup, and adding a cursor argument changes saved registers
+and moves the next public. Both three-probe budgets are closed pending new
+source or compiler-policy evidence. The attempts document records the first
+meaningful differences and next hypotheses, without prefix or equal-length
+acceptance.
+
+Twelve complete original spans (four checksum bodies, four table initializers
+and four note clear routines) and their canonical physical LE records match
+the pinned outputs. A model of the table generator bounds all256 dword values
+to16 bits, and send/receive callers sign-extend their16-bit checksum lengths.
+Full objects, commands, source/tool identities, diagnostics and comparisons
+remain in work/packet-checksum-research/EVIDENCE.JSON and
+work/music-note-updates-research/EVIDENCE.JSON. Two setter probes were redundant
+with the existing accepted music_operation_33940 registration, discovered after
+probing; they are preserved as redundant diagnostics and add zero C credit.
+Production sources, registrations, manifest and coverage are unchanged from
+fc5bd220369e2acafede385bca64d1694d8d1452. Existing acceptance remains482 C
+qualifications,466 tests with one optional skip, and five exact image hashes.
+Remaining ASM including inline/launcher stays96.585495% to97.797972%.
+The last accepted whole-goal estimate is27.2 to199.3 continuous work days at
+2026-12-02T19:42:38+01:00. No new C acceptance rate is inferred from this
+zero-delta investigation; its elapsed time belongs to the next acceptance
+interval. Windowless compiler jobs were serialized and reaped; gameplay
+smoke was skipped.

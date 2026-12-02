@@ -568,3 +568,41 @@ is a descendant, so a historical override remains unverified. No additional
 compiler probe ran. Source links, hashes and the bounded conclusion are saved
 in work/voice-alignment-policy/EVIDENCE.md. Further work still needs direct
 historical policy or module-placement evidence.
+
+
+## Packet checksum: byte extension and allocation
+
+The complete 68-byte packet_checksum remains assembly. The 95b4r probe emits
+74 bytes: byte extension uses a mask and the table value is loaded separately
+before XOR. A defined low-byte write plus compound operations emits67 bytes,
+but moves the accumulator to EAX and index to EBX. The same source under9.01
+4r emits68 bytes, yet starts with a word move into DI and retains different
+allocation/scheduling. Equal length is not equality. All three are rejected;
+the budget is closed. A new probe needs historical allocator/scheduling policy
+or original source structure explaining the EAX index, EDX accumulator, ECX
+zero-extended byte and EBX table index together, rather than another flag sweep.
+
+All four complete68-byte checksum spans and87-byte table initializers match
+the pinned images and exact physical LE records. The table generator writes
+256 dword entries bounded0..65535 for polynomial0x1021; both checksum callers
+sign-extend their16-bit lengths. Sources, commands, complete objects, first
+mismatches and table model are in work/packet-checksum-research/EVIDENCE.JSON.
+No C bytes are credited.
+
+## Music note-selection clear: guard and setup order
+
+The complete56-byte music_operation_33908 remains assembly. With packed18-byte
+records and32 entries,95b4r forced-frame emits42 bytes, eliminating the entry
+guard and first epilogue. An EDX register-only identity under386 forced-frame
+retains both returns and gives a54-byte body plus the correct2-byte padding,
+but moves zeroing before the array-base setup (absolute operand+10 versus+8).
+A two-argument identity preserving an EAX cursor instead saves ECX, places the
+cursor in EBX and moves the companion public to+60 instead of+56. All three
+are rejected. The budget is closed; further work needs a source/allocator
+hypothesis that retains the guard while loading EAX before zeroing EDX.
+
+Four complete56-byte originals and DATA/width4 operands match, with the
+independent216-byte initializer proving the bounded32-record BSS array.
+Evidence: work/music-note-updates-research/EVIDENCE.JSON. Two separate setter
+probes only requalify the already registered music_operation_33940 and earn
+no new credit; their redundant status is recorded under music-note-set-research.
