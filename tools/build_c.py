@@ -33,6 +33,36 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/find_environment_value.asm": {
+        "source": "src/c/find_environment_value.c",
+        "symbol": "lot7p_find_environment_value_",
+        "profile": "watcom-9.01-386",
+        "size": 81,
+        "sha256": "8894cfb2c14a912cb040969bf18ddae16b06a659c5ed9bf69af932417df47e53",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 11,
+                "symbol": "_lot7p_environment_vector",
+                "define": "ENVIRONMENT_VECTOR",
+                "target_source": "src/game/runtime_voice_music_fpu_data.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 24,
+                "symbol": "lot7p_environment_string_length_",
+                "define": "STRING_LENGTH",
+                "target_source": "src/game/runtime_strings.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 40,
+                "symbol": "lot7p_compare_string_prefix_ignore_case_",
+                "define": "COMPARE_STRING_PREFIX",
+                "target_source": "src/game/compare_string_prefix_ignore_case.asm"
+            }
+        ]
+    },
     "src/game/errno_address.asm": {
         "source": "src/c/errno_address.c",
         "symbol": "lot7p_errno_address_",

@@ -5062,3 +5062,66 @@ unclassified bytes the upper. The small accepted batch widens that upper bound.
 The pause after acceptance is excluded rather than charged as restoration work.
 The acceptance goal-active clock is 68182 seconds;
 later estimates should use goal-active elapsed time to exclude explicit pauses.
+
+
+The complete 81-byte find_environment_value is now C, adding 324 instruction
+bytes across all four games. It caches the environment vector, rejects NULL
+vector/name pointers, computes the name length and scans for a case-insensitive
+prefix followed by '='. The stable-name/string precondition and zero comparison
+prove the checked index is valid; the returned pointer supports empty values.
+Packed four-byte pointer slots preserve the target representation, with stride
+and alignment asserted. The length helper preserves all general registers except
+EAX; the prefix comparator modifies EAX/EBX/EDX and preserves the live entry in
+ECX. The saved name remains at EBP-4, cursor in EDI and length in ESI.
+
+The initial Watcom9.01 486 profile emits 81 bytes but changes allocation and the
+epilogue. The established 386 profile recovers LEAVE and emits 79. A single-load
+condition and integer-associated return recover all original registers and the
+81-byte length; only top/bottom block placement remains. One explicitly bounded
+CFG-only probe follows that new evidence. Its bottom-tested source matches all
+81 original bytes with three bound operands. No new compiler profile is needed.
+The final model adds an unused nested-layout assertion; fresh production
+compilation validates the exact 23-record object with that final source.
+
+The DATA pointer operand at +11 retains object2/width2. Full per-edition
+1336/1324-byte DATA parent hashes and unique unsliced placements identify the
+zero-initialized pointer slot at +32. The length call at +24 selects the exact
+25-byte helper at +124 inside the fully pinned 204-byte runtime_strings block.
+The call at +40 selects the full66-byte already restored prefix comparator,
+including its canonical C symbol/size contract. Both CODE blocks and the DATA
+slot reject every intersecting loader write. Independent review decoded all
+four images and accepted the pointer model, NULL/empty-value cases, ABI and
+wrong-neighbor/wrong-interior counterexamples. Full probe sources, objects,
+commands and resolved calls remain in work/environment-research/EVIDENCE.JSON.
+
+All 454 qualifications and 116 C/header/object snapshots pass. The isolated
+source-only build matches all five pinned whole-file SHA-256s using eight
+profiles without originals, verifier or LE parser. The NASM-enabled suite runs
+413 tests with one optional C integration skip covered by the separate build.
+Eight new tests mutate every fixed module byte, declarations, field/call roles,
+complete CODE/DATA anchor bytes, slices/uniqueness, bounds, initial pointer and
+all intersecting loader writes. Synthetic anchor tests stub only the pinned
+reference/parser boundary; caller-role tests explicitly stub the anchor helper.
+Actual-image qualification checks all four contexts separately. Compiler jobs
+were serialized windowless DOSBox Staging processes reaped before subsequent
+launches. Gameplay smoke remained skipped.
+
+There are 108 code-span and eight data registrations. Campaigns use 7,439 C
+instruction bytes each and prologues 7,401; each game uses 6,886 C data bytes.
+Total verified C is 29,680 instruction plus 27,544 data bytes, 57,224
+(3.984781% of 1,436,064 file bytes). Known ASM is 878,680 instruction
+bytes and 500,160 remain unclassified. The audit bounds remaining ASM including
+inline and launcher at 96.732573% to 97.892824%.
+Handwritten C inline instruction bytes remain zero.
+
+At source acceptance 2026-12-02T17:01:47+01:00, whole-goal extrapolation is
+25.1 to 150.0 continuous work days, versus 24.7 to 459.6 at the errno
+acceptance on 2026-12-02T05:49:10+01:00. The broad rate is (29,680-1,668) bytes
+over goal-active elapsed time since the 847-second clock anchor of6698ad4,
+0.405853 bytes/sec. The latest 324 bytes use active elapsed time since the
+68,182-second errno acceptance clock, 0.192285 bytes/sec. This includes all
+intervening active investigation, publication, review and gates, while excluding
+the explicit pause. The acceptance clock is 69867 active seconds.
+Conservative rate is min(latest,140/1316)=0.106383 bytes/sec. Known ASM is the
+lower numerator; known ASM plus unclassified bytes the upper. These remain
+uncertain estimates; the larger accepted batch reduces the short-interval bound.

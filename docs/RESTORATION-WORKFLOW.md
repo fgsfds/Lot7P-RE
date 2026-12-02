@@ -1036,3 +1036,27 @@ reject changed module records, publics, declarations, frames and addends. Fresh
 all-profile qualification, isolated whole-image builds, listing audit and
 source/object snapshots remain required before publishing the 23 instruction
 bytes per game. Neither helper contains inline assembly.
+
+## Complete environment value lookup
+
+The complete 81-byte lookup caches the environment vector, rejects NULL vector
+or name pointers, computes the name length, and tests each entry with the exact
+case-insensitive prefix comparator before checking its '=' byte. A successful
+prefix comparison proves the checked index lies within the entry. The result
+points directly after '=' and supports an empty value. Pointer slots use a
+packed four-byte record; the model asserts both its stride and byte alignment.
+
+The accepted Watcom 9.01-386 source uses a bottom-tested control flow, preserving
+the saved name at EBP-4, EDI cursor, ESI length, ECX entry and LEAVE epilogue.
+Pin all 23 object records and its complete 81 CODE bytes. The DATA pointer at +11
+retains a two-byte LE target record. Calls at +24/+40 select the length entry
+and full prefix comparator with their exact physical clobbers.
+
+Independently anchor the vector at +32 within the complete 1336/1324-byte
+runtime_voice_music_fpu_data block, including its original zero slot and stored
+DATA bounds. Anchor strlen through the full 204-byte runtime_strings block and
+its exact 25-byte entry at +124. Anchor the full 66-byte comparator and its C
+symbol/size contract. Require unique unsliced placements and full hashes; reject
+all loader writes intersecting either CODE anchor or the DATA slot. The caller
+must still match its complete bytes, one DATA tuple and both resolved calls in
+every edition. Wrong neighboring slots or interior entries must fail.

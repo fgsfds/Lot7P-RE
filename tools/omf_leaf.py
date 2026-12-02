@@ -164,6 +164,9 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands==[(b.kind,b.offset) for b in ENVIRONMENT_BINDINGS]:
+        if bindings!=ENVIRONMENT_BINDINGS:raise ValueError('Wrong environment declarations')
+        return bindings
     if operands==[(b.kind,b.offset) for b in MUSIC_ERROR_BINDINGS]:
         if bindings!=MUSIC_ERROR_BINDINGS:raise ValueError('Wrong music error-message declarations')
         return bindings
@@ -741,6 +744,41 @@ MUSIC_ERROR_BINDINGS=(
 )
 MUSIC_ERROR_TEMPLATE=bytes.fromhex('000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005589e54083f8120f87b30000002eff248500000000b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3')
 
+ENVIRONMENT_PUBLIC='lot7p_find_environment_value_'
+ENVIRONMENT_TEMPLATE=bytes.fromhex('53515256575589e5508b3d0000000085ff743585c07431e80000000089c6eb228b55fc89c889f3e80000000085c0750f8d043180383d75078d460101c8eb0b83c7048b0f85c975d831c0c95f5e5a595bc3')
+ENVIRONMENT_BINDINGS=(
+    Mixed32Binding(**{'kind': 'abs32', 'offset': 11, 'symbol': '_lot7p_environment_vector', 'define': 'ENVIRONMENT_VECTOR', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 24, 'symbol': 'lot7p_environment_string_length_', 'define': 'STRING_LENGTH', 'target_source': 'src/game/runtime_strings.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 40, 'symbol': 'lot7p_compare_string_prefix_ignore_case_', 'define': 'COMPARE_STRING_PREFIX', 'target_source': 'src/game/compare_string_prefix_ignore_case.asm'}),
+)
+
+def environment_record_shape():
+    return [
+        (0x80,bytes.fromhex('064c4541462e43')),
+        (0x88,bytes.fromhex('80a1')),
+        (0x88,bytes.fromhex('809b33734f63')),
+        (0x88,bytes.fromhex('80fe44010243')),
+        (0x96,bytes.fromhex('0004434f4445044441544103425353064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('2951000000060201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000070301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000a0401')),
+        (0x9a,bytes.fromhex('05ff02ff03ff04ff05')),
+        (0x8c,bytes.fromhex('195f6c6f7437705f656e7669726f6e6d656e745f766563746f7200206c6f7437705f656e7669726f6e6d656e745f737472696e675f6c656e6774685f00286c6f7437705f636f6d706172655f737472696e675f7072656669785f69676e6f72655f636173655f00')),
+        (0xa1,bytes.fromhex('80010000000053515256575589e5508b3d0000000085ff743585c07431e80000000089c6eb228b55fc89c889f3e80000000085c0750f8d043180383d75078d460101c8eb0b83c7048b0f85c975d831c0c95f5e5a595bc3')),
+        (0x9d,bytes.fromhex('e40b5601a4185602a4285603')),
+        (0x91,bytes.fromhex('00011d6c6f7437705f66696e645f656e7669726f6e6d656e745f76616c75655f0000000000')),
+        (0x88,bytes.fromhex('809f6d6174683372')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
 ERRNO_ADDRESS_PUBLIC='lot7p_errno_address_'
 ERRNO_ADDRESS_TEMPLATE=bytes.fromhex('b800000000c3')
 ERRNO_ADDRESS_BINDING=Abs32Binding(1,'_lot7p_errno_value','ERRNO_VALUE','src/game/runtime_entry.asm')
@@ -1257,6 +1295,10 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if bindings==ENVIRONMENT_BINDINGS:
+        if symbol!=ENVIRONMENT_PUBLIC:raise ValueError('Wrong environment lookup public')
+        check_legacy_flat_records(blob,environment_record_shape())
+        return Mixed32Fragment(ENVIRONMENT_TEMPLATE,bindings)
     if bindings==MUSIC_ERROR_BINDINGS:
         if symbol!=MUSIC_ERROR_PUBLIC:raise ValueError('Wrong music error-message public')
         check_legacy_flat_records(blob,music_error_record_shape())

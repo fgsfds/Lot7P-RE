@@ -1312,8 +1312,70 @@ def music_error_message_targets(fragment,row,edition,start,version,name,defines,
     return expected,absolute,[]
 
 
+ENVIRONMENT_LENGTH_CODE=bytes.fromhex('515789c7068cd88ec029c94931c0f2aef7d1490789c85f59c3')
+
+
+def environment_lookup_targets(blob,manifest,version,name):
+    """Anchor the DATA vector, complete string block and whole prefix comparator."""
+    identity=TARGETS.get((version,name))
+    if blob is None or identity is None or hashlib.sha256(blob).hexdigest()!=identity:
+        raise ValueError('Environment lookup requires a pinned reference')
+    layout,pages,data_at=parse(blob)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if manifest.get('format')!=1 or len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Environment manifest identity differs')
+    def locate(source,size):
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(rows)!=1:raise ValueError('Missing unique complete environment anchor')
+        piece,assembly=rows[0]
+        if piece['start']!=0 or piece['size']!=size or assembly['size']!=size:raise ValueError('Sliced environment anchor')
+        return piece['offset']
+    begin,size,sha=VOICE_INIT_DATA_ANCHORS[version,name]
+    parent=locate('src/game/runtime_voice_music_fpu_data.asm',size)
+    if layout.data_pages<1 or not 1<=layout.final_page_size<=4096:raise ValueError('Invalid environment DATA pages')
+    stored=(layout.data_pages-1)*4096+layout.final_page_size;data_start=data_at+layout.code_pages*4096
+    if (stored>layout.data_size or data_start+stored>len(blob) or begin<0 or size<36 or begin+size>stored
+            or parent!=data_start+begin or hashlib.sha256(blob[parent:parent+size]).hexdigest()!=sha):
+        raise ValueError('Complete environment DATA parent differs or exceeds stored DATA')
+    vector=begin+32
+    if vector%4 or vector>0xffff or blob[parent+32:parent+36]!=bytes(4):raise ValueError('Environment pointer slot differs')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+vector,4)
+    strings=locate('src/game/runtime_strings.asm',204)
+    prefix=locate('src/game/compare_string_prefix_ignore_case.asm',66)
+    for at,length,digest in ((strings,204,'17a232b4793e8217e92fe47625b9d45c90f79ebffb96e92ea1474faf78ab7b9d'),(prefix,66,'5f3bbe2e0c2e8db5222e53f7db332da55db22219292b9d531643c7103ec51fc8')):
+        if not data_at<=at<=min(len(blob),data_at+layout.code_size)-length or hashlib.sha256(blob[at:at+length]).hexdigest()!=digest:
+            raise ValueError('Complete environment CODE anchor differs or exceeds CODE')
+        require_no_intersecting_fixups(pages,at-data_at,length)
+    if blob[strings+124:strings+149]!=ENVIRONMENT_LENGTH_CODE:raise ValueError('Environment length entry differs')
+    entry=REPLACEMENTS.get('src/game/compare_string_prefix_ignore_case.asm')
+    if not entry or entry['symbol']!='lot7p_compare_string_prefix_ignore_case_' or entry['size']!=66 or entry.get('kind','code')!='code':
+        raise ValueError('Environment comparator C contract differs')
+    return {'ENVIRONMENT_VECTOR':vector,'STRING_LENGTH':strings-data_at+124,'COMPARE_STRING_PREFIX':prefix-data_at}
+
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
+    if row.get('source')=='find_environment_value':
+        from omf_leaf import ENVIRONMENT_BINDINGS,ENVIRONMENT_TEMPLATE
+        if fragment.bindings!=ENVIRONMENT_BINDINGS or fragment.data!=ENVIRONMENT_TEMPLATE:
+            raise ValueError('Wrong complete environment fragment')
+        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        targets=environment_lookup_targets(blob,manifest,version,name)
+        if edition.get('fields',row['fields'])!=[dict(symbol='ENVIRONMENT_VECTOR',target=2,width=2,delta=None,sites=[11])]:
+            raise ValueError('Environment pointer LE role differs')
+        expected={};absolute=[];relative=[]
+        for binding in fragment.bindings:
+            target=targets[binding.define]
+            if binding.kind=='abs32':
+                if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
+                    raise ValueError('Environment pointer differs from independent DATA anchor')
+                defines[binding.define]=target;expected[binding.offset]=(2,target,2)
+                absolute.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=2,target_offset=target,record_width=2))
+            else:
+                if edition.get('calls',{}).get(binding.define)!=target-start or defines.get(binding.define)!=target-start:
+                    raise ValueError('Environment call selects a different CODE entry')
+                relative.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,code_offset=target,interior_offset=124 if binding.define=='STRING_LENGTH' else 0))
+        return expected,absolute,relative
     if row.get('source')=='music_runtime_error_message':
         return music_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='dma_error_message':
