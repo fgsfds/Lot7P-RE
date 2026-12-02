@@ -1167,8 +1167,55 @@ def dma_validator_targets(blob,manifest,version,name):
     require_no_intersecting_fixups(pages,layout.code_pages*4096+error,4)
     return {'DMA_CHANNELS':table,'DMA_ERROR':error}
 
+def dma_error_message_targets(fragment,row,edition,start,version,name,defines,blob):
+    """Keep the interior function entry, switch table and five DATA targets distinct."""
+    from omf_leaf import DmaErrorFragment,DMA_ERROR_BINDINGS,DMA_ERROR_TEMPLATE
+    if (not isinstance(fragment,DmaErrorFragment) or fragment.internal_targets!=DmaErrorFragment.internal_targets or fragment.bindings!=DMA_ERROR_BINDINGS
+            or fragment.data!=DMA_ERROR_TEMPLATE or defines.get('CODE_BASE')!=start):
+        raise ValueError('Wrong complete DMA error-message fragment')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    state=dma_validator_targets(blob,manifest,version,name)
+    runtime_error_text_targets(blob,manifest,version,name)
+    layout,_,data_at=parse(blob)
+    image=next(im for im in manifest['images'] if (im['version'],im['program'])==(version,name))
+    parent=next(p for p in image['pieces'] if manifest['assemblies'][p['assembly']]['source']=='src/game/shared_data.asm')
+    shared=parent['offset']-data_at-layout.code_pages*4096
+    offsets=(2416,2432,2464,2492)
+    texts=(b'DMA channel ok.\0',b'DMA channel out of valid range.\0',b'Unsupported DMA channel.\0',b'Unknown DMA error code.\0')
+    targets={'DMA_ERROR':state['DMA_ERROR']}
+    for binding,offset,text in zip(DMA_ERROR_BINDINGS[1:],offsets,texts):
+        target=shared+offset
+        if not 0<=target<=0xffff or blob[parent['offset']+offset:parent['offset']+offset+len(text)]!=text:
+            raise ValueError('DMA message outside pinned DATA text')
+        targets[binding.define]=target
+    fields=[dict(symbol='DMA_ERROR_DISPATCH',target=1,width=4,delta=0,sites=[26,45])]
+    expected={};absolute=[]
+    for binding in fragment.bindings:
+        target=targets[binding.define]
+        if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
+            raise ValueError('DMA error-message DATA role differs')
+        defines[binding.define]=target;expected[binding.offset]=(2,target,2)
+        fields.append(dict(symbol=binding.define,target=2,width=2,delta=None,sites=[binding.offset]))
+        absolute.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=2,target_offset=target,record_width=2))
+    for index,(site,delta) in enumerate(fragment.internal_targets):
+        target=start+delta
+        if not 0<=target<layout.code_size:raise ValueError('DMA switch target outside CODE')
+        expected[site]=(1,target,4)
+        if index<4:fields.append(dict(symbol='TABLE_TARGET_'+str(index),target=1,width=4,delta=delta,sites=[site]))
+        absolute.append(dict(offset=site,symbol='CODE_BASE',target_source='src/game/dma_error_message.asm',target_object=1,target_offset=target,record_width=4,internal=True))
+    if edition.get('fields',row['fields'])!=fields:raise ValueError('DMA switch differs from complete LE field roles')
+    entry=REPLACEMENTS['src/game/dma_error_message.asm']
+    if entry.get('entry_offset')!=16 or entry.get('data_ranges')!=[[0,16]]:
+        raise ValueError('DMA switch entry or constant attribution differs')
+    if 'DMA_ERROR_DISPATCH' in defines and defines['DMA_ERROR_DISPATCH']!=start:raise ValueError('Wrong DMA dispatch base')
+    defines['DMA_ERROR_DISPATCH']=start
+    return expected,absolute,[]
+
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
+    if row.get('source')=='dma_error_message':
+        return dma_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
     stream_globals = None
     handle_globals = None

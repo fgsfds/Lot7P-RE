@@ -953,3 +953,31 @@ The historical Apogee counterpart supplies source context. Its notices and
 GPL-2.0-or-later terms are preserved; see LICENSES/README.md. The upstream GPL
 text is copied verbatim, with its original Git blob identity recorded. Only
 that license's trailing-space check is disabled to preserve its text.
+
+## Complete DMA error-message switch
+
+The 76-byte switch span includes a 16-byte compiler-generated jump table before
+the public function entry at +16. Its C handles explicit errors 0,1,2, unknown
+values, and -1 by recursively looking up volatile cached state. The accepted
+validator's tracked writes publish only 0,1,2. Preserve this recursion and the
+compiler's duplicate dispatch, rather than replacing the table with instruction
+bytes in a C initializer. The input and pointer result use EAX.
+
+Pin the full 27-record object: 79 CODE bytes, both publics at 16/76, all five
+external symbols and eleven fixups. Six internal relocations select CODE: four
+table targets at +30,+49,+55,+61 and dispatch operands at +26/+45 selecting the
+table start. Five external relocations select the separate DATA error slot
+and four strings, all retaining their two-byte LE record target widths.
+The three-byte companion remains unplaced. Full DATA/table parents, unique
+unsliced placements, original texts and complete whole-image identities anchor
+the targets independently. Every intersecting loader write must match exactly.
+
+The fragment binds its internal CODE references from CODE_BASE, keeping the
+interior function entry distinct from the span start. Its external declarations
+and internal layout are a closed observed form. Compiler-generated table bytes
+are data despite living in CODE: data_ranges [[0,16]] marks them explicitly.
+Attribution applies those ranges through each placement's source offset,
+counts overlap once, and rejects unordered, overlapping or out-of-bounds ranges.
+The complete span contributes 60 instruction bytes and 16 data bytes per game.
+Fresh all-profile qualification, isolated complete builds, listing audit and
+source/object snapshot proof are required before publishing coverage changes.

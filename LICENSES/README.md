@@ -27,7 +27,7 @@ and select mode zero or one; their signed conversion is pinned to the original
 This notice identifies that source's provenance; it does not assign this license
 to unrelated repository files.
 
-## Apogee DMA validator
+## Apogee DMA routines
 
 `src/c/dma_validate_channel.c` adapts `DMA_VerifyChannel` from James R. Dose's
 Apogee `DMA.C`, pinned to
@@ -44,3 +44,10 @@ checks and an unplaced companion support exact qualification. This provenance
 notice identifies the adapted validator; it does not assign its license to
 unrelated repository files. The full historical reference is retained with
 its notices under ignored research work.
+
+`src/c/dma_error_message.c` also adapts `DMA_ErrorString` from the same pinned
+source under the same GPL-2.0-or-later terms and copyright notices. Modified on
+2026-12-02: the standalone routine uses Lot7P names, external message arrays
+and volatile cached error state, while preserving the recursive switch. Its
+compiler-generated jump table remains CODE data; its interior entry, internal
+relocations, padding and unplaced companion are qualified separately.

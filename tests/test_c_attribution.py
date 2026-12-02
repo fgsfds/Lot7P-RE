@@ -14,9 +14,9 @@ DATA = "src/game/extended_rounding_masks.asm"
 def manifest(data_offset=5):
     return dict(assemblies=[dict(source=CODE), dict(source=DATA)], images=[dict(
         version="fixture", program="image", size=10, sha256="fixture",
-        pieces=[dict(assembly=0, offset=0, size=2),
-                dict(assembly=0, offset=1, size=2),
-                dict(assembly=1, offset=data_offset, size=2)])])
+        pieces=[dict(assembly=0, start=0, offset=0, size=2),
+                dict(assembly=0, start=1, offset=1, size=2),
+                dict(assembly=1, start=0, offset=data_offset, size=2)])])
 
 
 class CAttributionTests(unittest.TestCase):

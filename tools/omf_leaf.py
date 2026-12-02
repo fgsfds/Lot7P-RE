@@ -161,6 +161,9 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands==[(b.kind,b.offset) for b in DMA_ERROR_BINDINGS]:
+        if bindings!=DMA_ERROR_BINDINGS:raise ValueError('Wrong DMA error-message declarations')
+        return bindings
     if operands==[(b.kind,b.offset) for b in DMA_VALIDATE_BINDINGS]:
         if bindings!=DMA_VALIDATE_BINDINGS:raise ValueError("Wrong DMA validator declarations")
         return bindings
@@ -345,6 +348,25 @@ class Mixed32Fragment:
             else:
                 raise ValueError("Unknown mixed external operand kind")
         return data
+
+
+class DmaErrorFragment(Mixed32Fragment):
+    """The observed switch's six internal CODE relocations, including its table."""
+    internal_targets=((0,30),(4,49),(8,55),(12,61),(26,0),(45,0))
+
+    def bind(self, defines):
+        if isinstance(defines,dict):
+            base=defines.get('CODE_BASE')
+        else:
+            values=[v[len('-DCODE_BASE='):] for v in defines if v.startswith('-DCODE_BASE=')]
+            if len(values)!=1:raise ValueError('Missing or ambiguous DMA CODE base')
+            base=int(values[0],0)
+        if type(base) is not int or not 0<=base<=(1<<32)-1-61:
+            raise ValueError('DMA switch CODE base outside unsigned reach')
+        code=bytearray(super().bind(defines))
+        for site,delta in self.internal_targets:
+            code[site:site+4]=(base+delta).to_bytes(4,'little')
+        return bytes(code)
 
 
 def bind_replacement(fragment, defines):
@@ -672,6 +694,31 @@ PATCH_VALIDATOR_BINDINGS=(
 
 
 
+
+DMA_ERROR_PUBLIC='lot7p_dma_error_message_'
+DMA_ERROR_BINDINGS=tuple(Mixed32Binding('abs32',site,symbol,define,source) for site,symbol,define,source in (
+    (31,'_lot7p_dma_error','DMA_ERROR','src/game/runtime_file_and_opl_data.asm'),
+    (50,'_lot7p_dma_ok_message','DMA_OK_MESSAGE','src/game/shared_data.asm'),
+    (56,'_lot7p_dma_invalid_channel_message','DMA_INVALID_CHANNEL_MESSAGE','src/game/shared_data.asm'),
+    (62,'_lot7p_dma_reserved_channel_message','DMA_RESERVED_CHANNEL_MESSAGE','src/game/shared_data.asm'),
+    (68,'_lot7p_dma_unknown_error_message','DMA_UNKNOWN_ERROR_MESSAGE','src/game/shared_data.asm'),
+))
+DMA_ERROR_OBJECT_CODE=bytes.fromhex('1e00000031000000370000003d0000004083f803772d2eff248500000000a1000000004083f803771a2eff248500000000b800000000c3b800000000c3b800000000c3b800000000c38d400031c0c3')
+_dma_error_template=bytearray(DMA_ERROR_OBJECT_CODE[:76])
+for _site,_delta in DmaErrorFragment.internal_targets:_dma_error_template[_site:_site+4]=bytes(4)
+DMA_ERROR_TEMPLATE=bytes(_dma_error_template)
+del _dma_error_template,_site,_delta
+
+def dma_error_record_shape():
+    shape=fade_record_shape(DMA_ERROR_PUBLIC,DMA_ERROR_BINDINGS[0].symbol)
+    shape[8]=(0x99,bytes.fromhex('694f000000070201'))
+    shape[20]=(0x8c,b''.join(bytes([len(b.symbol)])+b.symbol.encode('ascii')+b'\0' for b in DMA_ERROR_BINDINGS))
+    shape[21]=(0xa1,b'\1'+bytes(4)+DMA_ERROR_OBJECT_CODE)
+    shape[22]=(0x9d,bytes.fromhex('e400140201e404140201e408140201e40c140201e41a140201e41f160201e42d140201e432160202e438160203e43e160204e444160205'))
+    name=b'lot7p_dma_error_end_'
+    raw=DMA_ERROR_PUBLIC.encode('ascii')
+    shape[23]=(0x91,b'\2\1'+bytes([len(raw)])+raw+(16).to_bytes(4,'little')+b'\0'+bytes([len(name)])+name+(76).to_bytes(4,'little')+b'\0')
+    return shape
 
 DMA_VALIDATE_PUBLIC='lot7p_dma_validate_channel_'
 DMA_VALIDATE_TEMPLATE=bytes.fromhex('535231d231db85c07c0583f8077e07bb01000000eb11c1e00583b80000000000750abb02000000baffffffff891d0000000089d05a5bc390')
@@ -1081,6 +1128,10 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if bindings==DMA_ERROR_BINDINGS:
+        if symbol!=DMA_ERROR_PUBLIC:raise ValueError('Wrong DMA error-message public')
+        check_legacy_flat_records(blob,dma_error_record_shape())
+        return DmaErrorFragment(DMA_ERROR_TEMPLATE,bindings)
     if bindings==DMA_VALIDATE_BINDINGS:
         if symbol!=DMA_VALIDATE_PUBLIC:raise ValueError("Wrong DMA validator public")
         check_legacy_flat_records(blob,dma_validate_record_shape())

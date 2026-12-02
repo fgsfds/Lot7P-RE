@@ -33,6 +33,22 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/dma_error_message.asm": {
+        "source": "src/c/dma_error_message.c",
+        "symbol": "lot7p_dma_error_message_",
+        "profile": "watcom-9.5b-386",
+        "size": 76,
+        "entry_offset": 16,
+        "data_ranges": [[0,16]],
+        "sha256": "0416385cfa11a8538dbf4298b374a735afa4ccfc4caaf5ade109a30d46e14b2b",
+        "mixed32": [
+            {"kind":"abs32","offset":31,"symbol":"_lot7p_dma_error","define":"DMA_ERROR","target_source":"src/game/runtime_file_and_opl_data.asm"},
+            {"kind":"abs32","offset":50,"symbol":"_lot7p_dma_ok_message","define":"DMA_OK_MESSAGE","target_source":"src/game/shared_data.asm"},
+            {"kind":"abs32","offset":56,"symbol":"_lot7p_dma_invalid_channel_message","define":"DMA_INVALID_CHANNEL_MESSAGE","target_source":"src/game/shared_data.asm"},
+            {"kind":"abs32","offset":62,"symbol":"_lot7p_dma_reserved_channel_message","define":"DMA_RESERVED_CHANNEL_MESSAGE","target_source":"src/game/shared_data.asm"},
+            {"kind":"abs32","offset":68,"symbol":"_lot7p_dma_unknown_error_message","define":"DMA_UNKNOWN_ERROR_MESSAGE","target_source":"src/game/shared_data.asm"}
+        ]
+    },
     "src/game/dma_validate_channel.asm": {
         "source": "src/c/dma_validate_channel.c",
         "symbol": "lot7p_dma_validate_channel_",
@@ -2791,6 +2807,24 @@ REPLACEMENTS = {
 }
 
 
+def c_byte_kinds(entry):
+    """Mark bounded compiler-generated constants within a complete CODE span."""
+    kind=entry.get('kind','code')
+    if kind not in ('code','data'):raise ValueError('Unsupported C attribution kind')
+    size=entry['size']
+    if type(size) is not int or size<1:raise ValueError('Invalid C attribution size')
+    labels=bytearray([1 if kind=='code' else 2])*size
+    ranges=entry.get('data_ranges',[])
+    if not isinstance(ranges,list) or (ranges and kind!='code'):raise ValueError('Invalid C constant ranges')
+    end=0
+    for row in ranges:
+        if (not isinstance(row,list) or len(row)!=2 or any(type(v) is not int for v in row)
+                or row[0]<end or row[1]<1 or row[0]+row[1]>size):
+            raise ValueError('C constant ranges must be ordered, disjoint and bounded')
+        start,length=row;end=start+length;labels[start:end]=bytes([2])*length
+    return labels
+
+
 def c_attribution(manifest, compiled):
     """Count actual C placements once, separating instructions and constants.
 
@@ -2804,11 +2838,10 @@ def c_attribution(manifest, compiled):
             source = manifest["assemblies"][piece["assembly"]]["source"]
             if source not in compiled:
                 continue
-            kind = REPLACEMENTS[source].get("kind", "code")
-            if kind not in ("code", "data"):
-                raise ValueError("Unsupported C attribution kind")
-            tag = 1 if kind == "code" else 2
-            for offset in range(piece["offset"], piece["offset"]+piece["size"]):
+            kinds=c_byte_kinds(REPLACEMENTS[source])
+            start,size=piece['start'],piece['size']
+            if start<0 or size<0 or start+size>len(kinds):raise ValueError('C placement outside compiled span')
+            for offset,tag in enumerate(kinds[start:start+size],piece['offset']):
                 if labels[offset] not in (0, tag):
                     raise ValueError("Conflicting C code/data attribution")
                 labels[offset] = tag
@@ -2980,7 +3013,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
                         source_sha256=hashlib.sha256(source_data).hexdigest(),
                         header_sha256=header_evidence,
                         object_sha256=hashlib.sha256(obj).hexdigest(),
-                        omf_fixups=len(fragment.bindings) if isinstance(fragment, (Rel32Fragment, Abs32Fragment, Mixed32Fragment)) else 0)
+                        omf_fixups=(len(fragment.bindings)+len(getattr(fragment,'internal_targets',()))) if isinstance(fragment, (Rel32Fragment, Abs32Fragment, Mixed32Fragment)) else 0)
         (directory / "EVIDENCE.JSON").write_text(json.dumps(evidence, indent=2)+"\n",
                                                   encoding="utf-8", newline="\n")
         results[assembly] = fragment

@@ -386,3 +386,23 @@ probe directories. The module public offsets are 0x110, 0x14c, 0x184, 0x254,
 0x2b0 and companion 0x318; its code segment is 795 bytes. All compiler and
 header-recovery jobs used serialized windowless DOSBox Staging and completed
 before the next launch. No gameplay smoke test was run.
+
+Preserved Rise of the Triad source at revision
+6ab87f2e96d7b57ce81fe0ccfcae2c2ad48ff7e4, audiolib/SOURCE/DMA.C
+(Git blob 64a1400bbf7b388ba1a2cb35a5106b44f80e71b9), has the same relevant
+source bodies. Its production makefiles use /5r with /omaxnet and /zp4,
+confirming that shared source does not establish Lot7P's compiler settings.
+One unchanged-source watcom-9.5b 486 probe (-4r -mf -s -ot -or) now recovers
+every one of the address reader's 91 body bytes, with its two external operands
+normalized. The first mismatch is +91: compiler alignment is 8d40008bc9,
+where Lot7P has one NOP. This 96-byte span still does not qualify as the
+original 92-byte span. Setup and count retain other allocation differences.
+One separately budgeted size-policy probe (-4r -mf -s -os -or), justified by
+that padding-only result, changes the reader body to 87 bytes and does not
+qualify. These two scheduling/alignment probes are exhausted. Further work
+needs evidence for the original CPU scheduling plus four-byte alignment policy;
+do not inject a NOP through a C constant or discard the padding mismatch.
+Raw records, exact normalized comparison and hashes are retained in
+work/dma-module-research/EVIDENCE.JSON. The error-message switch is a separate
+candidate: its recursive C reproduces its full table/body/padding span under
+the established 386 profile and does not resolve these port-reader blockers.
