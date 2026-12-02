@@ -6236,3 +6236,31 @@ days from actual acceptance 2026-12-02T23:08:34+01:00 and active clock 91,874.
 This research adds no accepted instruction delta, so it supplies no new
 instruction-completion checkpoint for interpolation. The full goal remains
 active and incomplete; the local compiler blockers do not block other work.
+
+
+The separate formatted-engine mixed-call hypothesis is also closed. Its one
+clean Watcom 9.01 job emits 512 bytes against 485, with nine explicit CALL ECX
+sites (18 inline instruction bytes if ever accepted). It recovers ES lifetime
+across callbacks but keeps callback EDI, adds ECX copies/save and spills format.
+Neither this candidate nor any inline attribution tooling was integrated.
+
+A new whole animation-register module diagnostic pins four complete 153-byte
+reference contexts and all eleven DATA loader operands with four-byte target
+records. The Watcom 10.5 baseline emits 155, with different find registers and
+a setter speed spill. One clean 208-byte job has erroneous pragma declarations
+that emit external calls, and is not a valid zero-code-identity experiment.
+Corrected init/use-site identities emit 168/172 and retain spills. These
+compiler experiments are closed; caller invariants and full module/object/LE
+qualification would still be necessary for any future production candidate.
+No partially matching function, probe object or nominal size earns C credit.
+
+This checkpoint rechecks that all 874 isolated build inputs remain unchanged
+and all five previous source-only outputs retain their pinned sizes/hashes.
+It does not claim a fresh build. Accepted C instructions/data remain
+32,640/27,800 bytes, known ASM 875,728, and unclassified bytes 499,896.
+Remaining ASM including inline and launcher remains 96.406743-97.682253%,
+with zero accepted handwritten inline C instruction bytes. The last accepted
+instruction checkpoint still estimates 29.8-486.6 continuous work days; no new
+instruction acceptance exists for a new rate interpolation. Each compiler job
+ran windowlessly and exited before the next. Gameplay smoke was skipped.
+The full restoration goal remains active and incomplete.

@@ -683,9 +683,15 @@ this 9.01 source did not fix allocation. Next work needs period indirect-call
 and segment-preservation policy evidence before another variant. All four
 complete reference spans have no intersecting LE writes. Evidence and primary
 source report: work/format-engine-research/EVIDENCE.JSON and
-work/format-callback-abi-research/EVIDENCE.md. A separate future mixed strategy
-would need an explicit callback-call boundary, compatible state/callback
-types, whole-span matching and inline-instruction attribution.
+work/format-callback-abi-research/EVIDENCE.md.
+
+The separate explicit CALL ECX mixed-boundary probe compiles cleanly to 512.
+It removes FS/GS saves and repeated ES loads but still adds PUSH ECX, keeps
+callback EDI with copies to ECX, and spills the format pointer. First mismatch
+is byte zero. All nine call sites (18 bytes) would remain inline ASM; none is
+accepted. This bounded mixed cycle is closed too. No callback/state refinement
+or mixed-attribution support was integrated. Evidence:
+work/format-engine-research/MIXED-EVIDENCE.JSON.
 
 
 ## Floating-argument formatter selector lifetime
@@ -706,3 +712,20 @@ no cast guessing, hidden opcodes or postcompile byte rewriting. Four complete
 reference spans have no intersecting LE writes. Evidence:
 work/float-argument-research/EVIDENCE.JSON and
 work/float-argument-segment-research/EVIDENCE.md.
+
+
+## Animation registration module allocation
+
+The complete 153-byte animation_register module (44-byte find, 109-byte set)
+remains assembly. Four full reference contexts and all eleven DATA/width4
+loader writes are pinned. Under -3r -mf -s -os, the baseline compiles cleanly
+to 155: find uses ECX/EDX/ESI instead of EBX/ECX/EDX, and set spills speed with
+ENTER/LEAVE. Its first mismatch is byte zero. An incorrectly written pragma
+probe emits actual external calls (208 bytes), so it is rejected as an identity
+experiment. Corrected zero-instruction identities emit 168, then use-site
+constraints emit 172; both retain spills and add copies. No variant matches
+the complete module, and no production source or registration was changed.
+Next work needs compiler allocation/source-policy evidence; caller invariants
+and full qualification remain required before any acceptance. This cycle is
+closed without a further flags or identity sweep. Evidence:
+work/animation-register-research/EVIDENCE.JSON.
