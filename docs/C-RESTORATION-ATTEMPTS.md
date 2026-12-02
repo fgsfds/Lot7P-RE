@@ -236,3 +236,34 @@ work/voice-address-pack-probe{1,2,3}/. Stop source permutations. The next probe
 requires compiler or preserved-source evidence for the original full-register
 mask/zero-extension choices and mode-byte lifetime. No packer bytes are counted
 as C; the separately accepted address-halving helper is unchanged.
+
+## Patch pitch interpolation register allocation
+
+The complete 120-byte music_operation_32384 remains assembly. Its sole direct
+caller in music_operation_327a8 passes a sample pointer in EAX and note bits in
+EDX, selecting this helper when the sample's unsigned word at +0x1c differs
+from 0x400. The other input word is at +0x18. The helper uses wrapping 32-bit
+subtraction/multiplication, an arithmetic right shift by ten, a nonnegative
+index clamp, and a saturation branch at 128. The two interpolation paths split
+at index 95 and retain separate return epilogues. Table layout and reachable
+sample/note bounds still need independent qualification before production use.
+
+A defined-arithmetic C probe under pinned watcom-9.5b-386-frame emits 112 bytes
+including alignment, followed by an unplaced nine-byte companion. Its first
+meaningful mismatch is +5: MOVZX EBX,[EAX+0x18] replaces the original XOR EBX,EBX
+and MOV BX,[EAX+0x18]. The scale load also uses MOVZX, and product/index/table
+registers differ. A second bounded probe uses volatile word fields and empty
+EBX/EAX/EDX register identities. It emits 116 bytes plus the same nine-byte
+companion; the initial MOVZX mismatch remains, with an additional index copy
+and different later allocation. Neither raw object qualifies; the strict
+extractor rejects their undeclared externals, and no binder was relaxed.
+
+All four complete accepted assembly placements were reassembled and compared
+against independently hash-pinned current-source full images. Source, command,
+compiler/tool hashes, raw OMF bytes, fixups, public boundaries and diagnostics
+are retained in work/pitch-interpolation-research/ and
+work/pitch-interpolation-probe{1,2}/; EVIDENCE.JSON records both raw sizes and
+the four full-image/span hashes. No helper bytes earn C attribution. Stop
+source permutations until compiler or preserved-source evidence explains the
+clear/partial-load encoding family and allocation. Then test one bounded
+hypothesis after independently tracing the complete pitch-table layout.
