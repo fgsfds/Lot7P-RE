@@ -139,6 +139,9 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands==[(b.kind,b.offset) for b in PATCH_VALIDATOR_BINDINGS]:
+        if bindings!=PATCH_VALIDATOR_BINDINGS:raise ValueError("Wrong validator declarations")
+        return bindings
     if operands in ([("rel32",14),("abs32",20)],[("rel32",4),("abs32",10)]):
         if bindings not in PATCH_IO_BINDINGS.values():raise ValueError("Patch IO requires canonical service and error bindings")
         return bindings
@@ -619,6 +622,38 @@ INTEGER_WRAPPER_SIGNED_PUBLIC='lot7p_strtol_'
 INTEGER_WRAPPER_BINDING=Rel32Binding(4,'lot7p_runtime_platform_373f0_','FUNCTION_373F0','src/game/runtime_platform_373f0.asm')
 INTEGER_WRAPPER_TEMPLATE=bytes.fromhex('5131c9e80000000059c351b901000000ebf1')
 
+PATCH_VALIDATOR_PUBLIC='lot7p_validate_patch_file_'
+PATCH_VALIDATOR_TEMPLATE=bytes.fromhex('5589e553515689d6e80000000089c185c07d12f7d866a300000000b810000000e9b900000083f8ff750db8110000008d65f45e595b5dc3bb81000000e800000000663d8100741489c8e800000000b80e0000008d65f45e595b5dc3bb08000000ba0000000089f0e80000000085c0741489c8e800000000b80e0000008d65f45e595b5dc3ba000000008d4608e80000000085c07d1489c8e800000000b80f0000008d65f45e595b5dc3bb3f0000008d968100000089c8e800000000663d3f00741489c8e800000000b80e0000008d65f45e595b5dc389c8e80000000031c08d65f45e595b5dc38bc0')
+PATCH_VALIDATOR_BINDINGS=(
+    Mixed32Binding('rel32',9,'lot7p_patch_file_open_','PATCH_FILE_OPEN','src/game/patch_file_open.asm'),
+    Mixed32Binding('abs32',23,'_lot7p_patch_file_error','PATCH_FILE_ERROR','src/game/validate_patch_file.asm'),
+    Mixed32Binding('rel32',61,'lot7p_patch_file_read_','PATCH_FILE_READ','src/game/patch_file_read.asm'),
+    Mixed32Binding('rel32',74,'lot7p_patch_file_close_','PATCH_FILE_CLOSE','src/game/patch_file_close.asm'),
+    Mixed32Binding('abs32',97,'_lot7p_patch_signature','PATCH_FILE_SIGNATURE','src/game/shared_data.asm'),
+    Mixed32Binding('rel32',104,'lot7p_compare_patch_signature_','COMPARE_STRING_LIMIT','src/game/runtime_strings.asm'),
+    Mixed32Binding('rel32',115,'lot7p_patch_file_close_','PATCH_FILE_CLOSE','src/game/patch_file_close.asm'),
+    Mixed32Binding('abs32',133,'_lot7p_patch_version','PATCH_FILE_VERSION','src/game/shared_data.asm'),
+    Mixed32Binding('rel32',141,'lot7p_compare_patch_version_','COMPARE_PATCH_VERSION','src/game/compare_strings_words.asm'),
+    Mixed32Binding('rel32',152,'lot7p_patch_file_close_','PATCH_FILE_CLOSE','src/game/patch_file_close.asm'),
+    Mixed32Binding('rel32',183,'lot7p_patch_file_read_','PATCH_FILE_READ','src/game/patch_file_read.asm'),
+    Mixed32Binding('rel32',196,'lot7p_patch_file_close_','PATCH_FILE_CLOSE','src/game/patch_file_close.asm'),
+    Mixed32Binding('rel32',216,'lot7p_patch_file_close_','PATCH_FILE_CLOSE','src/game/patch_file_close.asm'),
+)
+
+def patch_validator_record_shape():
+    shape=fade_record_shape(PATCH_VALIDATOR_PUBLIC,PATCH_VALIDATOR_BINDINGS[0].symbol)
+    symbols=list(dict.fromkeys(b.symbol for b in PATCH_VALIDATOR_BINDINGS))
+    shape[8]=(0x99,bytes.fromhex('69f1000000070201'))
+    shape[20]=(0x8c,b''.join(bytes([len(x)])+x.encode('ascii')+b'\0' for x in symbols))
+    def fixes(group,base):
+        return (0x9d,b''.join(bytes([0xe4 if b.kind=='abs32' else 0xa4,b.offset-base,0x16,2,symbols.index(b.symbol)+1]) for b in group))
+    shape[21]=(0xa1,b'\1'+bytes(4)+PATCH_VALIDATOR_TEMPLATE[:145])
+    shape[22]=fixes(PATCH_VALIDATOR_BINDINGS[:9],0)
+    shape[23:23]=[(0xa1,b'\1'+(145).to_bytes(4,'little')+PATCH_VALIDATOR_TEMPLATE[145:]+VOICE_PAIR_END_CODE),fixes(PATCH_VALIDATOR_BINDINGS[9:],145)]
+    raw=b'lot7p_patch_validator_end_'
+    shape[25]=(0x91,shape[25][1]+bytes([len(raw)])+raw+(232).to_bytes(4,'little')+b'\0')
+    return shape
+
 PATCH_IO_PUBLICS={'open': 'lot7p_patch_file_open_', 'close': 'lot7p_patch_file_close_'}
 PATCH_IO_TEMPLATES={'open': b'U\x89\xe5SR\x83\xec\x04\x8d]\xf41\xd2\xe8\x00\x00\x00\x00f\xa3\x00\x00\x00\x00f\x85\xc0u\x05\x8bE\xf4\xeb\x03\x98\xf7\xd8\x8de\xf8Z[]\xc3', 'close': b'U\x89\xe5\xe8\x00\x00\x00\x00f\xa3\x00\x00\x00\x00f\x85\xc0t\x05\xb8\x10\x00\x00\x00\x89\xec]\xc3'}
 PATCH_IO_BINDINGS={
@@ -892,6 +927,10 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if bindings==PATCH_VALIDATOR_BINDINGS:
+        if symbol!=PATCH_VALIDATOR_PUBLIC:raise ValueError("Wrong validator public")
+        check_legacy_flat_records(blob,patch_validator_record_shape())
+        return Mixed32Fragment(PATCH_VALIDATOR_TEMPLATE,bindings)
     for role,canonical in PATCH_IO_BINDINGS.items():
         if bindings==canonical:
             if symbol!=PATCH_IO_PUBLICS[role]:raise ValueError("Wrong patch IO public")

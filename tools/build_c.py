@@ -32,6 +32,106 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/validate_patch_file.asm": {
+        "source": "src/c/validate_patch_file.c",
+        "symbol": "lot7p_validate_patch_file_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 232,
+        "sha256": "541589f7236dc9f55efb08bf3e4db3566f0b12db465f00989eb45e4ec2ea8b25",
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 9,
+                "symbol": "lot7p_patch_file_open_",
+                "define": "PATCH_FILE_OPEN",
+                "target_source": "src/game/patch_file_open.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 23,
+                "symbol": "_lot7p_patch_file_error",
+                "define": "PATCH_FILE_ERROR",
+                "target_source": "src/game/validate_patch_file.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 61,
+                "symbol": "lot7p_patch_file_read_",
+                "define": "PATCH_FILE_READ",
+                "target_source": "src/game/patch_file_read.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 74,
+                "symbol": "lot7p_patch_file_close_",
+                "define": "PATCH_FILE_CLOSE",
+                "target_source": "src/game/patch_file_close.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 97,
+                "symbol": "_lot7p_patch_signature",
+                "define": "PATCH_FILE_SIGNATURE",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 104,
+                "symbol": "lot7p_compare_patch_signature_",
+                "define": "COMPARE_STRING_LIMIT",
+                "target_source": "src/game/runtime_strings.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 115,
+                "symbol": "lot7p_patch_file_close_",
+                "define": "PATCH_FILE_CLOSE",
+                "target_source": "src/game/patch_file_close.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 133,
+                "symbol": "_lot7p_patch_version",
+                "define": "PATCH_FILE_VERSION",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 141,
+                "symbol": "lot7p_compare_patch_version_",
+                "define": "COMPARE_PATCH_VERSION",
+                "target_source": "src/game/compare_strings_words.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 152,
+                "symbol": "lot7p_patch_file_close_",
+                "define": "PATCH_FILE_CLOSE",
+                "target_source": "src/game/patch_file_close.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 183,
+                "symbol": "lot7p_patch_file_read_",
+                "define": "PATCH_FILE_READ",
+                "target_source": "src/game/patch_file_read.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 196,
+                "symbol": "lot7p_patch_file_close_",
+                "define": "PATCH_FILE_CLOSE",
+                "target_source": "src/game/patch_file_close.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 216,
+                "symbol": "lot7p_patch_file_close_",
+                "define": "PATCH_FILE_CLOSE",
+                "target_source": "src/game/patch_file_close.asm"
+            }
+        ]
+    },
     "src/game/patch_file_close.asm": {
         "source": "src/c/patch_file_close.c",
         "symbol": "lot7p_patch_file_close_",

@@ -930,6 +930,38 @@ def patch_io_targets(blob,version,name):
     require_no_intersecting_fixups(pages,layout.code_pages*4096+out['error'],2)
     return out
 
+
+def patch_validator_targets(blob,version,name):
+    out=patch_io_targets(blob,version,name)
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    layout,pages,data_at=parse(blob);data_start=data_at+layout.code_pages*4096
+    texts=runtime_error_text_targets(blob,manifest,version,name)
+    out['PATCH_FILE_ERROR']=out['error']
+    out['PATCH_FILE_SIGNATURE']=texts['UNKNOWN_MUSIC_DEVICE_NAME']+17
+    out['PATCH_FILE_VERSION']=texts['UNKNOWN_MUSIC_DEVICE_NAME']+29
+    for field,text in [('PATCH_FILE_SIGNATURE',b'GF1PATCH110\0'),('PATCH_FILE_VERSION',b'110\0')]:
+        target=out[field]
+        if not 0<=target<=65535 or blob[data_start+target:data_start+target+len(text)]!=text:raise ValueError('Wrong independent patch text')
+    images=[i for i in manifest['images'] if (i['version'],i['program'])==(version,name)]
+    if len(images)!=1:raise ValueError('Missing unique patch comparator image')
+    pieces=[p for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']=='src/game/runtime_strings.asm']
+    if len(pieces)!=1:raise ValueError('Missing unique complete prefix comparator block')
+    p=pieces[0];a=manifest['assemblies'][p['assembly']];at=p['offset']
+    if p['start']!=0 or p['size']!=204 or a['size']!=204 or not data_at<=at<=data_at+layout.code_size-204:raise ValueError('Prefix comparator block bounds differ')
+    if hashlib.sha256(blob[at:at+204]).hexdigest()!='17a232b4793e8217e92fe47625b9d45c90f79ebffb96e92ea1474faf78ab7b9d':raise ValueError('Complete runtime string block differs')
+    require_no_intersecting_fixups(pages,at-data_at,204)
+    out['COMPARE_STRING_LIMIT']=at-data_at+31
+    mapping=MAP_LOAD_LAYOUT[version,name]
+    for define,source,size in [('PATCH_FILE_OPEN','patch_file_open',44),('PATCH_FILE_CLOSE','patch_file_close',28),('PATCH_FILE_READ','patch_file_read',48),('COMPARE_PATCH_VERSION','compare_strings_words',161)]:
+        rows=[r for r in ENGINE_HELPER_LAYOUTS if r['source']==source]
+        if len(rows)!=1 or rows[0]['size']!=size:raise ValueError('Wrong complete validator callee')
+        r=rows[0];es=[e for e in r['editions'] if (e['version'],e['name'])==(version,name)]
+        if len(es)!=1 or es[0].get('size',size)!=size:raise ValueError('Wrong validator callee edition')
+        target=mapping[0]+mapping[3]-0x40c4+r['offset']+es[0].get('offset_delta',0)
+        if not 0<=target<=layout.code_size-size:raise ValueError('Validator callee outside CODE')
+        out[define]=target
+    return out
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -940,7 +972,22 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     fade_pointer = None
     fade_state = None
     runtime_error_text = None
+    validator_state=None
     for binding in fragment.bindings:
+        if row.get('source')=='validate_patch_file':
+            from omf_leaf import PATCH_VALIDATOR_BINDINGS
+            if fragment.bindings!=PATCH_VALIDATOR_BINDINGS:raise ValueError('Wrong validator binding roles')
+            if validator_state is None:validator_state=patch_validator_targets(blob,version,name)
+            target=validator_state[binding.define]
+            if binding.kind=='abs32':
+                if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):raise ValueError('Validator data differs from independent anchor')
+                width=4 if binding.define=='PATCH_FILE_ERROR' else 2
+                defines[binding.define]=target;fields.append(dict(symbol=binding.define,target=2,width=width,delta=None,sites=[binding.offset]));expected[binding.offset]=(2,target,width)
+                absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=2,target_offset=target,record_width=width))
+            else:
+                if defines.get(binding.define)!=target-start:raise ValueError('Wrong validator call destination')
+                relative_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,code_offset=target))
+            continue
         if row.get('source') in ('patch_file_open','patch_file_close'):
             role=row['source'].removeprefix('patch_file_');anchors=patch_io_targets(blob,version,name)
             if binding.kind=='abs32':

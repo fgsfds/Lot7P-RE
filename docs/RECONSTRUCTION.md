@@ -4556,3 +4556,56 @@ including probes, independent service/global tracing, review, verifier tests and
 all acceptance work. The slower rate is min(latest,140/1316)=0.106383 bytes/sec.
 Known ASM is the lower numerator; known ASM plus unclassified bytes is the upper.
 These are uncertain extrapolations for the entire remaining goal.
+
+
+The complete 232-byte validate_patch_file is now C. Two probes were needed:
+the first used a store/negate-memory sequence and a different signature-argument
+order. Empty EAX/EBX identities recover the original register negation then one
+volatile store and original argument preparation. The second probe matches all
+232 bytes, including separate cleanup epilogues and two-byte alignment. Unsigned
+negation avoids signed overflow for INT_MIN. The unreachable -1 check is retained.
+Every path with a nonnegative open result closes exactly once. No handwritten instructions are used.
+
+Independent review traced the caller's 192-byte buffer at ESP in a 0x110-byte
+frame, with filename at ESP+0xc0. Signature comparison is bounded to eight bytes;
+the reference version 110/NUL ends the word comparator within four bytes even
+if the input field has no NUL. A foreign read error can return stale concrete
+stack bits as before; this C caller reads no uninitialized C object. All callee
+prototypes, register clobbers and ECX preservation match their actual routines.
+
+The full 29-record/five-segment, 241-byte object is checked, including 145/96-byte
+LEDATA chunks, thirteen fixups, publics at 0/232 and all nine companion bytes.
+Only the complete original 232 bytes are placed. The full immutable runtime
+string block (204 bytes, no LE writes) establishes the prefix entry at +31.
+Complete shared-data/error-table anchors fix both full literals at fallback
++17/+29; prior independent BSS/service anchors fix the error slot. Four other
+callee entries are unique and bounded. Review checked all forty call targets
+and both text operands across the four pinned images. Six new tests cover every
+fixed object byte, malformed records/declarations, role resolution, CODE/text
+placement, bounds and intersecting LE writes. Their placement fixtures explicitly
+stub previously tested anchor helpers; actual-image checks cover those separately.
+
+All 394 fresh qualifications and 101 C/header/object snapshots pass. The minimal
+source-only C build matches all five pinned full hashes without originals,
+verifier or LE parser and uses the same seven profiles. The NASM-enabled suite
+runs 348 tests with one optional C integration skip, covered by the separate C
+build. The fresh listing audit verifies every placement. There are
+93 code-span and eight data registrations: 25,932 instruction plus 27,176 data
+bytes, 53,108 total (3.698164% of 1,436,064 file bytes). Campaigns use
+6,502 C instruction bytes each and prologues 6,464. Known remaining ASM is
+882,420 instruction bytes; 500,536 bytes remain unclassified as code/data/padding.
+Eight former unclassified alignment bytes are now verified C output.
+Remaining assembly including inline and launcher is bounded by
+97.145160% to 98.159399%; handwritten C inline instruction bytes remain zero.
+DOSBox Staging compiler jobs were windowless and serialized, with owned processes
+reaped before the next launch. Requested gameplay smoke was skipped.
+
+At 2026-12-02T02:33:17+01:00, whole-goal extrapolation is 23.4 to 150.5 continuous
+work days, versus 23.7 to 150.6 at 2026-12-02T02:08:31+01:00. The broad rate is
+(25,932-1,668) placed instruction bytes over elapsed seconds since 6698ad4 at
+2026-12-01T11:06:55+01:00, 0.436544 bytes/sec. The latest 928 placed bytes
+since dc87abf at 2026-12-02T02:08:32+01:00 give 0.624916 bytes/sec, including
+both probes, caller/primitive tracing, review, verifier tests and all acceptance.
+The slower rate is min(latest,140/1316)=0.106383 bytes/sec. Known ASM gives the
+lower numerator; known ASM plus unclassified bytes gives the upper. These remain
+uncertain extrapolations for the entire goal.

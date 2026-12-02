@@ -851,5 +851,24 @@ at 15, both mapper calls and its publisher LE field. The complete 232-byte patch
 header validator pins three fields, ten calls and every opcode. Its error word
 must also equal the independent note-record initializer base+618 in bounded,
 aligned BSS with no loader writes. Source LE record width 4 remains distinct
-from the two-byte memory store. The underlying service/validator stay assembly;
-neither earns C attribution from these wrapper checks.
+from the two-byte memory store. These checks alone earn no C attribution. The DOS service stays assembly;
+the validator is separately qualified as C below.
+
+## Complete patch-header validator
+
+The complete 232-byte validator preserves all cleanup paths and the otherwise
+unreachable -1 check. Unsigned negation preserves low error bits even for
+INT_MIN. Its actual caller provides 192 stack bytes. Signature comparison reads
+eight bytes; the version comparator reads only one 32-bit word against 110/NUL, so the
+input version field needs no terminator. Foreign read results remain concrete
+machine values without introducing an uninitialized C object read.
+
+Two empty register identities fix computation/store and argument ordering,
+emitting no instructions. The whole 29-record, 241-byte module is pinned before
+extracting 232 bytes; the nine-byte companion is unplaced. LEDATA contexts
+145/96, thirteen fixups and both public boundaries are exact. The independent
+full shared-data/error-table anchor fixes signature/version at fallback+17/+29,
+including their complete 12/4-byte contents. The immutable 204-byte runtime
+string block with no LE writes fixes the prefix comparator at entry+31. Existing
+BSS/service anchors and unique bounded callee entries fix every other target.
+All ten direct calls and three LE tuples must qualify in all four images.
