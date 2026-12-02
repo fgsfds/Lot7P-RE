@@ -406,3 +406,58 @@ Raw records, exact normalized comparison and hashes are retained in
 work/dma-module-research/EVIDENCE.JSON. The error-message switch is a separate
 candidate: its recursive C reproduces its full table/body/padding span under
 the established 386 profile and does not resolve these port-reader blockers.
+
+## Cents pitch scaling
+
+The complete 167-byte pitch_scale remains assembly. Pinned Apogee PITCH_GetScale
+in icculus/duke3d f5145b2a745853fede7635d1a1704e69578809ea and the corresponding
+Rise of the Triad source identify the 12x25 table and cent normalization. The
+diagnostic adaptation retains notices and uses a wrapped unsigned subtraction
+before the pinned signed conversion/division, plus explicit shift masks.
+For every signed int, the normalized remainder is 0..1199, row 0..11 and column
+0..24. INT_MIN produces remainder 352, wrapped difference 2,147,483,296 and an upward
+shift by one. The octave magnitude stays below 1.8 million, so negation is safe.
+Independent review accepts this full-int model and the initializer's EAX-only
+clobber; no bound on external caller pitches is assumed.
+
+Two unchanged-source probes use Watcom 9.5b with -mf -s -ot -or, targeting 386
+then 486. They emit 167/179 total CODE bytes, with the unplaced three-byte
+companion at 164/176. Discounting relocated operands and the changed early jump
+displacement, the first meaningful mismatch is +75: the original moves the note
+quotient to EDI; the candidate loads 100 into EDI and keeps the note in ESI.
+It uses IMUL by 100 instead of the original LEA for note*25 and scaling by four,
+and retains both AND 31 shift masks. Table/scale allocation and subtraction scheduling differ.
+Neither object qualifies. Further probes need compiler/liveness evidence that
+addresses both index scheduling and defined masked shifts. Do not remove the
+masks without independently established runtime bounds or compiler semantics.
+
+## Pitch table initializer loops
+
+The complete 128-byte build_pitch_table remains assembly. Apogee's preserved
+PITCH_Init supplies the nested 12x25 computation, which remains active in Lot7P.
+The candidate reads exact external double constants, uses compiler-native pow
+and unsigned conversion, fills 300 entries and then publishes readiness. The
+complete DATA parents fix the zero ready word at DMA_ERROR+4 and all three
+constants; the 1200-byte aligned table fits BSS in every edition. The exponent
+factor is 4e1be8b4814e6b3f, one ULP below normally rounded 1/300; the other doubles
+are 2 and 65536. Positive finite results remain safely inside unsigned-long range.
+Review accepts this conversion domain; exact stored values still require the
+original compiled x87 sequence and control-word behavior.
+
+Three probes emit 111/127/147 total CODE bytes and place the three-byte companion
+at 108/124/144. Baseline -3r -mf -s -ot -or first differs at +4 by omitting PUSH EDI
+and uses scalar inner counting. Adding -ol recovers byte-end induction, but
+keeps the end in EDI and note base in ESI, adds loop alignment and changes the
+store/increment order. The final -4r -mf -s -ot -or -ol probe recovers the original
+explicit load/increment/store sequence while retaining the ESI/EDI exchange and
+six extra outer-loop alignment bytes. The two -ol settings are research-only;
+no production profile was added. This initializer's three-variant budget is
+exhausted. More work needs evidence for the original allocation/alignment policy.
+
+work/pitch-scale-research/EVIDENCE.JSON records all five probes, full source and
+object hashes, commands/flags, eight complete reference-span comparisons and LE
+tuples, independent DATA anchors, table bounds and exact double bits in all four
+pinned images. Full historical sources retain their notices in that ignored
+directory. Compiler jobs were serialized windowless DOSBox Staging processes,
+each reaped before the next launch. No production C, builder, registration or
+coverage changed. Gameplay smoke remained skipped.
