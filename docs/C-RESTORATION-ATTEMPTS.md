@@ -336,3 +336,53 @@ work/voice-runtime-init-research/ and work/voice-runtime-init-probe{1,2,3,4,5}/.
 EVIDENCE.JSON covers all five probes; BOUND-REVIEW.JSON records distinct count
 addresses, full driver-path span hashes, sole walker call and callback entry in
 all four images. No production builder, C registration or attribution changed.
+
+## Apogee DMA port routines: allocation and module context
+
+The pinned icculus/duke3d source at
+f5145b2a745853fede7635d1a1704e69578809ea, source/audiolib/dma.c and dma.h,
+supplies a close primary-source comparison. Its channel validator has already
+qualified separately. Lot7P's table and five routines occupy one contiguous
+803-byte region, in the same order: table 256, error messages 76, validator 56,
+transfer setup 216, current address 92, remaining count 107. Lot7P omits
+DMA_EndTransfer and uses fixed auto-initialized read mode (0x58 | channel).
+This correspondence supports shared-source research, not automatic acceptance.
+
+Native compiler inp/outp intrinsics emit IN/OUT without handwritten instruction
+bytes. The exact recovered Watcom 9.5b CONIO.H confirms unsigned arguments and
+results and activation through __INLINE_FUNCTIONS__. Correcting the initial
+int declarations to those primary declarations leaves the individual address
+and count candidates byte-identical to their earlier mismatching versions.
+
+Under watcom-9.5b-386 (-3r -mf -s -ot -or), the address reader emits a 92-byte
+entry/alignment span plus a three-byte companion. At +4 it keeps the channel in
+EBX rather than ECX; its accumulator consequently uses ECX rather than EBX.
+Two targeted empty-identity/clobber hypotheses do not recover the original.
+The count reader emits a 104-byte entry plus a three-byte companion, rather
+than the original complete 107-byte routine. At +4 it omits the original EDI
+save; channel, accumulator and width allocation also differ. One constrained
+register variant does not resolve this. Neither equal aggregate object size
+nor compiler-native port instructions qualify a replacement.
+
+One separately budgeted full-module probe tests whether original source context
+explains these differences. It preserves the primary source declarations,
+removes EndTransfer, fixes setup mode, and uses the recovered native I/O header.
+Its initial header-staging rejection occurs before compilation; amalgamating
+the same declarations into the ignored candidate allows the single experiment
+to run. The module emits 795 CODE bytes, including the unplaced three-byte
+companion: table 256, error routine/table 76, validator 56, setup 208, address
+92 and count 104. Setup first differs at +3 by omitting the EBP save; the
+address and count allocation blockers remain. The strict extractor rejects
+this unsupported full-module object. No production attribution changes.
+
+Individual register-permutation and this module-context budgets are exhausted.
+Further experiments need a preserved-source variant or concrete compiler
+liveness evidence, especially setup's retained width register and the readers'
+register allocation. Original signed setup length arithmetic in the diagnostic
+also needs defined wrapping or independently proved bounds before acceptance.
+Commands, source/header provenance, raw OMF/publics and compiler outputs remain
+under work/dma-{current,count,module,port-header}-research/ and their associated
+probe directories. The module public offsets are 0x110, 0x14c, 0x184, 0x254,
+0x2b0 and companion 0x318; its code segment is 795 bytes. All compiler and
+header-recovery jobs used serialized windowless DOSBox Staging and completed
+before the next launch. No gameplay smoke test was run.
