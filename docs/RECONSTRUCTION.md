@@ -4711,3 +4711,62 @@ work days, versus 23.5 to 150.4 at 2026-12-02T02:50:40+01:00. The broad rate is
 ABI/entry tracing, review and all gates. Conservative rate is
 min(latest,140/1316)=0.106383 bytes/sec. Known ASM is the lower numerator and
 known ASM plus unclassified bytes the upper. These remain uncertain estimates.
+
+
+Four complete voice callback installers are now C: the three 56-byte pair
+entries 355dc/35614/3564c and the 68-byte selector 35684. The pairs try indices
+1/2, 3/4 and 5/6 of the compatible eleven-word volatile array, retrying only
+after the first failure. Only two failures return eight; any success returns
+zero. The selector passes all callback bits to indices 7/8 for types 1/2,
+returns zero/eight for the selected call and thirteen for any other type.
+Its separate return epilogues remain exact.
+
+Three pair probes were needed. Straight short-circuit C had different argument
+ordering and branch layout. Explicit result/goto flow and an empty EDX identity
+recover the initial move ordering, but the exact EAX-only callee contract lets
+the compiler omit the original second EDX load. A conservative EAX/EDX clobber
+contract restores that reload and all 56 bytes. This contract is ABI-safe even
+though the actual primary setter leaves EDX unchanged. All three primary-setter
+declarations use that same contract; alternate-setter declarations retain their
+compatible EAX-only contract. The selector's first probe matches all 68 bytes.
+No handwritten instructions are present.
+
+Each exact full 27-record/five-segment object has 65 or 77 CODE bytes, two DATA
+FLAT fixups with canonical array addends 4/8, 12/16, 20/24 or 28/32, and two
+calls to the proper setter. Public boundaries are 0/56 or 0/68, followed by
+nine unplaced companion bytes. Complete object bytes, record membership and
+canonical declarations are pinned. The accepted independent DATA-block anchor
+fixes all slots. Both identical 40-byte setter bodies must match their distinct
+primary/alternate named entries and unique unsliced manifest placements, with
+no intersecting loader writes. The old three single wrappers still require
+the alternate entry. Review independently checked all sixteen original spans,
+slot operands and call roles. A wrong second slot addend fails exact OMF;
+substituting the identical other setter fails canonical target or pinned bytes.
+
+Fresh acceptance passes all 426 qualifications and 109 C/header/object
+snapshots. The isolated source-only C build matches all five pinned full
+SHA-256s without originals, verifier or LE parser and uses the same seven
+profiles. The NASM-enabled suite runs 366 tests with one optional C integration
+skip, covered separately by the C build. Six new tests cover every fixed object
+byte, record membership, declarations/addends, physical binding, slot and setter
+roles, primary entry identity, complete bytes, bounds and all overlapping
+four-byte loader writes. Slot-role fixtures stub accepted anchor helpers; actual
+four-edition checks cover their full contexts. Compiler jobs are windowless,
+serialized DOSBox Staging processes reaped before the next launch. Gameplay
+smoke is skipped as requested.
+
+There are 101 code-span and eight data registrations. Campaigns use 6,926 C
+instruction bytes each and prologues 6,888. Total verified C is 27,628 instruction
+plus 27,176 data bytes, 54,804 (3.816264% of 1,436,064 file bytes).
+Known ASM is 880,732 instruction bytes and 500,528 bytes remain unclassified.
+The fresh listing audit bounds remaining ASM including inline and launcher at
+96.958475% to 98.039021%. Handwritten C inline instruction bytes remain zero.
+
+At 2026-12-02T03:11:25+01:00, whole-goal extrapolation is 22.7 to 150.3 continuous
+work days, versus 23.3 to 150.4 at 2026-12-02T03:00:33+01:00. The broad rate is
+(27,628-1,668) placed bytes over elapsed time since 6698ad4 at
+2026-12-01T11:06:55+01:00, 0.448592 bytes/sec. The latest 944 bytes since 8993211
+at 2026-12-02T03:00:34+01:00 give 1.450077 bytes/sec, including all probes,
+ABI review, tests and gates. Conservative rate is min(latest,140/1316),
+0.106383 bytes/sec. Known ASM is the lower numerator and known ASM plus
+unclassified bytes the upper. These remain uncertain whole-goal estimates.

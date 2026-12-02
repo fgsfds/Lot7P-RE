@@ -900,3 +900,19 @@ anchor for each slot. Independently qualify the full 40-byte alternate setter
 and its unique unsliced manifest placement, not just an identical body at the
 primary setter entry. Every original wrapper call and LE tuple must match in
 all four images. The setter remains assembly and earns no C attribution.
+
+## Complete paired callback installers and selector
+
+The three 56-byte pair installers try callback indices 1/2, 3/4 and 5/6 through
+the primary setter. They try the second slot only after failure and return eight
+only when both attempts fail. The 68-byte selector uses indices 7/8 through the
+alternate setter for types 1/2, returning thirteen for other types. Pin each
+complete 27-record object (65/77 CODE bytes), both absolute fields and calls,
+array addends 4..32, both public boundaries and nine-byte unplaced companion.
+The pair source uses explicit cleanup flow and an empty EDX identity; its
+conservative EAX/EDX clobber contract preserves the original reload even though
+the actual primary setter preserves EDX. All declarations of each helper agree.
+Qualify both complete setter bodies and their distinct named entries against
+unique unsliced manifest placements. Reuse the independent full DATA anchor
+for slot identity. All sixteen original complete spans, calls and LE tuples
+must pass, followed by the fresh five-image isolated build and instruction audit.

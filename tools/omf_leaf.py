@@ -124,6 +124,13 @@ class Mixed32Binding:
 
 def mixed32_bindings(records):
     required={'kind','offset','symbol','define','target_source'}
+    installer_form=(isinstance(records,list) and len(records)==4 and
+        all(isinstance(item,dict) and set(item)==required|{'symbol_addend'} and
+            type(item['offset']) is int and type(item['symbol_addend']) is int for item in records))
+    if installer_form:
+        bindings=tuple(Mixed32Binding(**item) for item in records)
+        if bindings not in VOICE_INSTALLER_BINDINGS.values():raise ValueError('Wrong voice installer declarations')
+        return bindings
     callback_form=(isinstance(records,list) and len(records)==2 and
         all(isinstance(item,dict) and set(item)==required|{'symbol_addend'} and
             type(item['offset']) is int and type(item['symbol_addend']) is int for item in records))
@@ -657,6 +664,34 @@ PATCH_VALIDATOR_BINDINGS=(
 
 
 
+
+VOICE_INSTALLER_TEMPLATES={
+    '355dc':bytes.fromhex('5589e5535289c389c2b800000000e80000000085c07417b80000000089dae80000000085c07407b808000000eb0231c08d65f85a5b5dc390'),
+    '35614':bytes.fromhex('5589e5535289c389c2b800000000e80000000085c07417b80000000089dae80000000085c07407b808000000eb0231c08d65f85a5b5dc390'),
+    '3564c':bytes.fromhex('5589e5535289c389c2b800000000e80000000085c07417b80000000089dae80000000085c07407b808000000eb0231c08d65f85a5b5dc390'),
+    '35684':bytes.fromhex('5589e583f8017517b800000000e80000000085c0742ab80800000089ec5dc383f8027517b800000000e80000000085c0740eb80800000089ec5dc3b80d00000089ec5dc3'),
+}
+VOICE_INSTALLER_BINDINGS={
+    '355dc':(Mixed32Binding(**{'kind': 'abs32', 'offset': 10, 'symbol': '_lot7p_voice_callback_words', 'define': 'VOICE_CALLBACK_SLOT_0', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm', 'symbol_addend': 4}),Mixed32Binding(**{'kind': 'rel32', 'offset': 15, 'symbol': 'lot7p_set_voice_callback_', 'define': 'SET_VOICE_CALLBACK', 'target_source': 'src/game/set_voice_callback.asm', 'symbol_addend': 0}),Mixed32Binding(**{'kind': 'abs32', 'offset': 24, 'symbol': '_lot7p_voice_callback_words', 'define': 'VOICE_CALLBACK_SLOT_1', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm', 'symbol_addend': 8}),Mixed32Binding(**{'kind': 'rel32', 'offset': 31, 'symbol': 'lot7p_set_voice_callback_', 'define': 'SET_VOICE_CALLBACK', 'target_source': 'src/game/set_voice_callback.asm', 'symbol_addend': 0})),
+    '35614':(Mixed32Binding(**{'kind': 'abs32', 'offset': 10, 'symbol': '_lot7p_voice_callback_words', 'define': 'VOICE_CALLBACK_SLOT_2', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm', 'symbol_addend': 12}),Mixed32Binding(**{'kind': 'rel32', 'offset': 15, 'symbol': 'lot7p_set_voice_callback_', 'define': 'SET_VOICE_CALLBACK', 'target_source': 'src/game/set_voice_callback.asm', 'symbol_addend': 0}),Mixed32Binding(**{'kind': 'abs32', 'offset': 24, 'symbol': '_lot7p_voice_callback_words', 'define': 'VOICE_CALLBACK_SLOT_3', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm', 'symbol_addend': 16}),Mixed32Binding(**{'kind': 'rel32', 'offset': 31, 'symbol': 'lot7p_set_voice_callback_', 'define': 'SET_VOICE_CALLBACK', 'target_source': 'src/game/set_voice_callback.asm', 'symbol_addend': 0})),
+    '3564c':(Mixed32Binding(**{'kind': 'abs32', 'offset': 10, 'symbol': '_lot7p_voice_callback_words', 'define': 'STATE_3310', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm', 'symbol_addend': 20}),Mixed32Binding(**{'kind': 'rel32', 'offset': 15, 'symbol': 'lot7p_set_voice_callback_', 'define': 'SET_VOICE_CALLBACK', 'target_source': 'src/game/set_voice_callback.asm', 'symbol_addend': 0}),Mixed32Binding(**{'kind': 'abs32', 'offset': 24, 'symbol': '_lot7p_voice_callback_words', 'define': 'STATE_3314', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm', 'symbol_addend': 24}),Mixed32Binding(**{'kind': 'rel32', 'offset': 31, 'symbol': 'lot7p_set_voice_callback_', 'define': 'SET_VOICE_CALLBACK', 'target_source': 'src/game/set_voice_callback.asm', 'symbol_addend': 0})),
+    '35684':(Mixed32Binding(**{'kind': 'abs32', 'offset': 9, 'symbol': '_lot7p_voice_callback_words', 'define': 'STATE_3318', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm', 'symbol_addend': 28}),Mixed32Binding(**{'kind': 'rel32', 'offset': 14, 'symbol': 'lot7p_set_voice_callback_alternate_', 'define': 'SET_VOICE_CALLBACK_ALTERNATE', 'target_source': 'src/game/set_voice_callback_alternate.asm', 'symbol_addend': 0}),Mixed32Binding(**{'kind': 'abs32', 'offset': 37, 'symbol': '_lot7p_voice_callback_words', 'define': 'STATE_331C', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm', 'symbol_addend': 32}),Mixed32Binding(**{'kind': 'rel32', 'offset': 42, 'symbol': 'lot7p_set_voice_callback_alternate_', 'define': 'SET_VOICE_CALLBACK_ALTERNATE', 'target_source': 'src/game/set_voice_callback_alternate.asm', 'symbol_addend': 0})),
+}
+
+def voice_installer_record_shape(role):
+    bindings=VOICE_INSTALLER_BINDINGS[role];code=VOICE_INSTALLER_TEMPLATES[role]
+    shape=fade_record_shape('lot7p_voice_support_'+role+'_',bindings[0].symbol)
+    shape[8]=(0x99,b'i'+(len(code)+9).to_bytes(4,'little')+bytes.fromhex('070201'))
+    symbols=list(dict.fromkeys(b.symbol for b in bindings))
+    shape[20]=(0x8c,b''.join(bytes([len(x)])+x.encode('ascii')+b'\0' for x in symbols))
+    raw=bytearray(code)
+    for b in bindings:raw[b.offset:b.offset+4]=b.symbol_addend.to_bytes(4,'little')
+    shape[21]=(0xa1,b'\1'+bytes(4)+raw+VOICE_PAIR_END_CODE)
+    shape[22]=(0x9d,b''.join(bytes([0xe4 if b.kind=='abs32' else 0xa4,b.offset,0x16,2,symbols.index(b.symbol)+1]) for b in bindings))
+    name=('lot7p_voice_selector_end_' if role=='35684' else 'lot7p_voice_pair_installer_end_').encode('ascii')
+    shape[23]=(0x91,shape[23][1]+bytes([len(name)])+name+len(code).to_bytes(4,'little')+b'\0')
+    return shape
+
 VOICE_CALLBACK_WRAPPER_TEMPLATE=bytes.fromhex('5589e55289c2b800000000e80000000085c07405b8080000008d65fc5a5dc390')
 VOICE_CALLBACK_WRAPPER_BINDINGS={
     '356c8':(Mixed32Binding('abs32',7,'_lot7p_voice_callback_words','STATE_3324','src/game/runtime_voice_music_fpu_data.asm',40),Mixed32Binding('rel32',12,'lot7p_set_voice_callback_alternate_','SET_VOICE_CALLBACK_ALTERNATE','src/game/set_voice_callback_alternate.asm',0)),
@@ -996,6 +1031,11 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    for role,canonical in VOICE_INSTALLER_BINDINGS.items():
+        if bindings==canonical:
+            if symbol!='lot7p_voice_support_'+role+'_':raise ValueError('Wrong voice installer public')
+            check_legacy_flat_records(blob,voice_installer_record_shape(role))
+            return Mixed32Fragment(VOICE_INSTALLER_TEMPLATES[role],bindings)
     for role,canonical in VOICE_CALLBACK_WRAPPER_BINDINGS.items():
         if bindings==canonical:
             if symbol!='lot7p_voice_support_'+role+'_':raise ValueError('Wrong callback wrapper public')
