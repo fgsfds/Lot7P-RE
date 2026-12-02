@@ -218,3 +218,21 @@ also fails: it emits an 80-byte entry/alignment plus a 34-byte companion, uses
 stack homes, and saves extra registers from byte +4. Disabling all optimization
 does not preserve both the original allocation and return layout. Those flags
 remain experimental and are not a production profile.
+
+## Voice address packer
+
+The complete 92-byte voice_support_35a9c remains assembly. Three clean probes
+under pinned watcom-9.5b-386-frame emit entry/alignment spans of 84, 88 and 92
+bytes, respectively, each followed by a nine-byte unplaced companion. Full-width
+parameters and unsigned-short locals introduce a stack slot at byte four and
+MOVZX where the original uses full-register masks. Narrow parameters also move
+the mode byte to a stack home and change parameter allocation. Explicit ECX/EDX
+identities with staged full-width masks recover the partial CH/DH masks but
+retain the extra stack slot and different zero-extension/scheduling. Equal
+entry size in the third probe does not qualify its different bytes.
+
+Evidence: work/voice-address-pack-research/candidate{1,2,3}.c and
+work/voice-address-pack-probe{1,2,3}/. Stop source permutations. The next probe
+requires compiler or preserved-source evidence for the original full-register
+mask/zero-extension choices and mode-byte lifetime. No packer bytes are counted
+as C; the separately accepted address-halving helper is unchanged.

@@ -331,6 +331,11 @@ def extract_data_leaf(blob, symbol, *, expected_size=None):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
+    if len(bindings)==1 and bindings[0].offset==25:
+        if symbol!=RADIX_DIGIT_PUBLIC or bindings!=(RADIX_DIGIT_BINDING,):
+            raise ValueError('Radix digit leaf requires its canonical lowercase call')
+        check_legacy_flat_records(blob,radix_digit_record_shape())
+        return Rel32Fragment(RADIX_DIGIT_TEMPLATE,bindings)
     if len(bindings) != 1 or bindings[0].offset not in (1, 2, 4, 8, 13, 15, 17, 19, 24, 34):
         raise ValueError("Only one observed relative operand is qualified")
     data = _read_leaf(blob, symbol, bindings, target_relative=bindings[0].offset in (8, 13, 15, 17, 19, 24, 34))
@@ -583,6 +588,41 @@ def runtime_error_string_record_shape(symbol, bindings):
 
 
 NOTE_FIELD_TEMPLATE=bytes.fromhex('5589e55389c38d04d50000000001d0891c45000000008d65fc5b5dc3')
+
+RADIX_DIGIT_PUBLIC='lot7p_runtime_platform_37530_'
+RADIX_DIGIT_BINDING=Rel32Binding(25,'lot7p_ascii_lowercase_','FUNCTION_2DCC0','src/game/shared_library_2dcc0.asm')
+RADIX_DIGIT_TEMPLATE=bytes.fromhex('5288c23c30720d3c39770931c088d083e830eb3a31c088d0e80000000088c23c6172093c6977050fb6c0eb0e80fa6a720e80fa72770931c088d083e857eb0f80fa73720580fa7a76edb8250000005ac3')
+
+
+def radix_digit_record_shape():
+    """The complete observed 9.01 small-model module and TARGET-frame call."""
+    def named(value):
+        raw=value.encode('ascii')
+        return bytes([len(raw)])+raw
+    return [
+        (0x80,bytes.fromhex('064c4541462e43')),
+        (0x88,bytes.fromhex('80a1')),
+        (0x88,bytes.fromhex('809b33734f63')),
+        (0x88,bytes.fromhex('80fe44010243')),
+        (0x96,bytes.fromhex('0004434f4445044441544103425353064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('2950000000060201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000070301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000a0401')),
+        (0x9a,bytes.fromhex('05ff02ff03ff04ff05')),
+        (0x8c,named(RADIX_DIGIT_BINDING.symbol)+b'\0'),
+        (0xa1,bytes.fromhex('800100000000')+RADIX_DIGIT_TEMPLATE),
+        (0x9d,bytes.fromhex('a4195601')),
+        (0x91,b'\0\1'+named(RADIX_DIGIT_PUBLIC)+bytes(5)),
+        (0x88,bytes.fromhex('809f6d6174683372')),
+        (0x8a,b'\0')]
 
 VOICE_ADDRESS_HALF_PUBLIC='lot7p_voice_support_35a80_'
 VOICE_ADDRESS_HALF_END_PUBLIC='lot7p_voice_address_half_end_'

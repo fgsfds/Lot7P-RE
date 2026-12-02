@@ -750,3 +750,20 @@ complete first 28 bytes. Only the four original routine placements are credited;
 the 9-byte generated companion is never placed or attributed. Other publics and
 the writable-data extractor do not accept this module. All four original spans
 and absence of intersecting LE writes are qualified before source-only hashes.
+
+## Complete radix-digit helper
+
+The 80-byte runtime_platform_37530 helper maps byte digits and case-folded letters
+to 0..35 and returns the original sentinel 37 for other bytes. It calls the
+separately restored 14-byte ASCII lowercase routine, preserving EDX. The source
+follows the historical radix_value structure in Open Watcom strtol.c. Its
+copyright/license notice, complete license text, pinned source reference and
+adaptation record are retained in [LICENSES](../LICENSES/README.md).
+
+The canonical public and lowercase binding select one exact 23-record/five-
+segment Watcom 9.01 module. Its only TARGET-frame relative call is at byte 25,
+with a zero compiler addend. All 80 instruction bytes, public offset/type,
+segment/group declarations, comments, LEDATA context and absence of additional
+work are pinned before binding. Generic relative forms are unchanged. Reference
+qualification checks the complete original span, direct destination and absence
+of every intersecting LE write in each edition before fresh source-only hashes.

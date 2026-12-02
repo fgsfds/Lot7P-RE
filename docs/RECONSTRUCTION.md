@@ -4270,3 +4270,59 @@ The conservative rate is the smaller of that and 140/1,316 seconds, 0.106383
 bytes/sec. Known ASM at the broad rate gives the lower estimate; known ASM plus
 unclassified bytes at the conservative rate gives the upper. These are uncertain
 extrapolations for the entire goal, rather than a completion claim.
+
+
+The complete 80-byte runtime_platform_37530 radix-digit helper is now C. Three
+local source probes emitted 74, 82 and 81 bytes. Combining letter ranges merged
+the original conversion branches; a digit-return clobber introduced an extra
+DH copy; a DL identity retained an extra AH copy and different zero extension.
+No such object was accepted. New primary-source evidence then established the
+historical single-parameter reassignment structure: Open Watcom strtol.c at
+6b9cb4438959d845a2b4dd4bf19f7908ecd608e9 contains radix_value with the same three
+letter ranges and invalid result 37. One separately bounded source-guided probe
+using that structure matches all 80 bytes after binding the lowercase call.
+It uses the existing Watcom 9.01 profile and requires no empty register identity.
+
+The historical Sybase copyright/license notice is retained in src/c/radix_value.c.
+LICENSES/README.md records the pinned source, dated adaptations and scope, and
+LICENSES/Sybase-Open-Watcom-1.0.txt supplies the full matching license version from
+upstream revision b97dd4e41d5565caf7a114202961235caa070836. The old source revision
+contains no root license file, so source and license retrieval revisions are
+recorded separately. The full licensed research source is also kept in scratch.
+
+Independent review accepted all 256 byte inputs: digits 0..9, case-folded letters
+10..35, or sentinel 37. The lowercase declaration matches the separately restored
+int function and its EAX-only clobber; the wrapper restores EDX. The known caller
+zero-extends a source byte. The exact 23-record/five-segment OMF contract pins
+all bytes, public identity, zero entry/type, groups, attributes, external and
+TARGET-frame A4195601 call at byte25. Wrong frame, compiler addend, target source,
+public, definition, record order or extra work fails. Four new tests mutate
+every fixed record byte and reject malformed records and binding declarations.
+
+The voice address packer remains assembly after three clean failed probes. Its
+current blocker note records the stack-slot, mask/zero-extension and mode-lifetime
+mismatches; no packer attribution is claimed. All 366 fresh qualifications and
+94 C/header/object snapshots pass. A minimal fresh source-only C build matches
+all five pinned full hashes without originals, verifier or LE parser. The same
+seven profiles are used. The NASM-enabled suite runs 319 tests with one optional
+C integration skip, covered by the separate C build. The 2,658-invocation listing
+audit verifies every placement and complete image. There are now 86 complete C
+routine registrations and eight data fragments: 23,080 instruction bytes plus
+27,176 data bytes, 50,256 total (3.499565% of 1,436,064 file bytes).
+Campaigns have 5,789 C instruction bytes each and prologues 5,751. Remaining known
+ASM is 885,264 instruction bytes; 500,544 bytes remain unclassified. Remaining
+assembly including inline and launcher is bounded by
+97.459112% to 98.361829%; handwritten C inline instruction bytes remain zero.
+Windowless DOSBox Staging compiles were serialized and every owned process was
+reaped before another launch. Requested gameplay smoke tests were skipped.
+
+At 2026-12-02T01:05:09+01:00, whole-goal extrapolation is 24.1 to 150.8 continuous
+work days, versus 24.0 to 150.8 at 2026-12-02T00:51:11+01:00. The broad rate is
+(23,080 - 1,668) placed instruction bytes over actual elapsed seconds since
+6698ad4 at 2026-12-01T11:06:55+01:00, 0.425737 bytes/sec. The latest 320
+placed bytes since 9505387 at 2026-12-02T00:51:12+01:00 give 0.382318
+bytes/sec, including failed packer/digit probes, primary-source investigation,
+review, license packaging, tests and acceptance. The conservative rate is the
+smaller of that and 140/1,316 seconds, 0.106383 bytes/sec. Known ASM at the broad
+rate gives the lower estimate; known ASM plus unclassified bytes at the slower
+rate gives the upper. These are uncertain whole-goal extrapolations.
