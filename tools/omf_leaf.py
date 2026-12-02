@@ -124,6 +124,14 @@ class Mixed32Binding:
 
 def mixed32_bindings(records):
     required={'kind','offset','symbol','define','target_source'}
+    voice_form=(isinstance(records,list) and len(records)==13 and
+        all(isinstance(item,dict) and set(item)==required|{'symbol_addend'} and
+            type(item['offset']) is int and type(item['symbol_addend']) is int
+            for item in records))
+    if voice_form:
+        bindings=tuple(Mixed32Binding(**item) for item in records)
+        if bindings!=VOICE_INIT_BINDINGS:raise ValueError('Wrong voice initializer declarations')
+        return bindings
     addend_form=(isinstance(records,list) and len(records)==1 and isinstance(records[0],dict)
         and set(records[0])==required|{'symbol_addend'} and records[0]['kind']=='abs32'
         and type(records[0]['offset']) is int and records[0]['offset']==18
@@ -640,6 +648,38 @@ PATCH_VALIDATOR_BINDINGS=(
     Mixed32Binding('rel32',216,'lot7p_patch_file_close_','PATCH_FILE_CLOSE','src/game/patch_file_close.asm'),
 )
 
+
+VOICE_INIT_PUBLIC='lot7p_initialize_voice_callbacks_'
+VOICE_INIT_TEMPLATE=bytes.fromhex('5589e55231d28915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008d65fc5a5dc38bc0')
+VOICE_INIT_BINDINGS=(
+    Mixed32Binding('abs32',8,'_lot7p_voice_callback_words','STATE_32FC','src/game/runtime_voice_music_fpu_data.asm',0),
+    Mixed32Binding('abs32',14,'_lot7p_voice_callback_words','STATE_3300','src/game/runtime_voice_music_fpu_data.asm',4),
+    Mixed32Binding('abs32',20,'_lot7p_voice_callback_words','STATE_3304','src/game/runtime_voice_music_fpu_data.asm',8),
+    Mixed32Binding('abs32',26,'_lot7p_voice_callback_words','STATE_3308','src/game/runtime_voice_music_fpu_data.asm',12),
+    Mixed32Binding('abs32',32,'_lot7p_voice_callback_words','STATE_330C','src/game/runtime_voice_music_fpu_data.asm',16),
+    Mixed32Binding('abs32',38,'_lot7p_voice_callback_words','STATE_3310','src/game/runtime_voice_music_fpu_data.asm',20),
+    Mixed32Binding('abs32',44,'_lot7p_voice_callback_words','STATE_3314','src/game/runtime_voice_music_fpu_data.asm',24),
+    Mixed32Binding('abs32',50,'_lot7p_voice_callback_words','STATE_3318','src/game/runtime_voice_music_fpu_data.asm',28),
+    Mixed32Binding('abs32',56,'_lot7p_voice_callback_words','STATE_331C','src/game/runtime_voice_music_fpu_data.asm',32),
+    Mixed32Binding('abs32',62,'_lot7p_voice_callback_words','STATE_3320','src/game/runtime_voice_music_fpu_data.asm',36),
+    Mixed32Binding('abs32',68,'_lot7p_voice_callback_words','STATE_3324','src/game/runtime_voice_music_fpu_data.asm',40),
+    Mixed32Binding('abs32',74,'_lot7p_voice_io_state','STATE_F5DBC','src/game/music_operation_316d0.asm',0),
+    Mixed32Binding('abs32',80,'_lot7p_voice_interrupt_depth','STATE_32F8','src/game/runtime_voice_music_fpu_data.asm',0),
+)
+
+def voice_init_record_shape():
+    shape=fade_record_shape(VOICE_INIT_PUBLIC,VOICE_INIT_BINDINGS[0].symbol)
+    symbols=list(dict.fromkeys(b.symbol for b in VOICE_INIT_BINDINGS))
+    shape[8]=(0x99,bytes.fromhex('6965000000070201'))
+    shape[20]=(0x8c,b''.join(bytes([len(x)])+x.encode('ascii')+b'\0' for x in symbols))
+    raw=bytearray(VOICE_INIT_TEMPLATE)
+    for b in VOICE_INIT_BINDINGS:raw[b.offset:b.offset+4]=b.symbol_addend.to_bytes(4,'little')
+    shape[21]=(0xa1,b'\1'+bytes(4)+raw+VOICE_PAIR_END_CODE)
+    shape[22]=(0x9d,b''.join(bytes([0xe4,b.offset,0x16,2,symbols.index(b.symbol)+1]) for b in VOICE_INIT_BINDINGS))
+    name=b'lot7p_voice_init_end_'
+    shape[23]=(0x91,shape[23][1]+bytes([len(name)])+name+(92).to_bytes(4,'little')+b'\0')
+    return shape
+
 def patch_validator_record_shape():
     shape=fade_record_shape(PATCH_VALIDATOR_PUBLIC,PATCH_VALIDATOR_BINDINGS[0].symbol)
     symbols=list(dict.fromkeys(b.symbol for b in PATCH_VALIDATOR_BINDINGS))
@@ -927,6 +967,10 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if bindings==VOICE_INIT_BINDINGS:
+        if symbol!=VOICE_INIT_PUBLIC:raise ValueError('Wrong voice initializer public')
+        check_legacy_flat_records(blob,voice_init_record_shape())
+        return Mixed32Fragment(VOICE_INIT_TEMPLATE,bindings)
     if bindings==PATCH_VALIDATOR_BINDINGS:
         if symbol!=PATCH_VALIDATOR_PUBLIC:raise ValueError("Wrong validator public")
         check_legacy_flat_records(blob,patch_validator_record_shape())

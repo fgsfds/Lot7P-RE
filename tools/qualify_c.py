@@ -962,6 +962,54 @@ def patch_validator_targets(blob,version,name):
         out[define]=target
     return out
 
+
+VOICE_INIT_DATA_ANCHORS = {('retail-1.00', 'LAART000.DAT'): (12964,
+                                   1336,
+                                   '0924424dcd85409a806be62cc1e2219c700a7fa29c709e586fb1c8794de6d8e4'),
+ ('retail-1.00', 'LTART000.DAT'): (12864,
+                                   1324,
+                                   '060e01bf8a139d81228d8ea7edd41713779cf1ae1cc4db2910854840d30908eb'),
+ ('patched-1994-11-04', 'LAART000.DAT'): (21332,
+                                          1336,
+                                          '6c2e43d9546a0b5cc8e412688305b216abb2b0d838b924d781449caff675e18d'),
+ ('patched-1994-11-04', 'LTART000.DAT'): (21564,
+                                          1324,
+                                          '4d819cc3857ddc1ff68bdd58ddccf8bdeb8aac97a87ec9bfc76fe30794cfc428')}
+
+def voice_initializer_targets(blob,manifest,version,name):
+    """Bound callback words through an independent complete initialized-data block."""
+    if blob is None or hashlib.sha256(blob).hexdigest()!=TARGETS.get((version,name)):
+        raise ValueError('Voice initialization requires a pinned reference')
+    layout,pages,data_at=parse(blob)
+    start,size,sha=VOICE_INIT_DATA_ANCHORS[version,name]
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if len(images)!=1:raise ValueError('Missing unique voice data image')
+    rows=[]
+    for piece in images[0]['pieces']:
+        assembly=manifest['assemblies'][piece['assembly']]
+        if assembly['source']=='src/game/runtime_voice_music_fpu_data.asm':rows.append((piece,assembly))
+    if len(rows)!=1:raise ValueError('Missing unique complete voice data block')
+    piece,assembly=rows[0];physical=data_at+layout.code_pages*4096+start
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    if (layout.data_pages<1 or not 1<=layout.final_page_size<=4096 or stored>layout.data_size
+            or data_at+layout.code_pages*4096+stored>len(blob)
+            or start<0 or start+size>stored or size<136
+            or piece['start']!=0 or piece['size']!=size or assembly['size']!=size
+            or piece['offset']!=physical or hashlib.sha256(blob[physical:physical+size]).hexdigest()!=sha):
+        raise ValueError('Complete voice data anchor differs or exceeds stored DATA')
+    if blob[physical+84:physical+136]!=bytes(52) or (start+84)%4:
+        raise ValueError('Voice callback region differs or is unaligned')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+start+84,52)
+    state=music_note_record_base(blob,version,name)+640
+    if state%4 or state<stored or state+4>layout.data_size:
+        raise ValueError('Voice IO state outside aligned bounded BSS')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+state,4)
+    targets={'STATE_F5DBC':state,'STATE_32F8':start+84}
+    targets.update({f'STATE_{0x32fc+i*4:X}':start+88+i*4 for i in range(11)})
+    if any(v>0xffff for k,v in targets.items() if k!='STATE_F5DBC'):
+        raise ValueError('Voice callback operand exceeds DATA record width')
+    return targets
+
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
     expected, fields, absolute_targets, relative_targets = {}, [], [], []
@@ -973,7 +1021,22 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
     fade_state = None
     runtime_error_text = None
     validator_state=None
+    voice_init_state=None
     for binding in fragment.bindings:
+        if row.get('source')=='initialize_voice_callbacks':
+            from omf_leaf import VOICE_INIT_BINDINGS
+            if fragment.bindings!=VOICE_INIT_BINDINGS:raise ValueError('Wrong voice initializer binding roles')
+            if voice_init_state is None:
+                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                voice_init_state=voice_initializer_targets(blob,manifest,version,name)
+            target=voice_init_state[binding.define];width=4 if binding.define=='STATE_F5DBC' else 2
+            if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
+                raise ValueError('Voice initializer target differs from independent data/BSS anchors')
+            defines[binding.define]=target
+            fields.append(dict(symbol=binding.define,target=2,width=width,delta=None,sites=[binding.offset]))
+            expected[binding.offset]=(2,target,width)
+            absolute_targets.append(dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,target_object=2,target_offset=target,record_width=width,symbol_offset=target-binding.symbol_addend,symbol_addend=binding.symbol_addend))
+            continue
         if row.get('source')=='validate_patch_file':
             from omf_leaf import PATCH_VALIDATOR_BINDINGS
             if fragment.bindings!=PATCH_VALIDATOR_BINDINGS:raise ValueError('Wrong validator binding roles')

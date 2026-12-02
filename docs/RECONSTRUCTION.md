@@ -4609,3 +4609,55 @@ both probes, caller/primitive tracing, review, verifier tests and all acceptance
 The slower rate is min(latest,140/1316)=0.106383 bytes/sec. Known ASM gives the
 lower numerator; known ASM plus unclassified bytes gives the upper. These remain
 uncertain extrapolations for the entire goal.
+
+
+The complete 92-byte initialize_voice_callbacks is now C in all four images.
+One Watcom 9.5b forced-frame probe matched: eleven volatile unsigned callback
+words, one volatile unsigned IO state and one volatile unsigned interrupt depth
+are cleared in original order. An empty EDX identity emits no instructions;
+EDX is restored and EAX unchanged. The sole direct caller is the voice setup
+routine music_operation_34050 through FUNCTION_35530, with no arguments or
+consumed result. The callbacks are represented as machine words because this
+initializer writes their zero bits and never calls them through a C pointer.
+
+The exact full 27-record/five-segment compiler object contains 101 CODE bytes,
+publics at 0/92 and thirteen canonical FLAT fixups. The nine-byte companion is
+unplaced. Array operands retain addends 0..40 in the raw OMF but physical target
+binding adds them only once. Every declaration, addend, public and fixed record
+byte is pinned. Complete independent initialized-data blocks of 1336/1324 bytes
+anchor the 44-byte callback region at +88 and interrupt depth at +84; their
+per-edition hashes and exact unsliced DATA placement, bounds, alignment and no
+intersecting LE writes are checked. The independent 216-byte note initializer
+anchors the four-byte IO state at base+640 in BSS, with the same bounds and
+loader-write checks. Review independently decoded the object and checked all
+52 original LE tuples and full data-block hashes. Counterexamples changing an
+array addend while compensating the requested target still fail exact records;
+moving depth/state to neighboring words fails independent anchors.
+
+Fresh acceptance passes all 398 qualifications, 102 C/header/object snapshots,
+and the isolated source-only build's five pinned full SHA-256s with the same
+seven compiler profiles and no originals, verifier or LE parser. The NASM-enabled
+suite runs 354 tests, with one optional C integration skip covered by the separate
+C build. Six new tests cover fixed module bytes/record membership, canonical
+declarations, physical target binding, exact LE widths, complete DATA hashes,
+manifest placement, bounds and every overlapping four-byte loader write. Their
+placement fixtures stub parse/note-base primitives; actual four-edition checks
+cover those separately. DOSBox Staging compiler jobs are windowless and serial;
+owned processes are reaped before the next launch. Gameplay smoke is skipped.
+
+There are now 94 code-span and eight data registrations. Campaigns use 6,594 C
+instruction bytes each and prologues 6,556. Total verified C is 26,300 instruction
+plus 27,176 data bytes, 53,476 (3.723789% of 1,436,064 file bytes).
+Known ASM is 882,060 instruction bytes and 500,528 bytes remain unclassified;
+eight former unclassified alignment bytes are now verified C output. The fresh
+listing audit bounds remaining ASM including inline and launcher at
+97.104672% to 98.133280%. Handwritten C inline instructions remain zero.
+
+At 2026-12-02T02:50:40+01:00, whole-goal extrapolation is 23.5 to 150.4 continuous
+work days, versus 23.4 to 150.5 at 2026-12-02T02:33:17+01:00. The broad rate is
+(26,300-1,668) bytes over elapsed time since 6698ad4 at 2026-12-01T11:06:55+01:00,
+0.435002 bytes/sec. The latest 368 placed bytes over elapsed time since e76805e
+at 2026-12-02T02:33:30+01:00 give 0.357282 bytes/sec, including the unsuccessful
+pitch probes, initializer review and all gates. The conservative rate is
+min(latest,140/1316)=0.106383 bytes/sec. Known ASM is the lower numerator and
+known ASM plus unclassified bytes the upper. Estimates remain uncertain.

@@ -872,3 +872,18 @@ including their complete 12/4-byte contents. The immutable 204-byte runtime
 string block with no LE writes fixes the prefix comparator at entry+31. Existing
 BSS/service anchors and unique bounded callee entries fix every other target.
 All ten direct calls and three LE tuples must qualify in all four images.
+
+## Complete voice-state initializer
+
+The 92-byte initializer clears eleven callback-region DWORDs, the separate IO
+state DWORD, then interrupt depth, preserving the original volatile store order.
+An empty EDX identity emits no instructions. Pin the complete 27-record object,
+including all thirteen FLAT fixups, array addends 0..40, publics 0/92 and the
+nine-byte unplaced companion before extracting the original span. The binding
+schema accepts only the canonical thirteen declarations with explicit integer
+addends and binds each physical target once. The complete independent
+runtime_voice_music_fpu_data block (1336 or 1324 bytes) anchors the callback
+region at +88 and depth at +84; full hashes, exact unsliced DATA placement,
+bounds, alignment and absence of intersecting loader writes are required.
+The independent note initializer anchors the four-byte IO state at base+640
+inside aligned BSS. All thirteen original LE tuples must qualify in all editions.
