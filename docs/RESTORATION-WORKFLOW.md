@@ -1245,3 +1245,18 @@ this is a private bit-field split, not a general subnormal-normalizing frexp.
 Compare all four full spans and caller contexts, reject every intersecting LE
 write, and retain native x87 return/stack behavior. Fresh source-only five-image
 hash acceptance is required before attribution.
+
+
+## Native exponential and power stack wrappers
+
+The two complete wrappers use the established `watcom-9.5b-386` profile.
+Require exact 28-record OMF modules, zero public offsets, complete 12/16-byte
+CODE spans and canonical FLAT-frame rel32 calls at operand offsets 5/9.
+Permit only the recorded target declarations and unused support externals;
+all additional linker work fails. Only four source-timestamp bytes vary.
+
+Keep the power argument order: load stack+12 (exponent), then stack+4 (base),
+leaving base ST0 and exponent ST1. Native calls leave one ST0 result; RET 8/16
+removes arguments. The C declarations conservatively permit all six GP
+clobbers and rely on EBP preservation. Compare every full wrapper, canonical
+callee and intersecting LE record, then require five fresh source-only hashes.

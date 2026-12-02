@@ -34,6 +34,36 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/floating_power_stack.asm": {
+        "source": "src/c/floating_power_stack.c",
+        "symbol": "lot7p_power_stack_",
+        "profile": "watcom-9.5b-386",
+        "size": 16,
+        "sha256": "dcf9b30ed05af396c987da9853e1a0d708a783d666de50ae09ec74dabf168df3",
+        "rel32": [
+                {
+                        "offset": 9,
+                        "symbol": "lot7p_power_native_",
+                        "define": "FLOATING_POWER",
+                        "target_source": "src/game/floating_power.asm"
+                }
+        ]
+    },
+    "src/game/floating_exp_stack.asm": {
+        "source": "src/c/floating_exp_stack.c",
+        "symbol": "lot7p_exponential_stack_",
+        "profile": "watcom-9.5b-386",
+        "size": 12,
+        "sha256": "184e3b982ae11611cafffecdec47ea754e7939127b1d50a0310e3f6f432fb9a5",
+        "rel32": [
+                {
+                        "offset": 5,
+                        "symbol": "lot7p_exponential_native_",
+                        "define": "FLOATING_EXPONENTIAL",
+                        "target_source": "src/game/floating_exponential.asm"
+                }
+        ]
+    },
     "src/game/binary64_split_exponent.asm": {
         "source": "src/c/binary64_split_exponent.c",
         "symbol": "lot7p_split_binary64_exponent_",

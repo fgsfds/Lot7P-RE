@@ -5921,3 +5921,61 @@ previous publication, present research/review and full gates; the explicit
 user pause remains excluded. Known ASM supplies the lower numerator and
 known ASM plus unclassified bytes the upper. These are uncertain linear
 extrapolations of accepted work, not calendar deadlines.
+
+
+The complete exponential and power stack wrappers are now C, adding 112 C
+instruction bytes across four games: 12 and 16 bytes per image. The initial
+native 9.01 exponential probe emitted 15 bytes with an EBP frame. Established
+Watcom 9.5b-386 emitted the exact ESP-based load, call and RET 8 sequence.
+A third probe with conservative six-GP clobber declarations stayed exact.
+The first companion power probe emitted both stack loads, call and RET 16
+exactly. No inline instructions or instruction rewriting were introduced.
+
+Exponential loads the stack binary64 value into ST0. Power loads exponent
+from stack+12 before base from stack+4, giving base ST0 and exponent ST1.
+Both call the existing assembly native routine, leave one result in ST0 and
+remove their stack arguments. Declarations conservatively permit EAX, EBX,
+ECX, EDX, ESI and EDI clobbers; they make no unproven transitive preservation
+claim. EBP is preserved by the native callees. Eight complete reference spans
+and their canonical targets match; full 164-byte exponential and 293-byte
+power callee contexts are retained. No inbound rel32 E8/E9/long-Jcc byte
+patterns or LE CODE pointers were found for these wrappers. This negative
+scan does not imply a disassembly proof or alter complete-span attribution.
+
+The strict per-role extractor pins all 28 checksummed OMF records, including
+one zero-addend FLAT-frame call at operand 5 or 9 and the complete CODE public
+at zero. It permits only the canonical public/external/definition/target
+combination and recorded unused support externals. Added linker work, altered
+publics, records or bytes fail; only four source-timestamp bytes may vary.
+Four new tests challenge all fixed bytes and record boundaries, declarations,
+extra externals/fixups, every intersecting four-byte LE write and relative
+target identity, and pin the full 112-byte attribution. The synthetic reference
+fixture stubs LE parsing/layout and a one-byte target; full canonical callee
+evidence comes from the pinned-image comparisons, not that fixture. Independent ABI and
+verifier review accepts the frozen sources and exact forms.
+
+All 506 qualifications and 129 current-source compiler objects pass. The
+495-test suite passes with the optional C integration test skipped; a separate
+fresh isolated C build covers all nine profiles and matches all five complete
+hashes. Its 870 source/build inputs exclude originals and verifier/parser.
+A fresh NASM-listing audit covers all 2,662 placed invocations. Windowless
+compiler jobs ran serially and were reaped; no gameplay smoke tests ran.
+
+There are 121 code and eight data replacements. Campaigns use 8,014 C
+instruction bytes and prologues 7,976, each with 6,886 C data bytes. The
+five-file totals are 31,980 C instruction bytes plus 27,544 C data bytes,
+59,524 total (4.144941% of 1,436,064 whole-file bytes).
+Known ASM is 876,388 bytes; unclassified bytes remain 500,152. Remaining
+ASM including inline and launcher is 96.479400% to
+97.729532%; handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T21:56:58+01:00 gives an approximate entire-goal
+estimate of 29.0 to 149.8 continuous work days, versus 28.8 to 149.8
+at binary64-split acceptance 2026-12-02T21:42:44+01:00. The cumulative
+accepted rate (31,980 - 1,668) since active clock 847 is 0.349494 bytes/sec.
+Latest 112 bytes since active clock 86,724 yield 0.131148 bytes/sec;
+conservative min(latest,140/1316) is 0.106383. Acceptance active clock
+is 87578 seconds. Previous publication, new probes, integration,
+review and complete gates are included; the explicit user pause is excluded.
+Known ASM supplies the lower numerator, with unclassified bytes added for the
+upper. These remain uncertain linear extrapolations, not calendar deadlines.

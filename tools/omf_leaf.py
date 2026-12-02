@@ -499,8 +499,83 @@ def extract_data_leaf(blob, symbol, *, expected_size=None):
     return _read_leaf(blob, symbol, None, ("_DATA", "DATA"), expected_size)
 
 
+NATIVE_FPU_WRAPPERS = {
+    'exp': dict(public='lot7p_exponential_stack_', template=bytes.fromhex('dd442404e800000000c20800'),
+        binding=Rel32Binding(**{'offset': 5, 'symbol': 'lot7p_exponential_native_', 'define': 'FLOATING_EXPONENTIAL', 'target_source': 'src/game/floating_exponential.asm'}), records=[
+            (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80aa4f53323230')),
+            (0x88,bytes.fromhex('809b33664f70')),
+            (0x88,bytes.fromhex('80fe44010043')),
+            (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80e9')),
+            (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+            (0x96,bytes.fromhex('055f54455854')),
+            (0x99,bytes.fromhex('690c000000070201')),
+            (0x88,bytes.fromhex('80fe4f01')),
+            (0x96,bytes.fromhex('05434f4e5354')),
+            (0x99,bytes.fromhex('a900000000080301')),
+            (0x96,bytes.fromhex('06434f4e535432')),
+            (0x99,bytes.fromhex('a900000000090301')),
+            (0x96,bytes.fromhex('055f44415441')),
+            (0x99,bytes.fromhex('a9000000000a0301')),
+            (0x96,bytes.fromhex('045f425353')),
+            (0x99,bytes.fromhex('69000000000b0401')),
+            (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+            (0x9a,bytes.fromhex('05')),
+            (0x8c,bytes.fromhex('196c6f7437705f6578706f6e656e7469616c5f6e61746976655f00')),
+            (0xa1,bytes.fromhex('0100000000dd442404e800000000c20800')),
+            (0x9d,bytes.fromhex('a405160201')),
+            (0x91,bytes.fromhex('0201186c6f7437705f6578706f6e656e7469616c5f737461636b5f0000000000')),
+            (0x8c,bytes.fromhex('095f666c74757365645f00135f5f696e69745f3338375f656d756c61746f7200065f5f3830383700')),
+            (0x88,bytes.fromhex('809f6d61746833383772')),
+            (0x88,bytes.fromhex('809f656d75333837')),
+            (0x8a,bytes.fromhex('00')),
+        ]),
+    'power': dict(public='lot7p_power_stack_', template=bytes.fromhex('dd44240cdd442404e800000000c21000'),
+        binding=Rel32Binding(**{'offset': 9, 'symbol': 'lot7p_power_native_', 'define': 'FLOATING_POWER', 'target_source': 'src/game/floating_power.asm'}), records=[
+            (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80aa4f53323230')),
+            (0x88,bytes.fromhex('809b33664f70')),
+            (0x88,bytes.fromhex('80fe44010043')),
+            (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80e9')),
+            (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+            (0x96,bytes.fromhex('055f54455854')),
+            (0x99,bytes.fromhex('6910000000070201')),
+            (0x88,bytes.fromhex('80fe4f01')),
+            (0x96,bytes.fromhex('05434f4e5354')),
+            (0x99,bytes.fromhex('a900000000080301')),
+            (0x96,bytes.fromhex('06434f4e535432')),
+            (0x99,bytes.fromhex('a900000000090301')),
+            (0x96,bytes.fromhex('055f44415441')),
+            (0x99,bytes.fromhex('a9000000000a0301')),
+            (0x96,bytes.fromhex('045f425353')),
+            (0x99,bytes.fromhex('69000000000b0401')),
+            (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+            (0x9a,bytes.fromhex('05')),
+            (0x8c,bytes.fromhex('136c6f7437705f706f7765725f6e61746976655f00')),
+            (0xa1,bytes.fromhex('0100000000dd44240cdd442404e800000000c21000')),
+            (0x9d,bytes.fromhex('a409160201')),
+            (0x91,bytes.fromhex('0201126c6f7437705f706f7765725f737461636b5f0000000000')),
+            (0x8c,bytes.fromhex('095f666c74757365645f00135f5f696e69745f3338375f656d756c61746f7200065f5f3830383700')),
+            (0x88,bytes.fromhex('809f6d61746833383772')),
+            (0x88,bytes.fromhex('809f656d75333837')),
+            (0x8a,bytes.fromhex('00')),
+        ]),
+}
+
+def native_fpu_wrapper_record_shape(role):
+    return list(NATIVE_FPU_WRAPPERS[role]["records"])
+
+
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
+    for role,entry in NATIVE_FPU_WRAPPERS.items():
+        if symbol==entry["public"] or bindings==(entry["binding"],):
+            if symbol!=entry["public"] or bindings!=(entry["binding"],):
+                raise ValueError("Wrong canonical native-FPU wrapper bindings")
+            check_legacy_flat_records(blob,native_fpu_wrapper_record_shape(role))
+            return Rel32Fragment(entry["template"],bindings)
     if symbol==SCAN_FLOAT_PUBLIC or bindings==(SCAN_FLOAT_BINDING,):
         if symbol!=SCAN_FLOAT_PUBLIC or bindings!=(SCAN_FLOAT_BINDING,):
             raise ValueError("Wrong canonical floating-input parser call")
