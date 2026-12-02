@@ -415,7 +415,44 @@ def template_bytes(fragment):
     return fragment.data if isinstance(fragment, (Rel32Fragment, Abs32Fragment, Mixed32Fragment)) else fragment
 
 
+
+LIST_INSERT_PUBLIC='lot7p_list_insert_'
+LIST_INSERT_TEMPLATE=bytes.fromhex('568b742408c70406000000008d34088b0a890e85c974078b7424088d1c31890389025ec204008bc0')
+
+def list_insert_record_shape():
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('6929000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0xa1,bytes.fromhex('0100000000568b742408c70406000000008d34088b0a890e85c974078b7424088d1c31890389025ec204008bc0c3')),
+        (0x91,bytes.fromhex('0201126c6f7437705f6c6973745f696e736572745f0000000000166c6f7437705f6c6973745f696e736572745f656e645f2800000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+
 def extract_leaf(blob, symbol):
+    if symbol==LIST_INSERT_PUBLIC:
+        check_legacy_flat_records(blob,list_insert_record_shape())
+        return LIST_INSERT_TEMPLATE
     if symbol == VOICE_ADDRESS_HALF_PUBLIC:
         check_legacy_flat_records(blob,voice_address_half_record_shape())
         return VOICE_ADDRESS_HALF_TEMPLATE

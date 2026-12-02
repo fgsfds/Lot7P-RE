@@ -5743,3 +5743,81 @@ Acceptance clock is 82490 active seconds. Publication, all four probes,
 review, integration and gates are included; the explicit user pause remains
 excluded. Known ASM supplies the lower numerator, adding unclassified bytes
 for the upper. These remain uncertain linear estimates from accepted work.
+
+
+The complete 40-byte generic list insertion helper (shared_library_2dbe0) is
+now C under the established Watcom 9.5b-386 profile, adding 160 instruction
+bytes across four games. It appends a record through generic previous/next
+offsets: clear next, capture old tail, store previous, update old-tail next
+or external head, then store the new tail. Eight former unclassified db alignment bytes become verified C instruction
+bytes; the remaining 152 come from known ASM. The source uses no restrict and
+retains that observed read/write order. Packed four-byte pointer slots have
+byte alignment, asserted through their containing layout.
+
+Independent high-effort ABI review checks all seventeen direct calls in six
+assembly source files (2/4/3/1/4 plus three task-sort sites). The original fourteen audio calls pass record in EAX, tail slot in
+EDX, head slot in EBX, previous offset 4 in ECX and next offset 0 on the stack.
+Three task-sort calls additionally swap endpoint roles with previous0/next4
+for empty/prepend cases; their append case uses previous4/next0.
+Each edition resolves every call to entry+0. The callers use heap or assembly-
+defined records with strides 0x8c/0x54/0x1c/0x28 and 32-byte task records, leaving room for both link
+fields, and review finds no conflicting C declarations for those slots. The
+emitted function preserves ESI and consumes the fifth argument with RET 4.
+Task allocation requests 32 bytes and rejects NULL, initialization clears both
+endpoints, and removal unlinks before freeing; twelve full lifetime contexts
+also match the references.
+Register-only identities materialize the previous-field address and retain
+the next offset in ESI without handwritten instructions.
+
+The first 9.01 probe uses an EBP frame and different allocation. The 9.5b-386
+probe eliminates the frame but reloads into EBX/adds instead of the original
+ESI/LEA branch. A next-offset identity fixes that branch while folding the
+earlier previous-field address. One integrator-budget extension materializes
+that address through an existing register-only identity form; the fourth probe
+emits the exact 38-byte body plus two compiler alignment bytes. The closed
+25-record OMF form pins 41 CODE bytes and both publics: insertion starts at 0,
+the companion starts at 40. Only the full 40-byte original span is returned and
+placed; the companion RET is unplaced and earns zero credit. This is the full
+compiler-bounded function and its original padding, without instruction
+rewriting or arbitrary prefix acceptance.
+
+Five new tests mutate every fixed module byte and record boundary, including
+the companion RET and public offset, using recomputed checksums. Only four
+source-timestamp bytes may vary; other timestamp record fields remain pinned.
+External/fixup records, altered padding and shifted companion boundaries fail.
+Reference fixtures reject every loader write intersecting the complete span;
+attribution tests credit exactly 40 bytes per game and zero for the companion.
+All five tests pass. Review accepts source, ABI, layouts and extraction.
+
+Four complete 40-byte original spans and twenty-four complete caller contexts match.
+All 68 direct calls across four games select entry+0; rel32 byte-pattern scans
+find no interior transfers and no LE CODE pointers target the helper. No LE
+writes intersect its code. Evidence and all four compiler probes remain in
+work/list-insert-research/EVIDENCE.JSON. Its accepted object is from the fresh
+current-source qualification; the generic initial probes were unqualified.
+
+All 494 qualifications and 126 C/header/object snapshots pass. The 485-test suite
+passes with one optional C integration skip covered by the separate isolated C
+build. Its 867 frozen source/build inputs reproduce all five complete hashes
+without originals, verifier or LE parser. Eight compiler profiles and the
+assembly manifest are unchanged. Windowless DOSBox jobs are serialized and
+reaped before the next launch; gameplay smoke remains skipped.
+
+There are 118 code-span and eight data registrations. Campaigns use 7,907 C
+instruction bytes each; prologues use 7,869. Each game has 6,886 C data bytes.
+Total C is 31,552 instruction plus 27,544 data bytes, 59,096
+(4.115137% of 1,436,064 complete-file bytes). Known ASM is 876,816
+instruction bytes; 500,152 remain unclassified. Remaining assembly including
+inline and launcher is 96.526518% to 97.759918%.
+Handwritten C inline instruction bytes remain zero.
+
+Acceptance at 2026-12-02T20:55:18+01:00 gives whole-goal extrapolation of
+28.2 to 149.8 continuous work days, versus 27.9 to 149.8 at exit dispatch
+acceptance 2026-12-02T20:32:10+01:00. Cumulative rate (31,552-1,668) since active
+clock 847 is 0.359909 bytes/sec. Latest 160 bytes since active clock 82,490 yield
+0.115191 bytes/sec; conservative min(latest,140/1316) is 0.106383.
+Acceptance clock is 83879 active seconds. Publication, four probes,
+caller tracing, the additional alias/caller investigation after the first gate
+completion, extended review, integration and gates are included; the explicit user
+pause remains excluded. Known ASM supplies the lower numerator, adding
+unclassified bytes for the upper. These remain uncertain linear estimates.

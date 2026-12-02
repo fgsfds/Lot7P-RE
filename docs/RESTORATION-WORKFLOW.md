@@ -1209,3 +1209,21 @@ entire 50-byte registrar and all six canonical physical records. Placement and
 relocated aliases alone do not prove its increment/limit state transition.
 Reject an INC-to-DEC mutation and wrong-page registrar records even with oracle
 identity stubbed. Retain the complete startup/DATA/registrar context gates.
+
+
+## Generic linked-list insertion
+
+Qualify the entire 40-byte helper, including its 38-byte body and two original
+compiler alignment bytes. Pin all 25 OMF records, CODE size 41 and companion
+public at 40; exclude its single RET from placement and C attribution. Reject
+companion/public mutations, added externals/fixups and noncanonical padding.
+Only the four source-timestamp bytes vary.
+
+The packed pointer-slot model must match caller storage and valid field bounds.
+Preserve null-next store, old-tail read, previous store, chosen next/head store
+and tail store, without restrict. The fourteen audio calls use EAX record,
+EDX tail slot, EBX head slot, ECX previous+4 and pushed next+0. Preserve ESI and
+Task sorting adds three calls, also reversing offsets/endpoints for prepend.
+Preserve RET 4 cleanup. Register-only address/offset identities emit no handwritten code.
+Compare all four complete helpers and twenty-four full caller contexts, including
+68 direct calls to entry+0 and no intersecting loader writes.
