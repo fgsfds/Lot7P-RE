@@ -1045,7 +1045,8 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
                 target_source=binding.target_source, target_object=2,
                 target_offset=fade_pointer, record_width=2))
             continue
-        if binding.define == "CHARACTER_CLASS_TABLE":
+        if (binding.define == "CHARACTER_CLASS_TABLE" or
+                (row.get('source')=='runtime_platform_373f0' and binding.define=='STATE_14A0')):
             group = [item for item in fragment.bindings if item.define == binding.define]
             if any((item.kind, item.symbol, item.target_source) != (
                     "abs32", "_lot7p_character_class", "src/game/shared_data.asm") for item in group):

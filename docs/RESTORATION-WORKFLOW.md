@@ -91,6 +91,10 @@ shapes require their own compiler evidence, tests, and whole-image acceptance.
 
 ## Checkpoints and evidence
 
+Include newly created source and test files in the preflight whitespace check:
+`git diff --check` skips untracked files. Use intent-to-add or inspect the staged
+diff before freezing inputs.
+
 Freeze tracked inputs during builds. Save long diagnostics, source snapshots/hashes, tool identities, commands, and first mismatches in ignored scratch. Update `README.md` and `docs/RECONSTRUCTION.md` from current measured evidence. The integrator stages only the intended files, checks that the commit tree equals the verified source tree, and signs the commit as specified in `AGENTS.md`. Use a normal fast-forward push; with a connector, require `force=false` and the freshly inspected expected head. Do not use force pushes or force-with-lease. Stop and reconcile unexpected remote advancement or a non-fast-forward rejection. Verify the remote SHA and signature status afterward. After an authorized active-work push, the integrator follows the [CI observation procedure](RESTORATION-AGENTS.md#ci-observation-by-the-integrator) for the exact SHA. A configuration-only change does not start restoration or a CI watch by itself.
 
 The isolated prefix integration test requires `LOT7P_TEST_NASM` (or NASM on PATH). It builds all four MZ-plus-LE prefixes from a minimal copied source tree containing neither the archive nor the parser/verifier. Fragment SHA-256 checks do not qualify complete game images.
@@ -767,3 +771,26 @@ segment/group declarations, comments, LEDATA context and absence of additional
 work are pinned before binding. Generic relative forms are unchanged. Reference
 qualification checks the complete original span, direct destination and absence
 of every intersecting LE write in each edition before fresh source-only hashes.
+
+## Complete string-to-integer parser
+
+The 302-byte runtime_platform_373f0 parser follows the historical _stol structure
+with Lot7P's original incomplete previous-value overflow check. Arithmetic stays
+unsigned and wraps at 32 bits. The newer source's threshold-table check is
+omitted because it is absent from the original machine code. Whitespace uses
+the byte-wrapped character+1 index, including the 0xff-to-zero case. Signed-mode
+limits, errno 13/14, base handling, signs, prefix lookahead and end-pointer writes
+retain the original ordering. Input text must remain readable and terminated
+through the call; an optional end pointer names a valid char* output slot.
+Historical attribution and license scope are recorded in [LICENSES](../LICENSES/README.md).
+
+The existing Watcom 9.01 profile emits an exact 25-record module with two LEDATA
+fragments at 0/174 of sizes 174/128, and the sole PUBDEF between those fragments.
+The first context has the character-table absolute operand at 34 and relative
+calls at 114/170; the second has the repeated errno call at local 69/absolute 243.
+The whole module, external ordinals, public, split, TARGET frames and zero
+addends are pinned. Qualification resolves STATE_14A0 through the existing
+independent full character-table/data anchor. Its one LE tuple must be object 2,
+width 2 at source 34; all three calls must select canonical errno/radix entries.
+The prior generic binding forms remain unchanged. Full original spans, every
+intersecting LE write and fresh source-only image hashes must pass.

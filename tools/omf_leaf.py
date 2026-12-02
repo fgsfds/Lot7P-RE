@@ -139,6 +139,10 @@ def mixed32_bindings(records):
     if addend_form:
         return bindings
     operands = [(item.kind, item.offset) for item in bindings]
+    if operands == [('abs32',34),('rel32',114),('rel32',170),('rel32',243)]:
+        if bindings!=STRING_INTEGER_BINDINGS:
+            raise ValueError('Integer parser requires its canonical table and repeated errno/radix calls')
+        return bindings
     if operands == [('rel32',13),('rel32',20)]:
         if len({(b.symbol,b.define,b.target_source) for b in bindings})!=1:
             raise ValueError('Voice pair requires two identical runtime helper bindings')
@@ -624,6 +628,32 @@ def radix_digit_record_shape():
         (0x88,bytes.fromhex('809f6d6174683372')),
         (0x8a,b'\0')]
 
+STRING_INTEGER_PUBLIC='lot7p_runtime_platform_373f0_'
+STRING_INTEGER_TEMPLATE=bytes.fromhex('56575589e583ec105089d789de894df085d2740289028b55ec8a02fec00fb6c0f6800000000002740342ebed8a028845f83c2b74043c2d75014285f67529803a307513807a01787406807a01587507be10000000eb11803a307507be08000000eb05be0a00000083fe027c0583fe247e12e800000000c7000d00000031c0e9a500000083fe107514803a30750f807a01787406807a0158750383c202c645fc008955f431db31c08a02e80000000039f07d1289d90fafde01c339cb7304c645fc0142ebe13b55f475038b55ec85ff74028917837df001751481fb00000080720c7506807df82d7404c645fc01807dfc00742ce800000000c7000e000000837df0007507b8ffffffffeb1e807df82d7507b800000080eb11b8ffffff7feb0a807df82d7502f7db89d889ec5d5f5ec3')
+STRING_INTEGER_BINDINGS=(
+    Mixed32Binding('abs32',34,'_lot7p_character_class','STATE_14A0','src/game/shared_data.asm'),
+    Mixed32Binding('rel32',114,'lot7p_errno_address_','FUNCTION_26546','src/game/errno_address.asm'),
+    Mixed32Binding('rel32',170,'lot7p_runtime_platform_37530_','FUNCTION_37530','src/game/runtime_platform_37530.asm'),
+    Mixed32Binding('rel32',243,'lot7p_errno_address_','FUNCTION_26546','src/game/errno_address.asm'),
+)
+
+def string_integer_record_shape():
+    """Pin both LEDATA fragments, PUBDEF placement and their external contexts."""
+    shape=radix_digit_record_shape()
+    shape[6]=(0x99,bytes.fromhex('292e010000060201'))
+    externals=[]
+    for b in STRING_INTEGER_BINDINGS:
+        if b.symbol not in externals:externals.append(b.symbol)
+    shape[17]=(0x8c,b''.join(bytes([len(s)])+s.encode('ascii')+b'\0' for s in externals))
+    shape[18]=(0xa1,bytes.fromhex('800100000000')+STRING_INTEGER_TEMPLATE[:174])
+    shape[19]=(0x9d,bytes.fromhex('e4225601a4725602a4aa5603'))
+    raw=STRING_INTEGER_PUBLIC.encode('ascii')
+    shape[20]=(0x91,b'\0\1'+bytes([len(raw)])+raw+bytes(5))
+    shape[21:21]=[(0xa1,bytes.fromhex('8001ae000000')+STRING_INTEGER_TEMPLATE[174:]),
+                  (0x9d,bytes.fromhex('a4455602'))]
+    return shape
+
+
 VOICE_ADDRESS_HALF_PUBLIC='lot7p_voice_support_35a80_'
 VOICE_ADDRESS_HALF_END_PUBLIC='lot7p_voice_address_half_end_'
 VOICE_ADDRESS_HALF_TEMPLATE=bytes.fromhex('5589e55289c225ffff030081e20000fcffd1f809d08d65fc5a5dc390')
@@ -776,6 +806,11 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if bindings==STRING_INTEGER_BINDINGS:
+        if symbol!=STRING_INTEGER_PUBLIC:
+            raise ValueError('Integer parser requires its canonical public')
+        check_legacy_flat_records(blob,string_integer_record_shape())
+        return Mixed32Fragment(STRING_INTEGER_TEMPLATE,bindings)
     if tuple((b.kind,b.offset,b.symbol_addend) for b in bindings)==(('abs32',18,6),):
         check_legacy_flat_records(blob,note_field_record_shape(symbol,bindings[0].symbol))
         return Mixed32Fragment(NOTE_FIELD_TEMPLATE,bindings)

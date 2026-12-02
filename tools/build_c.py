@@ -32,6 +32,43 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/runtime_platform_373f0.asm": {
+        "source": "src/c/string_to_integer.c",
+        "symbol": "lot7p_runtime_platform_373f0_",
+        "profile": "watcom-9.01",
+        "size": 302,
+        "sha256": "8fe411d768ee4135c8ef2afd8c29315cef1044d736e36a678a40cc9592512914",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 34,
+                "symbol": "_lot7p_character_class",
+                "define": "STATE_14A0",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 114,
+                "symbol": "lot7p_errno_address_",
+                "define": "FUNCTION_26546",
+                "target_source": "src/game/errno_address.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 170,
+                "symbol": "lot7p_runtime_platform_37530_",
+                "define": "FUNCTION_37530",
+                "target_source": "src/game/runtime_platform_37530.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 243,
+                "symbol": "lot7p_errno_address_",
+                "define": "FUNCTION_26546",
+                "target_source": "src/game/errno_address.asm"
+            }
+        ]
+    },
     "src/game/runtime_platform_37530.asm": {
         "source": "src/c/radix_value.c",
         "symbol": "lot7p_runtime_platform_37530_",

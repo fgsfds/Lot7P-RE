@@ -4326,3 +4326,77 @@ review, license packaging, tests and acceptance. The conservative rate is the
 smaller of that and 140/1,316 seconds, 0.106383 bytes/sec. Known ASM at the broad
 rate gives the lower estimate; known ASM plus unclassified bytes at the slower
 rate gives the upper. These are uncertain whole-goal extrapolations.
+
+
+The complete 302-byte runtime_platform_373f0 string-to-integer parser is now C.
+The first clean source-guided probe matches all normalized bytes under the
+existing Watcom 9.01 profile, including its 16-byte frame, pushed original input
+pointer, register allocation, shared return and end-pointer update ordering.
+The prior radix helper made its main callee available as verified C. The source
+adapts historical Open Watcom _stol at 6b9cb4438959d845a2b4dd4bf19f7908ecd608e9,
+with its Sybase notice and accompanying license retained and scoped in LICENSES.
+
+Lot7P lacks the newer upstream nearly-overflowing threshold-table check. That
+check is deliberately omitted; unsigned multiplication/addition and comparison
+with the previous value preserve the original incomplete detection. Negation
+also wraps unsigned. Signed-mode saturation, who values, errno 13/14, base 0 and
+base 16 prefix handling and optional end-pointer writes match. The whitespace
+index is (unsigned char)(*p+1), reproducing AL wrap, including byte 0xff selecting
+index 0. Independent review confirmed that the pinned NUL entry stops whitespace
+scanning, lookahead only follows a leading 0, all 32-bit arithmetic is defined,
+and input/output pointers meet the documented readable-string/valid-slot domain.
+
+The actual module has 25 records and five segments. LEDATA chunks 0/174 contain
+174/128 code bytes; PUBDEF appears between them. Three unique externals serve
+four operands: the table at 34, errno at 114 and 243, and radix at 170. Strict shape
+validation pins every record byte, external ordinal, TARGET frame, split, public
+and zero compiler addend. Redirecting the second errno fixup to the radix
+external fails. STATE_14A0 resolves through the already independent complete
+shared-data/table anchor to 5280/5136/4704/4892 in the four pinned editions. The
+single LE tuple is object 2/width 2 at 34; all three relative calls select their
+canonical functions. Five new tests mutate all fixed object bytes, contexts and
+declarations, and check independent table/field/callee resolution and rejection.
+
+All 370 fresh qualifications and 95 C/header/object snapshots pass. A minimal
+current-source C build without originals, verifier or LE parser matches all five
+pinned full hashes using the same seven profiles. The NASM-enabled suite runs 324
+tests with one optional C integration skip, covered by that separate C build.
+The full 2,658-invocation listing audit verifies every placement. There are 87
+complete C routine registrations and eight data fragments: 24,288 instruction
+bytes plus 27,176 data bytes, 51,464 total (3.583684% of 1,436,064 file
+bytes). Campaigns contain 6,091 C instruction bytes each and prologues 6,053 each.
+Known remaining ASM is 884,056 instruction bytes, with 500,544 unclassified bytes.
+Remaining assembly including inline and launcher is bounded by
+97.326123% to 98.276087%; handwritten C inline instruction bytes remain zero.
+DOSBox Staging compiles were windowless and serialized, with each owned process
+reaped before the next launch. Gameplay smoke tests were skipped as requested.
+
+At 2026-12-02T01:16:38+01:00, whole-goal extrapolation is 23.1 to 150.6 continuous
+work days, versus 24.1 to 150.8 at 2026-12-02T01:05:09+01:00. The broad rate is
+(24,288-1,668) placed instruction bytes over actual elapsed seconds since 6698ad4
+at 2026-12-01T11:06:55+01:00, 0.443677 bytes/sec. The latest 1,208 placed
+bytes since 0205ac1 at 2026-12-02T01:05:30+01:00 give 1.808383 bytes/sec,
+including source comparison, first probe, ABI/semantics review, all tests and
+complete acceptance. The conservative rate is the smaller of that and 140/1,316
+seconds, 0.106383 bytes/sec. Known ASM at the broad rate gives the lower
+estimate; known ASM plus unclassified bytes at the slower rate gives the upper.
+These are uncertain whole-goal extrapolations.
+
+
+The staged preflight found an extra blank line at the imported parser's EOF.
+After removing it, all 370 qualifications, 95 C/header/object snapshots, the
+minimal source-only five-image C build and full instruction audit were rerun
+in fresh stol-final scratch against the exact final source. All results and
+instruction metrics match the previous accepted parser evidence. The unchanged
+324-test suite remains passed with one optional C integration skip. Preflight
+now explicitly includes new files through intent-to-add or the staged diff.
+
+At 2026-12-02T01:22:32+01:00, the final-source acceptance refresh gives an updated
+whole-goal extrapolation of 23.2 to 150.6 continuous work days, compared
+with 23.1 to 150.6 at 2026-12-02T01:16:38+01:00. The broad rate is 22,620 placed
+instruction bytes since 6698ad4 at 2026-12-01T11:06:55+01:00, 0.440618
+bytes/sec. The latest 1,208 placed bytes since 0205ac1 at
+2026-12-02T01:05:30+01:00 give 1.181996 bytes/sec, including the full
+acceptance refresh. The slower rate is min(latest,140/1316)=0.106383 bytes/sec.
+Known ASM gives the lower numerator; known ASM plus unclassified bytes gives
+the upper. These remain uncertain estimates for the entire goal.
