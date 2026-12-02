@@ -5004,3 +5004,61 @@ investigation, implementation, initial qualification, boundary diagnosis,
 repair, independent reviews and all repeated gates. Conservative rate is
 min(latest,140/1316)=0.106383 bytes/sec. Known ASM is the lower numerator;
 known ASM plus unclassified bytes the upper. These remain uncertain estimates.
+
+
+The complete six-byte errno_address getter and seventeen-byte
+invalid_argument_error are now C, adding 23 instruction bytes per game and
+92 across all four games. The getter returns the writable int pointer in EAX.
+The caller invokes that exact entry, stores runtime errno 9 (EINVAL in the
+recovered Watcom header), and returns -1. Its explicit EAX-only callee contract
+matches the getter's saved-register behavior and existing int-pointer users.
+The getter uses the established Watcom10.5 profile and the failure helper the
+established Watcom9.01 profile. No handwritten instructions occur in either.
+
+The full 26-record getter module pins the absolute operand at +1 and its
+DATA/width4 LE tuple. The full 23-record failure module pins the single relative
+operand at +1, public, external and original long segment-index encoding.
+Neither span excludes padding or a companion. The failure span has no loader
+writes. The getter's global is anchored independently through the complete
+721-byte startup at the LE entry, its four full hashes and unique unsliced
+manifest placement. The zeroing constructor at +494 loads BSS_END and BSS_START
+through exact DATA tuples with widths4/2. Errno is BSS_END-39192, aligned and
+inside cleared BSS in every layout; no loader write may intersect that word.
+Independent review decoded all four images and accepted the C/ABI and anchor.
+A neighboring zero word fails even if the declared value and getter fixup agree.
+
+All 450 qualifications and 115 C/header/object snapshots pass. The isolated
+source-only build matches all five pinned complete SHA-256s using eight profiles,
+without originals, verifier or LE parser. Revalidation after resumption confirms
+that every source/tool input and all five outputs still match that evidence.
+The suite runs 405 tests with one optional C integration skip covered by the
+separate C build. Eight new tests mutate both complete objects/declarations,
+every startup byte, placement uniqueness/slices, constructor field roles and
+membership, BSS extents and every overlapping four-byte loader write. Synthetic
+fixtures explicitly stub the pinned image/parser boundary. The runtime header
+confirmed EINVAL=9; a source comment was corrected after the first jobs exited,
+then fresh qualification/build/audit/snapshots recorded the exact final source.
+Compiler jobs were serialized windowless DOSBox Staging processes and reaped
+before subsequent launches. Gameplay smoke remained skipped.
+
+There are 107 code-span and eight data registrations. Campaigns use 7,358 C
+instruction bytes each and prologues 7,320; each game uses 6,886 C data bytes.
+Total verified C is 29,356 instruction plus 27,544 data bytes, 56,900
+(3.962219% of 1,436,064 file bytes). Known ASM is 879,004 instruction
+bytes and 500,160 remain unclassified. The audit bounds remaining ASM including
+inline and launcher at 96.768242% to 97.915827%.
+Handwritten C inline instruction bytes remain zero.
+
+Source acceptance completed at 2026-12-02T05:49:10+01:00. Publication resumed at
+2026-12-02T16:37:52+01:00 after the explicit user pause. At the actual acceptance
+checkpoint, whole-goal extrapolation is 24.7 to 459.6 continuous work days,
+versus 23.8 to 150.1 at 2026-12-02T05:04:36+01:00. Broad rate is
+(29,356-1,668) bytes since 6698ad4 at 2026-12-01T11:06:55+01:00, 0.411198 bytes/sec.
+Latest rate is 92 bytes since 6eeac99 at 2026-12-02T05:05:01+01:00, 0.034730
+bytes/sec, including unsuccessful option/compiler-policy probes, anchor work,
+review and repeated source gates. Conservative rate is min(latest,140/1316),
+0.034730 bytes/sec. Known ASM is the lower numerator and known ASM plus
+unclassified bytes the upper. The small accepted batch widens that upper bound.
+The pause after acceptance is excluded rather than charged as restoration work.
+The acceptance goal-active clock is 68182 seconds;
+later estimates should use goal-active elapsed time to exclude explicit pauses.

@@ -33,6 +33,36 @@ RUNTIME_TOOL_HASHES = {
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
 REPLACEMENTS = {
+    "src/game/errno_address.asm": {
+        "source": "src/c/errno_address.c",
+        "symbol": "lot7p_errno_address_",
+        "profile": "watcom-10.5",
+        "size": 6,
+        "sha256": "fc9727eae305b45d1df8a58191610014e9104fa57b472dca0dbbded60cb84d82",
+        "abs32": [
+            {
+                "offset": 1,
+                "symbol": "_lot7p_errno_value",
+                "define": "ERRNO_VALUE",
+                "target_source": "src/game/runtime_entry.asm"
+            }
+        ]
+    },
+    "src/game/invalid_argument_error.asm": {
+        "source": "src/c/invalid_argument_error.c",
+        "symbol": "lot7p_invalid_argument_error_",
+        "profile": "watcom-9.01",
+        "size": 17,
+        "sha256": "a75edbcf385ce21f8878c4cd991dfa8dcd275d672efd2fa47ddc796d2085a679",
+        "rel32": [
+            {
+                "offset": 1,
+                "symbol": "lot7p_errno_address_",
+                "define": "ERRNO_ADDRESS",
+                "target_source": "src/game/errno_address.asm"
+            }
+        ]
+    },
     "src/game/music_runtime_error_message.asm": {
         "source": "src/c/music_error_message.c",
         "symbol": "lot7p_music_error_message_",

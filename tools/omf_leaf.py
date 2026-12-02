@@ -78,6 +78,9 @@ class Abs32Binding:
 def abs32_bindings(records):
     bindings = tuple(Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
                      for item in rel32_bindings(records))
+    if len(bindings)==1 and bindings[0].offset==1:
+        if bindings!=(ERRNO_ADDRESS_BINDING,):raise ValueError('Wrong errno address declaration')
+        return bindings
     if len(bindings) != 1 or bindings[0].offset not in (2, 36):
         raise ValueError("Only the observed fade-pointer and digit-table absolute operands are qualified")
     return bindings
@@ -405,6 +408,10 @@ def extract_data_leaf(blob, symbol, *, expected_size=None):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
+    if symbol==ERRNO_INVALID_PUBLIC:
+        if bindings!=(ERRNO_INVALID_BINDING,):raise ValueError('Wrong errno failure call')
+        check_legacy_flat_records(blob,errno_invalid_record_shape())
+        return Rel32Fragment(ERRNO_INVALID_TEMPLATE,bindings)
     if symbol==PATCH_SEEK_PUBLIC:
         if bindings!=(PATCH_SEEK_BINDING,):
             raise ValueError('Patch seek requires its canonical DOS seek binding')
@@ -446,6 +453,10 @@ UNSIGNED_TEXT_TEMPLATE = bytes.fromhex(
 
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
+    if bindings==(ERRNO_ADDRESS_BINDING,):
+        if symbol!=ERRNO_ADDRESS_PUBLIC:raise ValueError('Wrong errno address public')
+        check_legacy_flat_records(blob,errno_address_record_shape())
+        return Abs32Fragment(ERRNO_ADDRESS_TEMPLATE,bindings)
     if bindings[0].offset == 2:
         return extract_fade_predicate(blob, symbol, bindings)
     data = _read_leaf(blob, symbol, bindings, absolute=True)
@@ -729,6 +740,70 @@ MUSIC_ERROR_BINDINGS=(
     Mixed32Binding(**{'kind': 'abs32', 'offset': 269, 'symbol': '_lot7p_music_error_unknown', 'define': 'STATE_1208', 'target_source': 'src/game/shared_data.asm'}),
 )
 MUSIC_ERROR_TEMPLATE=bytes.fromhex('000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005589e54083f8120f87b30000002eff248500000000b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3b80000000089ec5dc3')
+
+ERRNO_ADDRESS_PUBLIC='lot7p_errno_address_'
+ERRNO_ADDRESS_TEMPLATE=bytes.fromhex('b800000000c3')
+ERRNO_ADDRESS_BINDING=Abs32Binding(1,'_lot7p_errno_value','ERRNO_VALUE','src/game/runtime_entry.asm')
+ERRNO_INVALID_PUBLIC='lot7p_invalid_argument_error_'
+ERRNO_INVALID_TEMPLATE=bytes.fromhex('e800000000c70009000000b8ffffffffc3')
+ERRNO_INVALID_BINDING=Rel32Binding(1,'lot7p_errno_address_','ERRNO_ADDRESS','src/game/errno_address.asm')
+
+def errno_address_record_shape():
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550055f54455854')),
+        (0x99,bytes.fromhex('2906000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('125f6c6f7437705f6572726e6f5f76616c756500')),
+        (0xa1,bytes.fromhex('0100000000b800000000c3')),
+        (0x9d,bytes.fromhex('e401160201')),
+        (0x91,bytes.fromhex('0201146c6f7437705f6572726e6f5f616464726573735f0000000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+def errno_invalid_record_shape():
+    return [
+        (0x80,bytes.fromhex('064c4541462e43')),
+        (0x88,bytes.fromhex('80a1')),
+        (0x88,bytes.fromhex('809b33734f63')),
+        (0x88,bytes.fromhex('80fe44010243')),
+        (0x96,bytes.fromhex('0004434f4445044441544103425353064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('2911000000060201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000070301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000a0401')),
+        (0x9a,bytes.fromhex('05ff02ff03ff04ff05')),
+        (0x8c,bytes.fromhex('146c6f7437705f6572726e6f5f616464726573735f00')),
+        (0xa1,bytes.fromhex('800100000000e800000000c70009000000b8ffffffffc3')),
+        (0x9d,bytes.fromhex('a4015601')),
+        (0x91,bytes.fromhex('00011d6c6f7437705f696e76616c69645f617267756d656e745f6572726f725f0000000000')),
+        (0x88,bytes.fromhex('809f6d6174683372')),
+        (0x8a,bytes.fromhex('00')),
+    ]
 
 DMA_ERROR_PUBLIC='lot7p_dma_error_message_'
 DMA_ERROR_BINDINGS=tuple(Mixed32Binding('abs32',site,symbol,define,source) for site,symbol,define,source in (

@@ -454,6 +454,16 @@ six extra outer-loop alignment bytes. The two -ol settings are research-only;
 no production profile was added. This initializer's three-variant budget is
 exhausted. More work needs evidence for the original allocation/alignment policy.
 
+The option-parser experiments below supply new configuration evidence: removing
+-ot eliminates alignment under default size/speed weighting. One separately
+budgeted unchanged-source initializer retry with -4r -mf -s -or -ol emits129
+CODE bytes, with the companion at126. It removes the extra loop alignment and
+recovers the original 126-byte body length, but at +17 still initializes the
+end in EDI rather than ESI; the exchanged counter lifetimes persist throughout.
+It also lacks the original two-byte NOP after the return. This named retry is
+exhausted too. The additional object/command hashes and mismatch are recorded
+in work/pitch-scale-research/EVIDENCE.JSON; no new compiler profile qualifies.
+
 work/pitch-scale-research/EVIDENCE.JSON records all five probes, full source and
 object hashes, commands/flags, eight complete reference-span comparisons and LE
 tuples, independent DATA anchors, table bounds and exact double bits in all four
@@ -461,3 +471,41 @@ pinned images. Full historical sources retain their notices in that ignored
 directory. Compiler jobs were serialized windowless DOSBox Staging processes,
 each reaped before the next launch. No production C, builder, registration or
 coverage changed. Gameplay smoke remained skipped.
+
+The later option-helper experiments establish an additional compiler-policy
+observation: omitting -ot suppresses function/loop alignment in the tested
+Watcom 9.5b objects. One separately budgeted initializer retry therefore uses
+-4r -mf -s -or -ol with unchanged C. It emits 129 CODE bytes, with the companion
+at 126. The six extra loop-alignment bytes disappear and the original explicit
+load/increment/store order remains. At +17 it still loads the byte-end into EDI
+instead of ESI; the base remains in ESI instead of EDI. The original two-byte
+post-return NOP also remains unmatched. This new retry does not qualify and
+exhausts its single named budget. Preserve the allocation and padding blockers;
+no production profile or attribution changes.
+
+## Command-line option lookup
+
+The complete 92-byte has_command_line_option and 96-byte option-value helper
+remain assembly. Their constructor allocates pointer slots after a variable-size
+copied string buffer and publishes a final null slot. The diagnostic uses packed
+four-byte pointer records, covering potentially unaligned argv storage. Its
+ASCII comparator takes EAX/EDX, returns EAX and preserves the other registers.
+The presence helper returns one on a case-insensitive slash/dash-prefixed match,
+zero otherwise. Lookup starts at argument one.
+
+Three presence probes emit 87/85/97 CODE bytes, with three-byte companions at
+84/82/94. Straight C under -3r -mf -s -ot -or saves four registers, uses scaled
+indexing and duplicates the return sequence. Unchanged C under the research-only
+-4r -mf -s -or -ol policy recovers separate four-byte induction and one shared
+return, but saves five registers, keeps index/stride in ECX/EBX and lacks the
+original separate initial argc test. The final explicit initial-test/do-while
+variant adds empty EBX-index/EDX-argument identities. It saves all six registers,
+but first differs at +7 by preserving the option in EDI instead of ESI, and adds
+argument copies and index scaling. No object qualifies; the value helper was
+not compiled after the shared presence model failed. This three-variant budget
+is exhausted. Further work needs compiler/source evidence for the original
+ESI-option, EDI-result, EBX-index, ECX-byte-offset and EBP-count lifetimes.
+Raw sources, commands and records remain under work/option-parser-research/
+and work/option-has-probe{1,2,3}/. EVIDENCE.JSON includes sixteen complete original
+span/LE checks covering both readers, their argument constructor and the exact
+comparator in all four pinned images. These experiments earn no C attribution.

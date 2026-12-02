@@ -1010,3 +1010,29 @@ projections. It rejects even a relocated page/source pair that computes the
 same address. This switch opts into the check explicitly; existing strict
 uniqueness checks for other accepted forms remain unchanged. Qualification
 reports forty logical roles separately from physical counts 41/40/40/40.
+
+## Complete errno address and failure helpers
+
+The six-byte errno getter returns the writable int slot in EAX, with one exact
+absolute operand at +1 targeting DATA through a four-byte LE record. Pin its
+complete Watcom 10.5 object, including the external symbol, public and FIXUPP.
+The separate seventeen-byte Watcom 9.01 helper calls that exact getter, stores
+runtime errno 9 (EINVAL in the recovered Watcom header), and returns -1. Its
+single relative operand is at +1 and its complete span has no loader writes.
+The getter changes only EAX, matching the explicit caller contract and the
+existing int-pointer declarations used by other restored runtime functions.
+
+The global's independent anchor is the complete 721-byte runtime_entry at the
+LE entry, with its edition-specific full hash and unique unsliced placement.
+Its BSS-zeroing constructor at +494 loads BSS_END and BSS_START through exact
+DATA relocation records of widths four and two respectively. Errno is the
+aligned word at BSS_END-39192 in all four layouts, inside cleared BSS and outside
+stored DATA. Require the complete constructor, both loader tuples, DATA/BSS
+extents and no loader write intersecting that word. A neighboring zero BSS
+slot must fail even if the getter's declared target and relocation agree.
+
+Pin both complete OMF modules, including the 9.01 long segment-index encoding;
+reject changed module records, publics, declarations, frames and addends. Fresh
+all-profile qualification, isolated whole-image builds, listing audit and
+source/object snapshots remain required before publishing the 23 instruction
+bytes per game. Neither helper contains inline assembly.

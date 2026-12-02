@@ -77,9 +77,61 @@ def qualify_data_object(reference, assembly, fragment, manifest):
     return results
 
 
+ERRNO_RUNTIME_ANCHORS={
+    ('retail-1.00','LAART000.DAT'):'3567c1d25122e5e895bba0727d9cf809e5c2e060d67fc46de3563ebf833ceded',
+    ('retail-1.00','LTART000.DAT'):'aa379d0fc5c068c0f9c5ffc25885fd60a285b0f9ec09d8f29821f743c94c325a',
+    ('patched-1994-11-04','LAART000.DAT'):'ec1f64c156ac0a51dcb159f8f0bb24e21ca81e50354c7780a95ce16d28050991',
+    ('patched-1994-11-04','LTART000.DAT'):'a72dda59bc3f541e4496dd5f72c8acf1159de3e10ac9eeb4a7a338955b0e6085'}
+
+
+def runtime_errno_target(blob,manifest,version,name):
+    """Resolve the BSS errno word from the independent complete startup constructor."""
+    identity=TARGETS.get((version,name))
+    if blob is None or identity is None or hashlib.sha256(blob).hexdigest()!=identity:
+        raise ValueError('Errno anchor requires a pinned reference')
+    layout,pages,data_at=parse(blob)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if manifest.get('format')!=1 or len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Errno startup manifest identity differs')
+    placements=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']=='src/game/runtime_entry.asm']
+    if len(placements)!=1:raise ValueError('Errno requires one complete startup placement')
+    piece,entry=placements[0];start=layout.entry
+    if (piece['start']!=0 or piece['size']!=721 or entry['size']!=721 or piece['offset']!=data_at+start
+            or not 0<=start<=min(layout.code_size,len(blob)-data_at)-721):
+        raise ValueError('Errno startup is sliced or outside CODE')
+    raw=blob[data_at+start:data_at+start+721]
+    if hashlib.sha256(raw).hexdigest()!=ERRNO_RUNTIME_ANCHORS.get((version,name)):
+        raise ValueError('Complete errno startup anchor differs')
+    if raw[494]!=0xb9 or raw[499]!=0xbf or raw[504:522]!=bytes.fromhex('2bcf8ad1c1e9022bc0f3ab8aca80e103f3aa'):
+        raise ValueError('Errno BSS zeroing constructor differs')
+    end=int.from_bytes(raw[495:499],'little');begin=int.from_bytes(raw[500:504],'little')
+    expected={1:(2,end,4),6:(2,begin,2)}
+    compare_fixups(pages,start+494,28,expected,'errno startup BSS constructor')
+    require_expected_intersecting_fixups(pages,start+494,28,expected,unique=True)
+    slot=end-39192
+    if layout.data_pages<1 or not 1<=layout.final_page_size<=4096:raise ValueError('Invalid errno DATA pages')
+    stored=(layout.data_pages-1)*4096+layout.final_page_size
+    if (data_at+layout.code_pages*4096+stored>len(blob) or not 0<=stored<=begin<=slot<=end-4
+            or end>layout.data_size or slot%4):raise ValueError('Errno word outside aligned zeroed BSS')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+slot,4)
+    return slot
+
+
 def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve the observed CS alphabet load and require its exact LE declaration."""
     binding, = fragment.bindings
+    if binding.offset==1:
+        from omf_leaf import ERRNO_ADDRESS_BINDING
+        if fragment.bindings!=(ERRNO_ADDRESS_BINDING,) or row.get('source')!='errno_address':
+            raise ValueError('Wrong errno getter role')
+        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        slot=runtime_errno_target(blob,manifest,version,name)
+        if (edition.get('fields',row['fields'])!=[dict(symbol='ERRNO_VALUE',target=2,width=4,delta=None,sites=[1])]
+                or edition.get('values',{}).get('ERRNO_VALUE')!=slot
+                or ('ERRNO_VALUE' in defines and defines['ERRNO_VALUE']!=slot)):
+            raise ValueError('Errno getter differs from independently anchored DATA word')
+        defines['ERRNO_VALUE']=slot
+        return {1:(2,slot,4)},[dict(offset=1,symbol=binding.symbol,target_source=binding.target_source,target_object=2,target_offset=slot,record_width=4)]
     if binding.offset == 2:
         if (binding.symbol, binding.define, binding.target_source) != (
                 "_lot7p_music_fade_task", "MUSIC_FADE_TASK", "src/game/cancel_music_fade.asm"):
