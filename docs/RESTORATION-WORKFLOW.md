@@ -1314,3 +1314,21 @@ provenance and nibble bounds; pin the full 64 bytes and each edition's table-
 base CODE reference. Attribute its 256 placed bytes as C data, separate from
 the wrapper's 48 instruction bytes. Require fresh five-image source-only
 hashes and a listing audit before updating coverage.
+
+## Music operation-04 native dispatch
+
+Keep the entire 108-byte module: eight relocated table entries, public +32,
+76 instruction/alignment bytes and no handwritten instructions. The qualified
+9.5b-386 object contains 111 bytes, with an unplaced companion public at +108.
+Pin all 27 records, four externals and fourteen internal/external fixup roles.
+Count the 32-byte compiler table as C data and exclude the companion.
+
+Model the native stop boundary as EDX input/return, forwarding its observable
+result with the byte-buffer pointer to the backend. A distinct native symbol
+avoids conflicting with the existing void stop declaration. Do not assume
+EDX preservation or discard the second backend argument. Anchor both calls at
+backend +0x558/+0x5b0 through the entire 2,365-byte parent and all 94 physical
+LE records. Resolve device/error through independent anchors, and require all
+twelve canonical public CODE/width4 and DATA/width2 relocation records.
+Reject sliced/duplicate/displaced placements and wrong-page aliases even if
+their flattened address is unchanged. Fresh five-image acceptance is required.

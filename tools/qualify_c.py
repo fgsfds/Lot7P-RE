@@ -1484,6 +1484,176 @@ def dma_validator_targets(blob,manifest,version,name):
     require_no_intersecting_fixups(pages,layout.code_pages*4096+error,4)
     return {'DMA_CHANNELS':table,'DMA_ERROR':error}
 
+MUSIC_OPERATION04_BACKEND_HASHES={('patched-1994-11-04', 'LAART000.DAT'): '0622dc554a0b2d79515365bdb4739ce3a74f6724463cae18b3779a96d3e0b8dc',
+ ('patched-1994-11-04', 'LTART000.DAT'): '0c5bca74a876829ff2fdd2e68ca4c76d4633d65ba9fcf2c4a17f492228466c64',
+ ('retail-1.00', 'LAART000.DAT'): 'a3bec8599ab72cf00357ec49f8df45ed9bb5210dc3e6a9a23f9b39e47bb8513f',
+ ('retail-1.00', 'LTART000.DAT'): '8bd2dc0b059aaad5f3983277cf3d1dbd8ef0a457cb3a7a74d94dd3b92de468b9'}
+MUSIC_OPERATION04_BACKEND_FIELDS=[{'delta': None,
+  'sites': [42, 775, 1315, 1338, 1353, 1393, 2065],
+  'symbol': 'STATE_1FEC',
+  'target': 2,
+  'width': 2},
+ {'delta': None,
+  'sites': [55, 710, 783, 1431, 1691, 1854, 1907, 2088, 2304],
+  'symbol': 'STATE_EF1D0',
+  'target': 2,
+  'width': 4},
+ {'delta': None,
+  'sites': [147, 156, 698, 720, 735, 1913, 1923, 1938, 2310, 2328],
+  'symbol': 'STATE_EF218',
+  'target': 2,
+  'width': 4},
+ {'delta': None, 'sites': [203, 1658, 1993], 'symbol': 'STATE_EF21C', 'target': 2, 'width': 4},
+ {'delta': 0, 'sites': [293], 'symbol': 'CODE_2B608', 'target': 1, 'width': 4},
+ {'delta': None,
+  'sites': [317,
+            368,
+            425,
+            528,
+            565,
+            607,
+            659,
+            814,
+            840,
+            879,
+            913,
+            984,
+            1019,
+            1037,
+            1055,
+            1073,
+            1094,
+            1165,
+            1201,
+            1256,
+            1361,
+            1409,
+            1482,
+            1885,
+            1971,
+            2225,
+            2253],
+  'symbol': 'STATE_2000',
+  'target': 2,
+  'width': 2},
+ {'delta': None, 'sites': [765, 1297, 1488], 'symbol': 'STATE_1FF4', 'target': 2, 'width': 2},
+ {'delta': None, 'sites': [874, 951, 1133, 1228], 'symbol': 'STATE_EF1D8', 'target': 2, 'width': 4},
+ {'delta': None, 'sites': [892, 1209, 1288, 1899], 'symbol': 'STATE_1FFC', 'target': 2, 'width': 2},
+ {'delta': None, 'sites': [1116, 1437, 1696, 1849], 'symbol': 'STATE_EF1D4', 'target': 2, 'width': 4},
+ {'delta': None,
+  'sites': [1306, 1327, 1372, 1399, 1468, 2059],
+  'symbol': 'STATE_1FF0',
+  'target': 2,
+  'width': 2},
+ {'delta': None, 'sites': [1380, 2048], 'symbol': 'STATE_1FF8', 'target': 2, 'width': 2},
+ {'delta': None, 'sites': [1425, 1448, 1740, 1788, 1806], 'symbol': 'STATE_1FE8', 'target': 2, 'width': 2},
+ {'delta': 28, 'sites': [2033], 'symbol': 'CODE_2B624', 'target': 1, 'width': 4},
+ {'delta': -248, 'sites': [2193], 'symbol': 'MIDI_PAYLOAD_LENGTHS', 'target': 1, 'width': 4},
+ {'delta': 297, 'sites': [0], 'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4},
+ {'delta': 353, 'sites': [4], 'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4},
+ {'delta': 410, 'sites': [8], 'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4},
+ {'delta': 467, 'sites': [12], 'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4},
+ {'delta': 559, 'sites': [16], 'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4},
+ {'delta': 601, 'sites': [20], 'symbol': 'TABLE_TARGET_5', 'target': 1, 'width': 4},
+ {'delta': 643, 'sites': [24], 'symbol': 'TABLE_TARGET_6', 'target': 1, 'width': 4}]
+MUSIC_OPERATION04_FIELDS=[{'delta': None, 'sites': [36], 'symbol': 'MUSIC_DEVICE', 'target': 2, 'width': 2},
+ {'delta': 0, 'sites': [49], 'symbol': 'MUSIC_OPERATION_04_TABLE', 'target': 1, 'width': 4},
+ {'delta': None, 'sites': [81, 99], 'symbol': 'MUSIC_ERROR', 'target': 2, 'width': 2},
+ {'delta': 53, 'sites': [0], 'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4},
+ {'delta': 53, 'sites': [4], 'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4},
+ {'delta': 53, 'sites': [8], 'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4},
+ {'delta': 53, 'sites': [12], 'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4},
+ {'delta': 53, 'sites': [16], 'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4},
+ {'delta': 53, 'sites': [20], 'symbol': 'TABLE_TARGET_5', 'target': 1, 'width': 4},
+ {'delta': 87, 'sites': [24], 'symbol': 'TABLE_TARGET_6', 'target': 1, 'width': 4},
+ {'delta': 87, 'sites': [28], 'symbol': 'TABLE_TARGET_7', 'target': 1, 'width': 4}]
+
+def music_operation04_context(blob,manifest,version,name,start):
+    """Anchor both native interiors through the full unsliced backend and all LE writes."""
+    key=version,name;identity=TARGETS.get(key)
+    if identity is None or hashlib.sha256(blob).hexdigest()!=identity or manifest.get('format')!=1:
+        raise ValueError('Music-operation04 requires a pinned reference')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==key]
+    if len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Music-operation04 image identity differs')
+    layout,pages,data_at=parse(blob);bound=min(layout.code_size,len(blob)-data_at)
+    def locate(source,size):
+        matches=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(matches)!=1:raise ValueError('Music-operation04 requires unique full placements')
+        p,a=matches[0];at=p['offset']-data_at
+        if p['start']!=0 or p['size']!=size or a['size']!=size or not 0<=at<=bound-size:
+            raise ValueError('Sliced or out-of-range music-operation04 context')
+        return at,a
+    public,_=locate('src/game/music_operation_04.asm',108)
+    if public!=start:raise ValueError('Displaced music-operation04 placement')
+    parent,assembly=locate('src/game/audio_backend_dispatch_2b608.asm',2365)
+    digest=MUSIC_OPERATION04_BACKEND_HASHES.get(key)
+    code=blob[data_at+parent:data_at+parent+2365]
+    if digest is None or hashlib.sha256(code).hexdigest()!=digest:
+        raise ValueError('Complete music-operation04 backend bytes differ')
+    rows=[r for r in ENGINE_HELPER_LAYOUTS if r['source']=='audio_backend_dispatch_2b608']
+    if len(rows)!=1 or rows[0]['size']!=2365:raise ValueError('Wrong complete music backend layout')
+    row=rows[0];editions=[e for e in row['editions'] if (e['version'],e['name'])==key]
+    if len(editions)!=1:raise ValueError('Wrong unique music backend edition')
+    e=editions[0];mapping=MAP_LOAD_LAYOUT[key]
+    if (e.get('size',2365)!=2365 or e.get('fields',row['fields'])!=MUSIC_OPERATION04_BACKEND_FIELDS or
+            mapping[0]+mapping[3]-0x40c4+row['offset']+e.get('offset_delta',0)!=parent):
+        raise ValueError('Music backend position or relocation roles differ')
+    expected={}
+    for field in MUSIC_OPERATION04_BACKEND_FIELDS:
+        target=(e.get('values',{}).get(field['symbol']) if field['delta'] is None else
+                (parent if field['target']==1 else mapping[6])+field['delta'])
+        limit=layout.code_size if field['target']==1 else layout.data_size
+        if type(target) is not int or not 0<=target<=limit-4 or (field['width']==2 and target>0xffff):
+            raise ValueError('Music backend target outside declared object')
+        for site in field['sites']:
+            if int.from_bytes(code[site:site+4],'little')!=target:raise ValueError('Music backend field bytes differ')
+            expected[site]=(field['target'],target,field['width'])
+    compare_fixups(pages,parent,2365,expected,'complete music-operation04 backend')
+    require_canonical_page_fixups(pages,parent,2365,expected)
+    stop=music_query_or_error_target(blob,version,name,error=True,return_backend=True)
+    if stop!=parent+0x558:raise ValueError('Music stop does not select backend interior558')
+    return dict(MUSIC_DEVICE=music_backend_control_target(blob,version,name,return_device=True),
+                MUSIC_ERROR=fade_state_targets(blob,version,name,return_error=True),
+                FUNCTION_2BB60=stop,FUNCTION_2BBB8=parent+0x5b0)
+
+
+def music_operation04_targets(fragment,row,edition,start,version,name,defines,blob):
+    from omf_leaf import MusicOperation04Fragment,MUSIC_OPERATION04_BINDINGS,MUSIC_OPERATION04_TEMPLATE
+    if (type(fragment) is not MusicOperation04Fragment or fragment.data!=MUSIC_OPERATION04_TEMPLATE or
+            fragment.internal_targets!=MusicOperation04Fragment.internal_targets or
+            fragment.bindings!=MUSIC_OPERATION04_BINDINGS or defines.get('CODE_BASE')!=start):
+        raise ValueError('Wrong complete music-operation04 fragment')
+    if row['source']!='music_operation_04' or row['size']!=108 or edition.get('size',108)!=108 or edition.get('fields',row['fields'])!=MUSIC_OPERATION04_FIELDS:
+        raise ValueError('Wrong complete music-operation04 relocation roles')
+    entry=REPLACEMENTS['src/game/music_operation_04.asm']
+    if entry.get('entry_offset')!=32 or entry.get('data_ranges')!=[[0,32]]:
+        raise ValueError('Music-operation04 entry or constant attribution differs')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    targets=music_operation04_context(blob,manifest,version,name,start)
+    expected={};absolute=[];relative=[]
+    for b in fragment.bindings:
+        target=targets[b.define]
+        if b.kind=='abs32':
+            if edition.get('values',{}).get(b.define)!=target or (b.define in defines and defines[b.define]!=target):
+                raise ValueError('Music-operation04 DATA binding differs')
+            defines[b.define]=target;expected[b.offset]=(2,target,2)
+            absolute.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,target_object=2,target_offset=target,record_width=2))
+        else:
+            if edition.get('calls',{}).get(b.define)!=target-start or defines.get(b.define)!=target-start:
+                raise ValueError('Music-operation04 native interior call differs')
+            relative.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,code_offset=target,interior_offset=0x558 if b.define=='FUNCTION_2BB60' else 0x5b0))
+    for site,delta in fragment.internal_targets:
+        target=start+delta;expected[site]=(1,target,4)
+        absolute.append(dict(offset=site,symbol='CODE_BASE',target_source='src/game/music_operation_04.asm',target_object=1,target_offset=target,record_width=4,internal=True))
+    if 'MUSIC_OPERATION_04_TABLE' in defines and defines['MUSIC_OPERATION_04_TABLE']!=start:
+        raise ValueError('Wrong music-operation04 dispatch base')
+    defines['MUSIC_OPERATION_04_TABLE']=start
+    _,pages,_=parse(blob)
+    require_canonical_page_fixups(pages,start,108,expected)
+    return expected,absolute,relative
+
+
 def dma_error_message_targets(fragment,row,edition,start,version,name,defines,blob):
     """Keep the interior function entry, switch table and five DATA targets distinct."""
     from omf_leaf import DmaErrorFragment,DMA_ERROR_BINDINGS,DMA_ERROR_TEMPLATE
@@ -1643,6 +1813,8 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
         return expected,absolute,relative
     if row.get('source')=='music_runtime_error_message':
         return music_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
+    if row.get('source')=='music_operation_04':
+        return music_operation04_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='dma_error_message':
         return dma_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
     expected, fields, absolute_targets, relative_targets = {}, [], [], []

@@ -6264,3 +6264,62 @@ instruction checkpoint still estimates 29.8-486.6 continuous work days; no new
 instruction acceptance exists for a new rate interpolation. Each compiler job
 ran windowlessly and exited before the next. Gameplay smoke was skipped.
 The full restoration goal remains active and incomplete.
+
+
+The complete 108-byte music operation-04 dispatch module is now C under the
+established Watcom 9.5b-386 profile. Its compiler-generated eight-entry table
+adds 128 C data bytes across four games; its complete 76-byte instruction and
+alignment span adds 304 C instruction bytes. Public entry is +32. A native stop
+alias explicitly consumes and returns EDX state, which is passed with the byte
+buffer pointer to the backend. This models any native EDX change without an
+unsupported preservation assumption. The initial one-argument nominal match
+was rejected after tracing the backend's EDX store. Independent high-effort
+ABI review accepts the corrected two-argument flow and compatible globals.
+
+The entire 111-byte compiler CODE module is closed by its strict 27-record OMF
+shape: four externals, fourteen fixup roles, public +32 and unplaced companion
++108. The companion's three bytes earn no attribution. Nine internal fixups
+bind the eight table entries and CS dispatch operand; five external fixups
+bind two native calls and the device/error state. An independent medium-effort
+verifier review found a nonexistent manifest hash lookup and flattened-page
+weakness; both were corrected before acceptance. Full 2,365-byte backend hashes
+and all 94 canonical physical LE records per edition anchor native interiors
++0x558 and +0x5b0. Device/error targets come from independent accepted anchors.
+Each public span has twelve exact CODE/width4 and DATA/width2 relocation roles.
+
+Six focused regression tests close every fixed object byte/record/companion,
+external identity, table/data role, native call target, full backend hash,
+metadata, placement and physical relocation projection. Synthetic fixtures
+isolate whole-image identity and existing anchor primitives; actual complete
+parent bytes and all records are proven by fresh four-edition qualification.
+The single-probe CLI lacks internal-switch normalization and reports a template
+SHA mismatch despite exact bound bytes; production compilation/qualification
+uses the strict internal binder and independently succeeds.
+
+All 530 reference qualifications and 135 compiler/header/object snapshots pass.
+The 516-test suite passes with its one optional C test skipped. A separate fresh
+isolated source-only C build uses all ten profiles and matches all five complete
+pinned hashes. Its 875 build inputs and 998 frozen source/tool/test inputs match
+the acceptance evidence. The listing audit covers 2,662 placed invocations.
+No DOSBox gameplay smoke ran; all compiler jobs were windowless, serialized and
+reaped before the next launch. The source-only build has no original images,
+LE parser or verifier available.
+
+Accepted registrations are 126 code and nine data. Campaigns use 8,255 C
+instruction bytes and prologues 8,217; each uses 6,982 C data bytes. Totals are
+32,944 C instruction plus 27,928 C data bytes, 60,872 combined
+(4.238808% of 1,436,064 complete-file bytes). Known ASM is 875,424
+bytes and 499,768 remain unclassified. Remaining assembly including inline and
+launcher is 96.373276-97.660453% of instruction bytes.
+Accepted C still contains zero handwritten inline instruction bytes.
+
+Approximate full-goal work remaining is 31.2-272.5 continuous work days,
+using actual instruction acceptance 2026-12-03T00:35:18+01:00 and goal-active
+clock 97,078. The broad rate is (32,944-1,668)/(97,078-847) =
+0.325010 bytes/sec. The latest accepted 304 instruction bytes over
+5,204 active seconds give
+0.058417 bytes/sec; conservative rate is min(latest,140/1316) = 0.058417.
+The interval uses known ASM for its lower numerator and adds unclassified bytes
+for the upper. Data conversions do not enter instruction pace. Time includes
+intervening formatter/animation research, publication, review and acceptance.
+These remain uncertain linear estimates, not calendar deadlines. Goal active.

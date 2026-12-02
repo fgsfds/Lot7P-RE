@@ -188,6 +188,9 @@ def mixed32_bindings(records):
     if operands==[(b.kind,b.offset) for b in MUSIC_ERROR_BINDINGS]:
         if bindings!=MUSIC_ERROR_BINDINGS:raise ValueError('Wrong music error-message declarations')
         return bindings
+    if operands==[(b.kind,b.offset) for b in MUSIC_OPERATION04_BINDINGS]:
+        if bindings!=MUSIC_OPERATION04_BINDINGS:raise ValueError('Wrong music-operation04 declarations')
+        return bindings
     if operands==[(b.kind,b.offset) for b in DMA_ERROR_BINDINGS]:
         if bindings!=DMA_ERROR_BINDINGS:raise ValueError('Wrong DMA error-message declarations')
         return bindings
@@ -397,6 +400,10 @@ class SwitchTableFragment(Mixed32Fragment):
 
 class DmaErrorFragment(SwitchTableFragment):
     internal_targets=((0,30),(4,49),(8,55),(12,61),(26,0),(45,0))
+
+
+class MusicOperation04Fragment(SwitchTableFragment):
+    internal_targets=tuple((4*i,53 if i<6 else 87) for i in range(8))+((49,0),)
 
 
 class MusicErrorFragment(SwitchTableFragment):
@@ -1483,6 +1490,25 @@ def errno_invalid_record_shape():
         (0x8a,bytes.fromhex('00')),
     ]
 
+MUSIC_OPERATION04_PUBLIC='lot7p_music_operation_04_'
+MUSIC_OPERATION04_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 36, 'symbol': '_lot7p_music_device', 'define': 'MUSIC_DEVICE', 'target_source': 'src/game/set_music_control.asm'}, {'kind': 'rel32', 'offset': 54, 'symbol': 'lot7p_backend_stop_loop_state_', 'define': 'FUNCTION_2BB60', 'target_source': 'src/game/audio_backend_dispatch_2b608.asm'}, {'kind': 'rel32', 'offset': 61, 'symbol': 'lot7p_backend_music_operation_04_', 'define': 'FUNCTION_2BBB8', 'target_source': 'src/game/audio_backend_dispatch_2b608.asm'}, {'kind': 'abs32', 'offset': 81, 'symbol': '_lot7p_music_error', 'define': 'MUSIC_ERROR', 'target_source': 'src/game/start_music_fade.asm'}, {'kind': 'abs32', 'offset': 99, 'symbol': '_lot7p_music_error', 'define': 'MUSIC_ERROR', 'target_source': 'src/game/start_music_fade.asm'}])
+MUSIC_OPERATION04_OBJECT_CODE=bytes.fromhex('35000000350000003500000035000000350000003500000057000000570000005389c3a10000000083f807772a2eff248500000000e80000000089d8e80000000085c07422bb03000000b8feffffff891d000000005bc3ba02000000b8feffffff8915000000005bc38d400031c0c3')
+MUSIC_OPERATION04_TEMPLATE=bytes.fromhex('00000000000000000000000000000000000000000000000000000000000000005389c3a10000000083f807772a2eff248500000000e80000000089d8e80000000085c07422bb03000000b8feffffff891d000000005bc3ba02000000b8feffffff8915000000005bc38d4000')
+
+def music_operation04_record_shape():
+    """Pin all 111 compiler bytes, both publics and all fourteen fixup roles."""
+    shape=fade_record_shape(MUSIC_OPERATION04_PUBLIC,MUSIC_OPERATION04_BINDINGS[0].symbol)
+    shape[8]=(0x99,bytes.fromhex('696f000000070201'))
+    externals=(MUSIC_OPERATION04_BINDINGS[0].symbol,MUSIC_OPERATION04_BINDINGS[1].symbol,
+               MUSIC_OPERATION04_BINDINGS[2].symbol,MUSIC_OPERATION04_BINDINGS[3].symbol)
+    shape[20]=(0x8c,b''.join(bytes([len(s)])+s.encode('ascii')+b'\0' for s in externals))
+    shape[21]=(0xa1,b'\1'+bytes(4)+MUSIC_OPERATION04_OBJECT_CODE)
+    shape[22]=(0x9d,bytes.fromhex('e400140201e404140201e408140201e40c140201e410140201e414140201e418140201e41c140201e424160201e431140201a436160202a43d160203e451160204e463160204'))
+    public=MUSIC_OPERATION04_PUBLIC.encode('ascii');end=b'lot7p_music_dispatch_end_'
+    shape[23]=(0x91,b'\2\1'+bytes([len(public)])+public+(32).to_bytes(4,'little')+b'\0'+bytes([len(end)])+end+(108).to_bytes(4,'little')+b'\0')
+    return shape
+
+
 DMA_ERROR_PUBLIC='lot7p_dma_error_message_'
 DMA_ERROR_BINDINGS=tuple(Mixed32Binding('abs32',site,symbol,define,source) for site,symbol,define,source in (
     (31,'_lot7p_dma_error','DMA_ERROR','src/game/runtime_file_and_opl_data.asm'),
@@ -1958,6 +1984,10 @@ def extract_mixed_leaf(blob, symbol, declarations):
         if symbol!=MUSIC_ERROR_PUBLIC:raise ValueError('Wrong music error-message public')
         check_legacy_flat_records(blob,music_error_record_shape())
         return MusicErrorFragment(MUSIC_ERROR_TEMPLATE,bindings)
+    if bindings==MUSIC_OPERATION04_BINDINGS:
+        if symbol!=MUSIC_OPERATION04_PUBLIC:raise ValueError('Wrong music-operation04 public')
+        check_legacy_flat_records(blob,music_operation04_record_shape())
+        return MusicOperation04Fragment(MUSIC_OPERATION04_TEMPLATE,bindings)
     if bindings==DMA_ERROR_BINDINGS:
         if symbol!=DMA_ERROR_PUBLIC:raise ValueError('Wrong DMA error-message public')
         check_legacy_flat_records(blob,dma_error_record_shape())

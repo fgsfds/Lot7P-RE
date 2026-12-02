@@ -1518,6 +1518,57 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/music_operation_04.asm": {
+            "source": "src/c/music_operation_04.c",
+            "symbol": "lot7p_music_operation_04_",
+            "profile": "watcom-9.5b-386",
+            "size": 108,
+            "entry_offset": 32,
+            "data_ranges": [
+                    [
+                            0,
+                            32
+                    ]
+            ],
+            "sha256": "8328fe6f1bcb09165456c50d40bd91fa9448d73465496806dc6947a49ad1d3f0",
+            "mixed32": [
+                    {
+                            "kind": "abs32",
+                            "offset": 36,
+                            "symbol": "_lot7p_music_device",
+                            "define": "MUSIC_DEVICE",
+                            "target_source": "src/game/set_music_control.asm"
+                    },
+                    {
+                            "kind": "rel32",
+                            "offset": 54,
+                            "symbol": "lot7p_backend_stop_loop_state_",
+                            "define": "FUNCTION_2BB60",
+                            "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+                    },
+                    {
+                            "kind": "rel32",
+                            "offset": 61,
+                            "symbol": "lot7p_backend_music_operation_04_",
+                            "define": "FUNCTION_2BBB8",
+                            "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+                    },
+                    {
+                            "kind": "abs32",
+                            "offset": 81,
+                            "symbol": "_lot7p_music_error",
+                            "define": "MUSIC_ERROR",
+                            "target_source": "src/game/start_music_fade.asm"
+                    },
+                    {
+                            "kind": "abs32",
+                            "offset": 99,
+                            "symbol": "_lot7p_music_error",
+                            "define": "MUSIC_ERROR",
+                            "target_source": "src/game/start_music_fade.asm"
+                    }
+            ]
+    },
     "src/game/music_operation_03.asm": {
         "source": "src/c/music_operation_03.c",
         "symbol": "lot7p_music_operation_03_",
