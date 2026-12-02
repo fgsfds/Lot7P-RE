@@ -74,7 +74,7 @@ Narrow/wide destination slots need compatible pointer types or representation
 copies, and wide arrays need typed pointer arithmetic. Earlier unsigned-char
 cursor and generic slot casts are not accepted C. All four original 109-byte
 spans match and have zero intersecting LE writes. Evidence is in ignored
-work/scanner-character-probe1 through probe3, work/scanner-character-candidates,
+work/scanner-character-probe1 through probe 3, work/scanner-character-candidates,
 and work/character-segment-research/FINDINGS.md. The related far-string length
 routine establishes how to request ES preservation at the function boundary;
 it does not establish ES allocation across a branch join and indirect call.
@@ -272,46 +272,49 @@ hypothesis after independently tracing the complete pitch-table layout.
 
 The complete 216-byte initialize_voice_runtime remains assembly. Its 32-record
 region ends exactly at ACTIVE_VOICE_COUNT: 32*221=7,072 bytes. Each record has
-fifteen ten-byte subrecords at +67, and its trailing DWORD is at +217. A packed
-C model asserts both strides and preserves the original volatile field-store
-order. The probe's explicit voice-count precondition is 0..32; before production
-qualification, independently trace count writes and constructor order. The only
-incoming loader reference is in the six-byte runtime callback table, whose
-priority-one entry is selected by runtime_platform_376e0. That walker marks a
-record before calling it. Locating the constructor is evidence toward the bound,
-not a completed proof of the count contract or callback parameter signatures.
+fifteen ten-byte subrecords at +67 and a trailing DWORD at +217. The packed C
+model asserts both strides and preserves the original volatile store order.
+Independent review now accepts the 0..32 bound for the traced invocation path
+and the two int(unsigned) callback signatures.
 
-Three 386-target probes under pinned watcom-9.5b-386-frame emit 208, 212 and 240
-entry/alignment bytes, each followed by a nine-byte unplaced companion. The
-first differs at +6: it loads the record pointer into EBX before the active/flag
-stores, uses immediate byte stores and scales the inner index with IMUL. Empty
-AH/DL/ECX/EAX identities recover the original initial flag/register preparation
-in probe two, but +35 moves the record pointer from EAX to EBX; inner loop
-allocation and address scaling still differ. Probe three explicitly constrains
-the inner index and factor-five address term and preserves the original increment
-between DWORD and byte stores. It adds PUSH ESI at +6, spills the outer index
-into ESI and expands addressing into extra LEAs. Its larger loop also requires
-a near backward branch. All three raw objects remain unqualified: the strict
-extractor rejects undeclared externals and no production binder was changed.
+All four pinned images have one direct constructor-walker call, at
+music_operation_3429c+191. It follows successful 34050 setup, which calls 34580
+and writes 32, then a count clamped to 14..32. The walker visits six-byte callback
+records 10..15; priority-zero 11/13/14/15 precede priority-one initializer 10.
+No intervening constructor or IRQ-side writer to the driver count was found.
+main_resources and music_playback reuse the VOICE_COUNT symbol for different
+physical words; their configuration values do not contradict the driver bound.
+The IRQ dispatcher supplies full EAX 0/1 to timer callbacks and a zero-extended
+voice index to interrupt callbacks, consuming full EAX status in both cases.
+This bound is established for observed direct calls and relocated callbacks,
+without assuming the walker is called only once.
 
-The separately accepted startup callback now supplies new compiler evidence:
--4r with the same forced-frame/optimization options recovers its byte loads and
-casts exactly. One separately budgeted retry of initializer candidate1 with
-these 486 flags emits 224 entry/alignment bytes plus 9 companion bytes. Its first
-mismatch remains +6, an extra PUSH ESI; it allocates record/index to ECX/ESI and
-retains immediate flag stores. This retry is diagnostic and unqualified.
-The next bounded hypothesis is candidate2's already-tested AH/DL/ECX initial
-constraints under the now-qualified 486 frame profile, after confirming the
-bounded-count and callback contracts. Permit one probe of that combination.
+The first three probes use watcom-9.5b-386-frame and emit 208/212/240 entry-plus-
+alignment bytes, each followed by a nine-byte unplaced companion. Straight C
+first differs at +6 by loading the record pointer before flag initialization.
+Empty AH/DL/ECX/EAX identities recover the initial flag sequence, but the second
+probe moves the record pointer to EBX at +35 and uses IMUL-based inner addressing.
+Further inner-index/address constraints add an ESI save and extra LEAs in probe 3.
+The strict extractor rejects undeclared externals; none earns C attribution.
 
-Stop further permutations outside that named hypothesis. Additional experiments
-need compiler or preserved-source
-evidence for the original EAX-record/EBX-subindex/EDX-address allocation and its
-LEA/add/SIB scaling instead of IMUL or extra LEAs, plus independent confirmation
-of the bounded count and callback contracts. All four complete assembly spans
-were reassembled and matched against the five-output checkpoint's pinned full
-image hashes. Sources, exact commands, compiler/tool hashes, full OMF records,
-public boundaries, raw code and four-edition span/incoming-reference evidence
-are in work/voice-runtime-init-research/ and work/voice-runtime-init-probe{1,2,3}/.
-No initializer bytes earn C attribution. The port-rebasing routine was inspected
-but not probed; its LOOP and NOP branch layout needs its own compiler evidence.
+The separately accepted 92-byte startup callback supplies new compiler evidence:
+-4r with the same forced-frame/optimization flags recovers byte loads and casts
+exactly. One separately budgeted candidate 1 retry with those 486 flags emits 224
+entry/alignment bytes plus 9 companion bytes. It differs at +6 by saving ESI,
+uses ECX/ESI for record/index and retains immediate flag stores. After the bound
+review, the single named candidate 2 retry under the now-qualified
+watcom-9.5b-frame profile also emits 224+9. It recovers AH/DL flag preparation and
+LEA/add scaling, but still saves ESI at +6, moves the outer index from ECX to ESI
+and the record pointer from EAX to ECX, and uses EAX/EDX for inner addressing.
+The named probe budget is exhausted.
+
+Stop source permutations. Further experiments need compiler or preserved-source
+evidence for the EAX-record/EBX-subindex/EDX-address lifetime and scheduling,
+while keeping the outer counter in ECX. Count-bound and callback questions are
+resolved for the traced path; live register allocation remains the blocker.
+All four full assembly spans still match their pinned full-image bytes. Source,
+commands, tools, raw OMF/public boundaries and diagnostics are retained under
+work/voice-runtime-init-research/ and work/voice-runtime-init-probe{1,2,3,4,5}/.
+EVIDENCE.JSON covers all five probes; BOUND-REVIEW.JSON records distinct count
+addresses, full driver-path span hashes, sole walker call and callback entry in
+all four images. No production builder, C registration or attribution changed.
