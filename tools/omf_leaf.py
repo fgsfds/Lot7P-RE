@@ -78,6 +78,9 @@ class Abs32Binding:
 def abs32_bindings(records):
     bindings = tuple(Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
                      for item in rel32_bindings(records))
+    if any(b.symbol in ('_lot7p_voice_state','_lot7p_voice_critical_depth') or b.define in ('STATE_332C','VOICE_CRITICAL_DEPTH') for b in bindings):
+        if bindings not in (VOICE_RESET_BINDINGS,VOICE_INCREMENT_BINDINGS):raise ValueError('Wrong voice critical-state declarations')
+        return bindings
     if len(bindings)==6:
         if bindings!=EXIT_REGISTER_BINDINGS:raise ValueError("Wrong exit-registration declarations")
         return bindings
@@ -1177,6 +1180,13 @@ def exit_dispatch_record_shape():
 
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
+    if symbol in VOICE_CRITICAL_PUBLICS or bindings in (VOICE_RESET_BINDINGS,VOICE_INCREMENT_BINDINGS):
+        role=VOICE_CRITICAL_PUBLICS.get(symbol)
+        if role is None:raise ValueError('Wrong voice critical-state public')
+        expected,data,cls=(VOICE_RESET_BINDINGS,VOICE_RESET_TEMPLATE,VoiceResetFragment) if role=='reset' else (VOICE_INCREMENT_BINDINGS,VOICE_INCREMENT_TEMPLATE,VoiceIncrementFragment)
+        if bindings!=expected:raise ValueError('Wrong voice critical-state public/bindings')
+        check_legacy_flat_records(blob,voice_critical_record_shape())
+        return cls(data,bindings)
     if symbol==HEAP_GROWTH_PUBLIC or bindings==(HEAP_GROWTH_BINDING,):
         if symbol!=HEAP_GROWTH_PUBLIC or bindings!=(HEAP_GROWTH_BINDING,):raise ValueError('Wrong heap-growth declaration')
         check_legacy_flat_records(blob,heap_growth_record_shape())
@@ -1706,6 +1716,48 @@ def fx04_record_shape():
         (0x8a,bytes.fromhex('00')),
     ]
 
+
+
+class VoiceResetFragment(Abs32Fragment):pass
+class VoiceIncrementFragment(Abs32Fragment):pass
+
+VOICE_CRITICAL_PUBLICS={'lot7p_reset_voice_critical_state_': 'reset', 'lot7p_increment_voice_critical_depth_': 'increment'}
+VOICE_RESET_BINDINGS=tuple(Abs32Binding(**b) for b in [{'offset': 3, 'symbol': '_lot7p_voice_state', 'define': 'STATE_332C', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm'}, {'offset': 12, 'symbol': '_lot7p_voice_critical_depth', 'define': 'VOICE_CRITICAL_DEPTH', 'target_source': 'src/game/voice_support_35c03.asm'}])
+VOICE_RESET_TEMPLATE=bytes.fromhex('66c70500000000000066c705000000000000c3')
+VOICE_INCREMENT_BINDINGS=tuple(Abs32Binding(**b) for b in [{'offset': 3, 'symbol': '_lot7p_voice_critical_depth', 'define': 'VOICE_CRITICAL_DEPTH', 'target_source': 'src/game/voice_support_35c03.asm'}])
+VOICE_INCREMENT_TEMPLATE=bytes.fromhex('66ff0500000000c3')
+
+def voice_critical_record_shape():
+    """Pin both procedures, their three operands and the unplaced alignment byte."""
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('691c000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('125f6c6f7437705f766f6963655f7374617465001b5f6c6f7437705f766f6963655f637269746963616c5f646570746800')),
+        (0xa1,bytes.fromhex('010000000066c70500000000000066c705000000000000c39066ff0500000000c3')),
+        (0x9d,bytes.fromhex('e403160201e40c160202e417160202')),
+        (0x91,bytes.fromhex('0201216c6f7437705f72657365745f766f6963655f637269746963616c5f73746174655f0000000000256c6f7437705f696e6372656d656e745f766f6963655f637269746963616c5f64657074685f1400000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
 
 FX09_PUBLIC='lot7p_fx_operation_09_'
 FX09_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 38, 'symbol': '_lot7p_fx_device', 'define': 'FX_DEVICE', 'target_source': 'src/game/runtime_initialized_state.asm'}, {'kind': 'rel32', 'offset': 60, 'symbol': 'lot7p_fx09_backend0_', 'define': 'FUNCTION_29C68', 'target_source': 'src/game/audio_backend_dispatch_29795.asm'}, {'kind': 'abs32', 'offset': 80, 'symbol': '_lot7p_fx_error', 'define': 'FX_ERROR', 'target_source': 'src/game/runtime_initialized_state.asm'}, {'kind': 'rel32', 'offset': 90, 'symbol': 'lot7p_fx09_backend5_', 'define': 'FUNCTION_2AB24', 'target_source': 'src/game/audio_backend_dispatch_29ebd.asm'}, {'kind': 'rel32', 'offset': 107, 'symbol': 'lot7p_fx09_backend2_', 'define': 'FUNCTION_289A8', 'target_source': 'src/game/audio_backend_query_28820.asm'}, {'kind': 'abs32', 'offset': 127, 'symbol': '_lot7p_fx_error', 'define': 'FX_ERROR', 'target_source': 'src/game/runtime_initialized_state.asm'}, {'kind': 'abs32', 'offset': 146, 'symbol': '_lot7p_fx_error', 'define': 'FX_ERROR', 'target_source': 'src/game/runtime_initialized_state.asm'}])

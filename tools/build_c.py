@@ -1806,6 +1806,42 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/voice_support_35bfb.asm": {
+        "source": "src/c/voice_critical_state.c",
+        "symbol": "lot7p_increment_voice_critical_depth_",
+        "size": 8,
+        "sha256": "f96e680ebd6c4c5a940c97544cdd0b1a29d7e0b3d47c4e32543a62d92c29a4ab",
+        "profile": "watcom-9.5b-386",
+        "abs32": [
+            {
+                "offset": 3,
+                "symbol": "_lot7p_voice_critical_depth",
+                "define": "VOICE_CRITICAL_DEPTH",
+                "target_source": "src/game/voice_support_35c03.asm"
+            }
+        ]
+    },
+    "src/game/voice_support_35be8.asm": {
+        "source": "src/c/voice_critical_state.c",
+        "symbol": "lot7p_reset_voice_critical_state_",
+        "size": 19,
+        "sha256": "ee5ede51b7c93fcd787b11db7c8cc36f5b0bf15392c3aa747ce4b48169cf5e50",
+        "profile": "watcom-9.5b-386",
+        "abs32": [
+            {
+                "offset": 3,
+                "symbol": "_lot7p_voice_state",
+                "define": "STATE_332C",
+                "target_source": "src/game/runtime_voice_music_fpu_data.asm"
+            },
+            {
+                "offset": 12,
+                "symbol": "_lot7p_voice_critical_depth",
+                "define": "VOICE_CRITICAL_DEPTH",
+                "target_source": "src/game/voice_support_35c03.asm"
+            }
+        ]
+    },
     "src/game/fx_operation_09.asm": {
         "source": "src/c/fx_operation_09.c",
         "symbol": "lot7p_fx_operation_09_",

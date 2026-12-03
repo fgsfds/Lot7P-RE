@@ -7,6 +7,26 @@ be absent from a fresh checkout. Earlier prose is recoverable from Git history.
 New probes should explain the remaining mismatch rather than repeat closed
 source/flag permutations. Failed compilations and partial matches earn no credit.
 
+## Sound-effect playback dispatcher 07 — 248 bytes (`fx_operation_07`)
+
+Preserve seven arguments and `RET 12`; backend calls consume three, four, six
+or seven arguments. `watcom-9.5b-386` reaches the native size but chooses different
+argument homes, LEA instead of selector SHL, and a memory push instead of the
+native EBP load/push. Register constraints add a spill and grow the span to 280
+bytes. An EBP parameter constraint fails with E1122; its partial object is invalid.
+Next: period argument-lifetime and selector-scaling policy before further hints.
+Evidence: `work/fx07-research/EVIDENCE.JSON`.
+
+## Sound-effect playback dispatcher 08 — 280 bytes (`fx_operation_08`)
+
+Preserve six arguments, `RET 8`, and wrapping `255 - value`. Pinned 9.5b 386
+and 486/time trials emit 284/288 placed bytes; both use selector LEA instead of
+SHL. The inverse is computed before the bounds check with different argument
+homes. The 386 form uses four locals versus native eight; an ECX argument
+constraint retains four locals and grows the span. Next: source/control-flow and
+argument-lifetime evidence, rather than more target flags. Evidence:
+`work/fx08-research/EVIDENCE.JSON`.
+
 ## Sound-effect callback dispatch — 116 bytes (`fx_operation_02`)
 
 The four backend entries are six-byte callback setters preserving all registers;
