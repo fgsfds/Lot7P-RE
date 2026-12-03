@@ -1114,6 +1114,10 @@ def exit_dispatch_record_shape():
 
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
+    if symbol==HEAP_GROWTH_PUBLIC or bindings==(HEAP_GROWTH_BINDING,):
+        if symbol!=HEAP_GROWTH_PUBLIC or bindings!=(HEAP_GROWTH_BINDING,):raise ValueError('Wrong heap-growth declaration')
+        check_legacy_flat_records(blob,heap_growth_record_shape())
+        return Abs32Fragment(HEAP_GROWTH_TEMPLATE,bindings)
     if symbol==EXIT_DISPATCH_PUBLIC or bindings==EXIT_DISPATCH_BINDINGS:
         if symbol!=EXIT_DISPATCH_PUBLIC or bindings!=EXIT_DISPATCH_BINDINGS:raise ValueError("Wrong canonical exit-dispatch bindings")
         check_legacy_flat_records(blob,exit_dispatch_record_shape())
@@ -1521,6 +1525,43 @@ def errno_invalid_record_shape():
 
 
 
+
+
+HEAP_GROWTH_PUBLIC='lot7p_initialize_heap_growth_'
+HEAP_GROWTH_BINDING=Abs32Binding(**{'offset': 2, 'symbol': '_lot7p_heap_grow_size', 'define': 'HEAP_GROW_SIZE', 'target_source': 'src/game/runtime_file_and_opl_data.asm'})
+HEAP_GROWTH_TEMPLATE=bytes.fromhex('c7050000000000800000c3')
+
+def heap_growth_record_shape():
+    """Pin the complete eleven-byte initializer module and its sole DATA operand."""
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('690b000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('155f6c6f7437705f686561705f67726f775f73697a6500')),
+        (0xa1,bytes.fromhex('0100000000c7050000000000800000c3')),
+        (0x9d,bytes.fromhex('e402160201')),
+        (0x91,bytes.fromhex('02011d6c6f7437705f696e697469616c697a655f686561705f67726f7774685f0000000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
 
 MUSIC_REGISTER_PUBLIC='lot7p_register_music_callback_'
 MUSIC_REGISTER_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 10, 'symbol': 'lot7p_music_callback_31f4c_', 'define': 'CODE_31F4C', 'target_source': 'src/game/music_operation_31f4c.asm'}, {'kind': 'rel32', 'offset': 15, 'symbol': 'lot7p_native_music_37184_', 'define': 'FUNCTION_37184', 'target_source': 'src/game/runtime_platform_37184.asm'}])

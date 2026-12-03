@@ -7,6 +7,16 @@ be absent from a fresh checkout. Earlier prose is recoverable from Git history.
 New probes should explain the remaining mismatch rather than repeat closed
 source/flag permutations. Failed compilations and partial matches earn no credit.
 
+## Music note-owner scan — 56 bytes (`music_operation_33908`)
+
+`watcom-9.5b-386-frame` emits 48 bytes with the packed, volatile integer field
+used by the existing C setter. It moves the zero setup and merges the two native
+epilogues. A pointer-return/allocation constraint emits 52 with an extra ESI save;
+it does not preserve the early exit. Discard the earlier nonvolatile pointer-field
+trial because its external record type conflicts with the setter. Next: period
+loop/return policy; retain the setter's compatible 18-byte record definition.
+Evidence: `work/music-owner-research/EVIDENCE.JSON`, `work/music-owner-probe{1,2,3,4}/`.
+
 ## Music callback installer 0 — 180 bytes (`configure_music_callbacks_0`)
 
 `watcom-9.5b-386` emits 168–196 placed bytes. Register-only constraints recover

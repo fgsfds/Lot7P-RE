@@ -311,8 +311,45 @@ def exit_callback_targets(blob,manifest,version,name):
     return {'STATE_1C30':(2,slot,2),'CODE_2DC62':(1,start,4),'STATE_F349C':(2,count,4),'STATE_F34A0':(2,table,4)}
 
 
+def heap_growth_targets(fragment,row,edition,start,version,name,defines,blob):
+    from omf_leaf import HEAP_GROWTH_TEMPLATE,HEAP_GROWTH_BINDING,HEAP_GROWTH_PUBLIC
+    entry=REPLACEMENTS['src/game/initialize_heap_growth.asm']
+    if (entry.get('symbol')!=HEAP_GROWTH_PUBLIC or entry.get('size')!=11 or entry.get('kind','code')!='code' or
+            entry.get('entry_offset',0)!=0 or entry.get('data_ranges',[])!=[]):
+        raise ValueError('Wrong complete heap-growth code attribution')
+    fields=[dict(symbol='HEAP_GROW_SIZE',target=2,width=2,delta=None,sites=[2])]
+    if (type(fragment) is not Abs32Fragment or fragment.data!=HEAP_GROWTH_TEMPLATE or fragment.bindings!=(HEAP_GROWTH_BINDING,) or
+            row['source']!='initialize_heap_growth' or row['size']!=11 or edition.get('size',11)!=11 or
+            edition.get('fields',row['fields'])!=fields or defines.get('CODE_BASE')!=start):
+        raise ValueError('Wrong complete heap-growth initializer')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    if manifest.get('format')!=1:raise ValueError('Wrong heap-growth manifest format')
+    state=dma_validator_targets(blob,manifest,version,name)
+    layout,pages,data_at=parse(blob);data_start=data_at+layout.code_pages*4096
+    stored=(layout.data_pages-1)*4096+layout.final_page_size;target=state['DMA_ERROR']-4
+    if (target%4 or not 0<=target<=min(stored,layout.data_size,0x10000)-4 or
+            blob[data_start+target:data_start+target+4]!=(16).to_bytes(4,'little')):
+        raise ValueError('Heap-growth slot is not the aligned initialized dword before DMA error')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+target,4)
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
+    if len(images)!=1:raise ValueError('Heap-growth requires unique image')
+    matches=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']=='src/game/initialize_heap_growth.asm']
+    if len(matches)!=1:raise ValueError('Heap-growth requires unique placement')
+    p,a=matches[0]
+    if p['start']!=0 or p['size']!=11 or a['size']!=11 or p['offset']!=data_at+start or not 0<=start<=min(layout.code_size,len(blob)-data_at)-11:
+        raise ValueError('Heap-growth placement is sliced, displaced or outside CODE')
+    if edition.get('values',{}).get('HEAP_GROW_SIZE')!=target or ('HEAP_GROW_SIZE' in defines and defines['HEAP_GROW_SIZE']!=target):
+        raise ValueError('Wrong independently anchored heap-growth target')
+    defines['HEAP_GROW_SIZE']=target;expected={2:(2,target,2)}
+    require_canonical_page_fixups(pages,start,11,expected)
+    b=HEAP_GROWTH_BINDING
+    return expected,[dict(offset=2,symbol=b.symbol,target_source=b.target_source,target_object=2,target_offset=target,record_width=2)]
+
+
 def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve the observed CS alphabet load and require its exact LE declaration."""
+    if row.get('source')=='initialize_heap_growth':
+        return heap_growth_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='shared_library_2dc62':
         from omf_leaf import EXIT_DISPATCH_BINDINGS,EXIT_DISPATCH_C_TEMPLATE
         if fragment.bindings!=EXIT_DISPATCH_BINDINGS or fragment.data!=EXIT_DISPATCH_C_TEMPLATE:

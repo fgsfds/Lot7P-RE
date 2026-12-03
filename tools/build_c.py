@@ -1590,6 +1590,21 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/initialize_heap_growth.asm": {
+        "source": "src/c/initialize_heap_growth.c",
+        "symbol": "lot7p_initialize_heap_growth_",
+        "size": 11,
+        "sha256": "ad9412c67bfa2c3f927e6bd5bc26507f274591365e12e80e077dbd5a1945cb86",
+        "profile": "watcom-9.5b-386",
+        "abs32": [
+            {
+                "offset": 2,
+                "symbol": "_lot7p_heap_grow_size",
+                "define": "HEAP_GROW_SIZE",
+                "target_source": "src/game/runtime_file_and_opl_data.asm"
+            }
+        ]
+    },
     "src/game/music_operation_3208c.asm": {
         "source": "src/c/register_music_callback.c",
         "symbol": "lot7p_register_music_callback_",
