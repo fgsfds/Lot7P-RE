@@ -7,6 +7,27 @@ be absent from a fresh checkout. Earlier prose is recoverable from Git history.
 New probes should explain the remaining mismatch rather than repeat closed
 source/flag permutations. Failed compilations and partial matches earn no credit.
 
+## Timer frequency limiter — 36 bytes (`limit_timer_frequency`)
+
+9.5b 486/time reproduces the layout except four register MOV encodings; 9.01
+386 and 10.5 size emit 32 bytes with CDQ. Neighboring task routines also use
+load-form MOV/CMP/XOR, while nearby music code and its accepted C object use
+store forms. Duke's `TS_SetTimer` corroborates the arithmetic, not the emitter.
+Next: inspect a period prebuilt `TASK_MAN` member with this encoding fingerprint
+before more register/flag variants. Evidence: `work/timer-limit-research/EVIDENCE.JSON`,
+`work/timer-encoding-research/EVIDENCE.md`.
+
+## FLI frame reader — retail 149 / patched 139 bytes (`read_fli_frame`)
+
+Retail-only `watcom-9.5b-386-stack` trials recover the 44-byte stack check and
+native register saves. A shared abort label reduces the main span from 172 to
+148 bytes, but argument scheduling differs. Empty register barriers recover some
+ordering and add spills; separating the cursor expression removes the count spill
+but spills the framebuffer instead, retaining 24 locals versus native 20. Preserve
+the six-byte return shared with the delta decoder. Next: period stack/register
+lifetime policy, using the existing `stream.h` ABI. Evidence:
+`work/fli-reader-research/EVIDENCE.JSON`, `work/fli-reader-lifetime-research/EVIDENCE.md`.
+
 ## Music note-owner scan — 56 bytes (`music_operation_33908`)
 
 `watcom-9.5b-386-frame` emits 48 bytes with the packed, volatile integer field
