@@ -156,6 +156,11 @@ def mixed32_bindings(records):
         bindings=tuple(Mixed32Binding(**item) for item in records)
         if any(type(item['offset']) is not int for item in records) or bindings!=FX03_BINDINGS:raise ValueError('Wrong FX03 declarations')
         return bindings
+    if (isinstance(records,list) and len(records)==5 and all(isinstance(item,dict) and set(item)==required for item in records)
+            and [item['offset'] for item in records]==[b.offset for b in FX10_BINDINGS]):
+        bindings=tuple(Mixed32Binding(**item) for item in records)
+        if any(type(item['offset']) is not int for item in records) or bindings!=FX10_BINDINGS:raise ValueError('Wrong FX10 declarations')
+        return bindings
     installer_form=(isinstance(records,list) and len(records)==4 and
         all(isinstance(item,dict) and set(item)==required|{'symbol_addend'} and
             type(item['offset']) is int and type(item['symbol_addend']) is int for item in records))
@@ -422,6 +427,10 @@ class SwitchTableFragment(Mixed32Fragment):
         for site,delta in self.internal_targets:
             code[site:site+4]=(base+delta).to_bytes(4,'little')
         return bytes(code)
+
+
+class Fx10Fragment(SwitchTableFragment):
+    internal_targets=((0, 52), (4, 52), (8, 66), (12, 80), (16, 80), (20, 59), (24, 52), (28, 73), (48, 0))
 
 
 class Fx03Fragment(SwitchTableFragment):
@@ -1537,6 +1546,43 @@ def errno_invalid_record_shape():
 
 
 
+
+FX10_PUBLIC='lot7p_fx_operation_10_'
+FX10_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 35, 'symbol': '_lot7p_fx_device', 'define': 'FX_DEVICE', 'target_source': 'src/game/runtime_initialized_state.asm'}, {'kind': 'rel32', 'offset': 53, 'symbol': 'lot7p_fx10_backend0_', 'define': 'FUNCTION_29917', 'target_source': 'src/game/audio_backend_dispatch_29795.asm'}, {'kind': 'rel32', 'offset': 60, 'symbol': 'lot7p_fx10_backend5_', 'define': 'FUNCTION_2A974', 'target_source': 'src/game/audio_backend_dispatch_29ebd.asm'}, {'kind': 'rel32', 'offset': 67, 'symbol': 'lot7p_fx10_backend2_', 'define': 'FUNCTION_28C34', 'target_source': 'src/game/audio_backend_query_28820.asm'}, {'kind': 'rel32', 'offset': 74, 'symbol': 'lot7p_fx10_backend7_', 'define': 'FUNCTION_2B41C', 'target_source': 'src/game/audio_backend_query_2b1d0.asm'}])
+FX10_TEMPLATE=bytes.fromhex('0000000000000000000000000000000000000000000000000000000000000000528b150000000083fa0777242eff249500000000e8000000005ac3e8000000005ac3e8000000005ac3e8000000005ac331c05ac3')
+
+def fx10_record_shape():
+    """Pin all 87 compiler bytes, both publics and all fourteen fixup roles."""
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('6957000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('105f6c6f7437705f66785f64657669636500146c6f7437705f667831305f6261636b656e64305f00146c6f7437705f667831305f6261636b656e64355f00146c6f7437705f667831305f6261636b656e64325f00146c6f7437705f667831305f6261636b656e64375f00')),
+        (0xa1,bytes.fromhex('010000000034000000340000004200000050000000500000003b0000003400000049000000528b150000000083fa0777242eff249500000000e8000000005ac3e8000000005ac3e8000000005ac3e8000000005ac331c05ac331c0c3')),
+        (0x9d,bytes.fromhex('e400140201e404140201e408140201e40c140201e410140201e414140201e418140201e41c140201e423160201e430140201a435160202a43c160203a443160204a44a160205')),
+        (0x91,bytes.fromhex('0201166c6f7437705f66785f6f7065726174696f6e5f31305f20000000000f6c6f7437705f667831305f656e645f5400000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
 FX03_PUBLIC='lot7p_fx_operation_03_'
 FX03_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 36, 'symbol': '_lot7p_fx_device', 'define': 'FX_DEVICE', 'target_source': 'src/game/runtime_initialized_state.asm'}, {'kind': 'rel32', 'offset': 54, 'symbol': 'lot7p_probe_optional_fx_', 'define': 'FUNCTION_27374', 'target_source': 'src/game/audio_backend_26954.asm'}, {'kind': 'rel32', 'offset': 65, 'symbol': 'lot7p_fx03_backend0_', 'define': 'FUNCTION_27178', 'target_source': 'src/game/audio_backend_26954.asm'}, {'kind': 'rel32', 'offset': 74, 'symbol': 'lot7p_fx03_backend1_', 'define': 'FUNCTION_2A4C8', 'target_source': 'src/game/audio_backend_dispatch_29ebd.asm'}, {'kind': 'rel32', 'offset': 83, 'symbol': 'lot7p_fx03_backend2_', 'define': 'FUNCTION_28A68', 'target_source': 'src/game/audio_backend_query_28820.asm'}, {'kind': 'rel32', 'offset': 92, 'symbol': 'lot7p_fx03_backend5_', 'define': 'FUNCTION_2ABD0', 'target_source': 'src/game/audio_backend_dispatch_29ebd.asm'}])
 FX03_TEMPLATE=bytes.fromhex('00000000000000000000000000000000000000000000000000000000000000005289c2a10000000083f80777332eff248500000000e80000000085c0740989d0e8000000005ac389d0e8000000005ac389d0e8000000005ac389d0e8000000005ac38bc0')
@@ -2256,6 +2302,10 @@ def extract_mixed_leaf(blob, symbol, declarations):
         if symbol!=MUSIC_ERROR_PUBLIC:raise ValueError('Wrong music error-message public')
         check_legacy_flat_records(blob,music_error_record_shape())
         return MusicErrorFragment(MUSIC_ERROR_TEMPLATE,bindings)
+    if symbol==FX10_PUBLIC or bindings==FX10_BINDINGS:
+        if symbol!=FX10_PUBLIC or bindings!=FX10_BINDINGS:raise ValueError('Wrong FX10 public/bindings')
+        check_legacy_flat_records(blob,fx10_record_shape())
+        return Fx10Fragment(FX10_TEMPLATE,bindings)
     if symbol==FX03_PUBLIC or bindings==FX03_BINDINGS:
         if symbol!=FX03_PUBLIC or bindings!=FX03_BINDINGS:raise ValueError('Wrong FX03 public/bindings')
         check_legacy_flat_records(blob,fx03_record_shape())

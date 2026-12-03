@@ -7,6 +7,27 @@ be absent from a fresh checkout. Earlier prose is recoverable from Git history.
 New probes should explain the remaining mismatch rather than repeat closed
 source/flag permutations. Failed compilations and partial matches earn no credit.
 
+## Sound-effect callback dispatch — 116 bytes (`fx_operation_02`)
+
+The four backend entries are six-byte callback setters preserving all registers;
+the incoming EAX callback must remain explicit. `watcom-9.5b-386` emits 108–132
+placed bytes. Modeling the preserved EDX result adds saves/copies or moves zeroing
+into each case; a plain result local spills to the stack. Matching size alone
+does not recover the native common zero and separate returns. Next: period
+result-lifetime policy before further source variants. Evidence:
+`work/fx02-research/EVIDENCE.JSON`.
+
+## Sound-effect dispatcher 06 — 132 bytes (`fx_operation_06`)
+
+Both backend calls consume the incoming EAX handle and EDX value. Preserve the
+second case's comparison of the original handle with -1, independent of the
+returned result. `watcom-9.5b-386` reproduces the prefix but emits an extra
+EAX-to-EDX result copy after that call, shifting the remaining table targets;
+the placed span is 136 bytes. EAX return identities retain the copy; a case-local
+result removes it but adds a separate epilogue and inverts the branch. Next:
+establish backend clobbers and result-lifetime policy
+before more variants. Evidence: `work/fx06-research/EVIDENCE.JSON`.
+
 ## Timer frequency limiter — 36 bytes (`limit_timer_frequency`)
 
 9.5b 486/time reproduces the layout except four register MOV encodings; 9.01
