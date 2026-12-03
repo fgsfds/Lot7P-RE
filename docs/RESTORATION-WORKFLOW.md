@@ -155,7 +155,28 @@ unclassified bytes separate. Report remaining assembly including the launcher
 and inline code. Time estimates use actual instruction-acceptance timestamps
 and active work intervals; data conversions do not enter instruction pace.
 
-Keep README as the current status, reconstruction notes as durable technical
-facts, and one short failed-attempt note per unresolved blocker. Replace stale
-text instead of appending checkpoint journals. Git history preserves chronology;
-raw acceptance logs and per-turn estimates belong in scratch or chat.
+## Documentation rules
+
+- Add text only when it helps a future restoration decision or reproduces a
+  necessary procedure. A successful checkpoint alone does not require a new note.
+- Keep one home for each fact: README for current coverage/build entry points;
+  this workflow for procedures/profiles; reconstruction notes for durable layout,
+  semantics and pitfalls; attempts for unresolved research blockers. Link instead
+  of repeating information across files.
+- Update or replace existing text. Do not append checkpoint journals, chronological
+  probe narratives, repeated acceptance summaries or lists of completed routines.
+- Keep one paragraph per unresolved attempt, normally 50–100 words plus evidence
+  links: target/span, tested profile or unusual flags, first useful mismatch,
+  ruled-out variants that affect the next step, and next hypothesis. Merge
+  duplicates. Remove the failed note when resolved; retain only a reusable finding.
+- Put probe command logs/results, test counts, compiler/object hashes, review transcripts,
+  timings, budgets and per-turn estimates in ignored `work/` or chat. Use Git
+  history for chronology. Keep input/tool pins and source attribution only where
+  needed to identify, recover or license an input.
+- Do not transcribe record dumps, offset inventories or invariants already clear
+  in code/tests. Link to their authoritative implementation; explain only the
+  non-obvious consequence for future work. Summarize commands/profiles once.
+- Before committing docs, remove stale or duplicate material, check links and
+  facts against current source, and ask whether each added paragraph changes the
+  reader's next action. If it does not, omit it. Preserve necessary provenance
+  and license notices.
