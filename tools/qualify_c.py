@@ -1672,6 +1672,197 @@ DISPATCH_ERROR_MESSAGES=[('MUSIC_OK_MESSAGE', 544, b'Music ok.\x00'),
  ('UNKNOWN_MUSIC_ERROR_MESSAGE', 676, b'Unknown Music error code.\x00')]
 
 
+
+MUSIC_CONFIG1_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/audio_backend_26954.asm': (157732,
+                                                                               4608,
+                                                                               '2ead5cc23d4d3ea3555efb39e1482171d5c7c4cb1a11cb2b44396fddd4a06038'),
+                                          'src/game/audio_backend_dispatch_2b608.asm': (177368,
+                                                                                        2365,
+                                                                                        '0622dc554a0b2d79515365bdb4739ce3a74f6724463cae18b3779a96d3e0b8dc'),
+                                          'src/game/audio_library_2da30.asm': (186624,
+                                                                               426,
+                                                                               'ab973321ced4052c7f2c5a4aaa48a33dee3992a13c9d50c790908474aa1dee81'),
+                                          'src/game/configure_music_callbacks_1.asm': (149248,
+                                                                                       160,
+                                                                                       '8b3f69932e3dc08b3fdfca71bcd230d4d396904f0b39f04a6abf5a12883b8a64')},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'src/game/audio_backend_26954.asm': (125972,
+                                                                               4608,
+                                                                               'd56abd08f6bc97e579b2d9bb760ee3dfd6b4d347b99fb43d038e3f2f96b0093a'),
+                                          'src/game/audio_backend_dispatch_2b608.asm': (145608,
+                                                                                        2365,
+                                                                                        '0c5bca74a876829ff2fdd2e68ca4c76d4633d65ba9fcf2c4a17f492228466c64'),
+                                          'src/game/audio_library_2da30.asm': (154864,
+                                                                               426,
+                                                                               '66d77fba8853b71bb0eff699b3cf6721d0b7fed1838bc101555ed4a659ebdd44'),
+                                          'src/game/configure_music_callbacks_1.asm': (117536,
+                                                                                       160,
+                                                                                       'd0996fdd0bfb9ac60009cf87bf75daad7b2d34bb53401383a6719c9f6599725e')},
+ ('retail-1.00', 'LAART000.DAT'): {'src/game/audio_backend_26954.asm': (158036,
+                                                                        4608,
+                                                                        '087d464081b7c97785edba33a5c2e9171190cd11493850bd229016ff8f4ac99e'),
+                                   'src/game/audio_backend_dispatch_2b608.asm': (177672,
+                                                                                 2365,
+                                                                                 'a3bec8599ab72cf00357ec49f8df45ed9bb5210dc3e6a9a23f9b39e47bb8513f'),
+                                   'src/game/audio_library_2da30.asm': (186928,
+                                                                        426,
+                                                                        'aa8205e89b6a1de4015a2f675fb92a913a31a9a020ffb15629f21a685cf2e8b1'),
+                                   'src/game/configure_music_callbacks_1.asm': (149616,
+                                                                                160,
+                                                                                'e8fbfef5fa21844974c6570938ffb6d63d39fcdadaa59e57007436321f549f9a')},
+ ('retail-1.00', 'LTART000.DAT'): {'src/game/audio_backend_26954.asm': (126004,
+                                                                        4608,
+                                                                        'd7c0be604ee9f8f13406840826e0bdf41ea80960e5852f9321dda7b157ed7e7c'),
+                                   'src/game/audio_backend_dispatch_2b608.asm': (145640,
+                                                                                 2365,
+                                                                                 '8bd2dc0b059aaad5f3983277cf3d1dbd8ef0a457cb3a7a74d94dd3b92de468b9'),
+                                   'src/game/audio_library_2da30.asm': (154896,
+                                                                        426,
+                                                                        '33ef1c0c83d4670044f62df37b6cd0ef776a8f391adf25ba23a25e5b9635054b'),
+                                   'src/game/configure_music_callbacks_1.asm': (117616,
+                                                                                160,
+                                                                                'aae7812ad12911a452a594de2bc15ec413aad547d017450db54823a502edd42c')}}
+MUSIC_CONFIG1_CONTEXT_FIELDS={
+'src/game/audio_library_2da30.asm': [
+    {'symbol': 'STATE_2728', 'target': 2, 'width': 2, 'delta': None, 'sites': [11, 63, 131, 213, 383]},
+    {'symbol': 'STATE_F74', 'target': 2, 'width': 2, 'delta': None, 'sites': [188]},
+    {'symbol': 'STATE_272C', 'target': 2, 'width': 2, 'delta': None, 'sites': [207, 389]},
+],
+'src/game/audio_backend_26954.asm': [
+    {'symbol': 'STATE_1EA0', 'target': 2, 'width': 2, 'delta': None, 'sites': [3, 43, 1011, 1758, 3735, 3814, 3998, 4311, 4548]},
+    {'symbol': 'AUDIO_IRQ_MASKS', 'target': 1, 'width': 4, 'delta': -356, 'sites': [24, 50, 1018, 1775]},
+    {'symbol': 'STATE_EC738', 'target': 2, 'width': 4, 'delta': None, 'sites': [89, 214, 597, 1419, 1806, 4212]},
+    {'symbol': 'STATE_1E98', 'target': 2, 'width': 2, 'delta': None, 'sites': [101, 113, 129, 163, 303, 326, 372, 517, 945, 957, 3796]},
+    {'symbol': 'STATE_EC74E', 'target': 2, 'width': 4, 'delta': None, 'sites': [145, 3742, 4005, 4372, 4555]},
+    {'symbol': 'STATE_EC74A', 'target': 2, 'width': 4, 'delta': None, 'sites': [150, 3748, 4011, 4358, 4561]},
+    {'symbol': 'STATE_1EB4', 'target': 2, 'width': 2, 'delta': None, 'sites': [174, 225, 1811]},
+    {'symbol': 'STATE_EC73C', 'target': 2, 'width': 4, 'delta': None, 'sites': [180, 194, 208, 1175, 1279]},
+    {'symbol': 'STATE_EC744', 'target': 2, 'width': 4, 'delta': None, 'sites': [188, 1191]},
+    {'symbol': 'STATE_EC740', 'target': 2, 'width': 4, 'delta': None, 'sites': [203, 1083, 1169, 1714, 3776, 4039, 4168, 4460, 4587]},
+    {'symbol': 'STATE_EC72C', 'target': 2, 'width': 4, 'delta': None, 'sites': [236, 245, 1768, 3961, 4162, 4593]},
+    {'symbol': 'STATE_1EE0', 'target': 2, 'width': 2, 'delta': None, 'sites': [276, 352, 424, 550, 1127, 1155, 1224, 1260, 2077, 2244, 2413, 2580, 3284, 3394, 3619, 3692, 3881, 4258, 4296, 4338, 4395]},
+    {'symbol': 'STATE_1E9C', 'target': 2, 'width': 2, 'delta': None, 'sites': [572, 862, 3805, 3860]},
+    {'symbol': 'AUDIO_BACKEND_CAPABILITIES', 'target': 1, 'width': 4, 'delta': -308, 'sites': [586]},
+    {'symbol': 'STATE_1EBC', 'target': 2, 'width': 2, 'delta': None, 'sites': [613, 629, 651, 664, 716, 929, 1437]},
+    {'symbol': 'STATE_1EC0', 'target': 2, 'width': 2, 'delta': None, 'sites': [723, 730, 762, 772, 777, 790, 811, 845, 990, 1430]},
+    {'symbol': 'STATE_1EC1', 'target': 2, 'width': 2, 'delta': None, 'sites': [805]},
+    {'symbol': 'AUDIO_FORMAT_CAPABILITIES', 'target': 1, 'width': 4, 'delta': -300, 'sites': [878, 905, 3900, 3928]},
+    {'symbol': 'BYTES_PER_AUDIO_FRAME', 'target': 1, 'width': 4, 'delta': -324, 'sites': [918]},
+    {'symbol': 'STATE_1EB8', 'target': 2, 'width': 2, 'delta': None, 'sites': [924, 1101, 1234, 1285, 1300, 1521, 1579]},
+    {'symbol': 'STATE_1EC4', 'target': 2, 'width': 2, 'delta': None, 'sites': [1037, 1363, 1465, 1488, 1549, 1573, 1675, 4419]},
+    {'symbol': 'STATE_EC734', 'target': 2, 'width': 4, 'delta': None, 'sites': [1077, 1205, 1369, 1494, 1639, 1661, 1709, 3768, 4031, 4151, 4454, 4581]},
+    {'symbol': 'STATE_1EA8', 'target': 2, 'width': 2, 'delta': None, 'sites': [1109, 1242, 3832, 4235]},
+    {'symbol': 'STATE_1EA4', 'target': 2, 'width': 2, 'delta': None, 'sites': [1116, 1249, 3823, 4273]},
+    {'symbol': 'STATE_EC730', 'target': 2, 'width': 4, 'delta': None, 'sites': [1181]},
+    {'symbol': 'STATE_1EC8', 'target': 2, 'width': 2, 'delta': None, 'sites': [1869, 1879, 1895, 1905, 1951, 1963, 2002, 2014, 2026, 2040, 2152, 2164, 2178, 2196, 2208, 2220, 2287, 2299, 2338, 2350, 2362, 2376, 2488, 2500, 2514, 2532, 2544, 2556, 2600, 2628, 2659, 2740, 2752, 2771, 2783, 2795, 2812, 2870, 2889, 2907, 2919, 2937, 2992, 3004, 3023, 3035, 3047, 3064, 3122, 3141, 3159, 3171, 3189]},
+    {'symbol': 'STATE_1ECC', 'target': 2, 'width': 2, 'delta': None, 'sites': [1923, 2110, 2259, 2446, 2634, 2653, 2668, 2715, 2844, 2967, 3096, 4077, 4474]},
+    {'symbol': 'CODE_26824', 'target': 1, 'width': 4, 'delta': -304, 'sites': [2684]},
+    {'symbol': 'STATE_1ED8', 'target': 2, 'width': 2, 'delta': None, 'sites': [2763, 2800, 2881, 2900, 4111, 4128, 4504, 4517]},
+    {'symbol': 'STATE_1EDC', 'target': 2, 'width': 2, 'delta': None, 'sites': [2823, 2930, 4143, 4533]},
+    {'symbol': 'STATE_1ED0', 'target': 2, 'width': 2, 'delta': None, 'sites': [3015, 3052, 3133, 3152]},
+    {'symbol': 'STATE_1ED4', 'target': 2, 'width': 2, 'delta': None, 'sites': [3075, 3182]},
+    {'symbol': 'STATE_AD0', 'target': 2, 'width': 2, 'delta': None, 'sites': [3257]},
+    {'symbol': 'STATE_14A0', 'target': 2, 'width': 2, 'delta': None, 'sites': [3371, 3551]},
+    {'symbol': 'STATE_AD8', 'target': 2, 'width': 2, 'delta': None, 'sites': [3467, 3592]},
+    {'symbol': 'STATE_ADC', 'target': 2, 'width': 2, 'delta': None, 'sites': [3490, 3507, 3528, 3571]},
+    {'symbol': 'STATE_1EB0', 'target': 2, 'width': 2, 'delta': None, 'sites': [3712, 3787, 3975, 4050, 4390, 4599]},
+    {'symbol': 'AUDIO_IRQ_VECTORS', 'target': 1, 'width': 4, 'delta': -388, 'sites': [3755, 4018, 4318, 4568]},
+    {'symbol': 'STATE_1EAC', 'target': 2, 'width': 2, 'delta': None, 'sites': [3841]},
+    {'symbol': 'CODE_2699C', 'target': 1, 'width': 4, 'delta': 72, 'sites': [4365]},
+],
+'src/game/audio_backend_dispatch_2b608.asm': [
+    {'symbol': 'STATE_1FEC', 'target': 2, 'width': 2, 'delta': None, 'sites': [42, 775, 1315, 1338, 1353, 1393, 2065]},
+    {'symbol': 'STATE_EF1D0', 'target': 2, 'width': 4, 'delta': None, 'sites': [55, 710, 783, 1431, 1691, 1854, 1907, 2088, 2304]},
+    {'symbol': 'STATE_EF218', 'target': 2, 'width': 4, 'delta': None, 'sites': [147, 156, 698, 720, 735, 1913, 1923, 1938, 2310, 2328]},
+    {'symbol': 'STATE_EF21C', 'target': 2, 'width': 4, 'delta': None, 'sites': [203, 1658, 1993]},
+    {'symbol': 'CODE_2B608', 'target': 1, 'width': 4, 'delta': 0, 'sites': [293]},
+    {'symbol': 'STATE_2000', 'target': 2, 'width': 2, 'delta': None, 'sites': [317, 368, 425, 528, 565, 607, 659, 814, 840, 879, 913, 984, 1019, 1037, 1055, 1073, 1094, 1165, 1201, 1256, 1361, 1409, 1482, 1885, 1971, 2225, 2253]},
+    {'symbol': 'STATE_1FF4', 'target': 2, 'width': 2, 'delta': None, 'sites': [765, 1297, 1488]},
+    {'symbol': 'STATE_EF1D8', 'target': 2, 'width': 4, 'delta': None, 'sites': [874, 951, 1133, 1228]},
+    {'symbol': 'STATE_1FFC', 'target': 2, 'width': 2, 'delta': None, 'sites': [892, 1209, 1288, 1899]},
+    {'symbol': 'STATE_EF1D4', 'target': 2, 'width': 4, 'delta': None, 'sites': [1116, 1437, 1696, 1849]},
+    {'symbol': 'STATE_1FF0', 'target': 2, 'width': 2, 'delta': None, 'sites': [1306, 1327, 1372, 1399, 1468, 2059]},
+    {'symbol': 'STATE_1FF8', 'target': 2, 'width': 2, 'delta': None, 'sites': [1380, 2048]},
+    {'symbol': 'STATE_1FE8', 'target': 2, 'width': 2, 'delta': None, 'sites': [1425, 1448, 1740, 1788, 1806]},
+    {'symbol': 'CODE_2B624', 'target': 1, 'width': 4, 'delta': 28, 'sites': [2033]},
+    {'symbol': 'MIDI_PAYLOAD_LENGTHS', 'target': 1, 'width': 4, 'delta': -248, 'sites': [2193]},
+    {'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4, 'delta': 297, 'sites': [0]},
+    {'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4, 'delta': 353, 'sites': [4]},
+    {'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4, 'delta': 410, 'sites': [8]},
+    {'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4, 'delta': 467, 'sites': [12]},
+    {'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4, 'delta': 559, 'sites': [16]},
+    {'symbol': 'TABLE_TARGET_5', 'target': 1, 'width': 4, 'delta': 601, 'sites': [20]},
+    {'symbol': 'TABLE_TARGET_6', 'target': 1, 'width': 4, 'delta': 643, 'sites': [24]},
+],
+'src/game/configure_music_callbacks_1.asm': [
+    {'symbol': 'MUSIC_ERROR', 'target': 2, 'width': 2, 'delta': None, 'sites': [28, 150]},
+    {'symbol': 'CODE_2DB28', 'target': 1, 'width': 4, 'delta': None, 'sites': [36]},
+    {'symbol': 'CODE_2DB40', 'target': 1, 'width': 4, 'delta': None, 'sites': [43]},
+    {'symbol': 'CODE_2DB54', 'target': 1, 'width': 4, 'delta': None, 'sites': [50]},
+    {'symbol': 'CODE_2DB68', 'target': 1, 'width': 4, 'delta': None, 'sites': [57]},
+    {'symbol': 'CODE_2DB7C', 'target': 1, 'width': 4, 'delta': None, 'sites': [64]},
+    {'symbol': 'CODE_2DB88', 'target': 1, 'width': 4, 'delta': None, 'sites': [71]},
+    {'symbol': 'CODE_2DB94', 'target': 1, 'width': 4, 'delta': None, 'sites': [78]},
+    {'symbol': 'CODE_272C8', 'target': 1, 'width': 4, 'delta': None, 'sites': [116]},
+    {'symbol': 'CODE_27224', 'target': 1, 'width': 4, 'delta': None, 'sites': [123]},
+],
+}
+MUSIC_CONFIG1_INTERIORS={'FUNCTION_2DAE8': 184, 'FUNCTION_27374': 2592, 'FUNCTION_274DC': 2952, 'FUNCTION_2BB58': 1360, 'CODE_2DB28': 248, 'CODE_2DB40': 272, 'CODE_2DB54': 292, 'CODE_2DB68': 312, 'CODE_2DB7C': 332, 'CODE_2DB88': 344, 'CODE_2DB94': 356, 'CODE_272C8': 2420, 'CODE_27224': 2256}
+MUSIC_CONFIG1_TARGET_SOURCES={'FUNCTION_2DAE8': 'src/game/audio_library_2da30.asm', 'FUNCTION_27374': 'src/game/audio_backend_26954.asm', 'FUNCTION_274DC': 'src/game/audio_backend_26954.asm', 'FUNCTION_2BB58': 'src/game/audio_backend_dispatch_2b608.asm', 'CODE_2DB28': 'src/game/audio_library_2da30.asm', 'CODE_2DB40': 'src/game/audio_library_2da30.asm', 'CODE_2DB54': 'src/game/audio_library_2da30.asm', 'CODE_2DB68': 'src/game/audio_library_2da30.asm', 'CODE_2DB7C': 'src/game/audio_library_2da30.asm', 'CODE_2DB88': 'src/game/audio_library_2da30.asm', 'CODE_2DB94': 'src/game/audio_library_2da30.asm', 'CODE_272C8': 'src/game/audio_backend_26954.asm', 'CODE_27224': 'src/game/audio_backend_26954.asm'}
+
+def music_config1_context(blob,manifest,version,name,start):
+    key=version,name;identity=TARGETS.get(key)
+    if identity is None or hashlib.sha256(blob).hexdigest()!=identity or manifest.get('format')!=1:
+        raise ValueError('Music installer requires a pinned reference')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==key]
+    if len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Music installer manifest identity differs')
+    layout,pages,data_at=parse(blob);bound=min(layout.code_size,len(blob)-data_at);starts={}
+    for source,(at,size,digest) in MUSIC_CONFIG1_ANCHORS[key].items():
+        matches=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(matches)!=1:raise ValueError('Music installer requires unique full contexts')
+        p,a=matches[0]
+        if p['start']!=0 or p['size']!=size or a['size']!=size or p['offset']!=data_at+at or not 0<=at<=bound-size:
+            raise ValueError('Sliced or displaced music installer context')
+        code=blob[data_at+at:data_at+at+size]
+        if hashlib.sha256(code).hexdigest()!=digest:raise ValueError('Complete music installer context bytes differ')
+        expected={}
+        for field in MUSIC_CONFIG1_CONTEXT_FIELDS[source]:
+            for site in field['sites']:
+                target=int.from_bytes(code[site:site+4],'little');obj=field['target'];width=field['width']
+                limit=layout.code_size if obj==1 else layout.data_size
+                if not 0<=target<=limit-4 or (width==2 and target>0xffff):raise ValueError('Music installer context target outside object')
+                expected[site]=(obj,target,width)
+        require_canonical_page_fixups(pages,at,size,expected);starts[source]=at
+    if starts['src/game/configure_music_callbacks_1.asm']!=start:raise ValueError('Displaced music installer public')
+    targets={'MUSIC_ERROR':fade_state_targets(blob,version,name,return_error=True)}
+    for define,delta in MUSIC_CONFIG1_INTERIORS.items():
+        parent=MUSIC_CONFIG1_TARGET_SOURCES[define]
+        targets[define]=starts[parent]+delta
+    return targets
+
+def music_config1_targets(fragment,row,edition,start,version,name,defines,blob):
+    from omf_leaf import MUSIC_CONFIG1_PUBLIC,MUSIC_CONFIG1_TEMPLATE,MUSIC_CONFIG1_BINDINGS
+    entry=REPLACEMENTS['src/game/configure_music_callbacks_1.asm']
+    if (type(fragment) is not Mixed32Fragment or fragment.data!=MUSIC_CONFIG1_TEMPLATE or fragment.bindings!=MUSIC_CONFIG1_BINDINGS or
+            entry.get('symbol')!=MUSIC_CONFIG1_PUBLIC or entry.get('entry_offset',0)!=0 or entry.get('data_ranges',[])!=[] or defines.get('CODE_BASE')!=start):
+        raise ValueError('Wrong complete music callback installer fragment')
+    if row['source']!='configure_music_callbacks_1' or row['size']!=160 or edition.get('size',160)!=160 or edition.get('fields',row['fields'])!=MUSIC_CONFIG1_CONTEXT_FIELDS['src/game/configure_music_callbacks_1.asm']:
+        raise ValueError('Wrong music callback installer layout')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    targets=music_config1_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
+    for b in fragment.bindings:
+        target=targets[b.define]
+        if b.kind=='rel32':
+            if edition.get('calls',{}).get(b.define)!=target-start or defines.get(b.define)!=target-start:raise ValueError('Wrong music installer native call')
+            relative.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,code_offset=target,interior_offset=MUSIC_CONFIG1_INTERIORS[b.define]))
+        else:
+            obj,width=(2,2) if b.define=='MUSIC_ERROR' else (1,4)
+            if edition.get('values',{}).get(b.define)!=target or (b.define in defines and defines[b.define]!=target):raise ValueError('Wrong music installer absolute target')
+            defines[b.define]=target;expected[b.offset]=(obj,target,width)
+            absolute.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,target_object=obj,target_offset=target,record_width=width))
+    _,pages,_=parse(blob);require_canonical_page_fixups(pages,start,160,expected)
+    return expected,absolute,relative
+
 MUSIC_CONFIG2_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/audio_backend_dispatch_2b608.asm': (177368,
                                                                                         2365,
                                                                                         '0622dc554a0b2d79515365bdb4739ce3a74f6724463cae18b3779a96d3e0b8dc'),
@@ -2230,6 +2421,8 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
         return music_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='music_error_message':
         return dispatch_error_targets(fragment,row,edition,start,version,name,defines,blob)
+    if row.get('source')=='configure_music_callbacks_1':
+        return music_config1_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='configure_music_callbacks_2':
         return music_config2_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='select_music_device':
