@@ -1590,6 +1590,150 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/fx_operation_11.asm": {
+        "source": "src/c/fx_operation_11.c",
+        "symbol": "lot7p_fx_operation_11_",
+        "size": 208,
+        "sha256": "b91925daf90e3635c7334833f56a95563250c998ddd54f1f3f37dde03e75d6ba",
+        "profile": "watcom-9.5b-386",
+        "entry_offset": 32,
+        "data_ranges": [
+            [
+                0,
+                32
+            ]
+        ],
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 39,
+                "symbol": "_lot7p_fx_device",
+                "define": "FX_DEVICE",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 61,
+                "symbol": "lot7p_fx11_backend0_",
+                "define": "FUNCTION_29977",
+                "target_source": "src/game/audio_backend_dispatch_29795.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 85,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 96,
+                "symbol": "lot7p_fx11_backend5_",
+                "define": "FUNCTION_2A9AC",
+                "target_source": "src/game/audio_backend_dispatch_29ebd.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 116,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 127,
+                "symbol": "lot7p_fx11_backend2_",
+                "define": "FUNCTION_288D8",
+                "target_source": "src/game/audio_backend_query_28820.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 147,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 158,
+                "symbol": "lot7p_fx11_backend7_",
+                "define": "FUNCTION_2B224",
+                "target_source": "src/game/audio_backend_query_2b1d0.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 178,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 190,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            }
+        ]
+    },
+    "src/game/fx_operation_05.asm": {
+        "source": "src/c/fx_operation_05.c",
+        "symbol": "lot7p_fx_operation_05_",
+        "size": 140,
+        "sha256": "49e302ed7f387d622e230d6fd7d0d08605f0c2f00e7f19b7427dee292cd8471e",
+        "profile": "watcom-9.5b-386",
+        "entry_offset": 32,
+        "data_ranges": [
+            [
+                0,
+                32
+            ]
+        ],
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 38,
+                "symbol": "_lot7p_fx_device",
+                "define": "FX_DEVICE",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 60,
+                "symbol": "lot7p_fx05_backend0_",
+                "define": "FUNCTION_29B90",
+                "target_source": "src/game/audio_backend_dispatch_29795.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 81,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 91,
+                "symbol": "lot7p_fx05_backend2_",
+                "define": "FUNCTION_289A8",
+                "target_source": "src/game/audio_backend_query_28820.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 112,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 131,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            }
+        ]
+    },
     "src/game/fx_operation_12.asm": {
         "source": "src/c/fx_operation_12.c",
         "symbol": "lot7p_fx_operation_12_",

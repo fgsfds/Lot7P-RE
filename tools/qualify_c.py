@@ -1714,6 +1714,498 @@ DISPATCH_ERROR_MESSAGES=[('MUSIC_OK_MESSAGE', 544, b'Music ok.\x00'),
 
 
 
+
+FX11_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/audio_backend_dispatch_29795.asm': (169573,
+                                                                                        1344,
+                                                                                        '62716a2b7240c3055c7d531d038c13b4741eabb1742bdb8f8026775fb5fcd8c9'),
+                                          'src/game/audio_backend_dispatch_29ebd.asm': (171405,
+                                                                                        3683,
+                                                                                        'ec61539e825a4c24b84aca4d86df1f8d19486d9fc3c9561b5ae4abdcae7bbbbe'),
+                                          'src/game/audio_backend_query_28820.asm': (165616,
+                                                                                     1297,
+                                                                                     'a61ca742720570d253b85e6bf09bb4aa874f9ba752ae5e6652c70717a8f0fb6f'),
+                                          'src/game/audio_backend_query_2b1d0.asm': (176288,
+                                                                                     832,
+                                                                                     'd74070f4a474d870d260e31a70b37d7b57dc65010157acc0714f444b2350c066'),
+                                          'src/game/fx_operation_11.asm': (148168,
+                                                                           208,
+                                                                           '5d47c50bdc92df3e6a520540862855ee54a7b8f6a55004e0e3051f78c03d5b11')},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'src/game/audio_backend_dispatch_29795.asm': (137813,
+                                                                                        1344,
+                                                                                        'f4bde3ea4ae4cdad26615ba9d5fbfd8b32e9ed915ac30f90fce6f155033ce2a9'),
+                                          'src/game/audio_backend_dispatch_29ebd.asm': (139645,
+                                                                                        3683,
+                                                                                        '0c7d4febbc7f675eee6a5280e812460d2dc8631ed2a6d708280fb9cf28c325a6'),
+                                          'src/game/audio_backend_query_28820.asm': (133856,
+                                                                                     1297,
+                                                                                     'c67f57eff4fa2073cd916a4636440396e143f3de0dff4998ce55a2b0fd40e53d'),
+                                          'src/game/audio_backend_query_2b1d0.asm': (144528,
+                                                                                     832,
+                                                                                     'b1239c0719c2d48f25a84cd9a4ee71e66e21bef3881507c26fe80d75da45873e'),
+                                          'src/game/fx_operation_11.asm': (116456,
+                                                                           208,
+                                                                           '8a171e9874c69fda651229a908a5f043ddb576408337da9db7ead2126e987884')},
+ ('retail-1.00', 'LAART000.DAT'): {'src/game/audio_backend_dispatch_29795.asm': (169877,
+                                                                                 1344,
+                                                                                 '786db2aedca1c8a1682a7ad5a1d36210fb866a020ed2dcd0acf9e5aea9acfdef'),
+                                   'src/game/audio_backend_dispatch_29ebd.asm': (171709,
+                                                                                 3683,
+                                                                                 '5be43fb97a2cf5ea37a064ffb912f08566dd4090a54a0d192864435ea5ffb2a2'),
+                                   'src/game/audio_backend_query_28820.asm': (165920,
+                                                                              1297,
+                                                                              'da92b1d216ec7c6ad78fbcbddbeb5a0b0a15cd053e8a8ead05a399ddd0bb3c7c'),
+                                   'src/game/audio_backend_query_2b1d0.asm': (176592,
+                                                                              832,
+                                                                              'f5ffab3d9686fa04f4608591dbcc76406d8a9cf32c8b459fa9354291f2ad3070'),
+                                   'src/game/fx_operation_11.asm': (148536,
+                                                                    208,
+                                                                    'fdba5a47be27464f4ded06d37e089cb16ad126b5c18c6ccddb491ba695e28512')},
+ ('retail-1.00', 'LTART000.DAT'): {'src/game/audio_backend_dispatch_29795.asm': (137845,
+                                                                                 1344,
+                                                                                 '4ff7c8858a039e46432d07512238ba027043dda50dfc04e92b43a1172fde733c'),
+                                   'src/game/audio_backend_dispatch_29ebd.asm': (139677,
+                                                                                 3683,
+                                                                                 '864652091b742a761963a01095ad3ff53b8a965dc59da75c2765a6b1c9f2069b'),
+                                   'src/game/audio_backend_query_28820.asm': (133888,
+                                                                              1297,
+                                                                              'b247deb01a58409a0b6a140ad07db5c6b1ef2db3cd6c9966d01c8dcda430baa9'),
+                                   'src/game/audio_backend_query_2b1d0.asm': (144560,
+                                                                              832,
+                                                                              'ae1c1aa695f1daae1e86fb848ea765c497e6f48fc6194d5d8ef49b1bfbdf0c7a'),
+                                   'src/game/fx_operation_11.asm': (116536,
+                                                                    208,
+                                                                    '7d7219ece32573cfcea7ab1315597c557a84f6b802a79b07456afceb2482cbf5')}}
+FX11_CONTEXT_FIELDS={
+'src/game/audio_backend_dispatch_29795.asm': [
+    {'symbol': 'STATE_1F7C', 'target': 2, 'width': 2, 'delta': None, 'sites': [25]},
+    {'symbol': 'STATE_1F8C', 'target': 2, 'width': 2, 'delta': None, 'sites': [32]},
+    {'symbol': 'STATE_EC7AC', 'target': 2, 'width': 4, 'delta': None, 'sites': [44]},
+    {'symbol': 'STATE_1F94', 'target': 2, 'width': 2, 'delta': None, 'sites': [57, 168, 195, 348, 459, 566, 686, 733]},
+    {'symbol': 'STATE_1F88', 'target': 2, 'width': 2, 'delta': None, 'sites': [72]},
+    {'symbol': 'CODE_29795', 'target': 1, 'width': 4, 'delta': 0, 'sites': [85]},
+    {'symbol': 'STATE_1F98', 'target': 2, 'width': 2, 'delta': None, 'sites': [200, 571]},
+    {'symbol': 'STATE_1FA0', 'target': 2, 'width': 2, 'delta': None, 'sites': [216, 591, 801]},
+    {'symbol': 'STATE_1F9C', 'target': 2, 'width': 2, 'delta': None, 'sites': [221, 596, 722, 772, 796]},
+    {'symbol': 'STATE_1FB0', 'target': 2, 'width': 2, 'delta': None, 'sites': [239, 254, 618, 629]},
+    {'symbol': 'STATE_1FA8', 'target': 2, 'width': 2, 'delta': None, 'sites': [279, 303]},
+    {'symbol': 'STATE_1FA4', 'target': 2, 'width': 2, 'delta': None, 'sites': [289, 309, 321, 326]},
+    {'symbol': 'STATE_1F84', 'target': 2, 'width': 2, 'delta': None, 'sites': [295]},
+    {'symbol': 'STATE_1FB4', 'target': 2, 'width': 2, 'delta': None, 'sites': [373, 405, 450, 511, 554, 639, 672, 869, 933, 965, 1005, 1033, 1071, 1219]},
+    {'symbol': 'STATE_1F6C', 'target': 2, 'width': 2, 'delta': None, 'sites': [389, 431, 492, 653, 854, 914, 1024]},
+    {'symbol': 'STATE_1FAC', 'target': 2, 'width': 2, 'delta': None, 'sites': [830, 837, 848, 859, 896]},
+    {'symbol': 'STATE_EEBF4', 'target': 2, 'width': 4, 'delta': None, 'sites': [995]},
+    {'symbol': 'STATE_EC7EC', 'target': 2, 'width': 4, 'delta': None, 'sites': [1306]},
+    {'symbol': 'STATE_EC7ED', 'target': 2, 'width': 4, 'delta': None, 'sites': [1314]},
+    {'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4, 'delta': 89, 'sites': [0]},
+    {'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4, 'delta': 100, 'sites': [4]},
+    {'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4, 'delta': 111, 'sites': [8]},
+    {'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4, 'delta': 122, 'sites': [12]},
+],
+'src/game/audio_backend_dispatch_29ebd.asm': [
+    {'symbol': 'CODE_29EBD', 'target': 1, 'width': 4, 'delta': 0, 'sites': [234]},
+    {'symbol': 'STATE_EEBF4', 'target': 2, 'width': 4, 'delta': None, 'sites': [407, 2966]},
+    {'symbol': 'STATE_1F6C', 'target': 2, 'width': 2, 'delta': None, 'sites': [483, 866, 1631, 2096, 2235, 2268, 2319]},
+    {'symbol': 'STATE_1FB4', 'target': 2, 'width': 2, 'delta': None, 'sites': [502, 539, 843, 885, 1667, 1692, 1779, 1927, 1965, 1986, 2007, 2019, 2029, 2254, 2280]},
+    {'symbol': 'STATE_1F98', 'target': 2, 'width': 2, 'delta': None, 'sites': [786, 1805, 2451]},
+    {'symbol': 'STATE_1F94', 'target': 2, 'width': 2, 'delta': None, 'sites': [800, 1797, 2292, 2446]},
+    {'symbol': 'STATE_EC7EC', 'target': 2, 'width': 4, 'delta': None, 'sites': [958, 1445, 1454]},
+    {'symbol': 'STATE_EC7ED', 'target': 2, 'width': 4, 'delta': None, 'sites': [965, 1475]},
+    {'symbol': 'STATE_1F68', 'target': 2, 'width': 2, 'delta': None, 'sites': [1024, 1074, 1226, 1341, 1349]},
+    {'symbol': 'STATE_1F88', 'target': 2, 'width': 2, 'delta': None, 'sites': [1057]},
+    {'symbol': 'STATE_EEBEC', 'target': 2, 'width': 4, 'delta': None, 'sites': [1149, 1191, 1743, 2954]},
+    {'symbol': 'STATE_1F64', 'target': 2, 'width': 2, 'delta': None, 'sites': [1244]},
+    {'symbol': 'STATE_EEBF0', 'target': 2, 'width': 4, 'delta': None, 'sites': [1288, 1316, 1709, 1721, 1737, 2948]},
+    {'symbol': 'STATE_EC9CC', 'target': 2, 'width': 4, 'delta': None, 'sites': [1460]},
+    {'symbol': 'STATE_EC9EC', 'target': 2, 'width': 4, 'delta': None, 'sites': [1466]},
+    {'symbol': 'STATE_EC80D', 'target': 2, 'width': 4, 'delta': None, 'sites': [1484]},
+    {'symbol': 'STATE_EC9AD', 'target': 2, 'width': 4, 'delta': None, 'sites': [1491]},
+    {'symbol': 'STATE_ECA0D', 'target': 2, 'width': 4, 'delta': None, 'sites': [1499]},
+    {'symbol': 'STATE_1F74', 'target': 2, 'width': 2, 'delta': None, 'sites': [1574, 1602, 2199]},
+    {'symbol': 'STATE_1FB0', 'target': 2, 'width': 2, 'delta': None, 'sites': [1608, 2081]},
+    {'symbol': 'STATE_1F90', 'target': 2, 'width': 2, 'delta': None, 'sites': [1654, 1758, 1846, 2412, 2441]},
+    {'symbol': 'STATE_EEC00', 'target': 2, 'width': 4, 'delta': None, 'sites': [1749, 2972]},
+    {'symbol': 'STATE_1F78', 'target': 2, 'width': 2, 'delta': None, 'sites': [1790, 2436]},
+    {'symbol': 'STATE_1F9C', 'target': 2, 'width': 2, 'delta': None, 'sites': [1812, 1841, 2456]},
+    {'symbol': 'STATE_1FA0', 'target': 2, 'width': 2, 'delta': None, 'sites': [1820, 1836, 2461]},
+    {'symbol': 'STATE_EEBFC', 'target': 2, 'width': 4, 'delta': None, 'sites': [1875, 2039, 2428, 2978]},
+    {'symbol': 'STATE_1F70', 'target': 2, 'width': 2, 'delta': None, 'sites': [2075, 2313, 2361]},
+    {'symbol': 'STATE_EEBF8', 'target': 2, 'width': 4, 'delta': None, 'sites': [2086, 2960]},
+    {'symbol': 'STATE_1F84', 'target': 2, 'width': 2, 'delta': None, 'sites': [2143]},
+    {'symbol': 'STATE_EC7AC', 'target': 2, 'width': 4, 'delta': None, 'sites': [2162, 2477]},
+    {'symbol': 'STATE_1F7C', 'target': 2, 'width': 2, 'delta': None, 'sites': [2168]},
+    {'symbol': 'STATE_EEC0C', 'target': 2, 'width': 4, 'delta': None, 'sites': [2522, 2594, 2913]},
+    {'symbol': 'STATE_EEC10', 'target': 2, 'width': 4, 'delta': None, 'sites': [2585, 2602, 2907]},
+    {'symbol': 'STATE_EED14', 'target': 2, 'width': 4, 'delta': None, 'sites': [2626, 2700, 3021, 3467]},
+    {'symbol': 'STATE_EED18', 'target': 2, 'width': 4, 'delta': None, 'sites': [2631, 3026]},
+    {'symbol': 'STATE_EED10', 'target': 2, 'width': 4, 'delta': None, 'sites': [2647, 3016, 3043, 3574]},
+    {'symbol': 'STATE_EED0C', 'target': 2, 'width': 4, 'delta': None, 'sites': [2652, 3011, 3048, 3556, 3569]},
+    {'symbol': 'STATE_1FC8', 'target': 2, 'width': 2, 'delta': None, 'sites': [2670, 2682]},
+    {'symbol': 'STATE_1FCC', 'target': 2, 'width': 2, 'delta': None, 'sites': [2727, 2822, 2849, 3111, 3167, 3198, 3334, 3519, 3547]},
+    {'symbol': 'STATE_EED2C', 'target': 2, 'width': 4, 'delta': None, 'sites': [2772, 2869, 3038]},
+    {'symbol': 'STATE_EED30', 'target': 2, 'width': 4, 'delta': None, 'sites': [2878]},
+    {'symbol': 'STATE_EEC18', 'target': 2, 'width': 4, 'delta': None, 'sites': [2919]},
+    {'symbol': 'STATE_EEC14', 'target': 2, 'width': 4, 'delta': None, 'sites': [2925]},
+    {'symbol': 'STATE_EEBE8', 'target': 2, 'width': 4, 'delta': None, 'sites': [2936]},
+    {'symbol': 'STATE_EEBE4', 'target': 2, 'width': 4, 'delta': None, 'sites': [2942]},
+    {'symbol': 'STATE_EEC08', 'target': 2, 'width': 4, 'delta': None, 'sites': [2984]},
+    {'symbol': 'STATE_EEC04', 'target': 2, 'width': 4, 'delta': None, 'sites': [2990]},
+    {'symbol': 'STATE_EED1C', 'target': 2, 'width': 4, 'delta': None, 'sites': [3002]},
+    {'symbol': 'STATE_D8C', 'target': 2, 'width': 2, 'delta': None, 'sites': [3231]},
+    {'symbol': 'STATE_D94', 'target': 2, 'width': 2, 'delta': None, 'sites': [3237]},
+    {'symbol': 'STATE_D9C', 'target': 2, 'width': 2, 'delta': None, 'sites': [3245, 3251]},
+    {'symbol': 'STATE_1FB8', 'target': 2, 'width': 2, 'delta': None, 'sites': [3303, 3389, 3404]},
+    {'symbol': 'STATE_1FBC', 'target': 2, 'width': 2, 'delta': None, 'sites': [3443, 3494, 3602, 3620, 3631, 3655, 3661, 3669]},
+    {'symbol': 'STATE_1FC0', 'target': 2, 'width': 2, 'delta': None, 'sites': [3456]},
+    {'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4, 'delta': 126, 'sites': [0]},
+    {'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4, 'delta': 136, 'sites': [4]},
+    {'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4, 'delta': 183, 'sites': [8]},
+    {'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4, 'delta': 193, 'sites': [12]},
+    {'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4, 'delta': 193, 'sites': [16]},
+    {'symbol': 'TABLE_TARGET_5', 'target': 1, 'width': 4, 'delta': 193, 'sites': [20]},
+    {'symbol': 'TABLE_TARGET_6', 'target': 1, 'width': 4, 'delta': 238, 'sites': [24]},
+    {'symbol': 'TABLE_TARGET_7', 'target': 1, 'width': 4, 'delta': 255, 'sites': [28]},
+    {'symbol': 'TABLE_TARGET_8', 'target': 1, 'width': 4, 'delta': 193, 'sites': [32]},
+    {'symbol': 'TABLE_TARGET_9', 'target': 1, 'width': 4, 'delta': 296, 'sites': [36]},
+],
+'src/game/audio_backend_query_28820.asm': [
+    {'symbol': 'CODE_28820', 'target': 1, 'width': 4, 'delta': 0, 'sites': [32, 53]},
+    {'symbol': 'STATE_1F3C', 'target': 2, 'width': 2, 'delta': None, 'sites': [37, 216, 429, 663, 1150, 1222, 1290]},
+    {'symbol': 'STATE_BB4', 'target': 2, 'width': 2, 'delta': None, 'sites': [58]},
+    {'symbol': 'STATE_BC4', 'target': 2, 'width': 2, 'delta': None, 'sites': [64]},
+    {'symbol': 'STATE_BEC', 'target': 2, 'width': 2, 'delta': None, 'sites': [70]},
+    {'symbol': 'STATE_C14', 'target': 2, 'width': 2, 'delta': None, 'sites': [76]},
+    {'symbol': 'STATE_1F34', 'target': 2, 'width': 2, 'delta': None, 'sites': [189, 378, 404, 615, 672, 683, 690, 701, 1036, 1050, 1106, 1172, 1244]},
+    {'symbol': 'STATE_1F20', 'target': 2, 'width': 2, 'delta': None, 'sites': [197, 245, 416, 495, 732]},
+    {'symbol': 'STATE_1F24', 'target': 2, 'width': 2, 'delta': None, 'sites': [251, 304, 321, 737]},
+    {'symbol': 'STATE_EC780', 'target': 2, 'width': 4, 'delta': None, 'sites': [257, 364, 371, 723, 1062]},
+    {'symbol': 'STATE_EC78C', 'target': 2, 'width': 4, 'delta': None, 'sites': [265, 645, 718]},
+    {'symbol': 'STATE_1F28', 'target': 2, 'width': 2, 'delta': None, 'sites': [273, 287, 1081, 1217]},
+    {'symbol': 'STATE_EC77C', 'target': 2, 'width': 4, 'delta': None, 'sites': [281, 746]},
+    {'symbol': 'STATE_EC784', 'target': 2, 'width': 4, 'delta': None, 'sites': [346, 763]},
+    {'symbol': 'STATE_1F2C', 'target': 2, 'width': 2, 'delta': None, 'sites': [468, 610, 629, 788]},
+    {'symbol': 'STATE_EC788', 'target': 2, 'width': 4, 'delta': None, 'sites': [474, 605, 794]},
+    {'symbol': 'STATE_1F38', 'target': 2, 'width': 2, 'delta': None, 'sites': [1095, 1142, 1212, 1236, 1280]},
+    {'symbol': 'STATE_1F30', 'target': 2, 'width': 2, 'delta': None, 'sites': [1116, 1131, 1199, 1254, 1269]},
+    {'symbol': 'CODE_2894C', 'target': 1, 'width': 4, 'delta': 300, 'sites': [1184]},
+    {'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4, 'delta': 36, 'sites': [0]},
+    {'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4, 'delta': 36, 'sites': [4]},
+    {'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4, 'delta': 57, 'sites': [8]},
+    {'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4, 'delta': 63, 'sites': [12]},
+    {'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4, 'delta': 69, 'sites': [16]},
+],
+'src/game/audio_backend_query_2b1d0.asm': [
+    {'symbol': 'CODE_2B1D0', 'target': 1, 'width': 4, 'delta': 0, 'sites': [32, 53]},
+    {'symbol': 'STATE_1FE4', 'target': 2, 'width': 2, 'delta': None, 'sites': [37, 116, 482, 682, 764, 825]},
+    {'symbol': 'STATE_DBC', 'target': 2, 'width': 2, 'delta': None, 'sites': [58]},
+    {'symbol': 'STATE_DC8', 'target': 2, 'width': 2, 'delta': None, 'sites': [64]},
+    {'symbol': 'STATE_DEC', 'target': 2, 'width': 2, 'delta': None, 'sites': [70]},
+    {'symbol': 'STATE_E14', 'target': 2, 'width': 2, 'delta': None, 'sites': [76]},
+    {'symbol': 'STATE_1FDC', 'target': 2, 'width': 2, 'delta': None, 'sites': [89, 207, 443, 492, 503, 510, 521, 579, 594, 651, 714, 792]},
+    {'symbol': 'STATE_1FD0', 'target': 2, 'width': 2, 'delta': None, 'sites': [97, 147, 305, 341, 357, 572]},
+    {'symbol': 'STATE_EF1C0', 'target': 2, 'width': 4, 'delta': None, 'sites': [153, 429, 436, 536, 551, 606]},
+    {'symbol': 'STATE_EF1C8', 'target': 2, 'width': 4, 'delta': None, 'sites': [159, 464, 557]},
+    {'symbol': 'STATE_EF1C4', 'target': 2, 'width': 4, 'delta': None, 'sites': [167, 363, 371]},
+    {'symbol': 'STATE_1FD4', 'target': 2, 'width': 2, 'delta': None, 'sites': [175, 189, 625, 752]},
+    {'symbol': 'STATE_EF1BC', 'target': 2, 'width': 4, 'delta': None, 'sites': [183, 566]},
+    {'symbol': 'STATE_EF1CC', 'target': 2, 'width': 4, 'delta': None, 'sites': [218, 319, 542]},
+    {'symbol': 'STATE_EEFBC', 'target': 2, 'width': 4, 'delta': None, 'sites': [230]},
+    {'symbol': 'STATE_EEFB2', 'target': 2, 'width': 4, 'delta': None, 'sites': [247]},
+    {'symbol': 'STATE_EEFB4', 'target': 2, 'width': 4, 'delta': None, 'sites': [256]},
+    {'symbol': 'STATE_EEFB6', 'target': 2, 'width': 4, 'delta': None, 'sites': [265]},
+    {'symbol': 'STATE_EEFB8', 'target': 2, 'width': 4, 'delta': None, 'sites': [274]},
+    {'symbol': 'STATE_EEFBA', 'target': 2, 'width': 4, 'delta': None, 'sites': [283, 336]},
+    {'symbol': 'STATE_1FE0', 'target': 2, 'width': 2, 'delta': None, 'sites': [640, 674, 758, 784, 815]},
+    {'symbol': 'STATE_1FD8', 'target': 2, 'width': 2, 'delta': None, 'sites': [661, 741, 802]},
+    {'symbol': 'CODE_2B2FC', 'target': 1, 'width': 4, 'delta': 300, 'sites': [729]},
+    {'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4, 'delta': 36, 'sites': [0]},
+    {'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4, 'delta': 36, 'sites': [4]},
+    {'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4, 'delta': 57, 'sites': [8]},
+    {'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4, 'delta': 63, 'sites': [12]},
+    {'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4, 'delta': 69, 'sites': [16]},
+],
+'src/game/fx_operation_11.asm': [
+    {'symbol': 'FX_DEVICE', 'target': 2, 'width': 2, 'delta': None, 'sites': [39]},
+    {'symbol': 'FX_OPERATION_11_TABLE', 'target': 1, 'width': 4, 'delta': 0, 'sites': [56]},
+    {'symbol': 'FX_ERROR', 'target': 2, 'width': 2, 'delta': None, 'sites': [85, 116, 147, 178, 190]},
+    {'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4, 'delta': 60, 'sites': [0]},
+    {'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4, 'delta': 60, 'sites': [4]},
+    {'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4, 'delta': 126, 'sites': [8]},
+    {'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4, 'delta': 188, 'sites': [12]},
+    {'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4, 'delta': 188, 'sites': [16]},
+    {'symbol': 'TABLE_TARGET_5', 'target': 1, 'width': 4, 'delta': 95, 'sites': [20]},
+    {'symbol': 'TABLE_TARGET_6', 'target': 1, 'width': 4, 'delta': 60, 'sites': [24]},
+    {'symbol': 'TABLE_TARGET_7', 'target': 1, 'width': 4, 'delta': 157, 'sites': [28]},
+],
+}
+FX11_INTERIORS={'FUNCTION_29977': 482, 'FUNCTION_2A9AC': 2799, 'FUNCTION_288D8': 184, 'FUNCTION_2B224': 84}
+FX11_TARGET_SOURCES={'FUNCTION_29977': 'src/game/audio_backend_dispatch_29795.asm', 'FUNCTION_2A9AC': 'src/game/audio_backend_dispatch_29ebd.asm', 'FUNCTION_288D8': 'src/game/audio_backend_query_28820.asm', 'FUNCTION_2B224': 'src/game/audio_backend_query_2b1d0.asm'}
+
+def require_fx11_editions(row):
+    editions=row.get('editions',[])
+    keys=[(e.get('version'),e.get('name')) for e in editions]
+    if (type(row.get('size')) is not int or row['size']!=208 or len(keys)!=4 or
+            len(set(keys))!=4 or set(keys)!=set(FX11_ANCHORS) or
+            any(type(e.get('size',row['size'])) is not int or e.get('size',row['size'])!=208 for e in editions)):
+        raise ValueError('FX11 requires four unique complete 208-byte editions')
+
+
+def fx11_context(blob,manifest,version,name,start):
+    key=version,name;identity=TARGETS.get(key)
+    if identity is None or hashlib.sha256(blob).hexdigest()!=identity or manifest.get('format')!=1:
+        raise ValueError('FX11 requires a pinned reference')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==key]
+    if len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('FX11 manifest identity differs')
+    layout,pages,data_at=parse(blob);bound=min(layout.code_size,len(blob)-data_at);starts={}
+    for source,(at,size,digest) in FX11_ANCHORS[key].items():
+        matches=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(matches)!=1:raise ValueError('FX11 requires unique full contexts')
+        p,a=matches[0]
+        if p['start']!=0 or p['size']!=size or a['size']!=size or p['offset']!=data_at+at or not 0<=at<=bound-size:
+            raise ValueError('Sliced or displaced FX11 context')
+        code=blob[data_at+at:data_at+at+size]
+        if hashlib.sha256(code).hexdigest()!=digest:raise ValueError('Complete FX11 context bytes differ')
+        expected={}
+        for field in FX11_CONTEXT_FIELDS[source]:
+            for site in field['sites']:
+                target=int.from_bytes(code[site:site+4],'little');obj=field['target'];width=field['width']
+                limit=layout.code_size if obj==1 else layout.data_size
+                if not 0<=target<=limit-4 or (width==2 and target>0xffff):raise ValueError('FX11 context target outside object')
+                expected[site]=(obj,target,width)
+        require_canonical_page_fixups(pages,at,size,expected);starts[source]=at
+    if starts['src/game/fx_operation_11.asm']!=start:raise ValueError('Displaced FX11 public')
+    heap=heap_tail_targets(blob,manifest,version,name)
+    device=heap['HEAP_LAST_REGION']+20
+    data_start=data_at+layout.code_pages*4096;stored=(layout.data_pages-1)*4096+layout.final_page_size
+    if device%4 or not 0<=device<=min(stored,layout.data_size,0x10000)-4 or blob[data_start+device:data_start+device+4]!=bytes.fromhex('ffffffff'):
+        raise ValueError('FX device is not the aligned initialized DATA slot')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+device,4)
+    error=device+4
+    if not 0<=error<=min(stored,layout.data_size,0x10000)-4 or blob[data_start+error:data_start+error+4]!=bytes(4):
+        raise ValueError('FX error is not the initialized adjacent DATA slot')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+error,4)
+    targets={'FX_DEVICE':device,'FX_ERROR':error}
+    for define,delta in FX11_INTERIORS.items():
+        parent=FX11_TARGET_SOURCES[define]
+        targets[define]=starts[parent]+delta
+    return targets
+
+
+def fx11_targets(fragment,row,edition,start,version,name,defines,blob):
+    from omf_leaf import Fx11Fragment,FX11_PUBLIC,FX11_TEMPLATE,FX11_BINDINGS
+    entry=REPLACEMENTS['src/game/fx_operation_11.asm']
+    if (type(fragment) is not Fx11Fragment or fragment.data!=FX11_TEMPLATE or fragment.bindings!=FX11_BINDINGS or
+            fragment.internal_targets!=Fx11Fragment.internal_targets or entry.get('symbol')!=FX11_PUBLIC or entry.get('size')!=208 or
+            entry.get('entry_offset')!=32 or entry.get('data_ranges')!=[[0,32]] or entry.get('kind','code')!='code' or defines.get('CODE_BASE')!=start):
+        raise ValueError('Wrong complete FX11 fragment or attribution')
+    if row['source']!='fx_operation_11' or row['size']!=208 or edition.get('size',208)!=208 or edition.get('fields',row['fields'])!=FX11_CONTEXT_FIELDS['src/game/fx_operation_11.asm']:
+        raise ValueError('Wrong complete FX11 relocation layout')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    targets=fx11_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
+    for b in fragment.bindings:
+        target=targets[b.define]
+        if b.kind=='rel32':
+            if edition.get('calls',{}).get(b.define)!=target-start or defines.get(b.define)!=target-start:raise ValueError('Wrong FX11 native call')
+            relative.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,code_offset=target,interior_offset=FX11_INTERIORS[b.define]))
+        else:
+            if edition.get('values',{}).get(b.define)!=target or (b.define in defines and defines[b.define]!=target):raise ValueError('Wrong FX11 device target')
+            defines[b.define]=target;expected[b.offset]=(2,target,2)
+            absolute.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,target_object=2,target_offset=target,record_width=2))
+    for site,delta in fragment.internal_targets:
+        expected[site]=(1,start+delta,4)
+        absolute.append(dict(offset=site,symbol='CODE_BASE',target_source='src/game/fx_operation_11.asm',target_object=1,target_offset=start+delta,record_width=4,internal=True))
+    if 'FX_OPERATION_11_TABLE' in defines and defines['FX_OPERATION_11_TABLE']!=start:raise ValueError('Wrong FX11 table base')
+    defines['FX_OPERATION_11_TABLE']=start
+    _,pages,_=parse(blob);require_canonical_page_fixups(pages,start,208,expected)
+    return expected,absolute,relative
+
+
+
+FX05_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/audio_backend_dispatch_29795.asm': (169573,
+                                                                                        1344,
+                                                                                        '62716a2b7240c3055c7d531d038c13b4741eabb1742bdb8f8026775fb5fcd8c9'),
+                                          'src/game/audio_backend_query_28820.asm': (165616,
+                                                                                     1297,
+                                                                                     'a61ca742720570d253b85e6bf09bb4aa874f9ba752ae5e6652c70717a8f0fb6f'),
+                                          'src/game/fx_operation_05.asm': (147128,
+                                                                           140,
+                                                                           'a4de24147c83288ec7511ad544040f3e2308bd7d3ea12a7dcf218179da651cdf')},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'src/game/audio_backend_dispatch_29795.asm': (137813,
+                                                                                        1344,
+                                                                                        'f4bde3ea4ae4cdad26615ba9d5fbfd8b32e9ed915ac30f90fce6f155033ce2a9'),
+                                          'src/game/audio_backend_query_28820.asm': (133856,
+                                                                                     1297,
+                                                                                     'c67f57eff4fa2073cd916a4636440396e143f3de0dff4998ce55a2b0fd40e53d'),
+                                          'src/game/fx_operation_05.asm': (115416,
+                                                                           140,
+                                                                           '4a503b99f0fa6e511f0d87ca633c7228f18a6b2ba023b8077daead371cb6e85c')},
+ ('retail-1.00', 'LAART000.DAT'): {'src/game/audio_backend_dispatch_29795.asm': (169877,
+                                                                                 1344,
+                                                                                 '786db2aedca1c8a1682a7ad5a1d36210fb866a020ed2dcd0acf9e5aea9acfdef'),
+                                   'src/game/audio_backend_query_28820.asm': (165920,
+                                                                              1297,
+                                                                              'da92b1d216ec7c6ad78fbcbddbeb5a0b0a15cd053e8a8ead05a399ddd0bb3c7c'),
+                                   'src/game/fx_operation_05.asm': (147496,
+                                                                    140,
+                                                                    'ef4ef21ac88def9a172195e41a80f67f2658a4463d78b88a675e4648f943fe27')},
+ ('retail-1.00', 'LTART000.DAT'): {'src/game/audio_backend_dispatch_29795.asm': (137845,
+                                                                                 1344,
+                                                                                 '4ff7c8858a039e46432d07512238ba027043dda50dfc04e92b43a1172fde733c'),
+                                   'src/game/audio_backend_query_28820.asm': (133888,
+                                                                              1297,
+                                                                              'b247deb01a58409a0b6a140ad07db5c6b1ef2db3cd6c9966d01c8dcda430baa9'),
+                                   'src/game/fx_operation_05.asm': (115496,
+                                                                    140,
+                                                                    '89a02f7a5f02f215841daae382fe8538e56be1ce570b8febe3e28d8b857044a9')}}
+FX05_CONTEXT_FIELDS={
+'src/game/audio_backend_dispatch_29795.asm': [
+    {'symbol': 'STATE_1F7C', 'target': 2, 'width': 2, 'delta': None, 'sites': [25]},
+    {'symbol': 'STATE_1F8C', 'target': 2, 'width': 2, 'delta': None, 'sites': [32]},
+    {'symbol': 'STATE_EC7AC', 'target': 2, 'width': 4, 'delta': None, 'sites': [44]},
+    {'symbol': 'STATE_1F94', 'target': 2, 'width': 2, 'delta': None, 'sites': [57, 168, 195, 348, 459, 566, 686, 733]},
+    {'symbol': 'STATE_1F88', 'target': 2, 'width': 2, 'delta': None, 'sites': [72]},
+    {'symbol': 'CODE_29795', 'target': 1, 'width': 4, 'delta': 0, 'sites': [85]},
+    {'symbol': 'STATE_1F98', 'target': 2, 'width': 2, 'delta': None, 'sites': [200, 571]},
+    {'symbol': 'STATE_1FA0', 'target': 2, 'width': 2, 'delta': None, 'sites': [216, 591, 801]},
+    {'symbol': 'STATE_1F9C', 'target': 2, 'width': 2, 'delta': None, 'sites': [221, 596, 722, 772, 796]},
+    {'symbol': 'STATE_1FB0', 'target': 2, 'width': 2, 'delta': None, 'sites': [239, 254, 618, 629]},
+    {'symbol': 'STATE_1FA8', 'target': 2, 'width': 2, 'delta': None, 'sites': [279, 303]},
+    {'symbol': 'STATE_1FA4', 'target': 2, 'width': 2, 'delta': None, 'sites': [289, 309, 321, 326]},
+    {'symbol': 'STATE_1F84', 'target': 2, 'width': 2, 'delta': None, 'sites': [295]},
+    {'symbol': 'STATE_1FB4', 'target': 2, 'width': 2, 'delta': None, 'sites': [373, 405, 450, 511, 554, 639, 672, 869, 933, 965, 1005, 1033, 1071, 1219]},
+    {'symbol': 'STATE_1F6C', 'target': 2, 'width': 2, 'delta': None, 'sites': [389, 431, 492, 653, 854, 914, 1024]},
+    {'symbol': 'STATE_1FAC', 'target': 2, 'width': 2, 'delta': None, 'sites': [830, 837, 848, 859, 896]},
+    {'symbol': 'STATE_EEBF4', 'target': 2, 'width': 4, 'delta': None, 'sites': [995]},
+    {'symbol': 'STATE_EC7EC', 'target': 2, 'width': 4, 'delta': None, 'sites': [1306]},
+    {'symbol': 'STATE_EC7ED', 'target': 2, 'width': 4, 'delta': None, 'sites': [1314]},
+    {'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4, 'delta': 89, 'sites': [0]},
+    {'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4, 'delta': 100, 'sites': [4]},
+    {'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4, 'delta': 111, 'sites': [8]},
+    {'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4, 'delta': 122, 'sites': [12]},
+],
+'src/game/audio_backend_query_28820.asm': [
+    {'symbol': 'CODE_28820', 'target': 1, 'width': 4, 'delta': 0, 'sites': [32, 53]},
+    {'symbol': 'STATE_1F3C', 'target': 2, 'width': 2, 'delta': None, 'sites': [37, 216, 429, 663, 1150, 1222, 1290]},
+    {'symbol': 'STATE_BB4', 'target': 2, 'width': 2, 'delta': None, 'sites': [58]},
+    {'symbol': 'STATE_BC4', 'target': 2, 'width': 2, 'delta': None, 'sites': [64]},
+    {'symbol': 'STATE_BEC', 'target': 2, 'width': 2, 'delta': None, 'sites': [70]},
+    {'symbol': 'STATE_C14', 'target': 2, 'width': 2, 'delta': None, 'sites': [76]},
+    {'symbol': 'STATE_1F34', 'target': 2, 'width': 2, 'delta': None, 'sites': [189, 378, 404, 615, 672, 683, 690, 701, 1036, 1050, 1106, 1172, 1244]},
+    {'symbol': 'STATE_1F20', 'target': 2, 'width': 2, 'delta': None, 'sites': [197, 245, 416, 495, 732]},
+    {'symbol': 'STATE_1F24', 'target': 2, 'width': 2, 'delta': None, 'sites': [251, 304, 321, 737]},
+    {'symbol': 'STATE_EC780', 'target': 2, 'width': 4, 'delta': None, 'sites': [257, 364, 371, 723, 1062]},
+    {'symbol': 'STATE_EC78C', 'target': 2, 'width': 4, 'delta': None, 'sites': [265, 645, 718]},
+    {'symbol': 'STATE_1F28', 'target': 2, 'width': 2, 'delta': None, 'sites': [273, 287, 1081, 1217]},
+    {'symbol': 'STATE_EC77C', 'target': 2, 'width': 4, 'delta': None, 'sites': [281, 746]},
+    {'symbol': 'STATE_EC784', 'target': 2, 'width': 4, 'delta': None, 'sites': [346, 763]},
+    {'symbol': 'STATE_1F2C', 'target': 2, 'width': 2, 'delta': None, 'sites': [468, 610, 629, 788]},
+    {'symbol': 'STATE_EC788', 'target': 2, 'width': 4, 'delta': None, 'sites': [474, 605, 794]},
+    {'symbol': 'STATE_1F38', 'target': 2, 'width': 2, 'delta': None, 'sites': [1095, 1142, 1212, 1236, 1280]},
+    {'symbol': 'STATE_1F30', 'target': 2, 'width': 2, 'delta': None, 'sites': [1116, 1131, 1199, 1254, 1269]},
+    {'symbol': 'CODE_2894C', 'target': 1, 'width': 4, 'delta': 300, 'sites': [1184]},
+    {'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4, 'delta': 36, 'sites': [0]},
+    {'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4, 'delta': 36, 'sites': [4]},
+    {'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4, 'delta': 57, 'sites': [8]},
+    {'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4, 'delta': 63, 'sites': [12]},
+    {'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4, 'delta': 69, 'sites': [16]},
+],
+'src/game/fx_operation_05.asm': [
+    {'symbol': 'FX_DEVICE', 'target': 2, 'width': 2, 'delta': None, 'sites': [38]},
+    {'symbol': 'FX_OPERATION_05_TABLE', 'target': 1, 'width': 4, 'delta': 0, 'sites': [53]},
+    {'symbol': 'FX_ERROR', 'target': 2, 'width': 2, 'delta': None, 'sites': [81, 112, 131]},
+    {'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4, 'delta': 57, 'sites': [0]},
+    {'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4, 'delta': 57, 'sites': [4]},
+    {'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4, 'delta': 88, 'sites': [8]},
+    {'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4, 'delta': 119, 'sites': [12]},
+    {'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4, 'delta': 119, 'sites': [16]},
+    {'symbol': 'TABLE_TARGET_5', 'target': 1, 'width': 4, 'delta': 135, 'sites': [20]},
+    {'symbol': 'TABLE_TARGET_6', 'target': 1, 'width': 4, 'delta': 57, 'sites': [24]},
+    {'symbol': 'TABLE_TARGET_7', 'target': 1, 'width': 4, 'delta': 135, 'sites': [28]},
+],
+}
+FX05_INTERIORS={'FUNCTION_29B90': 1019, 'FUNCTION_289A8': 392}
+FX05_TARGET_SOURCES={'FUNCTION_29B90': 'src/game/audio_backend_dispatch_29795.asm', 'FUNCTION_289A8': 'src/game/audio_backend_query_28820.asm'}
+
+def require_fx05_editions(row):
+    editions=row.get('editions',[])
+    keys=[(e.get('version'),e.get('name')) for e in editions]
+    if (type(row.get('size')) is not int or row['size']!=140 or len(keys)!=4 or
+            len(set(keys))!=4 or set(keys)!=set(FX05_ANCHORS) or
+            any(type(e.get('size',row['size'])) is not int or e.get('size',row['size'])!=140 for e in editions)):
+        raise ValueError('FX05 requires four unique complete 140-byte editions')
+
+
+def fx05_context(blob,manifest,version,name,start):
+    key=version,name;identity=TARGETS.get(key)
+    if identity is None or hashlib.sha256(blob).hexdigest()!=identity or manifest.get('format')!=1:
+        raise ValueError('FX05 requires a pinned reference')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==key]
+    if len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('FX05 manifest identity differs')
+    layout,pages,data_at=parse(blob);bound=min(layout.code_size,len(blob)-data_at);starts={}
+    for source,(at,size,digest) in FX05_ANCHORS[key].items():
+        matches=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(matches)!=1:raise ValueError('FX05 requires unique full contexts')
+        p,a=matches[0]
+        if p['start']!=0 or p['size']!=size or a['size']!=size or p['offset']!=data_at+at or not 0<=at<=bound-size:
+            raise ValueError('Sliced or displaced FX05 context')
+        code=blob[data_at+at:data_at+at+size]
+        if hashlib.sha256(code).hexdigest()!=digest:raise ValueError('Complete FX05 context bytes differ')
+        expected={}
+        for field in FX05_CONTEXT_FIELDS[source]:
+            for site in field['sites']:
+                target=int.from_bytes(code[site:site+4],'little');obj=field['target'];width=field['width']
+                limit=layout.code_size if obj==1 else layout.data_size
+                if not 0<=target<=limit-4 or (width==2 and target>0xffff):raise ValueError('FX05 context target outside object')
+                expected[site]=(obj,target,width)
+        require_canonical_page_fixups(pages,at,size,expected);starts[source]=at
+    if starts['src/game/fx_operation_05.asm']!=start:raise ValueError('Displaced FX05 public')
+    heap=heap_tail_targets(blob,manifest,version,name)
+    device=heap['HEAP_LAST_REGION']+20
+    data_start=data_at+layout.code_pages*4096;stored=(layout.data_pages-1)*4096+layout.final_page_size
+    if device%4 or not 0<=device<=min(stored,layout.data_size,0x10000)-4 or blob[data_start+device:data_start+device+4]!=bytes.fromhex('ffffffff'):
+        raise ValueError('FX device is not the aligned initialized DATA slot')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+device,4)
+    error=device+4
+    if not 0<=error<=min(stored,layout.data_size,0x10000)-4 or blob[data_start+error:data_start+error+4]!=bytes(4):
+        raise ValueError('FX error is not the initialized adjacent DATA slot')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+error,4)
+    targets={'FX_DEVICE':device,'FX_ERROR':error}
+    for define,delta in FX05_INTERIORS.items():
+        parent=FX05_TARGET_SOURCES[define]
+        targets[define]=starts[parent]+delta
+    return targets
+
+
+def fx05_targets(fragment,row,edition,start,version,name,defines,blob):
+    from omf_leaf import Fx05Fragment,FX05_PUBLIC,FX05_TEMPLATE,FX05_BINDINGS
+    entry=REPLACEMENTS['src/game/fx_operation_05.asm']
+    if (type(fragment) is not Fx05Fragment or fragment.data!=FX05_TEMPLATE or fragment.bindings!=FX05_BINDINGS or
+            fragment.internal_targets!=Fx05Fragment.internal_targets or entry.get('symbol')!=FX05_PUBLIC or entry.get('size')!=140 or
+            entry.get('entry_offset')!=32 or entry.get('data_ranges')!=[[0,32]] or entry.get('kind','code')!='code' or defines.get('CODE_BASE')!=start):
+        raise ValueError('Wrong complete FX05 fragment or attribution')
+    if row['source']!='fx_operation_05' or row['size']!=140 or edition.get('size',140)!=140 or edition.get('fields',row['fields'])!=FX05_CONTEXT_FIELDS['src/game/fx_operation_05.asm']:
+        raise ValueError('Wrong complete FX05 relocation layout')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    targets=fx05_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
+    for b in fragment.bindings:
+        target=targets[b.define]
+        if b.kind=='rel32':
+            if edition.get('calls',{}).get(b.define)!=target-start or defines.get(b.define)!=target-start:raise ValueError('Wrong FX05 native call')
+            relative.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,code_offset=target,interior_offset=FX05_INTERIORS[b.define]))
+        else:
+            if edition.get('values',{}).get(b.define)!=target or (b.define in defines and defines[b.define]!=target):raise ValueError('Wrong FX05 device target')
+            defines[b.define]=target;expected[b.offset]=(2,target,2)
+            absolute.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,target_object=2,target_offset=target,record_width=2))
+    for site,delta in fragment.internal_targets:
+        expected[site]=(1,start+delta,4)
+        absolute.append(dict(offset=site,symbol='CODE_BASE',target_source='src/game/fx_operation_05.asm',target_object=1,target_offset=start+delta,record_width=4,internal=True))
+    if 'FX_OPERATION_05_TABLE' in defines and defines['FX_OPERATION_05_TABLE']!=start:raise ValueError('Wrong FX05 table base')
+    defines['FX_OPERATION_05_TABLE']=start
+    _,pages,_=parse(blob);require_canonical_page_fixups(pages,start,140,expected)
+    return expected,absolute,relative
+
+
 FX12_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/audio_backend_dispatch_29795.asm': (169573,
                                                                                         1344,
                                                                                         '62716a2b7240c3055c7d531d038c13b4741eabb1742bdb8f8026775fb5fcd8c9'),
@@ -3373,6 +3865,10 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
         return music_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='music_error_message':
         return dispatch_error_targets(fragment,row,edition,start,version,name,defines,blob)
+    if row.get('source')=='fx_operation_11':
+        return fx11_targets(fragment,row,edition,start,version,name,defines,blob)
+    if row.get('source')=='fx_operation_05':
+        return fx05_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='fx_operation_12':
         return fx12_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='fx_operation_10':
@@ -4016,6 +4512,8 @@ def qualify(reference, replacements):
         row = matches[0]
         if row['source']=='fx_operation_10':require_fx10_editions(row)
         if row['source']=='fx_operation_12':require_fx12_editions(row)
+        if row['source']=='fx_operation_05':require_fx05_editions(row)
+        if row['source']=='fx_operation_11':require_fx11_editions(row)
         if (row["fields"] and not isinstance(fragment, (Abs32Fragment, Mixed32Fragment))) or row["size"] not in (0, len(fragment)):
             raise ValueError("C leaf must cover a complete declared span without relocations")
         for edition in row["editions"]:
