@@ -17,8 +17,8 @@ class SelectMusicObjectTests(unittest.TestCase):
 
     def test_complete_module_entry_companion_and_all_fixups(self):
         shape=select_music_record_shape();f=self.fragment();self.assertIsInstance(f,SelectMusicFragment)
-        self.assertEqual((len(shape),len(shape[21][1])-5,len(f)),(27,111,108))
-        self.assertEqual(shape[21][1][-3:],bytes.fromhex('31c0c3'))
+        self.assertEqual((len(shape),len(shape[22][1])-5,len(f)),(28,111,108))
+        self.assertEqual(shape[22][1][-3:],bytes.fromhex('31c0c3'))
         self.assertEqual(hashlib.sha256(f.data).hexdigest(),ENTRY['sha256'])
         labels=c_byte_kinds(ENTRY);self.assertEqual((labels.count(1),labels.count(2)),(76,32))
         d={b['define']:500+100*i for i,b in enumerate(DECL)};d['CODE_BASE']=1000
@@ -32,7 +32,7 @@ class SelectMusicObjectTests(unittest.TestCase):
         shape=select_music_record_shape()
         for i,(tag,data) in enumerate(shape):
             for j in range(len(data)):
-                if i==4 and 2<=j<6:continue
+                if i in (4,5) and 2<=j<6:continue
                 raw=bytearray(data);raw[j]^=1;bad=list(shape);bad[i]=(tag,bytes(raw))
                 with self.subTest(record=i,byte=j),self.assertRaises(ValueError):extract_mixed_leaf(module(bad),SELECT_MUSIC_PUBLIC,DECL)
             for bad in (shape[:i]+shape[i+1:],shape[:i]+[shape[i]]+shape[i:]):

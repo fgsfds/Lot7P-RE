@@ -7,6 +7,16 @@ be absent from a fresh checkout. Earlier prose is recoverable from Git history.
 New probes should explain the remaining mismatch rather than repeat closed
 source/flag permutations. Failed compilations and partial matches earn no credit.
 
+## Music shutdown — 128 bytes (`stop_music_device`)
+
+`watcom-9.5b-386` emits 144, 132 or 124 placed bytes. Explicit EDX state
+hoists the zero and changes the switch register; pointer/null identities retain
+the duplicate null guards but add an ECX save/copy and merge return paths.
+The narrowed backend clobber contracts in the latter probes remain unqualified.
+Next: establish the native shutdown contracts and a period register-lifetime
+policy before trying further source variants. Evidence:
+`work/stop-music-research/EVIDENCE.JSON`, `work/stop-music-probe{1,2,3}/`.
+
 ## Command-line splitter — 218 bytes (`parse_command_arguments`)
 
 `watcom-9.01-386` recovers LEAVE but emits 220 bytes, first differing at `+0x0a`

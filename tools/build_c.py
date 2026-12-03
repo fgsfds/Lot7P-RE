@@ -1590,8 +1590,98 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/configure_music_callbacks_2.asm": {
+        "source": "src/c/configure_music_callbacks_2.c",
+        "size": 128,
+        "sha256": "baf486e7f2d0deed08594d96cf38539b58420523c7fe304801b803cef10bdd99",
+        "symbol": "lot7p_configure_music_callbacks_2_",
+        "profile": "watcom-9.5b-386",
+        "headers": [
+            "src/c/musiccfg.h"
+        ],
+        "mixed32": [
+            {
+                "kind": "rel32",
+                "offset": 5,
+                "symbol": "lot7p_probe_music_backend_2_",
+                "define": "FUNCTION_2D8E4",
+                "target_source": "src/game/audio_backend_query_2d180.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 27,
+                "symbol": "_lot7p_music_error",
+                "define": "MUSIC_ERROR",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 36,
+                "symbol": "lot7p_music2_slot0_",
+                "define": "CODE_2D76C",
+                "target_source": "src/game/audio_backend_query_2d180.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 43,
+                "symbol": "lot7p_music2_slot1_",
+                "define": "CODE_2D710",
+                "target_source": "src/game/audio_backend_query_2d180.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 50,
+                "symbol": "lot7p_music2_slot3_",
+                "define": "CODE_2D77C",
+                "target_source": "src/game/audio_backend_query_2d180.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 57,
+                "symbol": "lot7p_music2_slot4_",
+                "define": "CODE_2D6D4",
+                "target_source": "src/game/audio_backend_query_2d180.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 64,
+                "symbol": "lot7p_music2_slot6_",
+                "define": "CODE_2D784",
+                "target_source": "src/game/audio_backend_query_2d180.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 71,
+                "symbol": "lot7p_music2_slot9_",
+                "define": "CODE_2D7A4",
+                "target_source": "src/game/audio_backend_query_2d180.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 78,
+                "symbol": "lot7p_music2_slot10_",
+                "define": "CODE_2D7CC",
+                "target_source": "src/game/audio_backend_query_2d180.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 97,
+                "symbol": "lot7p_install_music_configuration_",
+                "define": "FUNCTION_2BB58",
+                "target_source": "src/game/audio_backend_dispatch_2b608.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 117,
+                "symbol": "_lot7p_music_error",
+                "define": "MUSIC_ERROR",
+                "target_source": "src/game/start_music_fade.asm"
+            }
+        ]
+    },
     "src/game/select_music_device.asm": {
         "source": "src/c/select_music_device.c",
+        "headers": ["src/c/musiccfg.h"],
         "symbol": "lot7p_select_music_device_",
         "profile": "watcom-9.5b-386",
         "size": 108,

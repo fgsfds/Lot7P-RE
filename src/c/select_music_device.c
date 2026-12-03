@@ -1,8 +1,6 @@
 /* Native selector; C forwards the callback record without invoking its slots. */
 /* Native configuration helpers write eleven code-address/null slots. */
-typedef void (*lot7p_music_callback_address)(void);
-struct lot7p_music_configuration {lot7p_music_callback_address slots[11];};
-typedef char configuration_model[(sizeof(lot7p_music_callback_address)==4 && sizeof(struct lot7p_music_configuration)==44) ? 1 : -1];
+#include "musiccfg.h"
 extern struct lot7p_music_configuration lot7p_music_configuration;
 extern volatile int lot7p_music_device,lot7p_music_error;
 extern int lot7p_configure_music_callbacks_0(int,struct lot7p_music_configuration *,int);

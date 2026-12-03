@@ -136,6 +136,11 @@ class Mixed32Binding:
 
 def mixed32_bindings(records):
     required={'kind','offset','symbol','define','target_source'}
+    if (isinstance(records,list) and len(records)==11 and all(isinstance(item,dict) and set(item)==required for item in records)
+            and [item['offset'] for item in records]==[b.offset for b in MUSIC_CONFIG2_BINDINGS]):
+        bindings=tuple(Mixed32Binding(**item) for item in records)
+        if any(type(item['offset']) is not int for item in records) or bindings!=MUSIC_CONFIG2_BINDINGS:raise ValueError('Wrong music callback installer declarations')
+        return bindings
     installer_form=(isinstance(records,list) and len(records)==4 and
         all(isinstance(item,dict) and set(item)==required|{'symbol_addend'} and
             type(item['offset']) is int and type(item['symbol_addend']) is int for item in records))
@@ -1176,7 +1181,7 @@ def extract_fade_predicate(blob, symbol, bindings):
     return Abs32Fragment(FADE_PREDICATE_TEMPLATE, bindings)
 
 
-def check_legacy_flat_records(blob, expected):
+def check_legacy_flat_records(blob, expected, timestamp_sources=(b'C:\\LEAF.C',)):
     actual, cursor = [], 0
     while cursor < len(blob):
         if cursor+3 > len(blob):
@@ -1188,7 +1193,7 @@ def check_legacy_flat_records(blob, expected):
             raise ValueError("Invalid fade OMF record length/checksum")
         data = blob[cursor+3:end-1]
         if tag == 0x88 and data[:2] == b"\x80\xe9" and len(data) > 2:
-            if len(data) != 16:
+            if data[6:] not in tuple(bytes([len(name)])+name for name in timestamp_sources):
                 raise ValueError("Invalid fade source timestamp record")
             data = data[:2]+bytes(4)+data[6:]
         actual.append((tag, data))
@@ -1504,6 +1509,47 @@ def errno_invalid_record_shape():
         (0x8a,bytes.fromhex('00')),
     ]
 
+
+MUSIC_CONFIG2_PUBLIC='lot7p_configure_music_callbacks_2_'
+MUSIC_CONFIG2_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'rel32', 'offset': 5, 'symbol': 'lot7p_probe_music_backend_2_', 'define': 'FUNCTION_2D8E4', 'target_source': 'src/game/audio_backend_query_2d180.asm'}, {'kind': 'abs32', 'offset': 27, 'symbol': '_lot7p_music_error', 'define': 'MUSIC_ERROR', 'target_source': 'src/game/start_music_fade.asm'}, {'kind': 'abs32', 'offset': 36, 'symbol': 'lot7p_music2_slot0_', 'define': 'CODE_2D76C', 'target_source': 'src/game/audio_backend_query_2d180.asm'}, {'kind': 'abs32', 'offset': 43, 'symbol': 'lot7p_music2_slot1_', 'define': 'CODE_2D710', 'target_source': 'src/game/audio_backend_query_2d180.asm'}, {'kind': 'abs32', 'offset': 50, 'symbol': 'lot7p_music2_slot3_', 'define': 'CODE_2D77C', 'target_source': 'src/game/audio_backend_query_2d180.asm'}, {'kind': 'abs32', 'offset': 57, 'symbol': 'lot7p_music2_slot4_', 'define': 'CODE_2D6D4', 'target_source': 'src/game/audio_backend_query_2d180.asm'}, {'kind': 'abs32', 'offset': 64, 'symbol': 'lot7p_music2_slot6_', 'define': 'CODE_2D784', 'target_source': 'src/game/audio_backend_query_2d180.asm'}, {'kind': 'abs32', 'offset': 71, 'symbol': 'lot7p_music2_slot9_', 'define': 'CODE_2D7A4', 'target_source': 'src/game/audio_backend_query_2d180.asm'}, {'kind': 'abs32', 'offset': 78, 'symbol': 'lot7p_music2_slot10_', 'define': 'CODE_2D7CC', 'target_source': 'src/game/audio_backend_query_2d180.asm'}, {'kind': 'rel32', 'offset': 97, 'symbol': 'lot7p_install_music_configuration_', 'define': 'FUNCTION_2BB58', 'target_source': 'src/game/audio_backend_dispatch_2b608.asm'}, {'kind': 'abs32', 'offset': 117, 'symbol': '_lot7p_music_error', 'define': 'MUSIC_ERROR', 'target_source': 'src/game/start_music_fade.asm'}])
+MUSIC_CONFIG2_TEMPLATE=bytes.fromhex('535289c2e80000000031db85c07413bb01000000b8ffffffff891d000000005a5bc3c70200000000c7420400000000c7420c00000000c7421000000000c7421800000000c7422400000000c7422800000000895a08895a14895a1c89d0895a20e80000000085c07410ba01000000bbffffffff89150000000089d85a5bc38bc0')
+
+def music_config2_record_shape():
+    """Pin both LEDATA chunks, both publics, all eleven fixups and companion."""
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e9000000000d433a5c6d757369636366672e68')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('6983000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('1c6c6f7437705f70726f62655f6d757369635f6261636b656e645f325f00125f6c6f7437705f6d757369635f6572726f7200136c6f7437705f6d75736963325f736c6f74305f00136c6f7437705f6d75736963325f736c6f74315f00136c6f7437705f6d75736963325f736c6f74335f00136c6f7437705f6d75736963325f736c6f74345f00136c6f7437705f6d75736963325f736c6f74365f00136c6f7437705f6d75736963325f736c6f74395f00146c6f7437705f6d75736963325f736c6f7431305f00')),
+        (0xa1,bytes.fromhex('0100000000535289c2e80000000031db85c07413bb01000000b8ffffffff891d000000005a5bc3c70200000000c7420400000000c7420c00000000c7421000000000c7421800000000c7422400000000c7422800000000')),
+        (0x9d,bytes.fromhex('a405160201e41b160202e424160203e42b160204e432160205e439160206e440160207e447160208e44e160209')),
+        (0x8c,bytes.fromhex('226c6f7437705f696e7374616c6c5f6d757369635f636f6e66696775726174696f6e5f00')),
+        (0xa1,bytes.fromhex('0152000000895a08895a14895a1c89d0895a20e80000000085c07410ba01000000bbffffffff89150000000089d85a5bc38bc031c0c3')),
+        (0x9d,bytes.fromhex('a40f16020ae423160202')),
+        (0x91,bytes.fromhex('0201226c6f7437705f636f6e6669677572655f6d757369635f63616c6c6261636b735f325f0000000000186c6f7437705f6d757369635f636f6e666967325f656e645f8000000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
 DISPATCH_ERROR_PUBLIC='lot7p_music_dispatch_error_message_'
 DISPATCH_ERROR_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 49, 'symbol': '_lot7p_music_error', 'define': 'MUSIC_ERROR', 'target_source': 'src/game/start_music_fade.asm'}, {'kind': 'abs32', 'offset': 70, 'symbol': '_lot7p_dispatch_error_ok', 'define': 'MUSIC_OK_MESSAGE', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 76, 'symbol': '_lot7p_dispatch_error_driver', 'define': 'MUSIC_DRIVER_ERROR_MESSAGE', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 82, 'symbol': '_lot7p_dispatch_error_device', 'define': 'INVALID_MUSIC_DEVICE_MESSAGE', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 88, 'symbol': '_lot7p_dispatch_error_file', 'define': 'INVALID_MUSIC_FILE_MESSAGE', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 94, 'symbol': '_lot7p_dispatch_error_4', 'define': 'MUSIC_ERROR_MESSAGE_4', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 100, 'symbol': '_lot7p_dispatch_error_5', 'define': 'MUSIC_ERROR_MESSAGE_5', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 106, 'symbol': '_lot7p_dispatch_error_unknown', 'define': 'UNKNOWN_MUSIC_ERROR_MESSAGE', 'target_source': 'src/game/shared_data.asm'}])
 DISPATCH_ERROR_OBJECT_CODE=bytes.fromhex('3000000030000000450000004b00000051000000570000005d0000006300000083c00283f80777412eff248500000000a10000000083c00283f807772c2eff248500000000b800000000c3b800000000c3b800000000c3b800000000c3b800000000c3b800000000c3b800000000c39031c0c3')
@@ -1537,6 +1583,7 @@ def select_music_record_shape():
     shape[22]=(0x9d,bytes.fromhex('e400140201e404140201e408140201e40c140201e410140201e414140201e418140201e41c140201e424160201e431140201e436160202a43b160203e442160202a447160204e44e160202a453160205e465160206'))
     public=SELECT_MUSIC_PUBLIC.encode('ascii');end=b'lot7p_select_music_end_'
     shape[23]=(0x91,b'\2\1'+bytes([len(public)])+public+(32).to_bytes(4,'little')+b'\0'+bytes([len(end)])+end+(108).to_bytes(4,'little')+b'\0')
+    shape.insert(4,(0x88,bytes.fromhex('80e9000000000d433a5c6d757369636366672e68')))
     return shape
 
 
@@ -2034,13 +2081,17 @@ def extract_mixed_leaf(blob, symbol, declarations):
         if symbol!=MUSIC_ERROR_PUBLIC:raise ValueError('Wrong music error-message public')
         check_legacy_flat_records(blob,music_error_record_shape())
         return MusicErrorFragment(MUSIC_ERROR_TEMPLATE,bindings)
+    if symbol==MUSIC_CONFIG2_PUBLIC or bindings==MUSIC_CONFIG2_BINDINGS:
+        if symbol!=MUSIC_CONFIG2_PUBLIC or bindings!=MUSIC_CONFIG2_BINDINGS:raise ValueError('Wrong music installer roles')
+        check_legacy_flat_records(blob,music_config2_record_shape(),(b'C:\\musiccfg.h',b'C:\\LEAF.C'))
+        return Mixed32Fragment(MUSIC_CONFIG2_TEMPLATE,bindings)
     if bindings==DISPATCH_ERROR_BINDINGS:
         if symbol!=DISPATCH_ERROR_PUBLIC:raise ValueError('Wrong dispatch-error public')
         check_legacy_flat_records(blob,dispatch_error_record_shape())
         return DispatchErrorFragment(DISPATCH_ERROR_TEMPLATE,bindings)
     if bindings==SELECT_MUSIC_BINDINGS:
         if symbol!=SELECT_MUSIC_PUBLIC:raise ValueError('Wrong music selector public')
-        check_legacy_flat_records(blob,select_music_record_shape())
+        check_legacy_flat_records(blob,select_music_record_shape(),(b'C:\\musiccfg.h',b'C:\\LEAF.C'))
         return SelectMusicFragment(SELECT_MUSIC_TEMPLATE,bindings)
     if bindings==MUSIC_OPERATION04_BINDINGS:
         if symbol!=MUSIC_OPERATION04_PUBLIC:raise ValueError('Wrong music-operation04 public')
