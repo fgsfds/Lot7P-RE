@@ -631,7 +631,74 @@ def format_parser_module_record_shape():
     ]
 
 
+
+CALLBACK_STORE_PUBLICS=('lot7p_set_voice_callback_', 'lot7p_set_voice_callback_alternate_')
+CALLBACK_STORE_TEMPLATE=bytes.fromhex('5589e55389c3833800740485d2750b669cfa8913669d31c0eb05b8010000008d65fc5b5dc38d4000')
+
+def callback_store_record_shape(symbol):
+    shapes={
+        'lot7p_set_voice_callback_': [
+            (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80aa4f53323230')),
+            (0x88,bytes.fromhex('809b33664f70')),
+            (0x88,bytes.fromhex('80fe44010043')),
+            (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80e9')),
+            (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+            (0x96,bytes.fromhex('055f54455854')),
+            (0x99,bytes.fromhex('6931000000070201')),
+            (0x88,bytes.fromhex('80fe4f01')),
+            (0x96,bytes.fromhex('05434f4e5354')),
+            (0x99,bytes.fromhex('a900000000080301')),
+            (0x96,bytes.fromhex('06434f4e535432')),
+            (0x99,bytes.fromhex('a900000000090301')),
+            (0x96,bytes.fromhex('055f44415441')),
+            (0x99,bytes.fromhex('a9000000000a0301')),
+            (0x96,bytes.fromhex('045f425353')),
+            (0x99,bytes.fromhex('a9000000000b0401')),
+            (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+            (0x9a,bytes.fromhex('05')),
+            (0xa1,bytes.fromhex('01000000005589e55389c3833800740485d2750b669cfa8913669d31c0eb05b8010000008d65fc5b5dc38d40005589e531c089ec5dc3')),
+            (0x91,bytes.fromhex('0201196c6f7437705f7365745f766f6963655f63616c6c6261636b5f0000000000196c6f7437705f63616c6c6261636b5f73746f72655f656e645f2800000000')),
+            (0x88,bytes.fromhex('809f6d61746833383772')),
+            (0x88,bytes.fromhex('809f656d75333837')),
+            (0x8a,bytes.fromhex('00')),
+        ],
+        'lot7p_set_voice_callback_alternate_': [
+            (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80aa4f53323230')),
+            (0x88,bytes.fromhex('809b33664f70')),
+            (0x88,bytes.fromhex('80fe44010043')),
+            (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80e9')),
+            (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+            (0x96,bytes.fromhex('055f54455854')),
+            (0x99,bytes.fromhex('6931000000070201')),
+            (0x88,bytes.fromhex('80fe4f01')),
+            (0x96,bytes.fromhex('05434f4e5354')),
+            (0x99,bytes.fromhex('a900000000080301')),
+            (0x96,bytes.fromhex('06434f4e535432')),
+            (0x99,bytes.fromhex('a900000000090301')),
+            (0x96,bytes.fromhex('055f44415441')),
+            (0x99,bytes.fromhex('a9000000000a0301')),
+            (0x96,bytes.fromhex('045f425353')),
+            (0x99,bytes.fromhex('a9000000000b0401')),
+            (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+            (0x9a,bytes.fromhex('05')),
+            (0xa1,bytes.fromhex('01000000005589e55389c3833800740485d2750b669cfa8913669d31c0eb05b8010000008d65fc5b5dc38d40005589e531c089ec5dc3')),
+            (0x91,bytes.fromhex('0201236c6f7437705f7365745f766f6963655f63616c6c6261636b5f616c7465726e6174655f0000000000196c6f7437705f63616c6c6261636b5f73746f72655f656e645f2800000000')),
+            (0x88,bytes.fromhex('809f6d61746833383772')),
+            (0x88,bytes.fromhex('809f656d75333837')),
+            (0x8a,bytes.fromhex('00')),
+        ],
+    }
+    if symbol not in shapes:raise ValueError('Wrong callback store public')
+    return shapes[symbol]
+
 def extract_leaf(blob, symbol):
+    if symbol in CALLBACK_STORE_PUBLICS:
+        check_legacy_flat_records(blob,callback_store_record_shape(symbol))
+        return CALLBACK_STORE_TEMPLATE
     if symbol in FORMAT_PARSER_PUBLICS:
         check_legacy_flat_records(blob,format_parser_module_record_shape())
         return FORMAT_PARSER_MODULE_TEMPLATE[:250] if symbol==FORMAT_PARSER_PUBLICS[0] else FORMAT_PARSER_MODULE_TEMPLATE[250:]

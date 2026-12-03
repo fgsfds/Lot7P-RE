@@ -106,6 +106,8 @@ In prologue 32-byte sectors, low tag is at `+0x1c`. Useful tag meanings:
   a 256-byte view spanning adjacent initialized DATA fields; a ten-byte C array
   would narrow native behavior. Trace the caller domain before choosing bounds.
 - IRQ-visible stores and aliasing-dependent reloads must retain their order.
+  The callback setters test the slot before saving 16-bit FLAGS and disabling
+  interrupts for the store. Keep that boundary when restoring adjacent code.
   Volatile snapshots and empty register contracts have recovered some routines;
   they do not generally force a register lifetime or stop the compiler merging exits.
 - The line reader consumes incoming ECX on its no-read path. The music operation-04

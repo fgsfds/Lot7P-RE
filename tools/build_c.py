@@ -1829,6 +1829,32 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/set_voice_callback.asm": {
+        "source": "src/c/set_voice_callback.c",
+        "symbol": "lot7p_set_voice_callback_",
+        "size": 40,
+        "sha256": "8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2",
+        "profile": "watcom-9.5b-386-frame",
+        "inline_ranges": [
+            [
+                15,
+                7
+            ]
+        ]
+    },
+    "src/game/set_voice_callback_alternate.asm": {
+        "source": "src/c/set_voice_callback_alternate.c",
+        "symbol": "lot7p_set_voice_callback_alternate_",
+        "size": 40,
+        "sha256": "8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2",
+        "profile": "watcom-9.5b-386-frame",
+        "inline_ranges": [
+            [
+                15,
+                7
+            ]
+        ]
+    },
     "src/game/voice_support_35c70.asm": {
         "source": "src/c/voice_support_35c70.c",
         "symbol": "lot7p_voice_configure_first_",
@@ -4484,6 +4510,88 @@ REPLACEMENTS = {
 }
 
 
+CALLBACK_INLINE_PUBLICS={
+    'src/c/set_voice_callback.c':'lot7p_set_voice_callback_',
+    'src/c/set_voice_callback_alternate.c':'lot7p_set_voice_callback_alternate_',
+}
+CALLBACK_INLINE_PRAGMA='#pragma aux lot7p_store_callback_critical = "pushf" "cli" "mov [ebx],edx" "popf" parm [ebx] [edx] modify exact []'
+
+
+def inline_assembly_ranges(entry):
+    """Only the observed balanced callback-store form has qualified inline bytes."""
+    ranges=entry.get('inline_ranges',[]);public=CALLBACK_INLINE_PUBLICS.get(entry.get('source'))
+    if public is None:
+        if ranges!=[]:raise ValueError('Unqualified inline assembly attribution')
+        return []
+    if (ranges!=[[15,7]] or any(type(v) is not int for r in ranges for v in r) or
+            entry.get('symbol')!=public or entry.get('size')!=40 or type(entry.get('size')) is not int or
+            entry.get('sha256')!='8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2' or
+            entry.get('profile')!='watcom-9.5b-386-frame' or entry.get('kind','code')!='code' or
+            entry.get('storage','code')!='code' or entry.get('le_object',1)!=1 or
+            entry.get('data_ranges',[])!=[] or entry.get('entry_offset',0)!=0 or entry.get('headers',[])!=[] or
+            any(k in entry for k in ('rel32','abs32','mixed32'))):
+        raise ValueError('Wrong callback inline assembly attribution')
+    return ranges
+
+
+def inline_source_text(data):
+    """Normalize C preprocessing tokens without treating literals as comments."""
+    text=data.decode('ascii')
+    trigraphs={'=':'#','/':'\\',"'":'^','(':'[',')':']','!':'|','<':'{','>':'}','-':'~'}
+    text=re.sub(r"\?\?([=/'()!<>-])",lambda m:trigraphs[m[1]],text)
+    text=text.replace('\r\n','\n').replace('\r','\n')
+    text=text.replace('\\\n','')
+    out=[];i=0
+    while i<len(text):
+        if text.startswith('//',i):
+            end=text.find('\n',i+2);i=len(text) if end<0 else end;out.append(' ')
+        elif text.startswith('/*',i):
+            end=text.find('*/',i+2)
+            if end<0:raise ValueError('Unterminated C comment')
+            # One preprocessing space also retains token boundaries when the
+            # comment separates pragma/aux or spans physical lines.
+            out.append(' ');i=end+2
+        elif text[i] in ('"',"'"):
+            start=i;quote=text[i];i+=1
+            while i<len(text):
+                if text[i]=='\\':i+=2
+                elif text[i]==quote:i+=1;break
+                elif text[i]=='\n':raise ValueError('Newline in C literal')
+                else:i+=1
+            else:raise ValueError('Unterminated C literal')
+            out.append(text[start:i])
+        else:out.append(text[i]);i+=1
+    return ''.join(out)
+
+
+def validate_inline_assembly(entry,source,headers=()):
+    """Accept register-only aux contracts and the pinned balanced hardware block."""
+    ranges=inline_assembly_ranges(entry)
+    contents='\n'.join(inline_source_text(data) for data in [source,*headers])
+    space=r'[ \t\f\v]'
+    directive=space+r'*(?:#|%:)'+space+r'*'
+    macros=set(re.findall(r'^'+directive+r'define'+space+r'+([A-Za-z_]\w*)',contents,re.M))
+    register=r'(?:e[abcd]x|e[sd]i|e[bs]p|[abcd][xlh]|[cdefgs]s|8087)'
+    group=r'\[\s*(?:'+register+r'(?:\s+'+register+r')*)?\s*\]'
+    contract=(r'(?:(?:parm(?:\s+(?:caller|routine))?\s*(?:'+group+r'\s*)+)|'
+              r'(?:value\s*'+group+r'\s*)|(?:modify(?:\s+exact)?\s*'+group+r'\s*))+')
+    handwritten=[]
+    for line in re.findall(r'^'+directive+r'pragma\b[^\n]*',contents,re.M):
+        line=line.strip()
+        if macros.intersection(re.findall(r'\b[A-Za-z_]\w*\b',line)):
+            raise ValueError('Macro-expanded assembly pragmas require qualification')
+        if re.match(directive+r'pragma'+space+r'+aux\b',line) is None:continue
+        if line==CALLBACK_INLINE_PRAGMA:
+            handwritten.append(line)
+            continue
+        match=re.fullmatch(directive+r'pragma'+space+r'+aux'+space+r'+[A-Za-z_]\w*\s*(?:=\s*)?(.*)',line)
+        if match is None or re.fullmatch(contract,match[1]) is None:
+            raise ValueError('Unqualified inline assembly pragma')
+    if re.search(r'\b(?:__asm|_asm|asm|_Pragma|__pragma)\b',contents):raise ValueError('Unqualified inline assembly statement')
+    if handwritten!=([CALLBACK_INLINE_PRAGMA] if ranges else []):
+        raise ValueError('Unqualified inline assembly pragma')
+
+
 def c_byte_kinds(entry):
     """Mark bounded compiler-generated constants within a complete CODE span."""
     kind=entry.get('kind','code')
@@ -4499,6 +4607,11 @@ def c_byte_kinds(entry):
                 or row[0]<end or row[1]<1 or row[0]+row[1]>size):
             raise ValueError('C constant ranges must be ordered, disjoint and bounded')
         start,length=row;end=start+length;labels[start:end]=bytes([2])*length
+    end=0
+    for start,length in inline_assembly_ranges(entry):
+        if start<end or length<1 or start+length>size or any(tag!=1 for tag in labels[start:start+length]):
+            raise ValueError('Inline assembly must cover disjoint bounded instructions')
+        end=start+length;labels[start:end]=bytes([3])*length
     return labels
 
 
@@ -4522,19 +4635,20 @@ def c_attribution(manifest, compiled):
                 if labels[offset] not in (0, tag):
                     raise ValueError("Conflicting C code/data attribution")
                 labels[offset] = tag
-        code, data = labels.count(1), labels.count(2)
+        code, data, inline = labels.count(1), labels.count(2), labels.count(3)
         images.append(dict(version=image["version"], program=image["program"],
                            size=image["size"], sha256=image["sha256"],
-                           c_code_bytes=code, c_data_bytes=data, c_total_bytes=code+data,
+                           c_code_bytes=code, c_data_bytes=data, inline_assembly_instruction_bytes=inline, c_total_bytes=code+data,
                            c_percent=100*(code+data)/image["size"]))
     total = sum(image["size"] for image in images)
     code = sum(image["c_code_bytes"] for image in images)
     data = sum(image["c_data_bytes"] for image in images)
+    inline = sum(image["inline_assembly_instruction_bytes"] for image in images)
     return dict(format=1, mode="mixed-c-assembly" if compiled else "assembly",
                 compiler_profiles=sorted({REPLACEMENTS[name].get("profile", "watcom-10.5")
                                           for name in compiled}),
                 images=images, total_file_bytes=total, c_code_bytes=code,
-                c_data_bytes=data, c_total_bytes=code+data,
+                c_data_bytes=data, inline_assembly_instruction_bytes=inline, c_total_bytes=code+data,
                 c_percent=100*(code+data)/total)
 
 
@@ -4642,6 +4756,7 @@ def require_compile_success(directory):
 
 def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wcc386_901=None):
     """Compile each leaf with its pinned profile; never fall back to assembly."""
+    production=entries is None or entries is REPLACEMENTS
     entries = REPLACEMENTS if entries is None else entries
     requested = {entry.get("profile", "watcom-10.5") for entry in entries.values()}
     if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-386-stack", "watcom-9.5b-frame", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"}:
@@ -4668,6 +4783,7 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         directory.mkdir(parents=True, exist_ok=False)
         source = ROOT / entry["source"]
         source_data = source.read_bytes()
+        if production:validate_inline_assembly(entry,source_data,[data for _,_,data in headers[assembly]])
         (directory / "LEAF.C").write_bytes(source_data)
         header_evidence = []
         for name, path, data in headers[assembly]:

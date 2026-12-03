@@ -121,6 +121,9 @@ names; no ambient SDK include tree is mounted.
   source, operand and destination. Interior entries, duplicate external uses and
   symbol addends need explicit qualification. `mixed32` means relocation kinds,
   not mixed C/inline-assembly attribution.
+- Keep inline hardware blocks internally balanced, including stack/FLAGS saves.
+  Qualify their source directive, object span and `inline_ranges` together.
+  They count as assembly, excluded from C instruction and data credit.
 - Default leaves use `_TEXT`/`CODE`; writable initialized data requires
   `kind: data`, `storage: data`, and `le_object: 2`. Check stored and virtual DATA
   bounds, including the final page. BSS, holes and extra linker work stay rejected

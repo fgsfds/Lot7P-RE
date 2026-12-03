@@ -116,7 +116,8 @@ def main():
     for path, digest in results:
         print(f"{path}: {digest}")
     print(f"C attribution: {report['c_percent']:.6f}% of complete file sizes "
-          f"({report['c_code_bytes']} instruction bytes, {report['c_data_bytes']} data bytes)")
+          f"({report['c_code_bytes']} instruction bytes, {report['c_data_bytes']} data bytes, "
+          f"{report['inline_assembly_instruction_bytes']} inline assembly bytes)")
 
 
 if __name__ == "__main__":

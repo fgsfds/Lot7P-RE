@@ -1398,6 +1398,175 @@ def voice_callback_setter_target(blob,manifest,version,name,source='set_voice_ca
     return target
 
 
+
+CALLBACK_SETTER_CODE_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/set_voice_callback.asm': (218204,
+                                                                              40,
+                                                                              '8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2'),
+                                          'src/game/set_voice_callback_alternate.asm': (218244,
+                                                                                        40,
+                                                                                        '8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2'),
+                                          'src/game/voice_support_355dc.asm': (218284,
+                                                                               56,
+                                                                               'ef7ead1aea845d1307998db12a0e75b038f752976213b3d7b841bebe75f1ae79'),
+                                          'src/game/voice_support_35614.asm': (218340,
+                                                                               56,
+                                                                               'e63aabbe4afecd27ff320f89fbf61bfc52ab367c572d649afcb27d005b19969a'),
+                                          'src/game/voice_support_3564c.asm': (218396,
+                                                                               56,
+                                                                               'e7eaedae1799b020e75721fa28d11d5e65ea7f7d08d10253e45e54d39dd564c8'),
+                                          'src/game/voice_support_35684.asm': (218452,
+                                                                               68,
+                                                                               '6918f16d2ce32909163bfa97299c3ad19d54668c1becc012476f2478647827b6'),
+                                          'src/game/voice_support_356c8.asm': (218520,
+                                                                               32,
+                                                                               '2c096ac42d13ca6f3a5450d5f1d1c751ab5c317c3246fd728039bd04e5de6cbc'),
+                                          'src/game/voice_support_356e8.asm': (218552,
+                                                                               32,
+                                                                               'aad02b12d69012c6028675ae755563559587073bca1d9af2626921873c31954f'),
+                                          'src/game/voice_support_35708.asm': (218584,
+                                                                               32,
+                                                                               '066caffb432f066b6c5b01691c0ffb12235ee9555290dd48a3e8227b9e1c20ad')},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'src/game/set_voice_callback.asm': (186444,
+                                                                              40,
+                                                                              '8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2'),
+                                          'src/game/set_voice_callback_alternate.asm': (186484,
+                                                                                        40,
+                                                                                        '8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2'),
+                                          'src/game/voice_support_355dc.asm': (186524,
+                                                                               56,
+                                                                               'd3ac3da47996639862e1cfba90f585c08322121db7eed70998f7dae339b63612'),
+                                          'src/game/voice_support_35614.asm': (186580,
+                                                                               56,
+                                                                               'd7e2d2c36c9e302b2e0b202c8e307e8f8a881110bc8bbb31f7e6c1498828a8bf'),
+                                          'src/game/voice_support_3564c.asm': (186636,
+                                                                               56,
+                                                                               '759951f79beab3bbf0c77cf7e45ce84feb2ba1a14860b74dfbdee65a49bc1926'),
+                                          'src/game/voice_support_35684.asm': (186692,
+                                                                               68,
+                                                                               '3b54073b36a48335eb9b4fdbf7513aa16aa1f7acd21685ee2fffb05ab801265e'),
+                                          'src/game/voice_support_356c8.asm': (186760,
+                                                                               32,
+                                                                               '8b6596d5d3a09d4afc35c93d02f3114331f713655263853f65111ddba3c486f1'),
+                                          'src/game/voice_support_356e8.asm': (186792,
+                                                                               32,
+                                                                               'acd4f06be63888c0e7c2a2c8081a01515990b41a28214564e6c882014f926e81'),
+                                          'src/game/voice_support_35708.asm': (186824,
+                                                                               32,
+                                                                               '5d7dd34579a2c14082181e440f32ccb6dafa6f69243c9289d81fa1dee576434d')},
+ ('retail-1.00', 'LAART000.DAT'): {'src/game/set_voice_callback.asm': (218508,
+                                                                       40,
+                                                                       '8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2'),
+                                   'src/game/set_voice_callback_alternate.asm': (218548,
+                                                                                 40,
+                                                                                 '8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2'),
+                                   'src/game/voice_support_355dc.asm': (218588,
+                                                                        56,
+                                                                        '69ab10bc87232d20539542f5431c117f9d890391dadc0b52405efcb665a39cf9'),
+                                   'src/game/voice_support_35614.asm': (218644,
+                                                                        56,
+                                                                        '6dca29c1a67a1883444f828ff93bbdfcc87607ad2ee77485387db1135524fb04'),
+                                   'src/game/voice_support_3564c.asm': (218700,
+                                                                        56,
+                                                                        'bb988079be0065483990a3ec297bb6eae6da411607c36941dbfcee7b091c2256'),
+                                   'src/game/voice_support_35684.asm': (218756,
+                                                                        68,
+                                                                        '0d8f84a5894f7d72f7775b4f2944a634f6dde3f5d485779e247b67e647182a91'),
+                                   'src/game/voice_support_356c8.asm': (218824,
+                                                                        32,
+                                                                        '1cd714f3ef0e2bcef61ea62bc401d865386de58a35122ced6e3d0bfcd33d3f42'),
+                                   'src/game/voice_support_356e8.asm': (218856,
+                                                                        32,
+                                                                        '625ef3f45fd3de853f281131fe0a6584517f9f493912dac0954b302accf34901'),
+                                   'src/game/voice_support_35708.asm': (218888,
+                                                                        32,
+                                                                        '3a46d0500cfa7c22b6a1ff8b4315f7452dd0858c7262040372d343fc30c96462')},
+ ('retail-1.00', 'LTART000.DAT'): {'src/game/set_voice_callback.asm': (186476,
+                                                                       40,
+                                                                       '8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2'),
+                                   'src/game/set_voice_callback_alternate.asm': (186516,
+                                                                                 40,
+                                                                                 '8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2'),
+                                   'src/game/voice_support_355dc.asm': (186556,
+                                                                        56,
+                                                                        'bb4cdadb307fdb9908b9c9c0337217220cfc056a918edf18c05b2edee18b3984'),
+                                   'src/game/voice_support_35614.asm': (186612,
+                                                                        56,
+                                                                        '94d25364d526bdc275be51b4f5972e98f723a10421df991128c77ed52abad280'),
+                                   'src/game/voice_support_3564c.asm': (186668,
+                                                                        56,
+                                                                        'a1d59abaf310f0e0d95f023b912d9e5024581a0ceb75fac356a0967f1db2e675'),
+                                   'src/game/voice_support_35684.asm': (186724,
+                                                                        68,
+                                                                        'd92a4264f5fa3cc2012d9ea16f52f8faf167cf2a7568ebb4f09a4454485fbaac'),
+                                   'src/game/voice_support_356c8.asm': (186792,
+                                                                        32,
+                                                                        'a5a2eef217d59fedbbb7a3356b8234b80a342e0bb1d1fd1e938a929567ec40b6'),
+                                   'src/game/voice_support_356e8.asm': (186824,
+                                                                        32,
+                                                                        '216df20fc8d0f2569af8e563525606fef029166d78323f57112c71e71bdebbcf'),
+                                   'src/game/voice_support_35708.asm': (186856,
+                                                                        32,
+                                                                        'b1f91bef18d26f29e634a32dd424c9b39465d793632681fea0ab0fc4ec6566c0')}}
+CALLBACK_SETTER_SOURCES=('set_voice_callback','set_voice_callback_alternate')
+
+
+def require_callback_setter_editions(row):
+    editions=row.get('editions',[]);keys=[(e.get('version'),e.get('name')) for e in editions]
+    if (row.get('source') not in CALLBACK_SETTER_SOURCES or type(row.get('size')) is not int or row['size']!=40 or
+            row.get('fields')!=[] or len(keys)!=4 or len(set(keys))!=4 or set(keys)!=set(CALLBACK_SETTER_CODE_ANCHORS) or
+            any(type(e.get('size',40)) is not int or e.get('size',40)!=40 or e.get('fields',[])!=[] or e.get('calls',{})!={} for e in editions)):
+        raise ValueError('Callback setters require four unique complete editions without external operands')
+
+
+def callback_setter_context(blob,manifest,version,name):
+    from omf_leaf import VOICE_CALLBACK_WRAPPER_BINDINGS,VOICE_INSTALLER_BINDINGS
+    caller_bindings={**VOICE_INSTALLER_BINDINGS,**VOICE_CALLBACK_WRAPPER_BINDINGS}
+    key=version,name;identity=TARGETS.get(key)
+    if identity is None or hashlib.sha256(blob).hexdigest()!=identity or manifest.get('format')!=1:
+        raise ValueError('Callback setters require a pinned reference')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==key]
+    if len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):raise ValueError('Callback setter image identity differs')
+    layout,pages,data_at=parse(blob);starts={};code={}
+    base=voice_initializer_targets(blob,manifest,version,name)['STATE_32FC']
+    for source,(at,size,digest) in CALLBACK_SETTER_CODE_ANCHORS[key].items():
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(rows)!=1:raise ValueError('Missing unique complete callback setter context')
+        p,a=rows[0]
+        if p['start']!=0 or p['size']!=size or a['size']!=size or p['offset']!=data_at+at or not 0<=at<=min(layout.code_size,len(blob)-data_at)-size:
+            raise ValueError('Sliced or displaced callback setter context')
+        code[source]=blob[data_at+at:data_at+at+size]
+        if hashlib.sha256(code[source]).hexdigest()!=digest:raise ValueError('Complete callback setter context differs')
+        starts[source]=at
+    for source,at in starts.items():
+        expected={}
+        if source.startswith('src/game/voice_support_'):
+            role=Path(source).stem.removeprefix('voice_support_')
+            for b in caller_bindings[role]:
+                if b.kind=='abs32':
+                    target=base+b.symbol_addend
+                    if not 0<=b.symbol_addend<=40 or b.symbol_addend%4 or int.from_bytes(code[source][b.offset:b.offset+4],'little')!=target:
+                        raise ValueError('Callback caller does not address its independent word slot')
+                    expected[b.offset]=(2,target,2)
+                else:
+                    target=starts[b.target_source]
+                    if int.from_bytes(code[source][b.offset:b.offset+4],'little',signed=True)!=target-(at+b.offset+4):
+                        raise ValueError('Callback caller does not call the canonical setter entry')
+        require_canonical_page_fixups(pages,at,len(code[source]),expected)
+    return starts
+
+
+def qualify_callback_setter(fragment,row,edition,start,version,name,blob):
+    from omf_leaf import CALLBACK_STORE_TEMPLATE
+    from build_c import inline_assembly_ranges,c_byte_kinds
+    entry=REPLACEMENTS['src/game/'+row['source']+'.asm']
+    kinds=c_byte_kinds(entry)
+    if type(fragment) is not bytes or fragment!=CALLBACK_STORE_TEMPLATE or inline_assembly_ranges(entry)!=[[15,7]] or kinds.count(1)!=33 or kinds.count(3)!=7:
+        raise ValueError('Wrong complete callback setter or inline attribution')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    starts=callback_setter_context(blob,manifest,version,name)
+    if start!=starts['src/game/'+row['source']+'.asm']:raise ValueError('Displaced callback setter public')
+
+
 VOICE_STARTUP_CODE_ANCHORS = {('retail-1.00', 'LAART000.DAT'): {'voice_support_35c70': [220272,
                                                            36,
                                                            '0c29ac24102bdc7294ca5d07faa741950726c91a198c92414978dbcbe163ea56'],
@@ -5847,6 +6016,7 @@ def qualify(reference, replacements):
         if len(matches) != 1:
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
+        if row['source'] in CALLBACK_SETTER_SOURCES:require_callback_setter_editions(row)
         if row['source']=='fx_operation_10':require_fx10_editions(row)
         if row['source'] in ('voice_support_35c70','voice_support_35c94'):require_voice_config_editions(row)
         if row['source'] in ('available_stack_bytes','voice_operation_30140'):require_runtime_small_editions(row)
@@ -5875,6 +6045,7 @@ def qualify(reference, replacements):
             defines = dict(edition["calls"], CODE_BASE=start)
             defines.update(edition.get("defines", {}))
             expected_fixups, absolute_targets, mixed_relative_targets = {}, [], []
+            if row['source'] in CALLBACK_SETTER_SOURCES:qualify_callback_setter(fragment,row,edition,start,version,name,blob)
             if isinstance(fragment, Abs32Fragment):
                 expected_fixups, absolute_targets = absolute_leaf_targets(
                     fragment, row, edition, mapping, start, version, name, defines, blob)
@@ -5887,7 +6058,7 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate'):
                 physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
             else:
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
@@ -5929,8 +6100,11 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate'):
                 results[-1]['le_physical_fixup_records']=physical_fixups
+            if row['source'] in CALLBACK_SETTER_SOURCES:
+                results[-1]['inline_assembly_instruction_bytes']=7
+                results[-1]['c_instruction_bytes']=33
             if assembly in FORMAT_PARSER_SOURCES:
                 manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
                 results[-1]['full_module_context']=format_parser_module_context(blob,manifest,version,name)
@@ -5956,8 +6130,12 @@ def main():
     (args.work / "qualification.json").write_text(json.dumps(results, indent=2)+"\n",
                                                 encoding="utf-8", newline="\n")
     for result in results:
-        print(f"{result['version']}/{result['program']}: {result['size']} exact C "
-              f"{result['kind']} bytes, {len(result['le_fixups'])} LE fixups")
+        if result.get('inline_assembly_instruction_bytes'):
+            print(f"{result['version']}/{result['program']}: {result['c_instruction_bytes']} C instruction bytes, "
+                  f"{result['inline_assembly_instruction_bytes']} inline assembly bytes, {len(result['le_fixups'])} LE fixups")
+        else:
+            print(f"{result['version']}/{result['program']}: {result['size']} exact C "
+                  f"{result['kind']} bytes, {len(result['le_fixups'])} LE fixups")
 
 
 if __name__ == "__main__":
