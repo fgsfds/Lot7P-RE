@@ -69,6 +69,22 @@ def append_source_piece(pieces,part,offset):
     if piece not in pieces:pieces.append(piece)
 
 
+def canonicalize_port_reader_aliases(manifest):
+    """Keep the full helper entry when two verified views cover the same bytes."""
+    legacy='src/game/read_port.asm';canonical='src/game/read_port_byte.asm';removed=0
+    assemblies=manifest['assemblies']
+    for image in manifest['images']:
+        old=[p for p in image['pieces'] if assemblies[p['assembly']]['source']==legacy]
+        for piece in old:
+            if piece['start']!=0 or piece['size']!=8 or assemblies[piece['assembly']]['size']!=8:
+                raise ValueError('Legacy port reader alias must be a complete eight-byte view')
+            matches=[p for p in image['pieces'] if assemblies[p['assembly']]['source']==canonical and
+                     p['offset']==piece['offset'] and p['start']==0 and p['size']==8 and assemblies[p['assembly']]['size']==8]
+            if len(matches)!=1:raise ValueError('Legacy port reader alias requires one identical complete canonical placement')
+            image['pieces'].remove(piece);removed+=1
+    return removed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('references', type=Path, help='pinned comparison oracles; never needed by build_game.py')
@@ -132,6 +148,7 @@ def main():
     images_list = list(images.values())+[{'version': 'shared', 'program': '75.EXE',
         'size': v.LAUNCHER_SIZE, 'sha256': v.LAUNCHER_HASH, 'prefix_size': 0, 'pieces': launcher_pieces}]
     result = {'format': 1, 'assemblies': assemblies, 'images': images_list}
+    canonicalize_port_reader_aliases(result)
     args.output.write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8', newline='\n')
     print('Recorded', len(assemblies), 'assembly invocations with complete source provenance')
 

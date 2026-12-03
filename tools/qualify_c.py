@@ -1399,6 +1399,72 @@ def voice_callback_setter_target(blob,manifest,version,name,source='set_voice_ca
 
 
 
+
+PORT_READER_CODE_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/read_port_byte.asm': (144608,
+                                                                          8,
+                                                                          'c2fea8efd05d30a531673734e1bbf8b5af3c162cfae6bbad9160aab020bb54fc'),
+                                          'src/game/voice_support_35c58.asm': (219944,
+                                                                               9,
+                                                                               '2cfcf08c43044e1ff2f75d7ca28b346b5358a798452febc17a997033f4c9730b')},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'src/game/read_port_byte.asm': (112896,
+                                                                          8,
+                                                                          'c2fea8efd05d30a531673734e1bbf8b5af3c162cfae6bbad9160aab020bb54fc'),
+                                          'src/game/voice_support_35c58.asm': (188184,
+                                                                               9,
+                                                                               '2cfcf08c43044e1ff2f75d7ca28b346b5358a798452febc17a997033f4c9730b')},
+ ('retail-1.00', 'LAART000.DAT'): {'src/game/read_port_byte.asm': (144976,
+                                                                   8,
+                                                                   'c2fea8efd05d30a531673734e1bbf8b5af3c162cfae6bbad9160aab020bb54fc'),
+                                   'src/game/voice_support_35c58.asm': (220248,
+                                                                        9,
+                                                                        '2cfcf08c43044e1ff2f75d7ca28b346b5358a798452febc17a997033f4c9730b')},
+ ('retail-1.00', 'LTART000.DAT'): {'src/game/read_port_byte.asm': (112976,
+                                                                   8,
+                                                                   'c2fea8efd05d30a531673734e1bbf8b5af3c162cfae6bbad9160aab020bb54fc'),
+                                   'src/game/voice_support_35c58.asm': (188216,
+                                                                        9,
+                                                                        '2cfcf08c43044e1ff2f75d7ca28b346b5358a798452febc17a997033f4c9730b')}}
+PORT_READER_SIZES={'read_port_byte':8,'voice_support_35c58':9}
+
+
+def require_port_reader_editions(row):
+    size=PORT_READER_SIZES[row['source']];editions=row.get('editions',[]);keys=[(e.get('version'),e.get('name')) for e in editions]
+    if (type(row.get('size')) is not int or row['size']!=size or row.get('fields')!=[] or
+            len(keys)!=4 or len(set(keys))!=4 or set(keys)!=set(PORT_READER_CODE_ANCHORS) or
+            any(type(e.get('size',size)) is not int or e.get('size',size)!=size or e.get('fields',[])!=[] or e.get('calls',{})!={} for e in editions)):
+        raise ValueError('Port readers require four unique complete editions without external operands')
+
+
+def port_reader_context(blob,manifest,version,name):
+    key=version,name;identity=TARGETS.get(key)
+    if identity is None or hashlib.sha256(blob).hexdigest()!=identity or manifest.get('format')!=1:raise ValueError('Port readers require a pinned reference')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==key]
+    if len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):raise ValueError('Port reader image identity differs')
+    layout,pages,data_at=parse(blob);starts={}
+    for source,(at,size,digest) in PORT_READER_CODE_ANCHORS[key].items():
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(rows)!=1:raise ValueError('Missing unique complete port reader context')
+        p,a=rows[0]
+        if p['start']!=0 or p['size']!=size or a['size']!=size or p['offset']!=data_at+at or not 0<=at<=min(layout.code_size,len(blob)-data_at)-size:raise ValueError('Sliced or displaced port reader context')
+        if hashlib.sha256(blob[data_at+at:data_at+at+size]).hexdigest()!=digest:raise ValueError('Complete port reader context differs')
+        require_canonical_page_fixups(pages,at,size,{})
+        starts[source]=at
+    return starts
+
+
+def qualify_port_reader(fragment,row,edition,start,version,name,blob):
+    from omf_leaf import PORT_READER_TEMPLATES
+    from build_c import inline_assembly_ranges,c_byte_kinds
+    entry=REPLACEMENTS['src/game/'+row['source']+'.asm'];size=PORT_READER_SIZES[row['source']]
+    kinds=c_byte_kinds(entry)
+    if (type(fragment) is not bytes or fragment!=PORT_READER_TEMPLATES[entry['symbol']] or len(fragment)!=size or
+            inline_assembly_ranges(entry)!=[[3,size-5]] or kinds.count(1)!=5 or kinds.count(3)!=size-5):
+        raise ValueError('Wrong complete port reader or inline attribution')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    starts=port_reader_context(blob,manifest,version,name)
+    if start!=starts['src/game/'+row['source']+'.asm']:raise ValueError('Displaced port reader public')
+
+
 CALLBACK_SETTER_CODE_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/set_voice_callback.asm': (218204,
                                                                               40,
                                                                               '8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2'),
@@ -6016,6 +6082,7 @@ def qualify(reference, replacements):
         if len(matches) != 1:
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
+        if row['source'] in PORT_READER_SIZES:require_port_reader_editions(row)
         if row['source'] in CALLBACK_SETTER_SOURCES:require_callback_setter_editions(row)
         if row['source']=='fx_operation_10':require_fx10_editions(row)
         if row['source'] in ('voice_support_35c70','voice_support_35c94'):require_voice_config_editions(row)
@@ -6046,6 +6113,7 @@ def qualify(reference, replacements):
             defines.update(edition.get("defines", {}))
             expected_fixups, absolute_targets, mixed_relative_targets = {}, [], []
             if row['source'] in CALLBACK_SETTER_SOURCES:qualify_callback_setter(fragment,row,edition,start,version,name,blob)
+            if row['source'] in PORT_READER_SIZES:qualify_port_reader(fragment,row,edition,start,version,name,blob)
             if isinstance(fragment, Abs32Fragment):
                 expected_fixups, absolute_targets = absolute_leaf_targets(
                     fragment, row, edition, mapping, start, version, name, defines, blob)
@@ -6058,7 +6126,7 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
                 physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
             else:
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
@@ -6100,11 +6168,14 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
                 results[-1]['le_physical_fixup_records']=physical_fixups
             if row['source'] in CALLBACK_SETTER_SOURCES:
                 results[-1]['inline_assembly_instruction_bytes']=7
                 results[-1]['c_instruction_bytes']=33
+            if row['source'] in PORT_READER_SIZES:
+                results[-1]['inline_assembly_instruction_bytes']=len(code)-5
+                results[-1]['c_instruction_bytes']=5
             if assembly in FORMAT_PARSER_SOURCES:
                 manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
                 results[-1]['full_module_context']=format_parser_module_context(blob,manifest,version,name)

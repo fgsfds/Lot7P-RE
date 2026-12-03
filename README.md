@@ -11,18 +11,18 @@ The complete assembly baseline is
 ## Current coverage
 
 All five complete output hashes match in both assembly and C modes. The C build
-uses 148 code registrations and nine data registrations; the launcher remains assembly.
+uses 150 code registrations and nine data registrations; the launcher remains assembly.
 
 | Classification across all five files | Bytes |
 | --- | ---: |
-| C instructions | 38,736 |
+| C instructions | 38,776 |
 | C data | 29,208 |
-| Remaining known assembly instructions | 869,688 |
+| Remaining known assembly instructions | 869,648 |
 | Unclassified data, instructions or padding | 498,432 |
 
-C supplies 67,944 of 1,436,064 complete-file bytes (4.731265%). Remaining assembly
-is **95.735912–97.246627% of instruction bytes**, depending on how unclassified
-bytes are assigned. This includes the launcher and the C build's 56 handwritten
+C supplies 67,984 of 1,436,064 complete-file bytes (4.734051%). Remaining assembly
+is **95.731509–97.243783% of instruction bytes**, depending on how unclassified
+bytes are assigned. This includes the launcher and the C build's 84 handwritten
 inline instruction bytes, counted as assembly above. Shared ranges count once.
 
 ## Build

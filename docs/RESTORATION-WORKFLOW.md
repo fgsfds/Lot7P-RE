@@ -152,6 +152,9 @@ owned DOSBox process before another launch. Skip gameplay smoke unless requested
 An explicit pause stops new restoration work; documentation maintenance does not
 resume it. Use [routing](RESTORATION-AGENTS.md) for independent research/review.
 
+For aliased spans, keep one verified canonical production placement. Update the
+manifest recorder so regeneration does not restore a redundant ASM writer.
+
 Count only replacements used by the accepted complete build, taking the union
 of placements. Keep C instructions, C data, handwritten inline assembly and
 unclassified bytes separate. Report remaining assembly including the launcher

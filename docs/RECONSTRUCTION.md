@@ -110,6 +110,9 @@ In prologue 32-byte sectors, low tag is at `+0x1c`. Useful tag meanings:
   interrupts for the store. Keep that boundary when restoring adjacent code.
   Volatile snapshots and empty register contracts have recovered some routines;
   they do not generally force a register lifetime or stop the compiler merging exits.
+- The voice delay's LOOPNE consumes incoming ZF: set means one port read,
+  clear means 21. Preserve flag-producing instructions across port writes,
+  which leave flags unchanged.
 - The line reader consumes incoming ECX on its no-read path. The music operation-04
   wrapper passes the stop routine's observable EDX output to the next native call.
   FX operation-01 returns preserved EDX on three cleanup paths; their EAX values

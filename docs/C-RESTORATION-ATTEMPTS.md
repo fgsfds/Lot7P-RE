@@ -336,3 +336,23 @@ but also uses AH for the final zero byte, retains different zeroing order, and
 still places the companion at +48. Next: evidence for the original constant
 register lifetimes and module alignment together. Evidence:
 `work/voice-runtime-reset-research/`.
+
+## Port-byte output — 14 bytes (`write_port_byte`)
+
+9.5b-386's direct OUT model omits the native port temporary and changes upper
+EAX state. BX/CX home identities move companions to +20/+24, add ESI saves,
+and still change argument transfers. The native result retains the port's upper
+24 EAX bits and substitutes the value byte in AL; EDX becomes the full port.
+Next: period two-argument/partial-result lifetime evidence for BX=port and
+CX=value. Evidence: `work/port-write-research/`.
+
+## Music channel stop — 152 bytes (`music_operation_3338c`)
+
+The IRQ callback supplies indices 0–31 into 32 packed 33-byte records.
+9.5b-386-frame emits a 144-byte extent with swapped index/pointer homes and
+MOVZX loads; forced-zeroing unions spill and expand it to 216. The 486 frame
+profile recovers narrow loads but delays the BX home, reverses DATA-port/control
+reads, and places the companion at +160. Next: stage each volatile port read
+before its control read, then resolve allocation/zero-extension scheduling.
+Preserve the delay's [incoming-ZF contract](RECONSTRUCTION.md#c-porting-pitfalls).
+Evidence: `work/music-channel-stop-research/`.

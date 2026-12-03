@@ -695,7 +695,73 @@ def callback_store_record_shape(symbol):
     if symbol not in shapes:raise ValueError('Wrong callback store public')
     return shapes[symbol]
 
+
+PORT_READER_TEMPLATES={'lot7p_read_port_byte_': b'R\x89\xc2)\xc0\xecZ\xc3', 'lot7p_read_port_word_': b'R\x89\xc2)\xc0f\xedZ\xc3'}
+
+def port_reader_record_shape(symbol):
+    shapes={
+        'lot7p_read_port_byte_': [
+            (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80aa4f53323230')),
+            (0x88,bytes.fromhex('809b33664f70')),
+            (0x88,bytes.fromhex('80fe44010043')),
+            (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80e9')),
+            (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+            (0x96,bytes.fromhex('055f54455854')),
+            (0x99,bytes.fromhex('690b000000070201')),
+            (0x88,bytes.fromhex('80fe4f01')),
+            (0x96,bytes.fromhex('05434f4e5354')),
+            (0x99,bytes.fromhex('a900000000080301')),
+            (0x96,bytes.fromhex('06434f4e535432')),
+            (0x99,bytes.fromhex('a900000000090301')),
+            (0x96,bytes.fromhex('055f44415441')),
+            (0x99,bytes.fromhex('a9000000000a0301')),
+            (0x96,bytes.fromhex('045f425353')),
+            (0x99,bytes.fromhex('a9000000000b0401')),
+            (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+            (0x9a,bytes.fromhex('05')),
+            (0xa1,bytes.fromhex('01000000005289c229c0ec5ac331c0c3')),
+            (0x91,bytes.fromhex('0201156c6f7437705f726561645f706f72745f627974655f0000000000146c6f7437705f706f72745f726561645f656e645f0800000000')),
+            (0x88,bytes.fromhex('809f6d61746833383772')),
+            (0x88,bytes.fromhex('809f656d75333837')),
+            (0x8a,bytes.fromhex('00')),
+        ],
+        'lot7p_read_port_word_': [
+            (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80aa4f53323230')),
+            (0x88,bytes.fromhex('809b33664f70')),
+            (0x88,bytes.fromhex('80fe44010043')),
+            (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+            (0x88,bytes.fromhex('80e9')),
+            (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+            (0x96,bytes.fromhex('055f54455854')),
+            (0x99,bytes.fromhex('690f000000070201')),
+            (0x88,bytes.fromhex('80fe4f01')),
+            (0x96,bytes.fromhex('05434f4e5354')),
+            (0x99,bytes.fromhex('a900000000080301')),
+            (0x96,bytes.fromhex('06434f4e535432')),
+            (0x99,bytes.fromhex('a900000000090301')),
+            (0x96,bytes.fromhex('055f44415441')),
+            (0x99,bytes.fromhex('a9000000000a0301')),
+            (0x96,bytes.fromhex('045f425353')),
+            (0x99,bytes.fromhex('a9000000000b0401')),
+            (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+            (0x9a,bytes.fromhex('05')),
+            (0xa1,bytes.fromhex('01000000005289c229c066ed5ac38d400031c0c3')),
+            (0x91,bytes.fromhex('0201156c6f7437705f726561645f706f72745f776f72645f0000000000146c6f7437705f706f72745f726561645f656e645f0c00000000')),
+            (0x88,bytes.fromhex('809f6d61746833383772')),
+            (0x88,bytes.fromhex('809f656d75333837')),
+            (0x8a,bytes.fromhex('00')),
+        ],
+    }
+    if symbol not in shapes:raise ValueError('Wrong port reader public')
+    return shapes[symbol]
+
 def extract_leaf(blob, symbol):
+    if symbol in PORT_READER_TEMPLATES:
+        check_legacy_flat_records(blob,port_reader_record_shape(symbol))
+        return PORT_READER_TEMPLATES[symbol]
     if symbol in CALLBACK_STORE_PUBLICS:
         check_legacy_flat_records(blob,callback_store_record_shape(symbol))
         return CALLBACK_STORE_TEMPLATE

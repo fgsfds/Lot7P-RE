@@ -1829,6 +1829,32 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/read_port_byte.asm": {
+        "source": "src/c/read_port_byte.c",
+        "symbol": "lot7p_read_port_byte_",
+        "size": 8,
+        "sha256": "c2fea8efd05d30a531673734e1bbf8b5af3c162cfae6bbad9160aab020bb54fc",
+        "profile": "watcom-9.5b-386",
+        "inline_ranges": [
+            [
+                3,
+                3
+            ]
+        ]
+    },
+    "src/game/voice_support_35c58.asm": {
+        "source": "src/c/read_port_word.c",
+        "symbol": "lot7p_read_port_word_",
+        "size": 9,
+        "sha256": "2cfcf08c43044e1ff2f75d7ca28b346b5358a798452febc17a997033f4c9730b",
+        "profile": "watcom-9.5b-386",
+        "inline_ranges": [
+            [
+                3,
+                4
+            ]
+        ]
+    },
     "src/game/set_voice_callback.asm": {
         "source": "src/c/set_voice_callback.c",
         "symbol": "lot7p_set_voice_callback_",
@@ -4517,20 +4543,25 @@ CALLBACK_INLINE_PUBLICS={
 CALLBACK_INLINE_PRAGMA='#pragma aux lot7p_store_callback_critical = "pushf" "cli" "mov [ebx],edx" "popf" parm [ebx] [edx] modify exact []'
 
 
+INLINE_ASSEMBLY_FORMS={source:dict(symbol=public,size=40,
+    sha256='8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2',
+    profile='watcom-9.5b-386-frame',inline_ranges=[[15,7]],directives=[CALLBACK_INLINE_PRAGMA])
+    for source,public in CALLBACK_INLINE_PUBLICS.items()}
+INLINE_ASSEMBLY_FORMS.update({'src/c/read_port_byte.c': {'symbol': 'lot7p_read_port_byte_', 'size': 8, 'sha256': 'c2fea8efd05d30a531673734e1bbf8b5af3c162cfae6bbad9160aab020bb54fc', 'profile': 'watcom-9.5b-386', 'inline_ranges': [[3, 3]], 'directives': ['#pragma aux lot7p_port_in = "sub eax,eax" "in al,dx" parm [edx] value [eax] modify exact [eax]']}, 'src/c/read_port_word.c': {'symbol': 'lot7p_read_port_word_', 'size': 9, 'sha256': '2cfcf08c43044e1ff2f75d7ca28b346b5358a798452febc17a997033f4c9730b', 'profile': 'watcom-9.5b-386', 'inline_ranges': [[3, 4]], 'directives': ['#pragma aux lot7p_port_in = "sub eax,eax" "in ax,dx" parm [edx] value [eax] modify exact [eax]']}})
+
+
 def inline_assembly_ranges(entry):
-    """Only the observed balanced callback-store form has qualified inline bytes."""
-    ranges=entry.get('inline_ranges',[]);public=CALLBACK_INLINE_PUBLICS.get(entry.get('source'))
-    if public is None:
+    """Accept only source/object/range combinations qualified as inline forms."""
+    ranges=entry.get('inline_ranges',[]);form=INLINE_ASSEMBLY_FORMS.get(entry.get('source'))
+    if form is None:
         if ranges!=[]:raise ValueError('Unqualified inline assembly attribution')
         return []
-    if (ranges!=[[15,7]] or any(type(v) is not int for r in ranges for v in r) or
-            entry.get('symbol')!=public or entry.get('size')!=40 or type(entry.get('size')) is not int or
-            entry.get('sha256')!='8f640d557a0710f0abf9231f2422eb5da925409b2c33a12599b9aae98645e3c2' or
-            entry.get('profile')!='watcom-9.5b-386-frame' or entry.get('kind','code')!='code' or
-            entry.get('storage','code')!='code' or entry.get('le_object',1)!=1 or
+    if (any(entry.get(k)!=form[k] for k in ('symbol','size','sha256','profile','inline_ranges')) or
+            type(entry.get('size')) is not int or any(type(v) is not int for r in ranges for v in r) or
+            entry.get('kind','code')!='code' or entry.get('storage','code')!='code' or entry.get('le_object',1)!=1 or
             entry.get('data_ranges',[])!=[] or entry.get('entry_offset',0)!=0 or entry.get('headers',[])!=[] or
             any(k in entry for k in ('rel32','abs32','mixed32'))):
-        raise ValueError('Wrong callback inline assembly attribution')
+        raise ValueError('Wrong qualified inline assembly attribution')
     return ranges
 
 
@@ -4567,6 +4598,7 @@ def inline_source_text(data):
 def validate_inline_assembly(entry,source,headers=()):
     """Accept register-only aux contracts and the pinned balanced hardware block."""
     ranges=inline_assembly_ranges(entry)
+    allowed=INLINE_ASSEMBLY_FORMS[entry['source']]['directives'] if ranges else []
     contents='\n'.join(inline_source_text(data) for data in [source,*headers])
     space=r'[ \t\f\v]'
     directive=space+r'*(?:#|%:)'+space+r'*'
@@ -4581,14 +4613,14 @@ def validate_inline_assembly(entry,source,headers=()):
         if macros.intersection(re.findall(r'\b[A-Za-z_]\w*\b',line)):
             raise ValueError('Macro-expanded assembly pragmas require qualification')
         if re.match(directive+r'pragma'+space+r'+aux\b',line) is None:continue
-        if line==CALLBACK_INLINE_PRAGMA:
+        if line in allowed:
             handwritten.append(line)
             continue
         match=re.fullmatch(directive+r'pragma'+space+r'+aux'+space+r'+[A-Za-z_]\w*\s*(?:=\s*)?(.*)',line)
         if match is None or re.fullmatch(contract,match[1]) is None:
             raise ValueError('Unqualified inline assembly pragma')
     if re.search(r'\b(?:__asm|_asm|asm|_Pragma|__pragma)\b',contents):raise ValueError('Unqualified inline assembly statement')
-    if handwritten!=([CALLBACK_INLINE_PRAGMA] if ranges else []):
+    if handwritten!=allowed:
         raise ValueError('Unqualified inline assembly pragma')
 
 
