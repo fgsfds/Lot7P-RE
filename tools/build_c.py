@@ -1590,6 +1590,64 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/fx_operation_12.asm": {
+        "source": "src/c/fx_operation_12.c",
+        "symbol": "lot7p_fx_operation_12_",
+        "size": 123,
+        "sha256": "90fd1758cb2b4c361129389c17d9622e418353e245f1c6ed0fb58974c40aeff6",
+        "profile": "watcom-9.5b-386",
+        "entry_offset": 32,
+        "data_ranges": [
+            [
+                0,
+                32
+            ]
+        ],
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 35,
+                "symbol": "_lot7p_fx_device",
+                "define": "FX_DEVICE",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 53,
+                "symbol": "lot7p_fx12_backend0_",
+                "define": "FUNCTION_29940",
+                "target_source": "src/game/audio_backend_dispatch_29795.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 73,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 81,
+                "symbol": "lot7p_fx12_backend5_",
+                "define": "FUNCTION_2A9E8",
+                "target_source": "src/game/audio_backend_dispatch_29ebd.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 101,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 110,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            }
+        ]
+    },
     "src/game/fx_operation_10.asm": {
         "source": "src/c/fx_operation_10.c",
         "symbol": "lot7p_fx_operation_10_",
