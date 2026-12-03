@@ -102,6 +102,9 @@ In prologue 32-byte sectors, low tag is at `+0x1c`. Useful tag meanings:
 - Heap state uses the sentinel at `engine_data` end minus 16, its previous-link
   slot at `runtime_initialized_state+24`, and the break at `sound_driver_data+1988`.
   The adjacent next link initially has the same pointer but is a different role.
+- A byte selector can index beyond a nominal subtable. Voice configuration reads
+  a 256-byte view spanning adjacent initialized DATA fields; a ten-byte C array
+  would narrow native behavior. Trace the caller domain before choosing bounds.
 - IRQ-visible stores and aliasing-dependent reloads must retain their order.
   Volatile snapshots and empty register contracts have recovered some routines;
   they do not generally force a register lifetime or stop the compiler merging exits.

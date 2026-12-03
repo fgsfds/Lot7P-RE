@@ -1806,6 +1806,52 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/voice_support_35c94.asm": {
+        "source": "src/c/voice_support_35c94.c",
+        "symbol": "lot7p_voice_configure_second_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 40,
+        "sha256": "1cec622e99c0e2f8d4ef0a9bd973176122ee358161427ea8c971bfe31e356c64",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 6,
+                "symbol": "_lot7p_voice_index_bytes",
+                "define": "STATE_32EE",
+                "target_source": "src/game/runtime_voice_music_fpu_data.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 25,
+                "symbol": "lot7p_configure_voice_channel_",
+                "define": "FUNCTION_36B20",
+                "target_source": "src/game/runtime_platform_36b20.asm"
+            }
+        ]
+    },
+    "src/game/voice_support_35c70.asm": {
+        "source": "src/c/voice_support_35c70.c",
+        "symbol": "lot7p_voice_configure_first_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 36,
+        "sha256": "629f5678348c7801058e613a9d6ed658aef3244b2576bcabdac9777878a7720e",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 6,
+                "symbol": "_lot7p_voice_index_bytes",
+                "define": "STATE_32EE",
+                "target_source": "src/game/runtime_voice_music_fpu_data.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 22,
+                "symbol": "lot7p_configure_voice_channel_",
+                "define": "FUNCTION_36B20",
+                "target_source": "src/game/runtime_platform_36b20.asm"
+            }
+        ]
+    },
     "src/game/voice_operation_30140.asm": {
         "source": "src/c/voice_operation_30140.c",
         "symbol": "lot7p_set_voice_runtime_flag_1_",

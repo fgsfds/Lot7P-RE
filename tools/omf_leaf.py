@@ -192,6 +192,11 @@ def mixed32_bindings(records):
         bindings=tuple(Mixed32Binding(**item) for item in records)
         if any(type(item['offset']) is not int for item in records) or bindings!=FX09_BINDINGS:raise ValueError('Wrong FX09 declarations')
         return bindings
+    if (isinstance(records,list) and len(records)==2 and all(isinstance(item,dict) and set(item)==required for item in records)
+            and [item['offset'] for item in records] in ([6,22],[6,25])):
+        bindings=tuple(Mixed32Binding(**item) for item in records)
+        if any(type(item['offset']) is not int for item in records) or bindings not in (VOICE_CONFIG_FIRST_BINDINGS,VOICE_CONFIG_SECOND_BINDINGS):raise ValueError('Wrong voice configuration declarations')
+        return bindings
     installer_form=(isinstance(records,list) and len(records)==4 and
         all(isinstance(item,dict) and set(item)==required|{'symbol_addend'} and
             type(item['offset']) is int and type(item['symbol_addend']) is int for item in records))
@@ -1729,6 +1734,81 @@ def fx04_record_shape():
 
 
 
+
+class VoiceConfigFirstFragment(Mixed32Fragment):pass
+class VoiceConfigSecondFragment(Mixed32Fragment):pass
+
+VOICE_CONFIG_PUBLICS={'lot7p_voice_configure_first_': 'voice_support_35c70', 'lot7p_voice_configure_second_': 'voice_support_35c94'}
+VOICE_CONFIG_FIRST_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 6, 'symbol': '_lot7p_voice_index_bytes', 'define': 'STATE_32EE', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm'}, {'kind': 'rel32', 'offset': 22, 'symbol': 'lot7p_configure_voice_channel_', 'define': 'FUNCTION_36B20', 'target_source': 'src/game/runtime_platform_36b20.asm'}])
+VOICE_CONFIG_FIRST_TEMPLATE=bytes.fromhex('5589e55280b800000000007504b003eb0b89c231c0e80000000030c08d65fc5a5dc38bc0')
+
+def voice_config_first_record_shape():
+    """Pin both publics, the byte lookup, native call and unplaced framed companion."""
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('692d000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('185f6c6f7437705f766f6963655f696e6465785f6279746573001e6c6f7437705f636f6e6669677572655f766f6963655f6368616e6e656c5f00')),
+        (0xa1,bytes.fromhex('01000000005589e55280b800000000007504b003eb0b89c231c0e80000000030c08d65fc5a5dc38bc05589e531c089ec5dc3')),
+        (0x9d,bytes.fromhex('e406160201a416160202')),
+        (0x91,bytes.fromhex('02011c6c6f7437705f766f6963655f636f6e6669677572655f66697273745f00000000001a6c6f7437705f766f6963655f636f6e6669677572655f656e645f2400000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+VOICE_CONFIG_SECOND_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 6, 'symbol': '_lot7p_voice_index_bytes', 'define': 'STATE_32EE', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm'}, {'kind': 'rel32', 'offset': 25, 'symbol': 'lot7p_configure_voice_channel_', 'define': 'FUNCTION_36B20', 'target_source': 'src/game/runtime_platform_36b20.asm'}])
+VOICE_CONFIG_SECOND_TEMPLATE=bytes.fromhex('5589e55280b800000000007504b003eb0e89c2b801000000e80000000030c08d65fc5a5dc38d4000')
+
+def voice_config_second_record_shape():
+    """Pin both publics, the byte lookup, native call and unplaced framed companion."""
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('6931000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('185f6c6f7437705f766f6963655f696e6465785f6279746573001e6c6f7437705f636f6e6669677572655f766f6963655f6368616e6e656c5f00')),
+        (0xa1,bytes.fromhex('01000000005589e55280b800000000007504b003eb0e89c2b801000000e80000000030c08d65fc5a5dc38d40005589e531c089ec5dc3')),
+        (0x9d,bytes.fromhex('e406160201a419160202')),
+        (0x91,bytes.fromhex('02011d6c6f7437705f766f6963655f636f6e6669677572655f7365636f6e645f00000000001a6c6f7437705f766f6963655f636f6e6669677572655f656e645f2800000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
 class StackDistanceFragment(Abs32Fragment):pass
 class VoiceFlagFragment(Abs32Fragment):pass
 
@@ -2648,6 +2728,13 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol in VOICE_CONFIG_PUBLICS or bindings in (VOICE_CONFIG_FIRST_BINDINGS,VOICE_CONFIG_SECOND_BINDINGS):
+        stem=VOICE_CONFIG_PUBLICS.get(symbol)
+        if stem is None:raise ValueError('Wrong voice configuration public')
+        expected,data,cls,shape=(VOICE_CONFIG_FIRST_BINDINGS,VOICE_CONFIG_FIRST_TEMPLATE,VoiceConfigFirstFragment,voice_config_first_record_shape) if stem=='voice_support_35c70' else (VOICE_CONFIG_SECOND_BINDINGS,VOICE_CONFIG_SECOND_TEMPLATE,VoiceConfigSecondFragment,voice_config_second_record_shape)
+        if bindings!=expected:raise ValueError('Wrong voice configuration public/bindings')
+        check_legacy_flat_records(blob,shape())
+        return cls(data,bindings)
     if symbol==CLOSE_STREAMS_BODY_PUBLIC or bindings==CLOSE_STREAMS_BODY_BINDINGS:
         if symbol!=CLOSE_STREAMS_BODY_PUBLIC or bindings!=CLOSE_STREAMS_BODY_BINDINGS:
             raise ValueError("Wrong canonical shared close-helper roles")

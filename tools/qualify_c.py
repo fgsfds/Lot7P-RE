@@ -2490,6 +2490,163 @@ def fx04_targets(fragment,row,edition,start,version,name,defines,blob):
 
 
 
+
+VOICE_CONFIG_CODE_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/runtime_platform_36b20.asm': (223728,
+                                                                                  140,
+                                                                                  '90fd823e788c429b2ac0ce414d601a51fad3a3662e1198e580323cfea57c38b4'),
+                                          'src/game/voice_support_35c70.asm': (219968,
+                                                                               36,
+                                                                               '1b933ae673e1038a737c791ecf2ce6bd0bbce3801f823310e21999bf65119670'),
+                                          'src/game/voice_support_35c94.asm': (220004,
+                                                                               40,
+                                                                               '93b138013d3b49745f91c212a0ceb419ff0f25a932a135d78bf880eb692af9b7'),
+                                          'src/game/voice_support_35cbc.asm': (220044,
+                                                                               92,
+                                                                               '70e8920200d20c31e8b42db9a0c244825da9f09240b041a3f28007287bc2e282')},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'src/game/runtime_platform_36b20.asm': (191968,
+                                                                                  140,
+                                                                                  '6d10da187d9d7fdcd1cf422ba01496444179b617eeb719bd206e061200645a81'),
+                                          'src/game/voice_support_35c70.asm': (188208,
+                                                                               36,
+                                                                               '06cc9a17d9c62fe476a6f4800f763d462b05b862106637a82713afab8fcfab95'),
+                                          'src/game/voice_support_35c94.asm': (188244,
+                                                                               40,
+                                                                               'ff9835843adf10c6275f7a86e595ba6b17734e0f5855d928c1783f5a7cb0d37e'),
+                                          'src/game/voice_support_35cbc.asm': (188284,
+                                                                               92,
+                                                                               'e250b370bd2aec1e29e5a2f13d6220b796f5ee42cf6675850712d9a4f711dae2')},
+ ('retail-1.00', 'LAART000.DAT'): {'src/game/runtime_platform_36b20.asm': (224032,
+                                                                           140,
+                                                                           '7d95b567f637491eaea0bf571e6a1df7daab9236ecd849f370ce69104a6e73e8'),
+                                   'src/game/voice_support_35c70.asm': (220272,
+                                                                        36,
+                                                                        '0c29ac24102bdc7294ca5d07faa741950726c91a198c92414978dbcbe163ea56'),
+                                   'src/game/voice_support_35c94.asm': (220308,
+                                                                        40,
+                                                                        '6b1c274c7aad6347b49e2b88668fc2274286487766610d517af5a1c7654d6bb2'),
+                                   'src/game/voice_support_35cbc.asm': (220348,
+                                                                        92,
+                                                                        '53927117fbf8a457805f7621857a61b6594b6449cddccd933ae720b16e40df72')},
+ ('retail-1.00', 'LTART000.DAT'): {'src/game/runtime_platform_36b20.asm': (192000,
+                                                                           140,
+                                                                           'e6ff7135b14dfadf451b3b4c65a53f564bf7b4a4cd28879eab4efd330bf7e7ca'),
+                                   'src/game/voice_support_35c70.asm': (188240,
+                                                                        36,
+                                                                        '5da55c32e57aff76d3c66f961389181ae751d8ce9378cf487feecb18799096a0'),
+                                   'src/game/voice_support_35c94.asm': (188276,
+                                                                        40,
+                                                                        '96708e67a8a1ac5c4215f819049f2ad668da7786a79a8fff8157a416a6559a3a'),
+                                   'src/game/voice_support_35cbc.asm': (188316,
+                                                                        92,
+                                                                        '7c873122647e7ceebf9763ac7260c0372defcee6cbf0d34521c982db2a45b087')}}
+VOICE_CONFIG_FIELDS={'src/game/runtime_platform_36b20.asm': [{'delta': None,
+                                          'sites': [14],
+                                          'symbol': 'STATE_F5F7C',
+                                          'target': 2,
+                                          'width': 4},
+                                         {'delta': None,
+                                          'sites': [122],
+                                          'symbol': 'STATE_33D0',
+                                          'target': 2,
+                                          'width': 2}],
+ 'src/game/voice_support_35c70.asm': [{'delta': None,
+                                       'sites': [6],
+                                       'symbol': 'STATE_32EE',
+                                       'target': 2,
+                                       'width': 2}],
+ 'src/game/voice_support_35c94.asm': [{'delta': None,
+                                       'sites': [6],
+                                       'symbol': 'STATE_32EE',
+                                       'target': 2,
+                                       'width': 2}],
+ 'src/game/voice_support_35cbc.asm': [{'delta': None,
+                                       'sites': [5],
+                                       'symbol': 'STATE_36EC',
+                                       'target': 2,
+                                       'width': 2},
+                                      {'delta': None,
+                                       'sites': [13],
+                                       'symbol': 'STATE_F5DA9',
+                                       'target': 2,
+                                       'width': 4},
+                                      {'delta': None,
+                                       'sites': [38],
+                                       'symbol': 'STATE_F5DAA',
+                                       'target': 2,
+                                       'width': 4},
+                                      {'delta': 552,
+                                       'sites': [61],
+                                       'symbol': 'CODE_35EE4',
+                                       'target': 1,
+                                       'width': 4},
+                                      {'delta': None,
+                                       'sites': [84],
+                                       'symbol': 'STATE_336C',
+                                       'target': 2,
+                                       'width': 2}]}
+
+def require_voice_config_editions(row):
+    size={'voice_support_35c70':36,'voice_support_35c94':40}[row['source']]
+    editions=row.get('editions',[]);keys=[(e.get('version'),e.get('name')) for e in editions]
+    if (type(row.get('size')) is not int or row['size']!=size or len(keys)!=4 or len(set(keys))!=4 or set(keys)!=set(VOICE_CONFIG_CODE_ANCHORS) or
+            any(type(e.get('size',size)) is not int or e.get('size',size)!=size for e in editions)):
+        raise ValueError('Voice configuration requires four unique complete editions')
+
+def voice_config_context(blob,manifest,version,name):
+    key=version,name;identity=TARGETS.get(key)
+    if identity is None or blob is None or hashlib.sha256(blob).hexdigest()!=identity or manifest.get('format')!=1:raise ValueError('Voice configuration requires a pinned reference')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==key]
+    if len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):raise ValueError('Voice configuration manifest identity differs')
+    layout,pages,data_at=parse(blob);stored=(layout.data_pages-1)*4096+layout.final_page_size
+    parent,parent_size,_=VOICE_INIT_DATA_ANCHORS[key]
+    index=voice_initializer_targets(blob,manifest,version,name)['STATE_32F8']-10
+    if index!=parent+74 or not 0<=index<=min(stored,layout.data_size,0x10000)-256 or index+256>parent+parent_size:
+        raise ValueError('Voice byte-index window is outside initialized parent')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+index,256)
+    # Existing startup pins independently prove selector byte fields and public entries.
+    startup=voice_startup_targets(blob,manifest,version,name)
+    starts={};codes={}
+    for source,(at,size,digest) in VOICE_CONFIG_CODE_ANCHORS[key].items():
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(rows)!=1:raise ValueError('Missing unique full voice configuration anchor')
+        p,a=rows[0]
+        if p['start']!=0 or p['size']!=size or a['size']!=size or p['offset']!=data_at+at or not 0<=at<=min(layout.code_size,len(blob)-data_at)-size:raise ValueError('Sliced or displaced voice configuration anchor')
+        code=blob[data_at+at:data_at+at+size]
+        if hashlib.sha256(code).hexdigest()!=digest:raise ValueError('Complete voice configuration code differs')
+        expected={}
+        for f in VOICE_CONFIG_FIELDS[source]:
+            for site in f['sites']:
+                target=int.from_bytes(code[site:site+4],'little');limit=layout.code_size if f['target']==1 else layout.data_size
+                if not 0<=target<limit or (f['width']==2 and target>0xffff):raise ValueError('Voice configuration context target outside object')
+                expected[site]=(f['target'],target,f['width'])
+        require_canonical_page_fixups(pages,at,size,expected);starts[source]=at;codes[source]=code
+    helper=starts['src/game/runtime_platform_36b20.asm']
+    for source,site,alias in [('src/game/voice_support_35c70.asm',22,'FUNCTION_35C70'),('src/game/voice_support_35c94.asm',25,'FUNCTION_35C94')]:
+        code=codes[source]
+        if int.from_bytes(code[6:10],'little')!=index or starts[source]!=startup[alias]:raise ValueError('Voice configuration lookup/public differs')
+        if int.from_bytes(code[site:site+4],'little',signed=True)+starts[source]+site+4!=helper:raise ValueError('Voice configuration calls wrong helper')
+    caller=codes['src/game/voice_support_35cbc.asm'];at=starts['src/game/voice_support_35cbc.asm']
+    for site,source,zero,load in [(18,'src/game/voice_support_35c70.asm',10,12),(43,'src/game/voice_support_35c94.asm',35,37)]:
+        if (caller[zero:zero+2]!=bytes.fromhex('31c0') or caller[load]!=0xa0 or
+                int.from_bytes(caller[site:site+4],'little',signed=True)+at+site+4!=starts[source]):raise ValueError('Voice caller no longer zero-extends selector byte')
+    return {'STATE_32EE':index,'FUNCTION_36B20':helper},starts
+
+def voice_config_targets(fragment,row,edition,start,version,name,defines,blob):
+    from omf_leaf import (VoiceConfigFirstFragment,VoiceConfigSecondFragment,VOICE_CONFIG_FIRST_TEMPLATE,VOICE_CONFIG_SECOND_TEMPLATE,VOICE_CONFIG_FIRST_BINDINGS,VOICE_CONFIG_SECOND_BINDINGS)
+    first=row['source']=='voice_support_35c70';source='src/game/'+row['source']+'.asm'
+    cls,data,bindings=(VoiceConfigFirstFragment,VOICE_CONFIG_FIRST_TEMPLATE,VOICE_CONFIG_FIRST_BINDINGS) if first else (VoiceConfigSecondFragment,VOICE_CONFIG_SECOND_TEMPLATE,VOICE_CONFIG_SECOND_BINDINGS)
+    symbol='lot7p_voice_configure_first_' if first else 'lot7p_voice_configure_second_';entry=REPLACEMENTS[source];size=len(data)
+    if (type(fragment) is not cls or fragment.data!=data or fragment.bindings!=bindings or entry.get('symbol')!=symbol or entry.get('size')!=size or
+            entry.get('kind','code')!='code' or entry.get('entry_offset',0)!=0 or entry.get('data_ranges',[])!=[] or defines.get('CODE_BASE')!=start):raise ValueError('Wrong complete voice configuration fragment or attribution')
+    if row['size']!=size or edition.get('size',size)!=size or edition.get('fields',row['fields'])!=VOICE_CONFIG_FIELDS[source]:raise ValueError('Wrong voice configuration relocation layout')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text());targets,starts=voice_config_context(blob,manifest,version,name)
+    if starts[source]!=start:raise ValueError('Displaced voice configuration public')
+    b,call=bindings;target=targets[b.define];helper=targets[call.define]
+    if edition.get('values',{}).get(b.define)!=target or (b.define in defines and defines[b.define]!=target):raise ValueError('Wrong voice index DATA target')
+    if edition.get('calls',{}).get(call.define)!=helper-start or defines.get(call.define)!=helper-start:raise ValueError('Wrong voice channel call target')
+    defines[b.define]=target
+    return {6:(2,target,2)},[dict(offset=6,symbol=b.symbol,target_source=b.target_source,target_object=2,target_offset=target,record_width=2)],[dict(offset=call.offset,symbol=call.symbol,target_source=call.target_source,code_offset=helper,interior_offset=0)]
+
 RUNTIME_SMALL_CODE_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/available_stack_bytes.asm': (190738,
                                                                                  9,
                                                                                  '836d427e2e7997826fbe5731649300711150364bff9288377e28066795c999db'),
@@ -4687,6 +4844,8 @@ def environment_lookup_targets(blob,manifest,version,name):
 
 def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve every callback and call in the observed scanner wrapper."""
+    if row.get('source') in ('voice_support_35c70','voice_support_35c94'):
+        return voice_config_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='find_environment_value':
         from omf_leaf import ENVIRONMENT_BINDINGS,ENVIRONMENT_TEMPLATE
         if fragment.bindings!=ENVIRONMENT_BINDINGS or fragment.data!=ENVIRONMENT_TEMPLATE:
@@ -5362,6 +5521,7 @@ def qualify(reference, replacements):
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
         if row['source']=='fx_operation_10':require_fx10_editions(row)
+        if row['source'] in ('voice_support_35c70','voice_support_35c94'):require_voice_config_editions(row)
         if row['source'] in ('available_stack_bytes','voice_operation_30140'):require_runtime_small_editions(row)
         if row['source'] in ('voice_support_35be8','voice_support_35bfb'):require_voice_critical_editions(row)
         if row['source']=='fx_operation_12':require_fx12_editions(row)
@@ -5399,7 +5559,7 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94'):
                 physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
             else:
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
@@ -5441,7 +5601,7 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94'):
                 results[-1]['le_physical_fixup_records']=physical_fixups
             if assembly in FORMAT_PARSER_SOURCES:
                 manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
