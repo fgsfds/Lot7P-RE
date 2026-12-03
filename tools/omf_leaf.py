@@ -146,6 +146,11 @@ def mixed32_bindings(records):
         bindings=tuple(Mixed32Binding(**item) for item in records)
         if any(type(item['offset']) is not int for item in records) or bindings!=MUSIC_CONFIG1_BINDINGS:raise ValueError('Wrong optional music installer declarations')
         return bindings
+    if (isinstance(records,list) and len(records)==2 and all(isinstance(item,dict) and set(item)==required for item in records)
+            and [item['offset'] for item in records]==[10,15]):
+        bindings=tuple(Mixed32Binding(**item) for item in records)
+        if any(type(item['offset']) is not int for item in records) or bindings!=MUSIC_REGISTER_BINDINGS:raise ValueError('Wrong music callback registration declarations')
+        return bindings
     installer_form=(isinstance(records,list) and len(records)==4 and
         all(isinstance(item,dict) and set(item)==required|{'symbol_addend'} and
             type(item['offset']) is int and type(item['symbol_addend']) is int for item in records))
@@ -1516,6 +1521,43 @@ def errno_invalid_record_shape():
 
 
 
+
+MUSIC_REGISTER_PUBLIC='lot7p_register_music_callback_'
+MUSIC_REGISTER_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 10, 'symbol': 'lot7p_music_callback_31f4c_', 'define': 'CODE_31F4C', 'target_source': 'src/game/music_operation_31f4c.asm'}, {'kind': 'rel32', 'offset': 15, 'symbol': 'lot7p_native_music_37184_', 'define': 'FUNCTION_37184', 'target_source': 'src/game/runtime_platform_37184.asm'}])
+MUSIC_REGISTER_TEMPLATE=bytes.fromhex('5589e552babb000000b800000000e8000000008d65fc5a5dc38d4000')
+
+def music_register_record_shape():
+    """Pin the complete framed module, including its nine-byte companion."""
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('6925000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('1b6c6f7437705f6d757369635f63616c6c6261636b5f33316634635f00196c6f7437705f6e61746976655f6d757369635f33373138345f00')),
+        (0xa1,bytes.fromhex('01000000005589e552babb000000b800000000e8000000008d65fc5a5dc38d40005589e531c089ec5dc3')),
+        (0x9d,bytes.fromhex('e40a160201a40f160202')),
+        (0x91,bytes.fromhex('02011e6c6f7437705f72656769737465725f6d757369635f63616c6c6261636b5f0000000000196c6f7437705f6d757369635f72656769737465725f656e645f1c00000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
 MUSIC_CONFIG1_PUBLIC='lot7p_configure_music_callbacks_1_'
 MUSIC_CONFIG1_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'rel32', 'offset': 6, 'symbol': 'lot7p_probe_music_backend_1_', 'define': 'FUNCTION_2DAE8', 'target_source': 'src/game/audio_library_2da30.asm'}, {'kind': 'abs32', 'offset': 28, 'symbol': '_lot7p_music_error', 'define': 'MUSIC_ERROR', 'target_source': 'src/game/start_music_fade.asm'}, {'kind': 'abs32', 'offset': 36, 'symbol': 'lot7p_music1_slot0_', 'define': 'CODE_2DB28', 'target_source': 'src/game/audio_library_2da30.asm'}, {'kind': 'abs32', 'offset': 43, 'symbol': 'lot7p_music1_slot1_', 'define': 'CODE_2DB40', 'target_source': 'src/game/audio_library_2da30.asm'}, {'kind': 'abs32', 'offset': 50, 'symbol': 'lot7p_music1_slot2_', 'define': 'CODE_2DB54', 'target_source': 'src/game/audio_library_2da30.asm'}, {'kind': 'abs32', 'offset': 57, 'symbol': 'lot7p_music1_slot3_', 'define': 'CODE_2DB68', 'target_source': 'src/game/audio_library_2da30.asm'}, {'kind': 'abs32', 'offset': 64, 'symbol': 'lot7p_music1_slot4_', 'define': 'CODE_2DB7C', 'target_source': 'src/game/audio_library_2da30.asm'}, {'kind': 'abs32', 'offset': 71, 'symbol': 'lot7p_music1_slot5_', 'define': 'CODE_2DB88', 'target_source': 'src/game/audio_library_2da30.asm'}, {'kind': 'abs32', 'offset': 78, 'symbol': 'lot7p_music1_slot6_', 'define': 'CODE_2DB94', 'target_source': 'src/game/audio_library_2da30.asm'}, {'kind': 'rel32', 'offset': 100, 'symbol': 'lot7p_probe_optional_music_', 'define': 'FUNCTION_27374', 'target_source': 'src/game/audio_backend_26954.asm'}, {'kind': 'rel32', 'offset': 109, 'symbol': 'lot7p_initialize_optional_music_', 'define': 'FUNCTION_274DC', 'target_source': 'src/game/audio_backend_26954.asm'}, {'kind': 'abs32', 'offset': 116, 'symbol': 'lot7p_music_optional_slot9_', 'define': 'CODE_272C8', 'target_source': 'src/game/audio_backend_26954.asm'}, {'kind': 'abs32', 'offset': 123, 'symbol': 'lot7p_music_optional_slot10_', 'define': 'CODE_27224', 'target_source': 'src/game/audio_backend_26954.asm'}, {'kind': 'rel32', 'offset': 130, 'symbol': 'lot7p_install_music_configuration_', 'define': 'FUNCTION_2BB58', 'target_source': 'src/game/audio_backend_dispatch_2b608.asm'}, {'kind': 'abs32', 'offset': 150, 'symbol': '_lot7p_music_error', 'define': 'MUSIC_ERROR', 'target_source': 'src/game/start_music_fade.asm'}])
 MUSIC_CONFIG1_TEMPLATE=bytes.fromhex('5189c189d8e80000000031db85c07412bb01000000b8ffffffff891d0000000059c3c70200000000c7420400000000c7420800000000c7420c00000000c7421000000000c7421400000000c7421800000000895a1c895a20895a24895a2883f904751ce80000000085c07413e800000000c7422400000000c742280000000089d0e80000000085c07410ba01000000bbffffffff89150000000089d859c38bc0')
@@ -2127,6 +2169,10 @@ def extract_mixed_leaf(blob, symbol, declarations):
         if symbol!=MUSIC_ERROR_PUBLIC:raise ValueError('Wrong music error-message public')
         check_legacy_flat_records(blob,music_error_record_shape())
         return MusicErrorFragment(MUSIC_ERROR_TEMPLATE,bindings)
+    if symbol==MUSIC_REGISTER_PUBLIC or bindings==MUSIC_REGISTER_BINDINGS:
+        if symbol!=MUSIC_REGISTER_PUBLIC or bindings!=MUSIC_REGISTER_BINDINGS:raise ValueError('Wrong music registration roles')
+        check_legacy_flat_records(blob,music_register_record_shape())
+        return Mixed32Fragment(MUSIC_REGISTER_TEMPLATE,bindings)
     if symbol==MUSIC_CONFIG1_PUBLIC or bindings==MUSIC_CONFIG1_BINDINGS:
         if symbol!=MUSIC_CONFIG1_PUBLIC or bindings!=MUSIC_CONFIG1_BINDINGS:raise ValueError('Wrong optional music installer roles')
         check_legacy_flat_records(blob,music_config1_record_shape(),(b'C:\\musiccfg.h',b'C:\\LEAF.C'))

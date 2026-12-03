@@ -1590,6 +1590,29 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/music_operation_3208c.asm": {
+        "source": "src/c/register_music_callback.c",
+        "symbol": "lot7p_register_music_callback_",
+        "size": 28,
+        "sha256": "cbc0a1b8b0fc7a9d84da5f843133a2f9d6c01474af4149b34875a367d177d2b6",
+        "profile": "watcom-9.5b-386-frame",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 10,
+                "symbol": "lot7p_music_callback_31f4c_",
+                "define": "CODE_31F4C",
+                "target_source": "src/game/music_operation_31f4c.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 15,
+                "symbol": "lot7p_native_music_37184_",
+                "define": "FUNCTION_37184",
+                "target_source": "src/game/runtime_platform_37184.asm"
+            }
+        ]
+    },
     "src/game/configure_music_callbacks_1.asm": {
         "source": "src/c/configure_music_callbacks_1.c",
         "symbol": "lot7p_configure_music_callbacks_1_",

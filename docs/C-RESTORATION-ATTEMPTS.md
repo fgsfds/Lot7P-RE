@@ -7,6 +7,16 @@ be absent from a fresh checkout. Earlier prose is recoverable from Git history.
 New probes should explain the remaining mismatch rather than repeat closed
 source/flag permutations. Failed compilations and partial matches earn no credit.
 
+## Music callback installer 0 — 180 bytes (`configure_music_callbacks_0`)
+
+`watcom-9.5b-386` emits 168–196 placed bytes. Register-only constraints recover
+the native EBX device and ECX zero/result, but the switch either loses its unused
+comparison or gains conditional/zero-distance jumps. The 176-byte form retains
+the correct prefix; making the final case/default share an identity instead adds
+ESI/EDI saves. The native callee contracts remain unqualified. Next: preserved
+period source or control-flow/lifetime evidence before more identity/flag variants.
+Evidence: `work/config0-research/EVIDENCE.JSON`, `work/config0-probe{1,2,3,4,5}/`.
+
 ## Music shutdown — 128 bytes (`stop_music_device`)
 
 `watcom-9.5b-386` emits 144, 132 or 124 placed bytes. Explicit EDX state

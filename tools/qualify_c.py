@@ -1673,6 +1673,128 @@ DISPATCH_ERROR_MESSAGES=[('MUSIC_OK_MESSAGE', 544, b'Music ok.\x00'),
 
 
 
+
+MUSIC_REGISTER_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/music_operation_31f4c.asm': (204300,
+                                                                                 336,
+                                                                                 '7141467089d20cf1ec6abd8764d6a4191e8de86c3984154fe976d50771773c7a'),
+                                          'src/game/music_operation_3208c.asm': (204636,
+                                                                                 28,
+                                                                                 '224f92562e890ad2e046370d033c187a0bdf7582e8d1fd1e6b00bdb18c8e1899'),
+                                          'src/game/runtime_platform_37184.asm': (225364,
+                                                                                  196,
+                                                                                  '96356766a00dac6390f9417cf598f48a69bc881182cad28c6e7de97525da1bb6')},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'src/game/music_operation_31f4c.asm': (172540,
+                                                                                 336,
+                                                                                 'ed65a68ed7764a077790b425655b6b91c8b2def03aa6af8be3b8efbdbd16e70c'),
+                                          'src/game/music_operation_3208c.asm': (172876,
+                                                                                 28,
+                                                                                 'a82d77ca19b78b382c973c29f7eeb4ceea8fffbdc8c9b78c51403389c568f79a'),
+                                          'src/game/runtime_platform_37184.asm': (193604,
+                                                                                  196,
+                                                                                  '93454188359e19e11bd6d47b033c2d5655207dffcc7b593f40f3a0decc7942e8')},
+ ('retail-1.00', 'LAART000.DAT'): {'src/game/music_operation_31f4c.asm': (204604,
+                                                                          336,
+                                                                          'e006a61ac87bbd6920b6cb740af001046e15308ec89b54028d08d952c69ff711'),
+                                   'src/game/music_operation_3208c.asm': (204940,
+                                                                          28,
+                                                                          '534e8b0f7411b00560b59ff29ddb451d615eabdee0dafadd397160ec066b215d'),
+                                   'src/game/runtime_platform_37184.asm': (225668,
+                                                                           196,
+                                                                           '6b4105eebc02f173f81e91822b1b231b27c58953ef0ca438024b74ccf071d6e6')},
+ ('retail-1.00', 'LTART000.DAT'): {'src/game/music_operation_31f4c.asm': (172572,
+                                                                          336,
+                                                                          '3a0654664293d2a1ac8f21542cacc4454c0ed47ef72acb0133a9c86bb46082b3'),
+                                   'src/game/music_operation_3208c.asm': (172908,
+                                                                          28,
+                                                                          'b3fe3d5e4e1d919b860d7c8f0522a5d7f5fb8563562208ac6c2668896736e203'),
+                                   'src/game/runtime_platform_37184.asm': (193636,
+                                                                           196,
+                                                                           '8fee799cd912652b3b54f21815b783dbd03186527690dcc9560ace00e9ad5251')}}
+MUSIC_REGISTER_CONTEXT_FIELDS={
+'src/game/runtime_platform_37184.asm': [
+    {'symbol': 'STATE_32E6', 'target': 2, 'width': 2, 'delta': None, 'sites': [56, 96]},
+    {'symbol': 'STATE_32EA', 'target': 2, 'width': 2, 'delta': None, 'sites': [71, 117]},
+    {'symbol': 'STATE_F5DBC', 'target': 2, 'width': 4, 'delta': None, 'sites': [82, 111]},
+    {'symbol': 'STATE_F5FAC', 'target': 2, 'width': 4, 'delta': None, 'sites': [128, 145, 163]},
+    {'symbol': 'STATE_32D8', 'target': 2, 'width': 2, 'delta': None, 'sites': [139]},
+    {'symbol': 'STATE_32DA', 'target': 2, 'width': 2, 'delta': None, 'sites': [169]},
+],
+'src/game/music_operation_31f4c.asm': [
+    {'symbol': 'MUSIC_CHANNELS', 'target': 2, 'width': 4, 'delta': None, 'sites': [25]},
+    {'symbol': 'STATE_F5B47', 'target': 2, 'width': 4, 'delta': None, 'sites': [71]},
+    {'symbol': 'CODE_31F3C', 'target': 1, 'width': 4, 'delta': 0, 'sites': [123]},
+    {'symbol': 'STATE_32E4', 'target': 2, 'width': 2, 'delta': None, 'sites': [211]},
+    {'symbol': 'STATE_32E6', 'target': 2, 'width': 2, 'delta': None, 'sites': [229]},
+    {'symbol': 'STATE_32E8', 'target': 2, 'width': 2, 'delta': None, 'sites': [250]},
+    {'symbol': 'STATE_F5DA0', 'target': 2, 'width': 4, 'delta': None, 'sites': [309]},
+    {'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4, 'delta': 154, 'sites': [0]},
+    {'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4, 'delta': 127, 'sites': [4]},
+    {'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4, 'delta': 139, 'sites': [8]},
+    {'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4, 'delta': 143, 'sites': [12]},
+],
+'src/game/music_operation_3208c.asm': [
+    {'symbol': 'CODE_31F4C', 'target': 1, 'width': 4, 'delta': -320, 'sites': [10]},
+],
+}
+MUSIC_REGISTER_INTERIORS={'FUNCTION_37184': 0, 'CODE_31F4C': 16}
+MUSIC_REGISTER_TARGET_SOURCES={'FUNCTION_37184': 'src/game/runtime_platform_37184.asm', 'CODE_31F4C': 'src/game/music_operation_31f4c.asm'}
+
+def music_register_context(blob,manifest,version,name,start):
+    key=version,name;identity=TARGETS.get(key)
+    if identity is None or hashlib.sha256(blob).hexdigest()!=identity or manifest.get('format')!=1:
+        raise ValueError('Music installer requires a pinned reference')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==key]
+    if len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
+        raise ValueError('Music installer manifest identity differs')
+    layout,pages,data_at=parse(blob);bound=min(layout.code_size,len(blob)-data_at);starts={}
+    for source,(at,size,digest) in MUSIC_REGISTER_ANCHORS[key].items():
+        matches=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(matches)!=1:raise ValueError('Music installer requires unique full contexts')
+        p,a=matches[0]
+        if p['start']!=0 or p['size']!=size or a['size']!=size or p['offset']!=data_at+at or not 0<=at<=bound-size:
+            raise ValueError('Sliced or displaced music installer context')
+        code=blob[data_at+at:data_at+at+size]
+        if hashlib.sha256(code).hexdigest()!=digest:raise ValueError('Complete music installer context bytes differ')
+        expected={}
+        for field in MUSIC_REGISTER_CONTEXT_FIELDS[source]:
+            for site in field['sites']:
+                target=int.from_bytes(code[site:site+4],'little');obj=field['target'];width=field['width']
+                limit=layout.code_size if obj==1 else layout.data_size
+                if not 0<=target<=limit-4 or (width==2 and target>0xffff):raise ValueError('Music installer context target outside object')
+                expected[site]=(obj,target,width)
+        require_canonical_page_fixups(pages,at,size,expected);starts[source]=at
+    if starts['src/game/music_operation_3208c.asm']!=start:raise ValueError('Displaced music installer public')
+    targets={}
+    for define,delta in MUSIC_REGISTER_INTERIORS.items():
+        parent=MUSIC_REGISTER_TARGET_SOURCES[define]
+        targets[define]=starts[parent]+delta
+    return targets
+
+def music_register_targets(fragment,row,edition,start,version,name,defines,blob):
+    from omf_leaf import MUSIC_REGISTER_PUBLIC,MUSIC_REGISTER_TEMPLATE,MUSIC_REGISTER_BINDINGS
+    entry=REPLACEMENTS['src/game/music_operation_3208c.asm']
+    if (type(fragment) is not Mixed32Fragment or fragment.data!=MUSIC_REGISTER_TEMPLATE or fragment.bindings!=MUSIC_REGISTER_BINDINGS or
+            entry.get('symbol')!=MUSIC_REGISTER_PUBLIC or entry.get('entry_offset',0)!=0 or entry.get('data_ranges',[])!=[] or defines.get('CODE_BASE')!=start):
+        raise ValueError('Wrong complete music callback installer fragment')
+    if row['source']!='music_operation_3208c' or row['size']!=28 or edition.get('size',28)!=28 or edition.get('fields',row['fields'])!=MUSIC_REGISTER_CONTEXT_FIELDS['src/game/music_operation_3208c.asm']:
+        raise ValueError('Wrong music callback installer layout')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    targets=music_register_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
+    for b in fragment.bindings:
+        target=targets[b.define]
+        if b.kind=='rel32':
+            if edition.get('calls',{}).get(b.define)!=target-start or defines.get(b.define)!=target-start:raise ValueError('Wrong music installer native call')
+            relative.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,code_offset=target,interior_offset=MUSIC_REGISTER_INTERIORS[b.define]))
+        else:
+            obj,width=1,4
+            if (target!=start-320 or (b.define in defines and defines[b.define]!=target) or
+                    (b.define in edition.get('values',{}) and edition['values'][b.define]!=target)):
+                raise ValueError('Wrong start-relative music callback target')
+            defines[b.define]=target;expected[b.offset]=(obj,target,width)
+            absolute.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,target_object=obj,target_offset=target,record_width=width))
+    _,pages,_=parse(blob);require_canonical_page_fixups(pages,start,28,expected)
+    return expected,absolute,relative
+
 MUSIC_CONFIG1_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/audio_backend_26954.asm': (157732,
                                                                                4608,
                                                                                '2ead5cc23d4d3ea3555efb39e1482171d5c7c4cb1a11cb2b44396fddd4a06038'),
@@ -2421,6 +2543,8 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
         return music_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='music_error_message':
         return dispatch_error_targets(fragment,row,edition,start,version,name,defines,blob)
+    if row.get('source')=='music_operation_3208c':
+        return music_register_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='configure_music_callbacks_1':
         return music_config1_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='configure_music_callbacks_2':
