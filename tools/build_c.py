@@ -1983,6 +1983,71 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/fx_operation_01.asm": {
+        "source": "src/c/fx_operation_01.c",
+        "symbol": "lot7p_fx_operation_01_",
+        "size": 136,
+        "sha256": "d33c7790cd6b5ade874971d6be4d4bc7547f65e3bf5cb1baf608dea9edd14848",
+        "profile": "watcom-9.5b-386",
+        "entry_offset": 32,
+        "data_ranges": [
+            [
+                0,
+                32
+            ]
+        ],
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 35,
+                "symbol": "_lot7p_fx_device",
+                "define": "FX_DEVICE",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 55,
+                "symbol": "lot7p_fx01_backend0_",
+                "define": "FUNCTION_2A770",
+                "target_source": "src/game/audio_backend_dispatch_29ebd.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 77,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 87,
+                "symbol": "lot7p_fx01_backend5_",
+                "define": "FUNCTION_2B1B0",
+                "target_source": "src/game/audio_backend_dispatch_2ad20.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 97,
+                "symbol": "lot7p_fx01_backend2_",
+                "define": "FUNCTION_28CF0",
+                "target_source": "src/game/audio_backend_query_28820.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 107,
+                "symbol": "lot7p_fx01_backend7_",
+                "define": "FUNCTION_2B4DC",
+                "target_source": "src/game/audio_backend_query_2b1d0.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 118,
+                "symbol": "_lot7p_fx_error",
+                "define": "FX_ERROR",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            }
+        ]
+    },
     "src/game/fx_operation_12.asm": {
         "source": "src/c/fx_operation_12.c",
         "symbol": "lot7p_fx_operation_12_",

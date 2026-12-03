@@ -110,7 +110,9 @@ In prologue 32-byte sectors, low tag is at `+0x1c`. Useful tag meanings:
   they do not generally force a register lifetime or stop the compiler merging exits.
 - The line reader consumes incoming ECX on its no-read path. The music operation-04
   wrapper passes the stop routine's observable EDX output to the next native call.
-  Apparently unused incoming/outgoing registers can therefore be part of the ABI.
+  FX operation-01 returns preserved EDX on three cleanup paths; their EAX values
+  are not the wrapper result. Apparently unused incoming/outgoing registers can
+  therefore be part of the ABI.
 - Shared returns are live control flow: the far/wide string pair shares a tail;
   the 250/70-byte output parsers share RET at combined offset 249. Keep complete
   contexts and their saved-register order. Compiler companions may generate real

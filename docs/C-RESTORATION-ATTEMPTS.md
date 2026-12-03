@@ -317,3 +317,22 @@ and copies. An earlier pragma missing `=` emits real external calls (208), not
 an identity experiment. Next: allocation/source-policy evidence; caller invariants
 and full module qualification are still needed. Evidence:
 `work/animation-register-research/EVIDENCE.JSON`.
+
+## Packed voice channel setup — 140 bytes (`runtime_platform_36b20`)
+
+9.5b-386-frame with `pack(1)` emits 140 placed bytes but moves the byte-to-word
+conversion before the index store and swaps channel/port register homes. Moving
+the mask after the store and restoring signed comparison keeps 140 bytes, but
+clears CH after AND instead of BH before AND. Next: period byte-mask/lifetime policy
+for the packed 17-byte record, rather than more casts. Evidence:
+`work/voice-record-config-research/`.
+
+## Voice driver reset — 36 bytes (`runtime_platform_37160`)
+
+9.5b-386-frame emits the right placed size with immediate stores instead of
+native register stores. The 486 frame profile recovers the EDX zero stores but
+pads the companion to +48. An AH identity recovers the initial one-byte value,
+but also uses AH for the final zero byte, retains different zeroing order, and
+still places the companion at +48. Next: evidence for the original constant
+register lifetimes and module alignment together. Evidence:
+`work/voice-runtime-reset-research/`.
