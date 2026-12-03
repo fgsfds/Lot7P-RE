@@ -1806,6 +1806,36 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/voice_operation_30140.asm": {
+        "source": "src/c/voice_operation_30140.c",
+        "symbol": "lot7p_set_voice_runtime_flag_1_",
+        "profile": "watcom-9.5b-386-frame",
+        "size": 16,
+        "sha256": "255ec60c2f9ff7bc351492c8b9b7d3e74a8b1f12cd699f9ecc9fab1011c4c8fa",
+        "abs32": [
+            {
+                "offset": 6,
+                "symbol": "_lot7p_voice_runtime_flag_1",
+                "define": "VOICE_RUNTIME_FLAG_1",
+                "target_source": "src/game/initialize_voice_runtime.asm"
+            }
+        ]
+    },
+    "src/game/available_stack_bytes.asm": {
+        "source": "src/c/available_stack_bytes.c",
+        "symbol": "lot7p_available_stack_bytes_",
+        "profile": "watcom-9.5b-386",
+        "size": 9,
+        "sha256": "7afafa8779082ace037ca40484713df7031ae8d2847506fe949c6fd3a739dc6f",
+        "abs32": [
+            {
+                "offset": 4,
+                "symbol": "_lot7p_stack_bottom",
+                "define": "STACK_BOTTOM",
+                "target_source": "src/game/sound_driver_data.asm"
+            }
+        ]
+    },
     "src/game/voice_support_35bfb.asm": {
         "source": "src/c/voice_critical_state.c",
         "symbol": "lot7p_increment_voice_critical_depth_",

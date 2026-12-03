@@ -78,6 +78,9 @@ class Abs32Binding:
 def abs32_bindings(records):
     bindings = tuple(Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
                      for item in rel32_bindings(records))
+    if any(b.symbol in ('_lot7p_stack_bottom','_lot7p_voice_runtime_flag_1') or b.define in ('STACK_BOTTOM','VOICE_RUNTIME_FLAG_1') for b in bindings):
+        if bindings not in (STACK_DISTANCE_BINDINGS,VOICE_FLAG_BINDINGS):raise ValueError('Wrong runtime small-leaf declarations')
+        return bindings
     if any(b.symbol in ('_lot7p_voice_state','_lot7p_voice_critical_depth') or b.define in ('STATE_332C','VOICE_CRITICAL_DEPTH') for b in bindings):
         if bindings not in (VOICE_RESET_BINDINGS,VOICE_INCREMENT_BINDINGS):raise ValueError('Wrong voice critical-state declarations')
         return bindings
@@ -1180,6 +1183,13 @@ def exit_dispatch_record_shape():
 
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
+    if symbol in RUNTIME_SMALL_PUBLICS or bindings in (STACK_DISTANCE_BINDINGS,VOICE_FLAG_BINDINGS):
+        stem=RUNTIME_SMALL_PUBLICS.get(symbol)
+        if stem is None:raise ValueError('Wrong runtime small-leaf public')
+        expected,data,cls,shape=(STACK_DISTANCE_BINDINGS,STACK_DISTANCE_TEMPLATE,StackDistanceFragment,stack_distance_record_shape) if stem=='available_stack_bytes' else (VOICE_FLAG_BINDINGS,VOICE_FLAG_TEMPLATE,VoiceFlagFragment,voice_flag_record_shape)
+        if bindings!=expected:raise ValueError('Wrong runtime small-leaf public/bindings')
+        check_legacy_flat_records(blob,shape())
+        return cls(data,bindings)
     if symbol in VOICE_CRITICAL_PUBLICS or bindings in (VOICE_RESET_BINDINGS,VOICE_INCREMENT_BINDINGS):
         role=VOICE_CRITICAL_PUBLICS.get(symbol)
         if role is None:raise ValueError('Wrong voice critical-state public')
@@ -1717,6 +1727,81 @@ def fx04_record_shape():
     ]
 
 
+
+
+class StackDistanceFragment(Abs32Fragment):pass
+class VoiceFlagFragment(Abs32Fragment):pass
+
+RUNTIME_SMALL_PUBLICS={'lot7p_available_stack_bytes_': 'available_stack_bytes', 'lot7p_set_voice_runtime_flag_1_': 'voice_operation_30140'}
+STACK_DISTANCE_BINDINGS=tuple(Abs32Binding(**b) for b in [{'offset': 4, 'symbol': '_lot7p_stack_bottom', 'define': 'STACK_BOTTOM', 'target_source': 'src/game/sound_driver_data.asm'}])
+STACK_DISTANCE_TEMPLATE=bytes.fromhex('89e02b0500000000c3')
+
+def stack_distance_record_shape():
+    """Pin both publics, the complete compiler object and unplaced padding."""
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('690f000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('135f6c6f7437705f737461636b5f626f74746f6d00')),
+        (0xa1,bytes.fromhex('010000000089e02b0500000000c38d400031c0c3')),
+        (0x9d,bytes.fromhex('e404160201')),
+        (0x91,bytes.fromhex('02011c6c6f7437705f617661696c61626c655f737461636b5f62797465735f0000000000196c6f7437705f737461636b5f64697374616e63655f656e645f0c00000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
+
+VOICE_FLAG_BINDINGS=tuple(Abs32Binding(**b) for b in [{'offset': 6, 'symbol': '_lot7p_voice_runtime_flag_1', 'define': 'VOICE_RUNTIME_FLAG_1', 'target_source': 'src/game/initialize_voice_runtime.asm'}])
+VOICE_FLAG_TEMPLATE=bytes.fromhex('5589e52418a20000000089ec5dc38bc0')
+
+def voice_flag_record_shape():
+    """Pin both publics, the complete compiler object and unplaced padding."""
+    return [
+        (0x80,bytes.fromhex('09433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80aa4f53323230')),
+        (0x88,bytes.fromhex('809b33664f70')),
+        (0x88,bytes.fromhex('80fe44010043')),
+        (0x88,bytes.fromhex('80e90000000009433a5c4c4541462e43')),
+        (0x88,bytes.fromhex('80e9')),
+        (0x96,bytes.fromhex('0004434f444504444154410342535304464c4154064447524f5550')),
+        (0x96,bytes.fromhex('055f54455854')),
+        (0x99,bytes.fromhex('6919000000070201')),
+        (0x88,bytes.fromhex('80fe4f01')),
+        (0x96,bytes.fromhex('05434f4e5354')),
+        (0x99,bytes.fromhex('a900000000080301')),
+        (0x96,bytes.fromhex('06434f4e535432')),
+        (0x99,bytes.fromhex('a900000000090301')),
+        (0x96,bytes.fromhex('055f44415441')),
+        (0x99,bytes.fromhex('a9000000000a0301')),
+        (0x96,bytes.fromhex('045f425353')),
+        (0x99,bytes.fromhex('a9000000000b0401')),
+        (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
+        (0x9a,bytes.fromhex('05')),
+        (0x8c,bytes.fromhex('1b5f6c6f7437705f766f6963655f72756e74696d655f666c61675f3100')),
+        (0xa1,bytes.fromhex('01000000005589e52418a20000000089ec5dc38bc05589e531c089ec5dc3')),
+        (0x9d,bytes.fromhex('e406160201')),
+        (0x91,bytes.fromhex('02011f6c6f7437705f7365745f766f6963655f72756e74696d655f666c61675f315f0000000000156c6f7437705f766f6963655f666c61675f656e645f1000000000')),
+        (0x88,bytes.fromhex('809f6d61746833383772')),
+        (0x88,bytes.fromhex('809f656d75333837')),
+        (0x8a,bytes.fromhex('00')),
+    ]
 
 class VoiceResetFragment(Abs32Fragment):pass
 class VoiceIncrementFragment(Abs32Fragment):pass

@@ -7,6 +7,17 @@ be absent from a fresh checkout. Earlier prose is recoverable from Git history.
 New probes should explain the remaining mismatch rather than repeat closed
 source/flag permutations. Failed compilations and partial matches earn no credit.
 
+## Sample-file loader — 73 bytes (`load_sample_file`)
+
+Preserve the three stack arguments to open, caller cleanup, and unconditional
+seek/read/close sequence, including error paths. 9.5b 386 and 9.01 reach a
+73-byte instruction body but hoist seek arguments before open and copy the handle
+after stack cleanup. A conservative open clobber plus ECX identity changes the
+saved offset register and hoists other setup instead; buffer/count scheduling
+also differs. Callee contracts remain unqualified. Next: period call-result and
+argument-lifetime policy before more hints. Evidence:
+`work/sample-loader-research/EVIDENCE.JSON`.
+
 ## Sound-effect playback dispatcher 07 — 248 bytes (`fx_operation_07`)
 
 Preserve seven arguments and `RET 12`; backend calls consume three, four, six

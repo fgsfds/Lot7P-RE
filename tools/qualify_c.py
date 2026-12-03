@@ -348,6 +348,8 @@ def heap_growth_targets(fragment,row,edition,start,version,name,defines,blob):
 
 def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve the observed CS alphabet load and require its exact LE declaration."""
+    if row.get('source') in ('available_stack_bytes','voice_operation_30140'):
+        return runtime_small_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source') in ('voice_support_35be8','voice_support_35bfb'):
         return voice_critical_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='initialize_heap_growth':
@@ -2486,6 +2488,190 @@ def fx04_targets(fragment,row,edition,start,version,name,defines,blob):
 
 
 
+
+
+RUNTIME_SMALL_CODE_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/available_stack_bytes.asm': (190738,
+                                                                                 9,
+                                                                                 '836d427e2e7997826fbe5731649300711150364bff9288377e28066795c999db'),
+                                          'src/game/check_stack_limit.asm': (155218,
+                                                                             29,
+                                                                             'aed5e70efbe4fb4daa3fb0acff810c85807b0b8c2f1e0f8740a7deb5cd3debd1'),
+                                          'src/game/initialize_voice_runtime.asm': (193872,
+                                                                                    216,
+                                                                                    'e5f95ccc0d4e3e0d3cfa1007619148ea6f86c491dbfe73a5c4f78b24f47beb27'),
+                                          'src/game/voice_operation_30140.asm': (196624,
+                                                                                 16,
+                                                                                 'ed6f06b069a680ffe8406ff5ddcb0d39ff739084c345cb6a7460f7e65ccf4eb3')},
+ ('patched-1994-11-04', 'LTART000.DAT'): {'src/game/available_stack_bytes.asm': (158978,
+                                                                                 9,
+                                                                                 'c8d640432823b9d8fbe61d7ea579cd75196c654a61b355e97d3f3618176bd289'),
+                                          'src/game/check_stack_limit.asm': (123466,
+                                                                             29,
+                                                                             'a2fc6e0951bfb3f18b5d09150e893e734c7b6189735a31670dfe9a8eef5c7e1d'),
+                                          'src/game/initialize_voice_runtime.asm': (162112,
+                                                                                    216,
+                                                                                    'db9188a0de31c90541ac8e3fc2671b976f432142734823468b7b2a7c4670db9a'),
+                                          'src/game/voice_operation_30140.asm': (164864,
+                                                                                 16,
+                                                                                 'ef2e3e0fc4a19e35cebe2988a541536579c069eeb2cb19150f51a2fff7e28421')},
+ ('retail-1.00', 'LAART000.DAT'): {'src/game/available_stack_bytes.asm': (191042,
+                                                                          9,
+                                                                          '56f5360abf1cc585a5da38074f9ff725464bd320ee551b31ae704f7435f8c143'),
+                                   'src/game/check_stack_limit.asm': (155558,
+                                                                      29,
+                                                                      '71ce17a4247644c3c59bf8b780581f2c6e48cc6cb9f1a05e745e2c48cc259c3f'),
+                                   'src/game/initialize_voice_runtime.asm': (194176,
+                                                                             216,
+                                                                             'd909a230675be4c62edccbc35594b11e88fffe1641e1e36fd35247465172fa95'),
+                                   'src/game/voice_operation_30140.asm': (196928,
+                                                                          16,
+                                                                          'fba4f665e0b204e5805ae32396299425523972bb86a78040e1078ca72a062017')},
+ ('retail-1.00', 'LTART000.DAT'): {'src/game/available_stack_bytes.asm': (159010,
+                                                                          9,
+                                                                          '613f3ac95faf8c30e71df68ef737ee59cdb54934f1976ea2b6f86344b9651931'),
+                                   'src/game/check_stack_limit.asm': (123518,
+                                                                      29,
+                                                                      '2bd5039f4328f97f3b3038caa15fcc5144687a5c8c272831bdefbc6206a197e5'),
+                                   'src/game/initialize_voice_runtime.asm': (162144,
+                                                                             216,
+                                                                             '568b5034f12a6314ef3e824d9d9070ec437aa9b2c68037426fb1d361bec9c61d'),
+                                   'src/game/voice_operation_30140.asm': (164896,
+                                                                          16,
+                                                                          'df42e51d846c6175c4e2fc1cfd46adc0e660dde31c7e8cf266fb133fc707fa0a')}}
+RUNTIME_SMALL_DATA_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): (16416,
+                                          2044,
+                                          'ddf9657bd43482f26565c5d105adfcc2a1bc883d053117bb330ab1a6011d3258'),
+ ('patched-1994-11-04', 'LTART000.DAT'): (16648,
+                                          2044,
+                                          'ddf9657bd43482f26565c5d105adfcc2a1bc883d053117bb330ab1a6011d3258'),
+ ('retail-1.00', 'LAART000.DAT'): (8048,
+                                   2044,
+                                   'ddf9657bd43482f26565c5d105adfcc2a1bc883d053117bb330ab1a6011d3258'),
+ ('retail-1.00', 'LTART000.DAT'): (7948,
+                                   2044,
+                                   'ddf9657bd43482f26565c5d105adfcc2a1bc883d053117bb330ab1a6011d3258')}
+RUNTIME_SMALL_FIELDS={'src/game/available_stack_bytes.asm': [{'delta': None,
+                                         'sites': [4],
+                                         'symbol': 'STACK_BOTTOM',
+                                         'target': 2,
+                                         'width': 2}],
+ 'src/game/check_stack_limit.asm': [{'delta': None,
+                                     'sites': [10],
+                                     'symbol': 'STACK_BOTTOM',
+                                     'target': 2,
+                                     'width': 2},
+                                    {'delta': None,
+                                     'sites': [22],
+                                     'symbol': 'STACK_SELECTOR',
+                                     'target': 2,
+                                     'width': 2}],
+ 'src/game/initialize_voice_runtime.asm': [{'delta': None,
+                                            'sites': [14],
+                                            'symbol': 'VOICE_RUNTIME_ACTIVE',
+                                            'target': 2,
+                                            'width': 2},
+                                           {'delta': None,
+                                            'sites': [20],
+                                            'symbol': 'VOICE_RUNTIME_FLAG_1',
+                                            'target': 2,
+                                            'width': 4},
+                                           {'delta': None,
+                                            'sites': [26],
+                                            'symbol': 'VOICE_RUNTIME_FLAG_0',
+                                            'target': 2,
+                                            'width': 4},
+                                           {'delta': None,
+                                            'sites': [31],
+                                            'symbol': 'VOICE_RECORDS',
+                                            'target': 2,
+                                            'width': 4},
+                                           {'delta': None,
+                                            'sites': [157],
+                                            'symbol': 'VOICE_COUNT',
+                                            'target': 2,
+                                            'width': 4},
+                                           {'delta': 3764,
+                                            'sites': [166],
+                                            'symbol': 'VOICE_TIMER_CALLBACK',
+                                            'target': 1,
+                                            'width': 4},
+                                           {'delta': None,
+                                            'sites': [173],
+                                            'symbol': 'ACTIVE_VOICE_COUNT',
+                                            'target': 2,
+                                            'width': 4},
+                                           {'delta': 4004,
+                                            'sites': [187],
+                                            'symbol': 'VOICE_INTERRUPT_CALLBACK',
+                                            'target': 1,
+                                            'width': 4}],
+ 'src/game/voice_operation_30140.asm': [{'delta': None,
+                                         'sites': [6],
+                                         'symbol': 'VOICE_RUNTIME_FLAG_1',
+                                         'target': 2,
+                                         'width': 4}]}
+
+def require_runtime_small_editions(row):
+    size={'available_stack_bytes':9,'voice_operation_30140':16}[row['source']]
+    editions=row.get('editions',[]);keys=[(e.get('version'),e.get('name')) for e in editions]
+    if (type(row.get('size')) is not int or row['size']!=size or len(keys)!=4 or len(set(keys))!=4 or set(keys)!=set(RUNTIME_SMALL_CODE_ANCHORS) or
+            any(type(e.get('size',size)) is not int or e.get('size',size)!=size for e in editions)):
+        raise ValueError('Runtime small leaves require four unique complete editions')
+
+def runtime_small_context(blob,manifest,version,name):
+    key=version,name;identity=TARGETS.get(key)
+    if identity is None or blob is None or hashlib.sha256(blob).hexdigest()!=identity or manifest.get('format')!=1:raise ValueError('Runtime small leaves require a pinned reference')
+    images=[im for im in manifest['images'] if (im['version'],im['program'])==key]
+    if len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):raise ValueError('Runtime small manifest identity differs')
+    layout,pages,data_at=parse(blob);stored=(layout.data_pages-1)*4096+layout.final_page_size;data_start=data_at+layout.code_pages*4096
+    def piece(source,start,size,base,bound,digest):
+        rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(rows)!=1:raise ValueError('Missing unique full runtime small anchor')
+        p,a=rows[0]
+        if p['start']!=0 or p['size']!=size or a['size']!=size or p['offset']!=base+start or not 0<=start<=bound-size:raise ValueError('Sliced or displaced runtime small anchor')
+        code=blob[base+start:base+start+size]
+        if hashlib.sha256(code).hexdigest()!=digest:raise ValueError('Complete runtime small anchor differs')
+        return code
+    begin,size,digest=RUNTIME_SMALL_DATA_ANCHORS[key]
+    data=piece('src/game/sound_driver_data.asm',begin,size,data_start,min(stored,layout.data_size,len(blob)-data_start),digest)
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+begin,size)
+    stack=begin+2004
+    if stack%4 or stack+4>min(stored,layout.data_size,0x10000) or data[2004:2008]!=bytes(4):raise ValueError('Stack bottom is not an aligned initialized word')
+    starts={};codes={}
+    for source,(at,size,digest) in RUNTIME_SMALL_CODE_ANCHORS[key].items():
+        code=piece(source,at,size,data_at,min(layout.code_size,len(blob)-data_at),digest);codes[source]=code;starts[source]=at;expected={}
+        for f in RUNTIME_SMALL_FIELDS[source]:
+            for site in f['sites']:
+                target=int.from_bytes(code[site:site+4],'little');limit=layout.code_size if f['target']==1 else layout.data_size
+                if not 0<=target<limit or (f['width']==2 and target>0xffff):raise ValueError('Runtime small context target outside object')
+                expected[site]=(f['target'],target,f['width'])
+        require_canonical_page_fixups(pages,at,size,expected)
+    if any(int.from_bytes(codes[s][o:o+4],'little')!=stack for s,o in [('src/game/available_stack_bytes.asm',4),('src/game/check_stack_limit.asm',10)]):
+        raise ValueError('Stack bottom readers disagree with DATA anchor')
+    init=codes['src/game/initialize_voice_runtime.asm'];records=int.from_bytes(init[31:35],'little')
+    # Independent record-base operand and fixed BSS layout, corroborated by
+    # both byte-store operands; no stored file bytes are invented for BSS.
+    flag=records+7075
+    if records%4 or records<stored or flag>=layout.data_size:raise ValueError('Voice flag is outside bounded BSS layout')
+    if (int.from_bytes(init[20:24],'little')!=flag or int.from_bytes(init[26:30],'little')!=flag-1 or
+            int.from_bytes(codes['src/game/voice_operation_30140.asm'][6:10],'little')!=flag):raise ValueError('Voice byte flag targets disagree')
+    require_no_intersecting_fixups(pages,layout.code_pages*4096+flag,1)
+    return {'STACK_BOTTOM':stack,'VOICE_RUNTIME_FLAG_1':flag},starts
+
+def runtime_small_targets(fragment,row,edition,start,version,name,defines,blob):
+    from omf_leaf import StackDistanceFragment,VoiceFlagFragment,STACK_DISTANCE_TEMPLATE,VOICE_FLAG_TEMPLATE,STACK_DISTANCE_BINDINGS,VOICE_FLAG_BINDINGS
+    stack=row['source']=='available_stack_bytes';source='src/game/'+row['source']+'.asm'
+    cls,data,bindings=(StackDistanceFragment,STACK_DISTANCE_TEMPLATE,STACK_DISTANCE_BINDINGS) if stack else (VoiceFlagFragment,VOICE_FLAG_TEMPLATE,VOICE_FLAG_BINDINGS)
+    symbol='lot7p_available_stack_bytes_' if stack else 'lot7p_set_voice_runtime_flag_1_';entry=REPLACEMENTS[source];size=len(data)
+    if (type(fragment) is not cls or fragment.data!=data or fragment.bindings!=bindings or entry.get('symbol')!=symbol or entry.get('size')!=size or
+            entry.get('kind','code')!='code' or entry.get('entry_offset',0)!=0 or entry.get('data_ranges',[])!=[] or defines.get('CODE_BASE')!=start):raise ValueError('Wrong runtime small fragment or attribution')
+    if row['size']!=size or edition.get('size',size)!=size or edition.get('fields',row['fields'])!=RUNTIME_SMALL_FIELDS[source]:raise ValueError('Wrong runtime small relocation layout')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text());targets,starts=runtime_small_context(blob,manifest,version,name)
+    if starts[source]!=start:raise ValueError('Displaced runtime small public')
+    b=bindings[0];target=targets[b.define];width=2 if stack else 4
+    if edition.get('values',{}).get(b.define)!=target or (b.define in defines and defines[b.define]!=target):raise ValueError('Wrong runtime small DATA binding')
+    defines[b.define]=target
+    return {b.offset:(2,target,width)},[dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,target_object=2,target_offset=target,record_width=width)]
 
 VOICE_CRITICAL_CODE_ANCHORS={('patched-1994-11-04', 'LAART000.DAT'): {'src/game/voice_support_35be8.asm': (219832,
                                                                                19,
@@ -5176,6 +5362,7 @@ def qualify(reference, replacements):
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
         if row['source']=='fx_operation_10':require_fx10_editions(row)
+        if row['source'] in ('available_stack_bytes','voice_operation_30140'):require_runtime_small_editions(row)
         if row['source'] in ('voice_support_35be8','voice_support_35bfb'):require_voice_critical_editions(row)
         if row['source']=='fx_operation_12':require_fx12_editions(row)
         if row['source']=='fx_operation_09':require_fx09_editions(row)
@@ -5212,7 +5399,7 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140'):
                 physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
             else:
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
@@ -5254,7 +5441,7 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb'):
+            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140'):
                 results[-1]['le_physical_fixup_records']=physical_fixups
             if assembly in FORMAT_PARSER_SOURCES:
                 manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
