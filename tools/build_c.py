@@ -1590,6 +1590,64 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/fx_operation_03.asm": {
+        "source": "src/c/fx_operation_03.c",
+        "symbol": "lot7p_fx_operation_03_",
+        "size": 100,
+        "sha256": "43adc2a955e16e3c2e414ab23570527b2572013a473e470f873430e4f60d07ee",
+        "profile": "watcom-9.5b-386",
+        "entry_offset": 32,
+        "data_ranges": [
+            [
+                0,
+                32
+            ]
+        ],
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 36,
+                "symbol": "_lot7p_fx_device",
+                "define": "FX_DEVICE",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 54,
+                "symbol": "lot7p_probe_optional_fx_",
+                "define": "FUNCTION_27374",
+                "target_source": "src/game/audio_backend_26954.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 65,
+                "symbol": "lot7p_fx03_backend0_",
+                "define": "FUNCTION_27178",
+                "target_source": "src/game/audio_backend_26954.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 74,
+                "symbol": "lot7p_fx03_backend1_",
+                "define": "FUNCTION_2A4C8",
+                "target_source": "src/game/audio_backend_dispatch_29ebd.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 83,
+                "symbol": "lot7p_fx03_backend2_",
+                "define": "FUNCTION_28A68",
+                "target_source": "src/game/audio_backend_query_28820.asm"
+            },
+            {
+                "kind": "rel32",
+                "offset": 92,
+                "symbol": "lot7p_fx03_backend5_",
+                "define": "FUNCTION_2ABD0",
+                "target_source": "src/game/audio_backend_dispatch_29ebd.asm"
+            }
+        ]
+    },
     "src/game/initialize_heap_growth.asm": {
         "source": "src/c/initialize_heap_growth.c",
         "symbol": "lot7p_initialize_heap_growth_",

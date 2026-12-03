@@ -28,15 +28,15 @@ the six-byte return shared with the delta decoder. Next: period stack/register
 lifetime policy, using the existing `stream.h` ABI. Evidence:
 `work/fli-reader-research/EVIDENCE.JSON`, `work/fli-reader-lifetime-research/EVIDENCE.md`.
 
-## Music note-owner scan — 56 bytes (`music_operation_33908`)
+## Music note-selection clear — 56 bytes (`music_operation_33908`)
 
-`watcom-9.5b-386-frame` emits 48 bytes with the packed, volatile integer field
-used by the existing C setter. It moves the zero setup and merges the two native
-epilogues. A pointer-return/allocation constraint emits 52 with an extra ESI save;
-it does not preserve the early exit. Discard the earlier nonvolatile pointer-field
-trial because its external record type conflicts with the setter. Next: period
-loop/return policy; retain the setter's compatible 18-byte record definition.
-Evidence: `work/music-owner-research/EVIDENCE.JSON`, `work/music-owner-probe{1,2,3,4}/`.
+Use the setter's packed 32-entry, stride-18 record with a volatile integer field.
+An earlier 54-byte body plus two padding bytes had wrong zero/base ordering and
+an incompatible nonvolatile pointer field. Type-correct 386-frame loops emit 48
+bytes with merged epilogues; a pointer-return constraint emits 52 with an extra
+ESI save. Cursor hints have not preserved both native returns and base-before-zero
+setup. Next: period loop/return lifetime evidence before further hints. Evidence:
+`work/music-note-updates-research/EVIDENCE.JSON`, `work/music-owner-research/EVIDENCE.JSON`.
 
 ## Music callback installer 0 — 180 bytes (`configure_music_callbacks_0`)
 
@@ -130,16 +130,6 @@ but differ in startup errors and lists. Next: period code-generation evidence
 before another register/layout trial. Reference: Duke `task_man.c`/`.h` in
 [historical sources](RECONSTRUCTION.md#historical-sources).
 Evidence: `work/create-task-candidates/`, `work/create-task-probe{1,2}/`.
-
-## Music note-selection clear — 56 bytes (`music_operation_33908`)
-
-The packed array has 32 stride-18 records. Early-return/do-while variants merge
-epilogues; `-od` spills. A 9.5b 486-frame trial removes the entry guard. Closest
-386-frame identity trial has the right 54-byte body plus two padding bytes, but
-zeros EDX before loading the EAX array base (operand `+10`, original `+8`). Further
-cursor hints add saves and move the next public to 60. Next: retain both returns
-and the original base-before-zero setup. Evidence:
-`work/music-note-updates-research/EVIDENCE.JSON` (earlier return-layout trials in Git history).
 
 ## Voice address packer — 92 bytes (`voice_support_35a9c`)
 
