@@ -1518,6 +1518,78 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/music_error_message.asm": {
+        "source": "src/c/music_dispatch_error_message.c",
+        "symbol": "lot7p_music_dispatch_error_message_",
+        "profile": "watcom-9.5b-386",
+        "size": 112,
+        "entry_offset": 32,
+        "data_ranges": [
+            [
+                0,
+                32
+            ]
+        ],
+        "sha256": "b1760f0f5e01946fbf9af49d79673c0232ee00b040d380f73ca09ee63214d225",
+        "mixed32": [
+            {
+                "kind": "abs32",
+                "offset": 49,
+                "symbol": "_lot7p_music_error",
+                "define": "MUSIC_ERROR",
+                "target_source": "src/game/start_music_fade.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 70,
+                "symbol": "_lot7p_dispatch_error_ok",
+                "define": "MUSIC_OK_MESSAGE",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 76,
+                "symbol": "_lot7p_dispatch_error_driver",
+                "define": "MUSIC_DRIVER_ERROR_MESSAGE",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 82,
+                "symbol": "_lot7p_dispatch_error_device",
+                "define": "INVALID_MUSIC_DEVICE_MESSAGE",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 88,
+                "symbol": "_lot7p_dispatch_error_file",
+                "define": "INVALID_MUSIC_FILE_MESSAGE",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 94,
+                "symbol": "_lot7p_dispatch_error_4",
+                "define": "MUSIC_ERROR_MESSAGE_4",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 100,
+                "symbol": "_lot7p_dispatch_error_5",
+                "define": "MUSIC_ERROR_MESSAGE_5",
+                "target_source": "src/game/shared_data.asm"
+            },
+            {
+                "kind": "abs32",
+                "offset": 106,
+                "symbol": "_lot7p_dispatch_error_unknown",
+                "define": "UNKNOWN_MUSIC_ERROR_MESSAGE",
+                "target_source": "src/game/shared_data.asm"
+            }
+        ]
+    },
     "src/game/select_music_device.asm": {
         "source": "src/c/select_music_device.c",
         "symbol": "lot7p_select_music_device_",

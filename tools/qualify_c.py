@@ -1646,6 +1646,77 @@ SELECT_MUSIC_FIELDS=[{'delta': None, 'sites': [36], 'symbol': 'MUSIC_DEVICE', 't
  {'delta': 89, 'sites': [24], 'symbol': 'TABLE_TARGET_6', 'target': 1, 'width': 4},
  {'delta': 89, 'sites': [28], 'symbol': 'TABLE_TARGET_7', 'target': 1, 'width': 4}]
 
+DISPATCH_ERROR_FIELDS=[{'delta': 0, 'sites': [44, 65], 'symbol': 'MUSIC_ERROR_MESSAGE_TABLE', 'target': 1, 'width': 4},
+ {'delta': None, 'sites': [49], 'symbol': 'MUSIC_ERROR', 'target': 2, 'width': 2},
+ {'delta': None, 'sites': [70], 'symbol': 'MUSIC_OK_MESSAGE', 'target': 2, 'width': 2},
+ {'delta': None, 'sites': [76], 'symbol': 'MUSIC_DRIVER_ERROR_MESSAGE', 'target': 2, 'width': 2},
+ {'delta': None, 'sites': [82], 'symbol': 'INVALID_MUSIC_DEVICE_MESSAGE', 'target': 2, 'width': 2},
+ {'delta': None, 'sites': [88], 'symbol': 'INVALID_MUSIC_FILE_MESSAGE', 'target': 2, 'width': 2},
+ {'delta': None, 'sites': [94], 'symbol': 'MUSIC_ERROR_MESSAGE_4', 'target': 2, 'width': 2},
+ {'delta': None, 'sites': [100], 'symbol': 'MUSIC_ERROR_MESSAGE_5', 'target': 2, 'width': 2},
+ {'delta': None, 'sites': [106], 'symbol': 'UNKNOWN_MUSIC_ERROR_MESSAGE', 'target': 2, 'width': 2},
+ {'delta': 48, 'sites': [0], 'symbol': 'TABLE_TARGET_0', 'target': 1, 'width': 4},
+ {'delta': 48, 'sites': [4], 'symbol': 'TABLE_TARGET_1', 'target': 1, 'width': 4},
+ {'delta': 69, 'sites': [8], 'symbol': 'TABLE_TARGET_2', 'target': 1, 'width': 4},
+ {'delta': 75, 'sites': [12], 'symbol': 'TABLE_TARGET_3', 'target': 1, 'width': 4},
+ {'delta': 81, 'sites': [16], 'symbol': 'TABLE_TARGET_4', 'target': 1, 'width': 4},
+ {'delta': 87, 'sites': [20], 'symbol': 'TABLE_TARGET_5', 'target': 1, 'width': 4},
+ {'delta': 93, 'sites': [24], 'symbol': 'TABLE_TARGET_6', 'target': 1, 'width': 4},
+ {'delta': 99, 'sites': [28], 'symbol': 'TABLE_TARGET_7', 'target': 1, 'width': 4}]
+DISPATCH_ERROR_MESSAGES=[('MUSIC_OK_MESSAGE', 544, b'Music ok.\x00'),
+ ('MUSIC_DRIVER_ERROR_MESSAGE', 556, b'Music sound card error.\x00'),
+ ('INVALID_MUSIC_DEVICE_MESSAGE', 580, b'Invalid Music device.\x00'),
+ ('INVALID_MUSIC_FILE_MESSAGE', 604, b'Error playing MIDI file.\x00'),
+ ('MUSIC_ERROR_MESSAGE_4', 632, b'TaskMan error.\x00'),
+ ('MUSIC_ERROR_MESSAGE_5', 648, b'Could not detect FM chip.\x00'),
+ ('UNKNOWN_MUSIC_ERROR_MESSAGE', 676, b'Unknown Music error code.\x00')]
+
+def dispatch_error_targets(fragment,row,edition,start,version,name,defines,blob):
+    from omf_leaf import DispatchErrorFragment,DISPATCH_ERROR_TEMPLATE,DISPATCH_ERROR_BINDINGS
+    entry=REPLACEMENTS['src/game/music_error_message.asm']
+    if (type(fragment) is not DispatchErrorFragment or fragment.data!=DISPATCH_ERROR_TEMPLATE or
+            fragment.bindings!=DISPATCH_ERROR_BINDINGS or fragment.internal_targets!=DispatchErrorFragment.internal_targets or
+            defines.get('CODE_BASE')!=start or entry.get('entry_offset')!=32 or entry.get('data_ranges')!=[[0,32]]):
+        raise ValueError('Wrong complete dispatch-error fragment or attribution')
+    if (row['source']!='music_error_message' or row['size']!=112 or edition.get('size',112)!=112 or
+            edition.get('fields',row['fields'])!=DISPATCH_ERROR_FIELDS):
+        raise ValueError('Wrong complete dispatch-error layout or relocation roles')
+    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    runtime_error_text_targets(blob,manifest,version,name)
+    layout,pages,data_at=parse(blob)
+    image=next(im for im in manifest['images'] if (im['version'],im['program'])==(version,name))
+    def locate(source,size):
+        matches=[(p,manifest['assemblies'][p['assembly']]) for p in image['pieces'] if manifest['assemblies'][p['assembly']]['source']==source]
+        if len(matches)!=1:raise ValueError('Dispatch-error requires unique full placements')
+        p,a=matches[0]
+        if p['start']!=0 or p['size']!=size or a['size']!=size:raise ValueError('Sliced dispatch-error context')
+        return p['offset']
+    if locate('src/game/music_error_message.asm',112)!=data_at+start or not 0<=start<=min(layout.code_size,len(blob)-data_at)-112:
+        raise ValueError('Displaced or out-of-range dispatch-error entry')
+    parent=locate('src/game/shared_data.asm',4008)
+    shared=parent-data_at-layout.code_pages*4096
+    targets={'MUSIC_ERROR':fade_state_targets(blob,version,name,return_error=True)}
+    for define,offset,text in DISPATCH_ERROR_MESSAGES:
+        target=shared+offset
+        if not 0<=target<=min(0xffff,layout.data_size-len(text)) or blob[parent+offset:parent+offset+len(text)]!=text:
+            raise ValueError('Dispatch-error message differs or is outside DATA')
+        targets[define]=target
+    expected={};absolute=[]
+    for b in fragment.bindings:
+        target=targets[b.define]
+        if edition.get('values',{}).get(b.define)!=target or (b.define in defines and defines[b.define]!=target):
+            raise ValueError('Dispatch-error DATA role differs')
+        defines[b.define]=target;expected[b.offset]=(2,target,2)
+        absolute.append(dict(offset=b.offset,symbol=b.symbol,target_source=b.target_source,target_object=2,target_offset=target,record_width=2))
+    for site,delta in fragment.internal_targets:
+        expected[site]=(1,start+delta,4)
+        absolute.append(dict(offset=site,symbol='CODE_BASE',target_source='src/game/music_error_message.asm',target_object=1,target_offset=start+delta,record_width=4,internal=True))
+    if 'MUSIC_ERROR_MESSAGE_TABLE' in defines and defines['MUSIC_ERROR_MESSAGE_TABLE']!=start:raise ValueError('Wrong dispatch-error table base')
+    defines['MUSIC_ERROR_MESSAGE_TABLE']=start
+    require_canonical_page_fixups(pages,start,112,expected)
+    return expected,absolute,[]
+
+
 def select_music_context(blob,manifest,version,name,start):
     """Check three full callback installers and independently bracket the BSS record."""
     key=version,name;identity=TARGETS.get(key)
@@ -1963,6 +2034,8 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
         return expected,absolute,relative
     if row.get('source')=='music_runtime_error_message':
         return music_error_message_targets(fragment,row,edition,start,version,name,defines,blob)
+    if row.get('source')=='music_error_message':
+        return dispatch_error_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='select_music_device':
         return select_music_targets(fragment,row,edition,start,version,name,defines,blob)
     if row.get('source')=='music_operation_04':

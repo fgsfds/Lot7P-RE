@@ -188,6 +188,9 @@ def mixed32_bindings(records):
     if operands==[(b.kind,b.offset) for b in MUSIC_ERROR_BINDINGS]:
         if bindings!=MUSIC_ERROR_BINDINGS:raise ValueError('Wrong music error-message declarations')
         return bindings
+    if operands==[(b.kind,b.offset) for b in DISPATCH_ERROR_BINDINGS]:
+        if bindings!=DISPATCH_ERROR_BINDINGS:raise ValueError('Wrong dispatch-error declarations')
+        return bindings
     if operands==[(b.kind,b.offset) for b in SELECT_MUSIC_BINDINGS]:
         if bindings!=SELECT_MUSIC_BINDINGS:raise ValueError('Wrong music selector declarations')
         return bindings
@@ -403,6 +406,10 @@ class SwitchTableFragment(Mixed32Fragment):
 
 class DmaErrorFragment(SwitchTableFragment):
     internal_targets=((0,30),(4,49),(8,55),(12,61),(26,0),(45,0))
+
+
+class DispatchErrorFragment(SwitchTableFragment):
+    internal_targets=tuple((4*i,d) for i,d in enumerate((48,48,69,75,81,87,93,99)))+((44,0),(65,0))
 
 
 class SelectMusicFragment(SwitchTableFragment):
@@ -1497,6 +1504,24 @@ def errno_invalid_record_shape():
         (0x8a,bytes.fromhex('00')),
     ]
 
+DISPATCH_ERROR_PUBLIC='lot7p_music_dispatch_error_message_'
+DISPATCH_ERROR_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 49, 'symbol': '_lot7p_music_error', 'define': 'MUSIC_ERROR', 'target_source': 'src/game/start_music_fade.asm'}, {'kind': 'abs32', 'offset': 70, 'symbol': '_lot7p_dispatch_error_ok', 'define': 'MUSIC_OK_MESSAGE', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 76, 'symbol': '_lot7p_dispatch_error_driver', 'define': 'MUSIC_DRIVER_ERROR_MESSAGE', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 82, 'symbol': '_lot7p_dispatch_error_device', 'define': 'INVALID_MUSIC_DEVICE_MESSAGE', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 88, 'symbol': '_lot7p_dispatch_error_file', 'define': 'INVALID_MUSIC_FILE_MESSAGE', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 94, 'symbol': '_lot7p_dispatch_error_4', 'define': 'MUSIC_ERROR_MESSAGE_4', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 100, 'symbol': '_lot7p_dispatch_error_5', 'define': 'MUSIC_ERROR_MESSAGE_5', 'target_source': 'src/game/shared_data.asm'}, {'kind': 'abs32', 'offset': 106, 'symbol': '_lot7p_dispatch_error_unknown', 'define': 'UNKNOWN_MUSIC_ERROR_MESSAGE', 'target_source': 'src/game/shared_data.asm'}])
+DISPATCH_ERROR_OBJECT_CODE=bytes.fromhex('3000000030000000450000004b00000051000000570000005d0000006300000083c00283f80777412eff248500000000a10000000083c00283f807772c2eff248500000000b800000000c3b800000000c3b800000000c3b800000000c3b800000000c3b800000000c3b800000000c39031c0c3')
+DISPATCH_ERROR_TEMPLATE=bytes.fromhex('000000000000000000000000000000000000000000000000000000000000000083c00283f80777412eff248500000000a10000000083c00283f807772c2eff248500000000b800000000c3b800000000c3b800000000c3b800000000c3b800000000c3b800000000c3b800000000c390')
+
+def dispatch_error_record_shape():
+    """Pin both CODE chunks, both publics and all eighteen relocation roles."""
+    shape=fade_record_shape(DISPATCH_ERROR_PUBLIC,DISPATCH_ERROR_BINDINGS[0].symbol)
+    shape[8]=(0x99,bytes.fromhex('6973000000070201'))
+    shape[20]=(0x8c,b''.join(bytes([len(b.symbol)])+b.symbol.encode('ascii')+b'\0' for b in DISPATCH_ERROR_BINDINGS))
+    shape[21]=(0xa1,b'\1'+bytes(4)+DISPATCH_ERROR_OBJECT_CODE[:110])
+    shape[22]=(0x9d,bytes.fromhex('e400140201e404140201e408140201e40c140201e410140201e414140201e418140201e41c140201e42c140201e431160201e441140201e446160202e44c160203e452160204e458160205e45e160206e464160207e46a160208'))
+    public=DISPATCH_ERROR_PUBLIC.encode('ascii');end=b'lot7p_dispatch_error_end_'
+    shape[23]=(0x91,b'\2\1'+bytes([len(public)])+public+(32).to_bytes(4,'little')+b'\0'+bytes([len(end)])+end+(112).to_bytes(4,'little')+b'\0')
+    shape.insert(23,(0xa1,b'\1'+(110).to_bytes(4,'little')+DISPATCH_ERROR_OBJECT_CODE[110:]))
+    return shape
+
+
 SELECT_MUSIC_PUBLIC='lot7p_select_music_device_'
 SELECT_MUSIC_BINDINGS=tuple(Mixed32Binding(**b) for b in [{'kind': 'abs32', 'offset': 36, 'symbol': '_lot7p_music_device', 'define': 'MUSIC_DEVICE', 'target_source': 'src/game/set_music_control.asm'}, {'kind': 'abs32', 'offset': 54, 'symbol': '_lot7p_music_configuration', 'define': 'MUSIC_CONFIGURATION', 'target_source': 'src/game/start_music_fade.asm'}, {'kind': 'rel32', 'offset': 59, 'symbol': 'lot7p_configure_music_callbacks_0_', 'define': 'FUNCTION_247BC', 'target_source': 'src/game/configure_music_callbacks_0.asm'}, {'kind': 'abs32', 'offset': 66, 'symbol': '_lot7p_music_configuration', 'define': 'MUSIC_CONFIGURATION', 'target_source': 'src/game/start_music_fade.asm'}, {'kind': 'rel32', 'offset': 71, 'symbol': 'lot7p_configure_music_callbacks_1_', 'define': 'FUNCTION_24870', 'target_source': 'src/game/configure_music_callbacks_1.asm'}, {'kind': 'abs32', 'offset': 78, 'symbol': '_lot7p_music_configuration', 'define': 'MUSIC_CONFIGURATION', 'target_source': 'src/game/start_music_fade.asm'}, {'kind': 'rel32', 'offset': 83, 'symbol': 'lot7p_configure_music_callbacks_2_', 'define': 'FUNCTION_24910', 'target_source': 'src/game/configure_music_callbacks_2.asm'}, {'kind': 'abs32', 'offset': 101, 'symbol': '_lot7p_music_error', 'define': 'MUSIC_ERROR', 'target_source': 'src/game/start_music_fade.asm'}])
 SELECT_MUSIC_OBJECT_CODE=bytes.fromhex('35000000350000003500000041000000410000004d00000059000000590000005389d3a30000000083f807772c2eff248500000000ba00000000e8000000005bc3ba00000000e8000000005bc3b800000000e8000000005bc3ba02000000b8ffffffff8915000000005bc39031c0c3')
@@ -2009,6 +2034,10 @@ def extract_mixed_leaf(blob, symbol, declarations):
         if symbol!=MUSIC_ERROR_PUBLIC:raise ValueError('Wrong music error-message public')
         check_legacy_flat_records(blob,music_error_record_shape())
         return MusicErrorFragment(MUSIC_ERROR_TEMPLATE,bindings)
+    if bindings==DISPATCH_ERROR_BINDINGS:
+        if symbol!=DISPATCH_ERROR_PUBLIC:raise ValueError('Wrong dispatch-error public')
+        check_legacy_flat_records(blob,dispatch_error_record_shape())
+        return DispatchErrorFragment(DISPATCH_ERROR_TEMPLATE,bindings)
     if bindings==SELECT_MUSIC_BINDINGS:
         if symbol!=SELECT_MUSIC_PUBLIC:raise ValueError('Wrong music selector public')
         check_legacy_flat_records(blob,select_music_record_shape())
